@@ -1,22 +1,15 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createHash, randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { closeGuarded, createTempDatabase, openGuarded, realPgTarget, urlFor, type Guarded } from "./_real-pg";
 
 // GENUINELY CONCURRENT tests of Category B on a REAL PostgreSQL server (each transaction on its OWN connection): two
 // approvals of the same step, two payouts, two manual decisions on one order, and Category A and Category B months of
 // one programme calculated at the same moment. Runs only when TEST_PG_URL names a throwaway server on localhost (it
 // refuses anything else, and production's fingerprint); creates its own database there and drops it afterwards.
 // Without TEST_PG_URL its tests are reported as SKIPPED — never silently passed. Synthetic data only.
-const URL_ = process.env.TEST_PG_URL ?? "";
-const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-const target = (() => {
-  if (!URL_) return null;
-  const u = new URL(URL_);
-  if (!["localhost", "127.0.0.1", "::1"].includes(u.hostname)) throw new Error("TEST_PG_URL must be a server on localhost");
-  if (sha(`${decodeURIComponent(u.username)}@${u.hostname}:${u.port}${u.pathname}`).slice(0, 10) === "ed679a28f0") throw new Error("TEST_PG_URL is production");
-  return u;
-})();
+// The shared real-PostgreSQL gate (tests/integration/_real-pg.ts): unset → SKIPPED; set but unsafe → the run FAILS.
+const target = realPgTarget();
 
 const h = vi.hoisted(() => {
   process.env.DATABASE_URL = "postgres://nobody:nothing@db.invalid:1/never";
@@ -38,8 +31,8 @@ import * as schema from "@/db/schema";
 import { bConfig, RS } from "../fixtures/category-b";
 import { aprilConfig } from "../fixtures/category-a";
 
-const DB_NAME = `wms_cat_b_conc_${randomBytes(4).toString("hex")}`;
-let admin: ReturnType<typeof postgres>;
+let DB_NAME = "";
+let guard: Guarded | undefined;
 let pool: ReturnType<typeof postgres>;
 let calc: typeof import("@/lib/queries/incentive-calc");
 let rules: typeof import("@/lib/queries/incentive-rules");
@@ -67,11 +60,10 @@ async function publish(category: "A" | "B", config: ReturnType<typeof bConfig>) 
 
 describe.skipIf(!target)("Category B under genuinely concurrent sessions (real PostgreSQL)", () => {
   beforeAll(async () => {
-    admin = postgres(URL_, { max: 1, onnotice: () => {} });
-    await admin.unsafe(`create database ${DB_NAME}`);
-    const url = new URL(URL_);
-    url.pathname = `/${DB_NAME}`;
-    pool = postgres(url.toString(), { max: 8, onnotice: () => {} });
+    guard = await openGuarded(target!);
+    console.info(`real PostgreSQL target: ${guard.describe}`);
+    DB_NAME = await createTempDatabase(guard, "wms_cat_b_conc");
+    pool = postgres(urlFor(target!, DB_NAME), { max: 8, onnotice: () => {} });
     h.db = drizzle(pool, { schema });
     const enums = Object.fromEntries(Object.entries(schema).filter(([, v]) => isPgEnum(v)));
     const tables = { employees: schema.employees, departments: schema.departments, employeeDepartments: schema.employeeDepartments, fieldPermissionGrants: schema.fieldPermissionGrants, customerMasters: schema.customerMasters, vendorMasters: schema.vendorMasters, tallyImportBatches: schema.tallyImportBatches, tallyDocuments: schema.tallyDocuments, salesOrderPreclosures: schema.salesOrderPreclosures, products: schema.products, productCategories: schema.productCategories, incentiveAudit: schema.incentiveAudit };
@@ -108,11 +100,7 @@ describe.skipIf(!target)("Category B under genuinely concurrent sessions (real P
     await doc("customer-receipts", "RC 1", "2026-05-01", RS(1_41_600), RS(1_41_600), inv, null);
   }, 300_000);
   afterAll(async () => {
-    await pool?.end();
-    if (admin) {
-      await admin.unsafe(`drop database if exists ${DB_NAME} with (force)`);
-      await admin.end();
-    }
+    await closeGuarded(guard, [pool]);
   });
 
   it("Category A and Category B months of one programme are calculated at the same moment, each in its own period", async () => {

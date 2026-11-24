@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 // automatic-lock job; receipt events read as they stood on the calculation date; the all-categories limit across
 // programmes and the old engine; the representative-history import; the Rules withdrawal rule; the old engine's
 // per-person hand-over; Field Permissions without a super-admin shortcut; and 0142's pinned runner (apply, verify,
-// rollback). Invented data only; only the session is mocked. Real PostgreSQL is NOT used.
+// rollback — now in tests/integration/incentive-0140-0142-runners.db.test.ts). Invented data only; only the session is mocked. Real PostgreSQL is NOT used.
 let simulatedCalls = 0;
 async function onDay<T>(day: string, fn: () => Promise<T>): Promise<T> {
   vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
@@ -46,7 +46,6 @@ vi.mock("@/lib/auth/current", () => ({
 import * as schema from "@/db/schema";
 import { createTestDb } from "./_pglite";
 import { aprilConfig, L, type Pay } from "../fixtures/category-a";
-import * as runner from "../../scripts/incentive-0142/core";
 
 type Pg = Awaited<ReturnType<typeof createTestDb>>["pg"];
 let pg: Pg;
@@ -325,41 +324,5 @@ describe("Rules: a submitted Category A version is withdrawn only by its submitt
     if (!sub.ok) throw new Error(sub.error);
     expect(await rules.withdraw(actor("checker"), d.versionId, sub.rowVersion)).toMatchObject({ ok: false, error: expect.stringMatching(/Only the person who submitted it can withdraw it/) });
     expect(await rules.withdraw(actor("author"), d.versionId, sub.rowVersion)).toMatchObject({ ok: true });
-  });
-});
-
-describe("0142's pinned runner on a fresh database (apply, verify, rollback)", () => {
-  it("applies exactly 0142, changes no existing data or object, and rolls back exactly — refusing while its data exists", async () => {
-    const fresh = await createTestDb({ employees: schema.employees, customerMasters: schema.customerMasters, tallyImportBatches: schema.tallyImportBatches, tallyDocuments: schema.tallyDocuments });
-    const x: runner.Exec = { query: async <T>(t: string, p: unknown[] = []) => (await fresh.pg.query<T>(t, p)).rows, exec: async (t: string) => void (await fresh.pg.exec(t)) };
-    for (const f of ["0131_incentive_rule_config.sql", "0132_incentive_category_a_calculation.sql", "0133_incentive_category_a_inputs_approvals.sql"]) await fresh.pg.exec(MIG(f));
-    // Production has row-level security on every table; the drizzle-made test tables don't, so it is switched on here.
-    for (const t of (await fresh.pg.query<{ relname: string }>(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)).rows) await fresh.pg.exec(`alter table "${t.relname}" enable row level security`);
-    const e: runner.Expect = { ledger: false, role: false };
-    const before = await runner.catalogue(x);
-    await runner.preApply(x, e);
-    // The pinned files are exactly the ones in the repository (canonical LF bytes).
-    const migration = runner.pinned(runner.FILES.migration, readFileSync(resolve(__dirname, `../../db/migrations/${runner.FILES.migration}`)), runner.PINS.migration);
-    const rollback = runner.pinned(runner.FILES.rollback, readFileSync(resolve(__dirname, `../../db/rollback/${runner.FILES.rollback}`)), runner.PINS.rollback);
-    await fresh.pg.exec("begin");
-    const r = await runner.applyIn(x, migration, e);
-    await fresh.pg.exec("commit");
-    expect(r.tables).toBeGreaterThan(0);
-    expect((await runner.verifyApplied(x, e)).every((c) => c.ok)).toBe(true);
-    await expect(runner.preApply(x, e)).rejects.toThrow(/already \(partly\) exist/);
-    // With an acknowledgment recorded, the rollback is refused (by the runner and by the SQL itself).
-    const emp = (await fresh.pg.query<{ id: string }>(`insert into employees (name, email, role) values ('x', 'x@example.test', 'both') returning id`)).rows[0]!.id;
-    const b = (await fresh.pg.query<{ id: string }>(`insert into tally_import_batches (category, file_name, file_hash) values ('sales-orders', 'f', 'h') returning id`)).rows[0]!.id;
-    const d = (await fresh.pg.query<{ id: string }>(`insert into tally_documents (identity, document_type, document_no, document_no_key, document_date, financial_year, party_name, party_key, total_paise, import_batch_id, source_row) values ('i', 'credit-notes', 'CN', 'cn', '2026-04-01', '2026-27', 'p', 'p', 1, $1, 1) returning id`, [b])).rows[0]!.id;
-    await fresh.pg.query(`insert into incentive_calc_a_reviews (document_id, hold_code, decision, reason, created_by_id, created_by_name) values ($1, 'credit-note-unlinked', 'acknowledged', 'r', $2, 'x')`, [d, emp]);
-    await expect(runner.preRollback(x, e)).rejects.toThrow(/rollback refused/);
-    await expect(fresh.pg.exec(rollback)).rejects.toThrow(/0142 rollback refused/);
-    await fresh.pg.exec(`alter table incentive_calc_a_reviews disable trigger incentive_calc_a_reviews_guard; delete from incentive_calc_a_reviews; alter table incentive_calc_a_reviews enable trigger incentive_calc_a_reviews_guard`);
-    await fresh.pg.exec("begin");
-    await runner.rollbackIn(x, rollback, e);
-    await fresh.pg.exec("commit");
-    expect((await runner.verifyRolledBack(x, e)).every((c) => c.ok)).toBe(true);
-    expect(await runner.catalogue(x)).toBe(before);
-    await fresh.pg.close();
   });
 });

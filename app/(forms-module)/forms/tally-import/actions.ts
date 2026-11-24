@@ -2,9 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/current";
 import { requireCapability } from "@/lib/auth/capability";
-import { canAccessModule } from "@/lib/auth/module-access";
+import { getTallyImportAccess } from "@/lib/auth/tally-import-access";
 import { rateLimitOrError } from "@/lib/rate-limit";
 import { localDateString } from "@/lib/format";
 import { TALLY_CATEGORIES, TALLY_LIMITS, TALLY_CATEGORY_KEYS, type TallyCategoryKey } from "@/lib/tally/categories";
@@ -17,11 +16,14 @@ import { db } from "@/lib/db";
 import { NO_LINKS } from "@/lib/tally/sales-order-match";
 
 /**
- * Tally Data Import, a section of the Forms module. Opening it needs the Forms
- * module (Admin → Access) and admin; validating and importing also need the
- * sensitive `tally.import` permission. All three are checked here from the
- * signed session on every call, because a hidden button protects nothing — and
- * a Forms grant on its own never implies the import permission.
+ * Tally Data Import, a section of the Forms module. Validating and importing
+ * need the Forms module (Admin → Access) and the sensitive `tally.import`
+ * permission, granted to the person in Field Permissions — admin or not.
+ * Reading the history and the saved mappings needs the import screens open:
+ * that permission, or (read-only) admin unless it is set to Deny for them
+ * (lib/auth/tally-import-access.ts). All of it is checked here from the signed
+ * session on every call, because a hidden button protects nothing — and a
+ * Forms grant or admin status on its own never implies the import permission.
  *
  * The browser sends raw cells only. The server plans them itself and, for an
  * import, uses the mapping stored on the batch, so nothing the browser concluded
@@ -38,14 +40,12 @@ const NOT_READY = "Tally import isn't set up on this database yet (database upda
 /** tally_documents without its `details` column (0127): a document can't be written without dropping a Sales Order's fields. */
 const DETAILS_NOT_READY = "Importing Tally documents needs database update 0127 (Sales Order details) first, so nothing was changed.";
 
-/** Admin, inside the Forms module. The gate for reading the history and the saved mappings. */
+/** May open the import screens (the same rule as the pages). The gate for reading the history and the saved mappings. */
 async function viewer() {
-  const me = await requireAdmin();
-  if (!(await canAccessModule("forms"))) throw new Error("Forbidden");
-  return me;
+  if (!(await getTallyImportAccess()).open) throw new Error("Forbidden");
 }
 
-/** Everything `viewer` needs, plus the sensitive import permission. */
+/** Everything `viewer` needs, plus the sensitive import permission itself. */
 async function guard() {
   await viewer();
   return requireCapability("tally.import");

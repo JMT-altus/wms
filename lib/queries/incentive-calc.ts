@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, lte, or, sql, isNull, type AnyColumn } from "drizzle-orm";
+import { listedProgram } from "@/lib/incentives/listed-programs";
 import { db } from "@/lib/db";
 import {
   customerMasters,
@@ -1433,7 +1434,7 @@ export interface MonthView {
 export async function monthView(programId: string | null, month: string, q: Q = db, category: CalcCategory = "A"): Promise<MonthView> {
   const empty: MonthView = { ready: false, programs: [], period: null, current: null, runs: [], adjustmentsIn: [], adjustmentsOut: [], latestProblems: [], approvals: [], payout: null, submittedByName: null, approvedTotalPaise: null };
   if (await readyFor(category, q)) return empty;
-  const programs = await q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).orderBy(asc(incentivePrograms.code));
+  const programs = await q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).where(listedProgram).orderBy(asc(incentivePrograms.code));
   const pid = programId && programs.some((p) => p.id === programId) ? programId : (programs[0]?.id ?? null);
   if (!pid || !isMonthStart(month)) return { ...empty, ready: true, programs };
   const [period] = await q.select().from(incentiveCalcPeriods).where(and(eq(incentiveCalcPeriods.programId, pid), eq(incentiveCalcPeriods.categoryCode, category), eq(incentiveCalcPeriods.month, month)));
@@ -1518,13 +1519,19 @@ export interface ApprovalPeriod {
   voided: { reason: string; byName: string; at: Date; carriedToMonth: string | null; recordedStatus: string } | null;
 }
 
-/** Every calculated month of a programme (newest first), with its approval and payout state. */
-export async function listApprovalPeriods(programId: string | null, q: Q = db, category: CalcCategory = "A"): Promise<{ ready: boolean; programs: { id: string; code: string; name: string }[]; programId: string | null; periods: ApprovalPeriod[] }> {
+/**
+ * Every calculated month of a programme (newest first), with its approval and payout state. With `onlyMonth`
+ * (yyyy-mm-01), only that month of the same list is assembled — for screens that show one month (Incentive
+ * Management's Overview and Calculate Incentives), so they don't build every other month's record just to discard it.
+ */
+export async function listApprovalPeriods(programId: string | null, q: Q = db, category: CalcCategory = "A", onlyMonth?: string): Promise<{ ready: boolean; programs: { id: string; code: string; name: string }[]; programId: string | null; periods: ApprovalPeriod[] }> {
   if (await readyFor(category, q)) return { ready: false, programs: [], programId: null, periods: [] };
-  const programs = await q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).orderBy(asc(incentivePrograms.code));
+  const programs = await q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).where(listedProgram).orderBy(asc(incentivePrograms.code));
   const pid = programId && programs.some((p) => p.id === programId) ? programId : (programs[0]?.id ?? null);
   if (!pid) return { ready: true, programs, programId: null, periods: [] };
-  const periods = await q.select().from(incentiveCalcPeriods).where(and(eq(incentiveCalcPeriods.programId, pid), eq(incentiveCalcPeriods.categoryCode, category))).orderBy(desc(incentiveCalcPeriods.month)).limit(60);
+  const listed = await q.select().from(incentiveCalcPeriods).where(and(eq(incentiveCalcPeriods.programId, pid), eq(incentiveCalcPeriods.categoryCode, category))).orderBy(desc(incentiveCalcPeriods.month)).limit(60);
+  // The month is picked from the same newest-60 list, so it is listed exactly when it was listed before.
+  const periods = onlyMonth === undefined ? listed : listed.filter((p) => D(p.month) === onlyMonth);
   const ids = periods.map((p) => p.id);
   const runIds = periods.map((p) => p.currentRunId).filter((x): x is string => !!x);
   const [runs, approvals, payouts, people, payoutLineRows] = await Promise.all([

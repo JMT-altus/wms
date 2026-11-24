@@ -3,12 +3,17 @@ import postgres from "postgres";
 import { env } from "@/lib/env";
 import * as schema from "@/db/schema";
 import { withSlowQueryLog } from "./slow-query";
+import { withoutPipelining } from "./no-pipelining";
 
 // Cache the postgres client on globalThis so Next.js HMR doesn't leak
 // connections on every save. In production this just runs once.
 const globalForDb = globalThis as unknown as {
   __pg?: ReturnType<typeof postgres>;
+  __pgCapped?: ReturnType<typeof postgres>;
 };
+
+/** The pool's connections — and the most queries and transactions handed to it at once (see below). */
+const POOL_MAX = 18;
 
 const client =
   globalForDb.__pg ??
@@ -21,7 +26,7 @@ const client =
     // concurrent reads) runs in parallel instead of queuing 10-at-a-time
     // and piling up to 25s+ on a cold remote DB. Supabase pooled allows
     // ~200, so 18 is safe headroom.
-    max: 18,
+    max: POOL_MAX,
     // Keep connections warm for a minute so back-to-back navigations
     // reuse the TLS handshake. The previous 20s window meant any quiet
     // user paid a fresh handshake (~50-150ms remote) on their next click.
@@ -55,8 +60,17 @@ const client =
     // what `keep_alive` above is for, and that was the half with no bound.
   });
 
+// At most POOL_MAX queries and transactions are with postgres-js at once, so
+// it never pipelines a query behind another one — which the transaction-mode
+// pooler can answer with another query's rows, or not at all (the cause of
+// Incentive Management's Overview hanging on its loading screen). Below the
+// cap nothing waits. Why and how: lib/db/no-pipelining.ts. Shared, like the
+// client, across dev reloads so there is one count per pool.
+const cappedClient = globalForDb.__pgCapped ?? withoutPipelining(client, POOL_MAX);
+
 if (process.env.NODE_ENV !== "production") {
   globalForDb.__pg = client;
+  globalForDb.__pgCapped = cappedClient;
 }
 
 // Phase 0.1 — opt-in slow-query logger. Enable in any environment by
@@ -69,7 +83,9 @@ const slowMs = slowEnvVar
   : process.env.NODE_ENV === "development"
     ? 300
     : NaN;
-const tracedClient = Number.isFinite(slowMs) ? withSlowQueryLog(client, slowMs) : client;
+// The log wraps the capped client (not the other way round), so its timing
+// can't start a query ahead of the cap.
+const tracedClient = Number.isFinite(slowMs) ? withSlowQueryLog(cappedClient, slowMs) : cappedClient;
 
 export const db = drizzle(tracedClient, { schema });
 export * from "@/db/schema";

@@ -1,4 +1,4 @@
-import { CATEGORY_LABEL, type IncentiveConfig, type SettingValue } from "@/lib/incentives/rules-config/spec";
+import { CATEGORY_LABEL, hasAllCategoriesLimit, type IncentiveConfig, type SettingValue } from "@/lib/incentives/rules-config/spec";
 import { checkConfig, isDay, isMonthStart, pct, rupees } from "@/lib/incentives/rules-config/validate";
 import * as R from "@/lib/incentives/category-a/rational";
 import type { Q } from "@/lib/incentives/category-a/rational";
@@ -47,7 +47,7 @@ export function configProblemsX(input: CategoryXInput): string[] {
   for (const p of problems) out.push(`Configuration problem: ${p.message}`);
   for (const m of missing) out.push(`Configuration incomplete: ${m.message}`);
   if (!problems.length && input.config.settings["period.unit"] !== "calendarMonth") out.push("Only a calendar-month calculation period is supported.");
-  if (input.allCategories?.problem) out.push(input.allCategories.problem);
+  if (hasAllCategoriesLimit(input.category) && input.allCategories?.problem) out.push(input.allCategories.problem);
   return out;
 }
 
@@ -93,7 +93,12 @@ export function calculateCategoryX(input: CategoryXInput): CategoryXResult {
   const method = str(s, "rounding.method") as R.RoundingMethod;
   const precision = str(s, "rounding.precision") as R.RoundingPrecision;
   const capMonth = cap(s, "caps.perEmployeeCategoryMonth");
-  const capAll = cap(s, "caps.perEmployeeAllCategoriesMonth");
+  // Categories F (category-f/4) and G (category-g/3) have no all-categories limit (confirmed): only their own monthly
+  // limit ever applies to them, even if an all-categories limit is supplied. C, D and E: their version's own, or the one
+  // they share with Categories A–E (allCategoriesFor).
+  const withAll = hasAllCategoriesLimit(input.category);
+  const capAll = withAll ? cap(s, "caps.perEmployeeAllCategoriesMonth") : null;
+  const shared = withAll ? input.allCategories : undefined;
   const carryModel = s["payout.minimumPayable"] !== undefined;
   const carryOf = new Map((input.carry ?? []).map((c) => [c.employeeId, c]));
   const ids = new Set(ctx.items.map((i) => i.employeeId));
@@ -115,9 +120,9 @@ export function calculateCategoryX(input: CategoryXInput): CategoryXResult {
     };
     applyCap(capMonth, `Limited to the most a salesperson can earn from Category ${input.category} in a month`);
     let before: number | undefined;
-    if (input.allCategories) {
+    if (shared) {
       before = R.round(earned, method, precision);
-      const a = allCategoriesAllowance({ capPaise: input.allCategories.capPaise, policy: input.allCategories.policy, order: input.allCategories.order, own: input.category, ownPrePaise: before, others: input.allCategories.others[eid] ?? [] });
+      const a = allCategoriesAllowance({ capPaise: shared.capPaise, policy: shared.policy, order: shared.order, own: input.category, ownPrePaise: before, others: shared.others[eid] ?? [] });
       if (a.allowedPaise < before) {
         earned = R.min(earned, R.q(a.allowedPaise));
         payable = R.min(payable, R.q(a.allowedPaise));
@@ -166,7 +171,7 @@ export function calculateCategoryX(input: CategoryXInput): CategoryXResult {
       if (lotsReleased > 0) {
         // Released balances may not take the month above the shared limit. Whether such a balance is paid anyway, waits for
         // room, or is cut is NOT DECIDED — so the calculation stops (nothing is released or lost) until it is.
-        const room = input.allCategories ? allCategoriesAllowance({ capPaise: input.allCategories.capPaise, policy: input.allCategories.policy, order: input.allCategories.order, own: input.category, ownPrePaise: sharedPre, others: input.allCategories.others[eid] ?? [] }).allowedPaise : capAll;
+        const room = shared ? allCategoriesAllowance({ capPaise: shared.capPaise, policy: shared.policy, order: shared.order, own: input.category, ownPrePaise: sharedPre, others: shared.others[eid] ?? [] }).allowedPaise : capAll;
         if (room !== null && earnedPaise + lotsReleased > room)
           overLimit.push(
             `${name}: this month's ${rupees(earnedPaise)} and the ${rupees(lotsReleased)} carried forward it would release come to ${rupees(earnedPaise + lotsReleased)}, above the ${rupees(room)} the all-categories limit leaves for Category ${input.category} in ${ctx.month}. Whether a released balance may exceed the limit, waits for room, or is cut is not decided yet, so nothing was calculated (nothing is released or lost).`,
@@ -394,7 +399,7 @@ function ruleE(ctx: Ctx) {
 /* ── F · reviews and testimonials ────────────────────────────────────── */
 
 /**
- * F · Reviews and testimonials (category-f/3; 0137 + 0138) — the original scheme's four parts, every amount a setting:
+ * F · Reviews and testimonials (category-f/4; 0137 + 0138) — the original scheme's four parts, every amount a setting:
  *   F.1 a Google review (f.googleReviewAmount), F.2 a testimonial on email (f.emailAmount), F.3 a testimonial on the
  *   customer's letterhead (f.letterheadAmount); F.4 appreciation — when the testimonial appreciates the credited
  *   salesperson or ANY team member categorically BY NAME, the applicable reward is multiplied (f.namedMultiple: 2 =
@@ -406,7 +411,8 @@ function ruleE(ctx: Ctx) {
  * invalidated testimonial earns nothing; a Google review rated below the lowest rating, or with fewer words than
  * configured, earns nothing (email and letterhead have no rating; the word minimum is the Google review's); nobody
  * identified, or several named and not yet decided, is held for Admin Review. With a monthly minimum, a salesperson below
- * it earns no Category F that month. The category's monthly limit applies to the TOTAL, F.4 included.
+ * it earns no Category F that month. The category's monthly limit applies to the TOTAL, F.4 included — and it is the ONLY
+ * limit: Category F has no all-categories limit (category-f/4), and its amounts count towards no other category's.
  */
 const F_KIND: Record<FReviewIn["kind"], { code: string; what: string; key: string }> = {
   google_review: { code: "F.1", what: "Google review", key: "f.googleReviewAmount" },
@@ -884,6 +890,11 @@ function ruleC(ctx: Ctx) {
 
 /* ── G · consecutive monthly purchases (PROPOSED structure) ──────────── */
 
+/**
+ * G's only limit is its own monthly limit (category-g/3, confirmed): it applies to Category G's earnings alone, read
+ * from the published Category G version like every other setting; no other category's earnings count towards it, and
+ * G's count towards no other category's limit. No amount is assumed: the version holds the approved amount or "No limit".
+ */
 function ruleG(ctx: Ctx) {
   const s = ctx.s;
   const n = num(s, "g.consecutiveMonths");

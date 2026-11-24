@@ -12,12 +12,12 @@ import { getFieldAccessFor } from "@/lib/auth/field-access";
  * Holding a right is not enough to approve: nobody approves a version they created, edited or submitted (checked by
  * the server against the history, and by the database for the author and the submitter).
  */
-export const INCENTIVE_RULE_RIGHTS = ["view", "edit", "submit", "approve", "publish", "backdate", "history"] as const;
+export const INCENTIVE_RULE_RIGHTS = ["view", "edit", "submit", "approve", "publish", "backdate", "history", "delete"] as const;
 export type IncentiveRuleRight = (typeof INCENTIVE_RULE_RIGHTS)[number];
 export const rightKey = (r: IncentiveRuleRight) => `incentive.rules.${r}` as const;
 export type IncentiveRuleRights = Record<IncentiveRuleRight, boolean>;
 
-const NONE: IncentiveRuleRights = { view: false, edit: false, submit: false, approve: false, publish: false, backdate: false, history: false };
+const NONE: IncentiveRuleRights = { view: false, edit: false, submit: false, approve: false, publish: false, backdate: false, history: false, delete: false };
 
 export async function incentiveRuleRights(me: Employee): Promise<IncentiveRuleRights> {
   if (!me.isAdmin || !me.isActive) return NONE;
@@ -25,7 +25,7 @@ export async function incentiveRuleRights(me: Employee): Promise<IncentiveRuleRi
   const has = (r: IncentiveRuleRight) => access[rightKey(r)]?.allowed === true;
   const rights = Object.fromEntries(INCENTIVE_RULE_RIGHTS.map((r) => [r, has(r)])) as IncentiveRuleRights;
   // Every other right includes seeing what it acts on.
-  rights.view = rights.view || rights.edit || rights.submit || rights.approve || rights.publish;
+  rights.view = rights.view || rights.edit || rights.submit || rights.approve || rights.publish || rights.delete;
   return rights;
 }
 

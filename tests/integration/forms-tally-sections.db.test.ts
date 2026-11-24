@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 // REAL-POSTGRES tests (in-memory PGlite running migration 0122's own SQL) of the Forms sections that show what Tally
@@ -35,16 +36,19 @@ import { chunkRows, planRows, type RawRow } from "@/lib/tally/plan";
 import { TALLY_DOCUMENT_TYPES } from "@/lib/tally/sections";
 import { readListParams, type SearchParams } from "@/lib/tally/list-params";
 import { SO_HEADERS, SO_MAPPING, soOrder } from "../fixtures/sales-order-rows";
+import { SUPER_ADMIN_EMAILS } from "@/lib/auth/super-admin";
 
 type Pg = Awaited<ReturnType<typeof createTestDb>>["pg"];
 let pg: Pg;
 let actions: typeof import("@/app/(forms-module)/forms/tally-import/actions");
 let ledger: typeof import("@/lib/queries/tally-ledger");
 let access: typeof import("@/lib/auth/forms-access");
+let tallyAccess: typeof import("@/lib/auth/tally-import-access");
 let pages: {
   overview: (typeof import("@/app/(forms-module)/forms/page"))["default"];
   customers: (typeof import("@/app/(forms-module)/forms/customer-master/page"))["default"];
   tally: (typeof import("@/app/(forms-module)/forms/tally-import/page"))["default"];
+  soImport: (typeof import("@/app/(forms-module)/forms/documents/[type]/import/page"))["default"];
   batch: (typeof import("@/app/(forms-module)/forms/tally-import/batches/[id]/page"))["default"];
   vendors: (typeof import("@/app/(forms-module)/forms/vendor-master/page"))["default"];
   vendor: (typeof import("@/app/(forms-module)/forms/vendor-master/[id]/page"))["default"];
@@ -133,10 +137,12 @@ beforeAll(async () => {
   actions = await import("@/app/(forms-module)/forms/tally-import/actions");
   ledger = await import("@/lib/queries/tally-ledger");
   access = await import("@/lib/auth/forms-access");
+  tallyAccess = await import("@/lib/auth/tally-import-access");
   pages = {
     overview: (await import("@/app/(forms-module)/forms/page")).default,
     customers: (await import("@/app/(forms-module)/forms/customer-master/page")).default,
     tally: (await import("@/app/(forms-module)/forms/tally-import/page")).default,
+    soImport: (await import("@/app/(forms-module)/forms/documents/[type]/import/page")).default,
     batch: (await import("@/app/(forms-module)/forms/tally-import/batches/[id]/page")).default,
     vendors: (await import("@/app/(forms-module)/forms/vendor-master/page")).default,
     vendor: (await import("@/app/(forms-module)/forms/vendor-master/[id]/page")).default,
@@ -407,19 +413,19 @@ describe("access, through the real resolver and real grant rows", () => {
     for (const p of everySection()) expect(await outcome(p)).toBe("/hub?denied=forms");
   });
 
-  it("Forms access alone does not open Customer Master, Tally Data Import or a batch (admin), nor let anyone import", async () => {
+  it("Forms access alone does not open Customer Master (admin), nor Tally Data Import or a batch (the import permission), nor let anyone import", async () => {
     asStaff();
     await grantForms(staff);
     expect(await outcome(pages.customers())).toBe("Forbidden");
-    expect(await outcome(pages.tally())).toBe("Forbidden");
-    expect(await outcome(pages.batch({ params: Promise.resolve({ id: batches.so! }), searchParams: sp() }))).toBe("Forbidden");
+    // The import screens say so plainly (a thrown error's message is dropped by a production build).
+    for (const p of [pages.tally(), pages.batch({ params: Promise.resolve({ id: batches.so! }), searchParams: sp() })]) {
+      const out = await html(p);
+      expect(out).toContain("Access denied");
+      expect(out).toContain("have access to Tally Data Import");
+    }
     await expect(actions.startTallyImport({})).rejects.toThrow("Forbidden");
     await expect(actions.checkTallyChunk({})).rejects.toThrow("Forbidden");
     await expect(actions.getTallyBatchProblems(batches.so)).rejects.toThrow("Forbidden");
-    // Even with a stray tally.import grant, a non-admin can't import.
-    await pg.query(`insert into field_permission_grants (field_key, subject_type, subject_id, allowed) values ('tally.import', 'employee', $1, true)`, [staff]);
-    await expect(actions.startTallyImport({})).rejects.toThrow("Forbidden");
-    await pg.query(`delete from field_permission_grants where subject_id = $1`, [staff]);
     expect(await pg.query(`select count(*)::int n from tally_import_batches where created_by_id = $1`, [staff])).toMatchObject({ rows: [{ n: 0 }] });
   });
 
@@ -448,5 +454,192 @@ describe("access, through the real resolver and real grant rows", () => {
     const started = await actions.startTallyImport({ fieldConfigVersion: 0, category: "sales-orders", fileName: "x.csv", fileHash: hash(), sheetName: null, headers: SO_HEADERS, sample: [], mapping: MS, totalRows: 1, asOfDate: null, direction: null, includeAttention: false, confirm: true });
     expect(started.ok).toBe(true);
     expect(uuidsIn(JSON.stringify(started))).toHaveLength(1);
+  });
+});
+
+describe("the import permission (tally.import) set for one person in Field Permissions — Allow, Deny, Inherit — through the real resolver", () => {
+  const soImport = () => pages.soImport({ params: Promise.resolve({ type: "sales-orders" }) });
+  const batchPage = () => pages.batch({ params: Promise.resolve({ id: batches.so! }), searchParams: sp() });
+  const salesOrders = () => html(pages.documents({ params: Promise.resolve({ type: "sales-orders" }), searchParams: sp() }));
+  const IMPORT_BUTTON = 'href="/forms/documents/sales-orders/import"';
+  const IMPORT_TILE = 'href="/forms/tally-import"';
+  /** Set `tally.import` for one person, as the Inherit / Allow / Deny switch does: null = Inherit (no row). */
+  const setFor = async (id: string, allowed: boolean | null) => {
+    await pg.query(`delete from field_permission_grants where field_key = 'tally.import' and subject_type = 'employee' and subject_id = $1`, [id]);
+    if (allowed !== null) await pg.query(`insert into field_permission_grants (field_key, subject_type, subject_id, allowed) values ('tally.import', 'employee', $1, $2)`, [id, allowed]);
+  };
+  const setOrgWide = (allowed: boolean) => pg.query(`insert into field_permission_grants (field_key, subject_type, subject_id, allowed) values ('tally.import', 'everyone', null, $1)`, [allowed]);
+  /** The page's element and, when it renders the import screen (a client component), the props it hands it. */
+  const shellOf = async (p: Promise<unknown>) => {
+    const el = (await p) as ReactElement<{ children?: ReactNode }>;
+    const shell = Children.toArray(el.props.children).find((c): c is ReactElement<Record<string, unknown>> => isValidElement(c) && "canImport" in (c.props as object));
+    return { el, props: shell?.props ?? null };
+  };
+  /** What a direct URL shows: the import screen (able to import, or read-only), another page, or the access-denied state. */
+  const screen = async (p: Promise<unknown>) => {
+    const { el, props } = await shellOf(p);
+    if (props) return props.canImport === true ? "import" : "read-only";
+    const out = renderToStaticMarkup(el);
+    if (out.includes("Access denied")) return out.includes("set to Deny for you") ? "denied (Deny)" : "denied";
+    return "opens";
+  };
+  /** Every import server action, called directly as a browser could. */
+  const everyAction = [
+    () => actions.checkTallyChunk({ category: "sales-orders", mapping: MS, rows: [], asOfDate: null, direction: null }),
+    () => actions.startTallyImport({}),
+    () => actions.importTallyChunk({}),
+    () => actions.finishTallyImport("x"),
+    () => actions.getSavedTallyMapping("sales-orders"),
+    () => actions.getTallyBatchProblems(batches.so),
+    () => actions.getSalesOrderCustomer("00000000-0000-4000-8000-000000000000"),
+  ];
+  const refusedEverywhere = async () => {
+    for (const call of everyAction) await expect(call()).rejects.toThrow("Forbidden");
+  };
+  const batchCount = async () => (await pg.query<{ n: number }>(`select count(*)::int n from tally_import_batches`)).rows[0]!.n;
+
+  afterEach(async () => {
+    await setFor(staff, null);
+    await setFor(admin, true);
+    await pg.query(`delete from field_permission_grants where field_key = 'tally.import' and subject_type <> 'employee'`);
+  });
+
+  it("Allow: a non-admin with Forms and the permission opens every import screen, sees every way in, and validates, previews and imports", async () => {
+    await grantForms(staff);
+    await setFor(staff, true);
+    asStaff();
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: true, canImport: true, deniedForPerson: false });
+    expect(await screen(pages.tally())).toBe("import");
+    expect(await screen(soImport())).toBe("import");
+    expect(await screen(batchPage())).toBe("opens");
+    // The masters used for matching are sent only to someone who may import.
+    expect(((await shellOf(soImport())).props!.linkOptions as { customers: unknown[] }).customers.length).toBeGreaterThan(0);
+    // Every way in: the Sales Orders button, the overview tile.
+    const list = await salesOrders();
+    expect(list).toContain(IMPORT_BUTTON);
+    expect(list).toContain("Import Sales Orders");
+    expect(await html(pages.overview())).toContain(IMPORT_TILE);
+    expect(await actions.getTallyBatchProblems(batches.so)).toEqual([]);
+    await expect(actions.getSavedTallyMapping("sales-orders")).resolves.not.toBeUndefined();
+    // Validation previews an invalid row, a new order and one already imported (SO/1), and writes nothing. (The
+    // invalid row, with no voucher number, comes first: below a voucher it would be read as that voucher's line.)
+    const before = await batchCount();
+    const checked = await actions.checkTallyChunk({ category: "sales-orders", mapping: MS, rows: rows(so("", "1-Apr-25", "Alpha Traders", "10"), so("SO/ALLOW-1", "1-Apr-25", "Alpha Traders", "1000"), so("SO/1", "1-Apr-25", "Alpha Traders", "1000")), asOfDate: null, direction: null });
+    expect(checked.ok).toBe(true);
+    const states = checked.ok ? checked.rows.map((r) => r.state) : [];
+    expect(states[0]).toBe("invalid");
+    expect(states[1]).toMatch(/^(valid|attention)$/);
+    expect(states[2]).toBe("duplicate");
+    expect(await batchCount()).toBe(before);
+    // The import goes through to the end and is recorded as this person's.
+    const batch = await run("sales-orders", rows(so("SO/ALLOW-1", "1-Apr-25", "Alpha Traders", "1000")), MS, {}, SO_HEADERS);
+    expect((await pg.query(`select created_by_id, status from tally_import_batches where id = $1`, [batch.id])).rows[0]).toEqual({ created_by_id: staff, status: "completed" });
+    expect((await pg.query(`select count(*)::int n from tally_documents where document_type = 'sales-orders' and document_no = 'SO/ALLOW-1'`)).rows[0]).toEqual({ n: 1 });
+    expect(await screen(pages.batch({ params: Promise.resolve({ id: batch.id }), searchParams: sp() }))).toBe("opens");
+    // Taking it away works on the next request.
+    await setFor(staff, null);
+    expect(await screen(pages.tally())).toBe("denied");
+    await refusedEverywhere();
+  }, 30_000);
+
+  it("Deny: a Deny set for the person closes every import screen, hides every way in and refuses every action — over an org-wide Allow, and for an admin too", async () => {
+    const before = await batchCount();
+    await grantForms(staff);
+    await setFor(staff, false);
+    asStaff();
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: false, canImport: false, deniedForPerson: true });
+    for (const p of [pages.tally(), soImport(), batchPage()]) expect(await screen(p)).toBe("denied (Deny)");
+    const list = await salesOrders();
+    expect(list).not.toContain(IMPORT_BUTTON);
+    expect(list).not.toContain("Import Sales Orders");
+    expect(await html(pages.overview())).not.toContain(IMPORT_TILE);
+    await refusedEverywhere();
+    await setOrgWide(true);
+    expect(await screen(pages.tally())).toBe("denied (Deny)");
+    await refusedEverywhere();
+    // An admin with a Deny loses even the read-only history admins otherwise keep.
+    await setFor(admin, false);
+    asAdmin();
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: false, canImport: false, deniedForPerson: true });
+    for (const p of [pages.tally(), soImport(), batchPage()]) expect(await screen(p)).toBe("denied (Deny)");
+    expect(await salesOrders()).not.toContain(IMPORT_BUTTON);
+    expect(await html(pages.overview())).not.toContain(IMPORT_TILE);
+    await refusedEverywhere();
+    expect(await batchCount()).toBe(before);
+  });
+
+  it("Inherit: with no row for the person it follows the org-wide setting, then the default (denied); a department grant doesn't count for this sensitive permission", async () => {
+    await grantForms(staff);
+    asStaff();
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: false, canImport: false, deniedForPerson: false });
+    for (const p of [pages.tally(), soImport(), batchPage()]) expect(await screen(p)).toBe("denied");
+    expect(await salesOrders()).not.toContain(IMPORT_BUTTON);
+    expect(await html(pages.overview())).not.toContain(IMPORT_TILE);
+    await refusedEverywhere();
+    const dept = (await pg.query<{ id: string }>(`insert into departments (name) values ('Tally Accounts') returning id`)).rows[0]!.id;
+    try {
+      await pg.query(`insert into employee_departments (employee_id, department_id) values ($1, $2)`, [staff, dept]);
+      await pg.query(`insert into field_permission_grants (field_key, subject_type, subject_id, allowed) values ('tally.import', 'department', $1, true)`, [dept]);
+      expect(await screen(pages.tally())).toBe("denied");
+      await expect(actions.startTallyImport({})).rejects.toThrow("Forbidden");
+      await setOrgWide(true);
+      expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: true, canImport: true, deniedForPerson: false });
+      expect(await screen(pages.tally())).toBe("import");
+      expect(await salesOrders()).toContain(IMPORT_BUTTON);
+    } finally {
+      await pg.query(`delete from departments where id = $1`, [dept]);
+    }
+  });
+
+  it("an admin on Inherit keeps the read-only import history, as before, and imports nothing", async () => {
+    await setFor(admin, null);
+    asAdmin();
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: true, canImport: false, deniedForPerson: false });
+    expect(await screen(pages.tally())).toBe("read-only");
+    const soScreen = (await shellOf(soImport())).props!;
+    expect(soScreen.canImport).toBe(false);
+    expect((soScreen.linkOptions as { customers: unknown[] }).customers).toEqual([]);
+    expect(await screen(batchPage())).toBe("opens");
+    expect(await salesOrders()).toContain(IMPORT_BUTTON); // it opens the read-only screen
+    expect(await actions.getTallyBatchProblems(batches.so)).toEqual([]);
+    await expect(actions.checkTallyChunk({ category: "sales-orders", mapping: MS, rows: [], asOfDate: null, direction: null })).rejects.toThrow("Forbidden");
+    await expect(actions.startTallyImport({})).rejects.toThrow("Forbidden");
+    await expect(actions.importTallyChunk({})).rejects.toThrow("Forbidden");
+    await expect(actions.finishTallyImport("x")).rejects.toThrow("Forbidden");
+    await expect(actions.getSalesOrderCustomer("00000000-0000-4000-8000-000000000000")).rejects.toThrow("Forbidden");
+  });
+
+  it("a super-admin gets no automatic grant of this sensitive permission: read-only until it is set for them", async () => {
+    const email = SUPER_ADMIN_EMAILS[0];
+    const sup = (await pg.query<{ id: string }>(`insert into employees (name, email, role, is_admin) values ('Super', $1, 'both', true) returning id`, [email])).rows[0]!.id;
+    try {
+      h.me = { id: sup, email, name: "Super", isActive: true, isAdmin: true, departmentId: null };
+      expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: true, canImport: false, deniedForPerson: false });
+      expect(await screen(pages.tally())).toBe("read-only");
+      await expect(actions.checkTallyChunk({ category: "sales-orders", mapping: MS, rows: [], asOfDate: null, direction: null })).rejects.toThrow("Forbidden");
+      await expect(actions.startTallyImport({})).rejects.toThrow("Forbidden");
+      await setFor(sup, true);
+      expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: true, canImport: true, deniedForPerson: false });
+      expect(await screen(pages.tally())).toBe("import");
+    } finally {
+      await pg.query(`delete from field_permission_grants where subject_id = $1`, [sup]);
+      await pg.query(`delete from employees where id = $1`, [sup]);
+    }
+  });
+
+  it("outside the Forms module the permission opens nothing: direct URLs bounce to the hub and direct action calls are refused; so are signed-out and deactivated sessions", async () => {
+    await setFor(staff, true);
+    asStaff();
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: false, canImport: false, deniedForPerson: false });
+    expect(await outcome(pages.tally())).toBe("/hub?denied=forms");
+    expect(await outcome(soImport())).toBe("/hub?denied=forms");
+    expect(await outcome(batchPage())).toBe("/hub?denied=forms");
+    await refusedEverywhere();
+    await grantForms(staff);
+    h.me = { ...h.me!, isActive: false };
+    await refusedEverywhere();
+    h.me = null;
+    expect(await tallyAccess.getTallyImportAccess()).toEqual({ open: false, canImport: false, deniedForPerson: false });
+    await refusedEverywhere();
   });
 });

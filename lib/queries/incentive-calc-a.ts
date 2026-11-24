@@ -5,7 +5,7 @@ import { incentiveCalcAReviews, incentiveCalcRuns, incentiveAudit, tallyDocument
 import { HOLD_CODES, HOLD_LABEL, type CategoryAResult, type HoldCode, type Note } from "@/lib/incentives/category-a/types";
 import type { AllCategoriesIn, OtherCategoryAmount, StoredShare } from "@/lib/incentives/shared/all-categories";
 import { sharedShareOf } from "@/lib/incentives/shared/all-categories";
-import type { IncentiveConfig } from "@/lib/incentives/rules-config/spec";
+import { countsTowardsAllCategoriesLimits, type IncentiveConfig } from "@/lib/incentives/rules-config/spec";
 import { allCategoriesFor, categoryBOrderIds } from "@/lib/queries/incentive-calc-b";
 
 /**
@@ -138,11 +138,12 @@ export async function retireAcknowledgment(actor: Actor, id: string, reason: str
 
 /**
  * The all-categories limit for a Category A calculation: the same programme's other categories (as before), PLUS every
- * other programme's adopted month of any category (Category A included) and the old engine's amounts for the month of
- * the categories it still calculates (not cut over to a new engine that month) — the limit is one per salesperson
- * across every category and every programme. Those other programmes' and the old engine's figures are "fixed" when
- * their month is no longer open (the old engine's always): they are never changed by this calculation. Undefined when
- * there is nothing else to share with (the calculation then applies its own limit alone). Reads only.
+ * other programme's adopted month of Categories A–E and the old engine's amounts for the month of Categories B–E it still
+ * calculates (not cut over to a new engine that month) — the limit is one per salesperson across Categories A–E and
+ * every programme. Categories F and G (each with only its own monthly limit) never count towards it.
+ * Those other programmes' and the old engine's figures are "fixed" when their month is no longer open (the old
+ * engine's always): they are never changed by this calculation. Undefined when there is nothing else to share with
+ * (the calculation then applies its own limit alone). Reads only.
  */
 export async function aAllCategoriesFor(q: Db, programId: string, month: string, config: IncentiveConfig | null): Promise<AllCategoriesIn | undefined> {
   if (!config) return undefined;
@@ -159,6 +160,8 @@ export async function aAllCategoriesFor(q: Db, programId: string, month: string,
       order by pr.code, p.category_code`),
   );
   for (const r of rows) {
+    // Only Categories A–E count towards the shared limit (Categories F and G each have only their own monthly limit).
+    if (!countsTowardsAllCategoriesLimits(r.category)) continue;
     const emps = ((r.result as { employees?: ({ employeeId: string } & StoredShare)[] } | null)?.employees ?? []).slice().sort((a, b) => (a.employeeId < b.employeeId ? -1 : 1));
     for (const e of emps) {
       (others[e.employeeId] ??= []).push({ category: `${r.category} · ${r.code}`, ...sharedShareOf(e), fixed: r.status !== "open" });
@@ -178,6 +181,7 @@ export async function aAllCategoriesFor(q: Db, programId: string, month: string,
       group by l.employee_id, l.category order by 1, 2`),
   );
   for (const o of old) {
+    if (!countsTowardsAllCategoriesLimits(o.category)) continue; // the old engine's F (and G) never count
     const amt = Math.max(0, Number(o.amount));
     if (!amt) continue;
     (others[o.employee_id] ??= []).push({ category: `${o.category} (old engine)`, prePaise: amt, finalPaise: amt, fixed: true });

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DashboardFooter } from "@/components/layout/footer";
 import { requireModuleAccess } from "@/lib/auth/module-access";
+import { canOpenTallyImport } from "@/lib/auth/tally-import-access";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { IdleTimerClient } from "@/components/auth/idle-timer-client";
 import { FormsSidebar, FormsMobileNav } from "@/components/forms/forms-sidebar";
@@ -22,19 +23,20 @@ import { DashboardHeader } from "@/components/layout/header";
  * Master and Tally Data Import moved the other way, from Admin & Master Setup
  * into this module, alongside the Forms sections that show what Tally Data
  * Import writes (Vendor Master, the document ledgers, Outstanding Balances).
- * The module gate is the whole of what viewing needs; those two pages add
- * their own admin check, and importing its own sensitive permission.
+ * The module gate is the whole of what viewing needs; Customer Master adds
+ * its own admin check, and Tally Data Import its own sensitive permission
+ * (lib/auth/tally-import-access.ts), whose rule also decides its rail row.
  */
 export default async function FormsLayout({ children }: { children: ReactNode }) {
   const me = await requireModuleAccess("forms");
-  const settings = await getOrgSettings();
+  const [settings, tallyImport] = await Promise.all([getOrgSettings(), canOpenTallyImport()]);
 
   return (
     <>
       <IdleTimerClient timeoutMinutes={settings.idleTimeoutMinutes} />
       <div className="min-h-screen flex max-md:flex-col app-wallpaper">
-        <FormsSidebar userName={me.name} isAdmin={me.isAdmin} />
-        <FormsMobileNav isAdmin={me.isAdmin} />
+        <FormsSidebar userName={me.name} isAdmin={me.isAdmin} tallyImport={tallyImport} />
+        <FormsMobileNav isAdmin={me.isAdmin} tallyImport={tallyImport} />
         <div className="flex-1 min-w-0 flex flex-col">
           {/* The app's slim header bar, same as every (app) page carries, so
               the search / Live / account cluster is reachable from every

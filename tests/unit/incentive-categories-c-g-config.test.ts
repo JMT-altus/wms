@@ -18,7 +18,12 @@ describe("each category has only the settings that mean something for it", () =>
   it("D, E and F (approved submissions) have no document, attribution or collection settings", () => {
     for (const c of ["D", "E", "F"] as const) {
       for (const k of ["basis.voucherFilter", "attribution.source", "collection.delayFrom", "caps.perOrder", "slabs.method"]) expect(keys(c), `${c} ${k}`).not.toContain(k);
-      for (const k of ["caps.perEmployeeCategoryMonth", "caps.perEmployeeAllCategoriesMonth", "caps.allCategoriesPolicy", "payout.approvalSteps", "period.lockMode", "rounding.method"]) expect(keys(c), `${c} ${k}`).toContain(k);
+      for (const k of ["caps.perEmployeeCategoryMonth", "payout.approvalSteps", "period.lockMode", "rounding.method"]) expect(keys(c), `${c} ${k}`).toContain(k);
+    }
+    // Category F has ONLY its own monthly limit (confirmed): no all-categories limit or sharing settings. D and E keep theirs.
+    for (const k of ["caps.perEmployeeAllCategoriesMonth", "caps.allCategoriesPolicy", "caps.allCategoriesOrder"]) {
+      expect(keys("F"), `F ${k}`).not.toContain(k);
+      for (const c of ["D", "E"] as const) expect(keys(c), `${c} ${k}`).toContain(k);
     }
     expect(keys("D").filter((k) => k.startsWith("d."))).toHaveLength(6);
     expect(keys("E").filter((k) => k.startsWith("e."))).toEqual(["e.minAward", "e.maxAward"]);
@@ -59,19 +64,27 @@ describe("templates: the old engine's PDF values only; G has none", () => {
     expect(CATEGORY_TEMPLATES.C!.settings["payout.minimumPayable"]).toBeUndefined();
     expect(CATEGORY_TEMPLATES.D!.settings["d.unitCounting"]).toBeUndefined();
     // Category F: the original scheme (F.1 ₹100, F.2 ₹100, F.3 ₹150, F.4 double), five stars, no word or count minimum,
-    // a screenshot, recovery never lapses. The ₹750 limit is NOT in it: its scope isn't confirmed (see below).
-    expect(CATEGORY_TEMPLATES.F!.settings).toMatchObject({ "f.googleReviewAmount": 100_00, "f.emailAmount": 100_00, "f.letterheadAmount": 150_00, "f.namedMultiple": 2, "f.minRating": 5, "f.googleMinWords": 0, "f.minQualifyingReviews": 0, "f.googleNeedsEvidence": "yes", "f.recoveryExpiry": "never" });
-    for (const old of ["f.namedBonusAmount", "f.googleFiveStarOnly", "caps.perEmployeeCategoryMonth"]) expect(CATEGORY_TEMPLATES.F!.settings[old], old).toBeUndefined();
+    // a screenshot, recovery never lapses, and its own ₹750 monthly limit (confirmed) — no all-categories limit or policy.
+    expect(CATEGORY_TEMPLATES.F!.settings).toMatchObject({ "f.googleReviewAmount": 100_00, "f.emailAmount": 100_00, "f.letterheadAmount": 150_00, "f.namedMultiple": 2, "f.minRating": 5, "f.googleMinWords": 0, "f.minQualifyingReviews": 0, "f.googleNeedsEvidence": "yes", "f.recoveryExpiry": "never", "caps.perEmployeeCategoryMonth": 750_00 });
+    for (const old of ["f.namedBonusAmount", "f.googleFiveStarOnly", "caps.perEmployeeAllCategoriesMonth", "caps.allCategoriesPolicy"]) expect(CATEGORY_TEMPLATES.F!.settings[old], old).toBeUndefined();
     expect(referenceTemplateFor("G")).toEqual(EMPTY_CONFIG);
   });
-  it("Category F: the unresolved monthly limit (PDF ₹750, scope unconfirmed) blocks submission and publishing until a value is entered", () => {
+  it("Category F: its own monthly limit (confirmed ₹750, F.1–F.4 combined) is required, configurable, and its only limit", () => {
     const { problems, missing } = checkConfig(referenceTemplateFor("F"), ctx("F"));
     expect(problems).toEqual([]);
-    expect(missing.map((m) => m.where)).toContain("caps.perEmployeeCategoryMonth");
-    expect(settingsFor("F").find((d) => d.key === "caps.perEmployeeCategoryMonth")!.help).toMatch(/₹750 for Category F\. NOT YET CONFIRMED: whether it is per salesperson per month, and whether F\.4 doubled rewards count inside it/);
-    // Once an approved value is entered (here ₹750) nothing about the limit is missing any more.
+    expect(missing.map((m) => m.where)).not.toContain("caps.perEmployeeCategoryMonth");
+    const def = settingsFor("F").find((d) => d.key === "caps.perEmployeeCategoryMonth")!;
+    expect(def).toMatchObject({ required: true, kind: "cap" });
+    expect(def.help).toMatch(/ONE limit per salesperson per month on the month's whole Category F — F\.1, F\.2 and F\.3 rewards with F\.4's multiplied amounts included/);
+    expect(def.help).not.toMatch(/NOT YET CONFIRMED/);
+    // Taking it out blocks submission and publishing; any approved amount (or "No limit", deliberately) is accepted.
     const c = completeConfig({}, undefined, "F");
-    expect(checkConfig({ ...c, settings: { ...c.settings, "caps.perEmployeeCategoryMonth": 750_00 } }, ctx("F"))).toEqual({ problems: [], missing: [] });
+    const { "caps.perEmployeeCategoryMonth": _limit, ...withoutLimit } = c.settings;
+    expect(checkConfig({ ...c, settings: withoutLimit }, ctx("F")).missing.map((m) => m.where)).toEqual(["caps.perEmployeeCategoryMonth"]);
+    for (const v of [500_00, 750_00, 1_000_00, "none"] as const) expect(checkConfig({ ...c, settings: { ...c.settings, "caps.perEmployeeCategoryMonth": v } }, ctx("F")), String(v)).toEqual({ problems: [], missing: [] });
+    // An all-categories limit (or a sharing policy) is refused for Category F, whatever the amount.
+    for (const [k, v] of [["caps.perEmployeeAllCategoriesMonth", 18_250_00], ["caps.perEmployeeAllCategoriesMonth", "none"], ["caps.allCategoriesPolicy", "proportional"]] as const)
+      expect(checkConfig({ ...c, settings: { ...c.settings, [k]: v } }, ctx("F")).problems.map((p) => p.message), k).toEqual([expect.stringMatching(/isn't a Category F setting/)]);
   });
   it("no template is publishable as it is: each still misses decisions", () => {
     for (const c of ["C", "D", "E", "F", "G"] as const) {

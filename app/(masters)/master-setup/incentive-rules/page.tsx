@@ -37,6 +37,7 @@ export default async function IncentiveRulesPage() {
       <IncentiveRulesHome
         ready={ready}
         canEdit={ready && rights.edit}
+        canDelete={ready && rights.delete}
         currentMonth={currentMonthStartIST()}
         checks={checks}
         programs={programs.map((p) => ({

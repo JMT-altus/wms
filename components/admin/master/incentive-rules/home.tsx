@@ -11,6 +11,7 @@ import { MASTERS_GRADIENT, MASTERS_GRADIENT_BAR, MASTERS_INK } from "@/component
 import { CATEGORY_LABEL, CONFIGURABLE_CATEGORIES, type CategoryCode } from "@/lib/incentives/rules-config/spec";
 import { createIncentiveDraft, createIncentiveProgram } from "@/app/(masters)/master-setup/incentive-rules/actions";
 import { StatusBadge, type StatusName } from "./status";
+import { DeleteProgrammeButton } from "./delete-programme";
 
 /**
  * Admin & Master Setup → Incentive Rules: every incentive programme and its configuration versions, newest first —
@@ -174,7 +175,7 @@ function CategoryOverview({ program, currentMonth, checks }: { program: HomeProg
   );
 }
 
-export function IncentiveRulesHome({ programs, ready, canEdit, currentMonth, checks = {} }: { programs: HomeProgram[]; ready: boolean; canEdit: boolean; currentMonth: string; checks?: Record<string, HomeCheck> }) {
+export function IncentiveRulesHome({ programs, ready, canEdit, canDelete = false, currentMonth, checks = {} }: { programs: HomeProgram[]; ready: boolean; canEdit: boolean; canDelete?: boolean; currentMonth: string; checks?: Record<string, HomeCheck> }) {
   const router = useRouter();
   const [newProgram, setNewProgram] = React.useState<{ code: string; name: string; description: string } | null>(null);
   const [newDraft, setNewDraft] = React.useState<{ programId: string; category: CategoryCode; startFrom: string } | null>(null);
@@ -195,32 +196,10 @@ export function IncentiveRulesHome({ programs, ready, canEdit, currentMonth, che
     }
   }
 
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      {!ready && (
-        <div role="status" className="rounded-section px-5 py-4 text-[14px] text-ink-muted" style={{ background: "var(--color-amber-bg)", border: "1px solid color-mix(in srgb, var(--color-amber) 35%, transparent)" }}>
-          <strong className="text-ink-strong">Database update 0131 needed.</strong> Incentive Rules can be configured once it is applied. The live Incentive Tracker is not affected.
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[13px] text-ink-muted">
-          Each programme&apos;s rules are versioned: a draft is edited, submitted, approved by another authorised person and published from a month onwards. Published versions never change. Nothing here calculates or pays an incentive.
-        </p>
-        <button type="button" disabled={!ready || !canEdit} onClick={() => (setProblem(null), setNewProgram({ code: "", name: "", description: "" }))} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-pill px-4 text-[13px] font-bold text-white disabled:opacity-50" style={{ background: MASTERS_GRADIENT }}>
-          <Plus size={15} aria-hidden /> New programme
-        </button>
-      </div>
-      <RulesWorkflow />
-
-      {ready && programs.length === 0 && (
-        <p className="rounded-section bg-white p-5 text-[13.5px] text-ink-muted" style={CARD}>
-          No incentive programme yet. Create one to start configuring its rules.
-        </p>
-      )}
-
-      {programs.map((p) => {
-        const inForce = p.versions.find((v) => v.status === "published" && v.effectiveFrom! <= currentMonth && (!v.effectiveTo || v.effectiveTo >= currentMonth));
-        return (
+  // One programme card (the active ones in the list; the deleted ones under their own heading).
+  const card = (p: HomeProgram) => {
+    const inForce = p.versions.find((v) => v.status === "published" && v.effectiveFrom! <= currentMonth && (!v.effectiveTo || v.effectiveTo >= currentMonth));
+    return (
           <section key={p.id} aria-label={`Programme ${p.code}`} className="rounded-section bg-white p-4" style={CARD}>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-bold text-ink-strong" style={{ fontSize: 15 }}>
@@ -234,6 +213,7 @@ export function IncentiveRulesHome({ programs, ready, canEdit, currentMonth, che
                     <GitCompare size={14} aria-hidden /> Compare versions
                   </Link>
                 )}
+                {canDelete && p.isActive && <DeleteProgrammeButton programId={p.id} code={p.code} name={p.name} />}
                 <button type="button" disabled={!canEdit || !p.isActive} onClick={() => (setProblem(null), setNewDraft({ programId: p.id, category: "A", startFrom: "blank" }))} className="inline-flex h-8 items-center gap-1 rounded-pill px-3 text-[12.5px] font-bold text-white disabled:opacity-50" style={{ background: MASTERS_INK }}>
                   <Plus size={14} aria-hidden /> New draft
                 </button>
@@ -279,8 +259,41 @@ export function IncentiveRulesHome({ programs, ready, canEdit, currentMonth, che
               </div>
             )}
           </section>
-        );
-      })}
+    );
+  };
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {!ready && (
+        <div role="status" className="rounded-section px-5 py-4 text-[14px] text-ink-muted" style={{ background: "var(--color-amber-bg)", border: "1px solid color-mix(in srgb, var(--color-amber) 35%, transparent)" }}>
+          <strong className="text-ink-strong">Database update 0131 needed.</strong> Incentive Rules can be configured once it is applied. The live Incentive Tracker is not affected.
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-[13px] text-ink-muted">
+          Each programme&apos;s rules are versioned: a draft is edited, submitted, approved by another authorised person and published from a month onwards. Published versions never change. Nothing here calculates or pays an incentive.
+        </p>
+        <button type="button" disabled={!ready || !canEdit} onClick={() => (setProblem(null), setNewProgram({ code: "", name: "", description: "" }))} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-pill px-4 text-[13px] font-bold text-white disabled:opacity-50" style={{ background: MASTERS_GRADIENT }}>
+          <Plus size={15} aria-hidden /> New programme
+        </button>
+      </div>
+      <RulesWorkflow />
+
+      {ready && programs.length === 0 && (
+        <p className="rounded-section bg-white p-5 text-[13.5px] text-ink-muted" style={CARD}>
+          No incentive programme yet. Create one to start configuring its rules.
+        </p>
+      )}
+
+      {programs.filter((p) => p.isActive).map(card)}
+
+      {/* Deleted (deactivated) programmes: out of the way, never gone — their versions and history stay readable. */}
+      {programs.some((p) => !p.isActive) && (
+        <details className="rounded-section bg-white p-4" style={CARD}>
+          <summary className="cursor-pointer text-[13px] font-bold text-ink-muted">Deleted or inactive programmes ({programs.filter((p) => !p.isActive).length})</summary>
+          <div className="mt-3 grid gap-3">{programs.filter((p) => !p.isActive).map(card)}</div>
+        </details>
+      )}
 
       <CenterDialog
         open={newProgram !== null}

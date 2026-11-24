@@ -7,7 +7,7 @@ import { decide } from "@/lib/incentives/category-a/settle";
 import type { SettingValue } from "@/lib/incentives/rules-config/spec";
 import { completeConfig } from "../fixtures/incentive-config";
 
-// Category F (category-f/3; 0137 + 0138): the original scheme's F.1–F.4 in the pure engine, the testimonial identities,
+// Category F (category-f/4; 0137 + 0138): the original scheme's F.1–F.4 in the pure engine, the testimonial identities,
 // on SYNTHETIC data; and the one shared change (settle.ts' recovery window) proven unchanged for every other category.
 const RS = (r: number) => Math.round(r * 100);
 const id = (k: string, n: number) => `00000000-0000-4000-8000-${k}${String(n).padStart(12 - k.length, "0")}`;
@@ -22,7 +22,7 @@ function input(reviews: FReviewIn[], settings: Record<string, SettingValue> = {}
     month: "2026-10-01",
     asOf: "2026-11-15",
     configVersion: { id: id("a", 1), programId: id("b", 1), versionNo: 1, status: "published", effectiveFrom: "2026-01-01", effectiveTo: null },
-    config: { ...c, settings: { ...c.settings, "caps.perEmployeeCategoryMonth": "none", "caps.perEmployeeAllCategoriesMonth": "none", ...settings } },
+    config: { ...c, settings: { ...c.settings, "caps.perEmployeeCategoryMonth": "none", ...settings } },
     roles: ["doer", "initiator", "both"],
     employees: [EMP, EMP2, EMP3].map((e, i) => ({ id: e, name: `Rep ${i + 1}`, role: "doer", departmentId: null, isActive: true })),
     fReviews: reviews,
@@ -73,10 +73,10 @@ describe("testimonial identities: one per testimonial, across employees and type
   });
 });
 
-describe("Category F/3: F.1–F.4 rewards", () => {
+describe("Category F/4: F.1–F.4 rewards", () => {
   it("F.1 ₹100, F.2 ₹100, F.3 ₹150 — each verified testimonial its own type's amount, under its own line", () => {
     const r = F([review(1, { namedEmployeeIds: [EMP] }), email(2, { namedEmployeeIds: [EMP2] }), letter(3, { namedEmployeeIds: [EMP3] })], SCHEME);
-    expect(r.engineVersion).toBe("category-f/3");
+    expect(r.engineVersion).toBe("category-f/4");
     expect(pay(r)).toEqual({ [EMP]: RS(100), [EMP2]: RS(100), [EMP3]: RS(150) });
     expect(r.items.map((i) => [i.employeeId, i.lineCode]).sort()).toEqual([[EMP, "F.1"], [EMP2, "F.2"], [EMP3, "F.3"]].sort());
     expect(r.items.find((i) => i.lineCode === "F.2")!.label).toMatch(/^Email testimonial #2/);

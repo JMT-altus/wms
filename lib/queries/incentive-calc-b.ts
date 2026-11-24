@@ -19,7 +19,7 @@ import type { CategoryBInput, OrderBIn } from "@/lib/incentives/category-b/types
 import { sharedShareOf, type AllCategoriesIn, type OtherCategoryAmount, type StoredShare } from "@/lib/incentives/shared/all-categories";
 import { monthsBefore } from "@/lib/incentives/shared/dates";
 import { monthEnd } from "@/lib/incentives/category-a/settle";
-import type { IncentiveConfig, SettingValue } from "@/lib/incentives/rules-config/spec";
+import { SHARED_ALL_CATEGORIES_LIMIT, countsTowardsAllCategoriesLimits, hasAllCategoriesLimit, type IncentiveConfig, type SettingValue } from "@/lib/incentives/rules-config/spec";
 import { isDay } from "@/lib/incentives/rules-config/validate";
 import { loadConfig, versionInForce } from "@/lib/queries/incentive-rules";
 
@@ -53,21 +53,24 @@ export async function incentiveCalcBReady(q: Db): Promise<boolean> {
 const capOf = (c: IncentiveConfig) => (c.settings["caps.perEmployeeAllCategoriesMonth"] === "none" ? null : ((c.settings["caps.perEmployeeAllCategoriesMonth"] as number | undefined) ?? null));
 
 /**
- * The shared all-categories limit for `own`'s calculation of a month, or undefined when no other category has a
- * published version in force for the month (then the category applies its own limit alone, as before). The limit is the
- * lower of the categories' limits; the policy is the one the versions state (a Category A version may leave it unset —
- * then the others' applies); versions that state different policies block the calculation with the reason. Every other
- * category's adopted calculation of the month counts (a locked, submitted, approved or paid one with its final figure).
+ * The all-categories limit for `own`'s calculation of a month, or undefined when nothing else counts towards it (then
+ * the category applies its own limit alone, as before). Categories A–E share ONE limit (D11, SHARED_ALL_CATEGORIES_LIMIT):
+ * the lowest of their versions' limits, with the policy the versions state (a Category A version may leave it unset —
+ * then the others' applies); versions that state different policies block the calculation with the reason. Categories F
+ * and G have no all-categories limit (undefined: each applies only its own monthly limit). Only Categories A–E's amounts
+ * count — every one of their adopted calculations of the month (a locked, submitted, approved or paid one with its final
+ * figure); Categories F's and G's never do.
  */
 export async function allCategoriesFor(q: Db, programId: string, month: string, own: string, ownConfig: IncentiveConfig | null): Promise<AllCategoriesIn | undefined> {
-  if (!ownConfig || !(await incentiveCalcBReady(q))) return undefined;
-  const otherCodes = ["A", "B", "C", "D", "E", "F", "G"].filter((c) => c !== own);
+  if (!ownConfig || !hasAllCategoriesLimit(own) || !(await incentiveCalcBReady(q))) return undefined;
+  const otherCodes = SHARED_ALL_CATEGORIES_LIMIT.filter((c) => c !== own);
   const otherVersions: { code: string; config: IncentiveConfig }[] = [];
   for (const code of otherCodes) {
     const v = await versionInForce(q as Q, programId, code, month);
     if (v) otherVersions.push({ code, config: await loadConfig(q as Q, v.id) });
   }
   if (!otherVersions.length) return undefined;
+  // The limit and policy of Categories A–E's versions in force (only A–E get here: hasAllCategoriesLimit).
   const configs = [ownConfig, ...otherVersions.map((o) => o.config)];
   const caps = configs.map(capOf).filter((x): x is number => x !== null);
   const capPaise = caps.length ? Math.min(...caps) : null;
@@ -80,9 +83,9 @@ export async function allCategoriesFor(q: Db, programId: string, month: string, 
     problem = `The versions in force for ${month.slice(0, 7)} (Categories ${[own, ...otherVersions.map((o) => o.code)].sort().join(", ")}) share the all-categories limit differently ("Sharing the all-categories limit between categories"): publish versions that agree.`;
   const policy = (policies[0] ?? "proportional") as AllCategoriesIn["policy"];
   const order = (set[0]?.settings["caps.allCategoriesOrder"] as string[] | undefined) ?? [];
-  // Each other category's adopted calculation of the month, if any.
+  // Each other category's adopted calculation of the month, if any (Categories A–E only: otherVersions holds no other).
   const others: Record<string, OtherCategoryAmount[]> = {};
-  for (const { code } of otherVersions) {
+  for (const { code } of otherVersions.filter((o) => countsTowardsAllCategoriesLimits(o.code))) {
     const [p] = await q.select().from(incentiveCalcPeriods).where(and(eq(incentiveCalcPeriods.programId, programId), eq(incentiveCalcPeriods.categoryCode, code), eq(incentiveCalcPeriods.month, month)));
     if (!p?.currentRunId) continue;
     const [run] = await q.select({ result: incentiveCalcRuns.result }).from(incentiveCalcRuns).where(eq(incentiveCalcRuns.id, p.currentRunId));

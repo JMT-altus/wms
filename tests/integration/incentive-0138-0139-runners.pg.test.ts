@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeGuarded, createTempDatabase, ensureRestRoles, openGuarded, realPgTarget, urlFor, type Guarded } from "./_real-pg";
 
 // The 0138 and 0139 runners' SAFETY LOGIC (scripts/incentive-0138/core.ts, scripts/incentive-0139/core.ts) on a REAL
 // PostgreSQL server — the same functions the production runners call, through postgres.js transactions, against a
@@ -14,15 +15,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // It runs only when TEST_PG_URL names a throwaway server on localhost (it refuses anything else, and production's
 // fingerprint), creates its own database there, and drops it afterwards. Without TEST_PG_URL every test is reported as
 // SKIPPED — never silently passed. The command-line runners (which connect to production) are never imported or run.
-const URL_ = process.env.TEST_PG_URL ?? "";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-const target = (() => {
-  if (!URL_) return null;
-  const u = new URL(URL_);
-  if (!["localhost", "127.0.0.1", "::1"].includes(u.hostname)) throw new Error("TEST_PG_URL must be a server on localhost");
-  if (sha(`${decodeURIComponent(u.username)}@${u.hostname}:${u.port}${u.pathname}`).slice(0, 10) === "ed679a28f0") throw new Error("TEST_PG_URL is production");
-  return u;
-})();
+// The shared real-PostgreSQL gate (tests/integration/_real-pg.ts): unset → SKIPPED; set but unsafe → the run FAILS.
+const target = realPgTarget();
 
 import postgres from "postgres";
 import { isPgEnum } from "drizzle-orm/pg-core";
@@ -32,8 +27,8 @@ import * as c137 from "@/scripts/incentive-0137/core";
 import * as c138 from "@/scripts/incentive-0138/core";
 import * as c139 from "@/scripts/incentive-0139/core";
 
-const DB_NAME = `wms_f_runners_${randomBytes(4).toString("hex")}`;
-let admin: ReturnType<typeof postgres>;
+let DB_NAME = "";
+let guard: Guarded | undefined;
 let pool: ReturnType<typeof postgres>;
 const RAW = (dir: string, f: string) => readFileSync(resolve(__dirname, `../../db/${dir}/${f}`));
 const LF = (dir: string, f: string) => c137.canonicalBytes(RAW(dir, f)).toString("utf8");
@@ -80,13 +75,12 @@ const stillWaiting = async (p: Promise<unknown>, ms = 600) => {
 
 describe.skipIf(!target)("0138 and 0139 runners on real PostgreSQL", () => {
   beforeAll(async () => {
-    admin = postgres(URL_, { max: 1, onnotice: () => {} });
-    await admin.unsafe(`create database ${DB_NAME}`);
-    // Cluster-wide roles Supabase has; created only when the throwaway server lacks them.
-    await admin.unsafe(`do $$ begin if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if; if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if; end $$;`);
-    const url = new URL(URL_);
-    url.pathname = `/${DB_NAME}`;
-    pool = postgres(url.toString(), { max: 4, onnotice: () => {} });
+    guard = await openGuarded(target!);
+    console.info(`real PostgreSQL target: ${guard.describe}`);
+    DB_NAME = await createTempDatabase(guard, "wms_f_runners");
+    // Cluster-wide roles Supabase has: used if present; created only with TEST_PG_ALLOW_ROLES=create-missing (never dropped).
+    await ensureRestRoles(guard);
+    pool = postgres(urlFor(target!, DB_NAME), { max: 4, onnotice: () => {} });
     const enums = Object.fromEntries(Object.entries(schema).filter(([, v]) => isPgEnum(v)));
     const tables = {
       employees: schema.employees, departments: schema.departments, employeeDepartments: schema.employeeDepartments, fieldPermissionGrants: schema.fieldPermissionGrants,
@@ -126,11 +120,7 @@ describe.skipIf(!target)("0138 and 0139 runners on real PostgreSQL", () => {
     E139 = { ledger: { before: 151, after: 152 }, tables: tablesNow, role: false };
   }, 300_000);
   afterAll(async () => {
-    await pool?.end();
-    if (admin) {
-      await admin.unsafe(`drop database if exists ${DB_NAME} with (force)`);
-      await admin.end();
-    }
+    await closeGuarded(guard, [pool]);
   });
 
   it("0138 preflight on real PostgreSQL: exactly 0137 (0137's PGlite-taken listing matches), and the missing-rating refusal", async () => {

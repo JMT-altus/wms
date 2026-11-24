@@ -6,8 +6,11 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Error state for every Forms page. A "Forbidden" from a page's own gate
- * (Customer Master and Tally Data Import are admin-only inside the module)
- * reads as a plain 403; anything else is a load failure with a retry. Error
+ * (Customer Master is admin-only inside the module) reads as a plain 403 in
+ * development; a production build drops a thrown error's message, so there it
+ * reads as a load failure — which is why the Tally import screens render their
+ * own access-denied state instead of throwing (components/forms/tally/
+ * import-denied.tsx). Anything else is a load failure with a retry. Error
  * details are never shown — the digest is enough for an administrator to find
  * it in the logs.
  */

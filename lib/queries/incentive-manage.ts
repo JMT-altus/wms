@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { listedProgram } from "@/lib/incentives/listed-programs";
 import { db } from "@/lib/db";
 import { incentiveCalcAdjustments, incentiveCalcResults, incentiveCalcRuns, incentivePrograms } from "@/db/schema";
 import { CALC_CATEGORIES, carryBalances, incentiveCalcReady, listApprovalPeriods, type ApprovalPeriod, type CalcCategory, type CarryBalance } from "@/lib/queries/incentive-calc";
@@ -25,7 +26,7 @@ export interface ProgramOption {
 /** The incentive programmes (none until the calculation's database updates are applied). */
 export async function programOptions(q: Q = db): Promise<ProgramOption[]> {
   if (!(await incentiveCalcReady(q))) return [];
-  return q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).orderBy(asc(incentivePrograms.code));
+  return q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).where(listedProgram).orderBy(asc(incentivePrograms.code));
 }
 
 /**
@@ -60,12 +61,12 @@ export interface MonthRow {
 
 export const employeeKey = (l: { employeeId: string | null; employeeName: string }) => (l.employeeId ? `id:${l.employeeId}` : `name:${l.employeeName}`);
 
-/** Every calculated month of the given programmes, Categories A–G, newest first. Reads only. */
-export async function monthRowsFor(programs: ProgramOption[], rights: { approvals: boolean; payouts: boolean }, q: Q = db): Promise<{ rows: MonthRow[]; notReady: CalcCategory[] }> {
+/** Every calculated month of the given programmes, Categories A–G, newest first (with `onlyMonth`: that month only). Reads only. */
+export async function monthRowsFor(programs: ProgramOption[], rights: { approvals: boolean; payouts: boolean }, q: Q = db, onlyMonth?: string): Promise<{ rows: MonthRow[]; notReady: CalcCategory[] }> {
   const rows: MonthRow[] = [];
   const notReady = new Set<CalcCategory>();
   for (const p of programs) {
-    const { categories } = await managedMonths(p.id, q);
+    const { categories } = await managedMonths(p.id, q, onlyMonth);
     const runIds = categories.flatMap((c) => c.periods.map((x) => x.run?.id).filter((x): x is string => !!x));
     const lines = await employeeLinesFor(runIds, q);
     for (const c of categories) {
@@ -111,7 +112,8 @@ export interface CategoryMonthSummary {
 
 /** Categories A–G for one programme and month: rules in force, latest calculation, and the month's record. Reads only. */
 export async function monthSummaries(program: ProgramOption, month: string, rights: { approvals: boolean; payouts: boolean }, q: Q = db): Promise<CategoryMonthSummary[]> {
-  const [{ rows, notReady }, latest, rules] = await Promise.all([monthRowsFor([program], rights, q), latestRunsFor(program.id, month, q), rulesInForceFor(program.id, month, q)]);
+  // Only this month's record is assembled (the screen shows no other month).
+  const [{ rows, notReady }, latest, rules] = await Promise.all([monthRowsFor([program], rights, q, month), latestRunsFor(program.id, month, q), rulesInForceFor(program.id, month, q)]);
   return CALC_CATEGORIES.map((c) => {
     const l = latest[c];
     const r = rules[c];
@@ -123,6 +125,17 @@ export async function monthSummaries(program: ProgramOption, month: string, righ
       row: rows.find((x) => x.category === c && x.month === month) ?? null,
     };
   });
+}
+
+/**
+ * Each calendar month a custom date range touches (oldest first), exactly as monthSummaries reads it for that month —
+ * one month at a time, since each is a full read of its own. A month is never split: see lib/incentives/period-range.ts.
+ * Reads only.
+ */
+export async function rangeMonthSummaries(program: ProgramOption, months: readonly string[], rights: { approvals: boolean; payouts: boolean }, q: Q = db): Promise<{ month: string; categories: CategoryMonthSummary[] }[]> {
+  const out: { month: string; categories: CategoryMonthSummary[] }[] = [];
+  for (const month of months) out.push({ month, categories: await monthSummaries(program, month, rights, q) });
+  return out;
 }
 
 /** The salespeople who appear in any of the months (for the salesperson filter), by name. */
@@ -139,9 +152,9 @@ export interface CategoryMonths {
   periods: ApprovalPeriod[];
 }
 
-/** Every category's calculated months for one programme (newest first), exactly as each category's Approvals screen lists them. */
-export async function managedMonths(programId: string | null, q: Q = db): Promise<{ programs: { id: string; code: string; name: string }[]; programId: string | null; categories: CategoryMonths[] }> {
-  const lists = await Promise.all(CALC_CATEGORIES.map((c) => listApprovalPeriods(programId, q, c)));
+/** Every category's calculated months for one programme (newest first), exactly as each category's Approvals screen lists them (with `onlyMonth`: that month only). */
+export async function managedMonths(programId: string | null, q: Q = db, onlyMonth?: string): Promise<{ programs: { id: string; code: string; name: string }[]; programId: string | null; categories: CategoryMonths[] }> {
+  const lists = await Promise.all(CALC_CATEGORIES.map((c) => listApprovalPeriods(programId, q, c, onlyMonth)));
   const first = lists.find((l) => l.ready) ?? lists[0]!;
   return {
     programs: first.programs,

@@ -7,6 +7,7 @@ import { rateLimitOrError } from "@/lib/rate-limit";
 import { CATEGORY_CODES } from "@/lib/incentives/rules-config/spec";
 import { readConfig } from "@/lib/incentives/rules-config/validate";
 import * as rules from "@/lib/queries/incentive-rules";
+import { db } from "@/lib/db";
 
 /**
  * Admin & Master Setup → Incentive Rules. Every action checks the signed-in admin's right first (super-admin, or the
@@ -55,6 +56,31 @@ export async function createIncentiveProgram(raw: unknown): Promise<R<{ programI
   const p = ProgramInput.safeParse(raw);
   if (!p.success) return { ok: false, error: "That programme couldn't be read." };
   return run("edit", "create programme", undefined, (actor) => rules.createProgram(actor, p.data));
+}
+
+/**
+ * Deleting a programme (Incentive Rules — Delete a programme; nobody holds it unless granted). First what it would do
+ * and what stops it (reads only), then the deletion itself, which checks everything again inside its transaction and
+ * needs the programme's code typed back. See rules.deleteProgramme: drafts discarded, the programme deactivated,
+ * history kept — never a published version, a version in Rules Approval, or any financial record.
+ */
+const DeletionInput = z.object({ programId: Id }).strict();
+export async function checkIncentiveProgramDeletion(raw: unknown): Promise<R<{ deletion: rules.ProgrammeDeletion }>> {
+  const p = DeletionInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: "That programme couldn't be read." };
+  await requireIncentiveRuleRight("delete");
+  try {
+    const deletion = await rules.programmeDeletionCheck(db, p.data.programId);
+    return deletion ? { ok: true, deletion } : { ok: false, error: "That programme doesn't exist." };
+  } catch (err) {
+    return failure(err, "check programme deletion");
+  }
+}
+const DeleteInput = z.object({ programId: Id, confirmCode: z.string().max(32) }).strict();
+export async function deleteIncentiveProgram(raw: unknown): Promise<R<{ discarded: number }>> {
+  const p = DeleteInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: "That request couldn't be read. Nothing was deleted." };
+  return run("delete", "delete programme", undefined, (actor) => rules.deleteProgramme(actor, p.data.programId, p.data.confirmCode));
 }
 
 const DraftInput = z

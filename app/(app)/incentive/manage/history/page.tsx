@@ -6,6 +6,7 @@ import { ManageHeader } from "@/components/incentive/manage/manage-ui";
 import { ManageHistory, type HistoryAdjustment } from "@/components/incentive/manage/history";
 import { historyStatuses } from "@/components/incentive/manage/options";
 import { categoryParam, choiceParam, optionalMonth, programsParam } from "@/components/incentive/manage/params";
+import { readOptionalPeriod } from "@/lib/incentives/period-range";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
  * Reads only; needs an Incentive Calculation right. Approval decisions show only with the approvals view and payout
  * records only with the payouts view (as on each category's Approvals screen).
  */
-export default async function IncentiveHistoryPage({ searchParams }: { searchParams: Promise<{ program?: string; month?: string; category?: string; status?: string; employee?: string }> }) {
+export default async function IncentiveHistoryPage({ searchParams }: { searchParams: Promise<{ program?: string; month?: string; category?: string; status?: string; employee?: string; period?: string; from?: string; to?: string }> }) {
   const me = await requireUser();
   const rights = await incentiveCalcRights(me);
   if (!rights.view)
@@ -26,6 +27,8 @@ export default async function IncentiveHistoryPage({ searchParams }: { searchPar
       </main>
     );
   const sp = await searchParams;
+  // A custom date range (period=range&from=&to=) selects the calendar months it touches; the month as before otherwise.
+  const period = readOptionalPeriod(sp);
   const programs = await programOptions();
   const { program, selected } = programsParam(sp.program, programs);
   const { rows, notReady } = await monthRowsFor(selected, rights);
@@ -47,7 +50,7 @@ export default async function IncentiveHistoryPage({ searchParams }: { searchPar
         program={program}
         rows={rows}
         notReady={notReady}
-        filters={{ category: categoryParam(sp.category), status: choiceParam(sp.status, historyStatuses(rights.approvals), "all"), month: optionalMonth(sp.month), employee: sp.employee || null }}
+        filters={{ category: categoryParam(sp.category), status: choiceParam(sp.status, historyStatuses(rights.approvals), "all"), month: optionalMonth(sp.month), employee: sp.employee || null, range: period?.kind === "range" ? period.range : null, periodError: period?.kind === "invalid" ? period.error : null }}
         employees={names}
         runCounts={runCounts}
         adjustments={adjustments}

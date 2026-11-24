@@ -7,6 +7,8 @@ import { BLUE, CARD, rs, type CalcCat } from "@/components/admin/master/incentiv
 import type { CategoryMonthSummary, FPending } from "@/lib/queries/incentive-manage";
 import { ActionText, CategoryName, Empty, FilterBar, ManageHeader, NotReadyList, StageLegend, StageMark, TableCard, Tile, TwoApprovals, approvalsHref, calcHref } from "./manage-ui";
 import { STAGES, fmtDay, fmtMonth, isReleased, nextAction, stagesOf, type StageKey } from "./stages";
+import { PeriodBanner, RangeMonths, type RangeMonth } from "./range-months";
+import type { DateRange } from "@/lib/incentives/period-range";
 
 export type OverviewCategory = CategoryMonthSummary & { category: CalcCat };
 
@@ -19,10 +21,27 @@ export interface OverviewProps {
   /** Category F's open review work (all months); null when F isn't set up. */
   f: FPending | null;
   showPayouts: boolean;
+  /** A custom date range instead of the month: each calendar month it touches, as calculated (see RangeMonths). */
+  range?: { range: DateRange; months: RangeMonth[] } | null;
+  /** Why the date range asked for couldn't be used (the month is shown instead). */
+  periodError?: string | null;
 }
 
 /** Incentive Management → Overview: every category's month on one page. */
 export function ManageOverview(p: OverviewProps) {
+  if (p.range)
+    return (
+      <div>
+        <ManageHeader section="overview" keep={{ program: p.programId }} />
+        <FilterBar action="/incentive/manage/overview" programs={p.programs} values={{ program: p.programId, month: p.month, range: p.range.range }} month="required" range />
+        <PeriodBanner range={p.range.range} />
+        {!p.programId ? <Empty>No incentive programme yet. Programmes and their rules are set up in Admin &amp; Master Setup → Incentive Rules.</Empty> : <RangeMonths range={p.range.range} programId={p.programId} months={p.range.months} today={p.today} mode="overview" />}
+      </div>
+    );
+  return <MonthOverview {...p} />;
+}
+
+function MonthOverview(p: OverviewProps) {
   const ready = p.categories.filter((c) => c.ready);
   const facts = (c: OverviewCategory) => ({
     ready: c.ready,
@@ -64,7 +83,8 @@ export function ManageOverview(p: OverviewProps) {
   return (
     <div>
       <ManageHeader section="overview" keep={{ program: p.programId, month: p.month.slice(0, 7) }} />
-      <FilterBar action="/incentive/manage/overview" programs={p.programs} values={{ program: p.programId, month: p.month }} month="required" />
+      <FilterBar action="/incentive/manage/overview" programs={p.programs} values={{ program: p.programId, month: p.month }} month="required" range />
+      {p.periodError && <p role="alert" className="mb-3 rounded-lg border border-[#FCD9A0] bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">The date range can&apos;t be used: {p.periodError} Showing {fmtMonth(p.month)} instead.</p>}
       <TwoApprovals />
       <NotReadyList categories={p.categories.filter((c) => !c.ready).map((c) => c.category)} />
       {!p.programId ? (

@@ -425,6 +425,103 @@ export async function oldEngineCategoryFinal(q: Q, category: string, effectiveFr
 /** Whether a database error means 0131 isn't applied (so the screens can say so). */
 export const isIncentiveRulesMissing = (err: unknown) => isMissingTable(err);
 
+/* ── deleting a programme ───────────────────────────────────────────── */
+
+/**
+ * The database never erases an incentive programme, a configuration version or its history (0131's triggers:
+ * "programmes are never deleted; deactivate the programme instead", "versions are never deleted; discard a draft
+ * instead", history append-only). So deleting a programme is exactly that designed path, in one transaction: its
+ * draft and rejected versions are DISCARDED and the programme is DEACTIVATED (it leaves the lists; its records and
+ * history stay). It is refused — with every reason — while anything that must not be lost depends on it: a version in
+ * Rules Approval, approved or published, or any calculation, calculated month, adjustment or carry-forward balance.
+ */
+export interface ProgrammeDeletion {
+  programId: string;
+  code: string;
+  name: string;
+  /** The versions that would be discarded with it: its own draft and rejected versions. */
+  drafts: { id: string; versionNo: number; categoryCode: string; status: "draft" | "rejected" }[];
+  /** Why it can't be deleted (empty: it can). */
+  blockers: string[];
+}
+
+/** The tables of financial records that name a programme (0132, 0136); a missing one (not yet applied) holds nothing. */
+const PROGRAMME_RECORDS: readonly { table: string; what: (n: number) => string }[] = [
+  { table: "incentive_calc_runs", what: (n) => `${n} calculation${n === 1 ? "" : "s"}` },
+  { table: "incentive_calc_periods", what: (n) => `${n} calculated month${n === 1 ? "" : "s"} (with their approvals and payments)` },
+  { table: "incentive_calc_adjustments", what: (n) => `${n} adjustment${n === 1 ? "" : "s"}` },
+  { table: "incentive_calc_carry", what: (n) => `${n} carry-forward balance${n === 1 ? "" : "s"}` },
+];
+const list = (vs: { versionNo: number; categoryCode: string }[]) => vs.map((v) => `version ${v.versionNo} (Category ${v.categoryCode})`).join(", ");
+const rowsOf = <T>(r: unknown) => (Array.isArray(r) ? r : ((r as { rows?: unknown[] }).rows ?? [])) as T[];
+
+/** What deleting the programme would do, and what stops it. Null: no such programme. Reads only. */
+export async function programmeDeletionCheck(q: Q, programId: string): Promise<ProgrammeDeletion | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(programId)) return null;
+  const [p] = await q.select().from(incentivePrograms).where(eq(incentivePrograms.id, programId)).limit(1);
+  if (!p) return null;
+  const versions = await q
+    .select({ id: incentiveConfigVersions.id, versionNo: incentiveConfigVersions.versionNo, categoryCode: incentiveConfigVersions.categoryCode, status: incentiveConfigVersions.status })
+    .from(incentiveConfigVersions)
+    .where(eq(incentiveConfigVersions.programId, programId))
+    .orderBy(asc(incentiveConfigVersions.categoryCode), asc(incentiveConfigVersions.versionNo));
+  const blockers: string[] = [];
+  if (!p.isActive) blockers.push("It is already deleted (inactive).");
+  const of = (s: string) => versions.filter((v) => v.status === s);
+  if (of("published").length) blockers.push(`It has published rules — ${list(of("published"))}. A published version is never deleted, and its programme stays with it.`);
+  if (of("submitted").length) blockers.push(`${list(of("submitted"))} ${of("submitted").length === 1 ? "is" : "are"} waiting for Rules Approval: withdraw or reject ${of("submitted").length === 1 ? "it" : "them"} first.`);
+  if (of("approved").length) blockers.push(`${list(of("approved"))} ${of("approved").length === 1 ? "is" : "are"} approved and waiting to be published: return ${of("approved").length === 1 ? "it" : "them"} to draft first.`);
+  const records: string[] = [];
+  for (const { table, what } of PROGRAMME_RECORDS) {
+    const there = rowsOf<{ ok: boolean }>(await q.execute(sql`select to_regclass(${`public.${table}`}) is not null as ok`))[0]?.ok === true;
+    if (!there) continue;
+    const n = Number(rowsOf<{ n: number }>(await q.execute(sql`select count(*)::int as n from ${sql.raw(`"${table}"`)} where program_id = ${programId}`))[0]?.n ?? 0);
+    if (n > 0) records.push(what(n));
+  }
+  if (records.length) blockers.push(`It has incentive records — ${records.join(", ")}. Calculations, approvals, releases and payments are financial records and are never deleted; a programme with them can only be left inactive by a separate, authorised clean-up.`);
+  const drafts = versions.filter((v): v is typeof v & { status: "draft" | "rejected" } => v.status === "draft" || v.status === "rejected");
+  return { programId: p.id, code: p.code, name: p.name, drafts, blockers };
+}
+
+class DeletionStale extends Error {}
+
+/**
+ * Deletes a programme (see ProgrammeDeletion): refused unless `confirmCode` is the programme's code typed back and
+ * nothing protected depends on it. Its own draft and rejected versions are discarded — never another programme's, and
+ * never a published, submitted or approved one — and the programme is deactivated, each step recorded in the history.
+ * Everything in one transaction under the programme's lock: if anything changed meanwhile, nothing is changed.
+ */
+export async function deleteProgramme(actor: Actor, programId: string, confirmCode: string): Promise<Result<{ discarded: number }>> {
+  try {
+    return await db.transaction(async (tx) => {
+      const q = tx as unknown as Q;
+      if (!/^[0-9a-f-]{36}$/i.test(programId)) return { ok: false as const, error: "That programme doesn't exist." };
+      await lock(tx, programId);
+      const check = await programmeDeletionCheck(q, programId);
+      if (!check) return { ok: false as const, error: "That programme doesn't exist." };
+      if (confirmCode.trim() !== check.code) return { ok: false as const, error: `Type the programme's code, ${check.code}, to confirm. Nothing was deleted.` };
+      if (check.blockers.length) return { ok: false as const, error: `${check.name} (${check.code}) can't be deleted: ${check.blockers.join(" ")} Nothing was deleted.` };
+      for (const d of check.drafts) {
+        const [before] = await tx.select().from(incentiveConfigVersions).where(eq(incentiveConfigVersions.id, d.id));
+        const [after] = await tx
+          .update(incentiveConfigVersions)
+          .set({ status: "discarded", rowVersion: before!.rowVersion + 1, updatedById: actor.id, updatedAt: new Date() })
+          .where(and(eq(incentiveConfigVersions.id, d.id), eq(incentiveConfigVersions.programId, programId), inArray(incentiveConfigVersions.status, ["draft", "rejected"]), eq(incentiveConfigVersions.rowVersion, before!.rowVersion)))
+          .returning();
+        if (!after) throw new DeletionStale();
+        await history(tx, actor, programId, d.id, "discard", versionState(before!), versionState(after), `Discarded with the deletion of programme ${check.code}.`);
+      }
+      const [off] = await tx.update(incentivePrograms).set({ isActive: false, rowVersion: sql`${incentivePrograms.rowVersion} + 1`, updatedById: actor.id, updatedAt: new Date() }).where(and(eq(incentivePrograms.id, programId), eq(incentivePrograms.isActive, true))).returning();
+      if (!off) throw new DeletionStale();
+      await history(tx, actor, programId, null, "update_program", { isActive: true }, { isActive: false }, `Programme deleted: ${check.drafts.length} draft version${check.drafts.length === 1 ? "" : "s"} discarded, the programme deactivated; its records and history are kept.`);
+      return { ok: true as const, discarded: check.drafts.length };
+    });
+  } catch (err) {
+    if (err instanceof DeletionStale) return { ok: false, error: "The programme changed while it was being deleted. Nothing was deleted; reload and try again." };
+    throw err;
+  }
+}
+
 /** The people and departments the eligibility editor offers. */
 export async function eligibilityChoices(q: Q = db): Promise<{ employees: { id: string; label: string }[]; departments: { id: string; label: string }[]; roles: readonly string[] }> {
   const [emps, deps] = await Promise.all([

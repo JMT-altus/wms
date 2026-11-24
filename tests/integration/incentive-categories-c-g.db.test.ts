@@ -87,7 +87,8 @@ const TEST: Record<string, Record<string, SettingValue>> = {
 };
 async function publish(category: CategoryCode, settings: Record<string, SettingValue>, from = "2026-04-01") {
   const c = completeConfig({}, [{ subjectType: "employee", subjectId: who.rep, role: null, subjectLabel: "rep", mode: "include", effectiveFrom: "2025-01-01", effectiveTo: null }], category);
-  const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", "caps.perEmployeeAllCategoriesMonth": "none", ...settings } };
+  // Categories F and G have no all-categories limit (each only its own monthly limit).
+  const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", ...(category === "F" || category === "G" ? {} : { "caps.perEmployeeAllCategoriesMonth": "none" }), ...settings } };
   const d = await rules.createDraft(actor("author"), { programId, category, startFrom: "blank" });
   if (!d.ok) throw new Error(d.error);
   const s = await rules.saveDraft(actor("author"), d.versionId, 1, config, null);
@@ -384,46 +385,78 @@ describe("the rollback once Category C–G data exists", () => {
   });
 });
 
-describe("the all-categories limit shared between categories", () => {
-  it("a month whose share changed because another category was calculated since can't be submitted until recalculated", async () => {
-    // From July a new E version sets a ₹1,200 all-categories limit (a TEST value), shared in proportion.
-    await publish("E", { ...TEST.E!, "caps.perEmployeeAllCategoriesMonth": RS(1_200), "caps.allCategoriesPolicy": "proportional" }, "2026-07-01");
-    const JUL = "2026-07-01";
+describe("the all-categories limit shared between Categories A–E — Category F stands apart", () => {
+  const JUL = "2026-07-01";
+  const payable = async (c: string) => Number((await one<{ p: string }>(`select r.payable_paise::text p from incentive_calc_results r join incentive_calc_periods per on per.current_run_id = r.run_id where per.category_code = $1 and per.month = $2`, [c, JUL])).p);
+  const inputsOf = async (c: string) => (await one<{ inputs: { allCategories?: { capPaise: number | null; others: Record<string, { category: string }[]> } } }>(`select r.inputs from incentive_calc_runs r join incentive_calc_periods per on per.current_run_id = r.id where per.category_code = $1 and per.month = $2`, [c, JUL])).inputs;
+  const calcJul = (category: CategoryCode) => act.calculateCategoryAMonth({ programId, month: JUL, asOf: "2026-08-31", category });
+  const status = async (c: string) => (await one<{ status: string }>(`select status from incentive_calc_periods where category_code = $1 and month = $2`, [c, JUL])).status;
+
+  it("a month whose share changed because another of Categories A–E was calculated since can't be submitted until recalculated; Category F neither takes a share nor counts", async () => {
+    // From July a new E version sets a ₹1,200 all-categories limit (a TEST value), shared in proportion with C and D.
+    await publish("E", { ...TEST.E!, "caps.perEmployeeAllCategoriesMonth": RS(1_200), "caps.allCategoriesPolicy": "proportional" }, JUL);
     await pg.query(`insert into client_meetings (employee_id, period_month, potential_band, awarded_paise, review_status) values ($1, '2026-07', 'high', $2, 'approved')`, [who.rep, RS(1_000)]);
+    // D: 10 profiled, approved leads — one unit, ₹250.
+    await pg.query(`insert into lead_batches (employee_id, period_month, lead_count, profiled, review_status) values ($1, '2026-07', 10, true, 'approved')`, [who.rep]);
     // F: a verified review appreciating the salesperson it names (F.1 ₹100 × 2, F.4) and one credited by a confirmed claim (₹100) = ₹300.
     await verifiedReview("2026-07", 1, 60, [who.rep], null);
     await verifiedReview("2026-07", 2, 60, [], who.rep);
     signIn("runner");
-    // E first (F not yet calculated: E keeps its ₹1,000), then F (₹300; together ₹1,300 > ₹1,200).
-    expect(await act.calculateCategoryAMonth({ programId, month: JUL, asOf: "2026-08-31", category: "E" })).toMatchObject({ ok: true, adopted: true });
-    expect(await act.calculateCategoryAMonth({ programId, month: JUL, asOf: "2026-08-31", category: "F" })).toMatchObject({ ok: true, adopted: true });
-    const payable = async (c: string) => Number((await one<{ p: string }>(`select r.payable_paise::text p from incentive_calc_results r join incentive_calc_periods per on per.current_run_id = r.run_id where per.category_code = $1 and per.month = $2`, [c, JUL])).p);
-    // F takes its proportional share (₹300 × 1,200 / 1,300); E's earlier result still says ₹1,000, so together they are
-    // over the limit until E is recalculated — which is why E can't be submitted as it stands.
+    // E first (₹1,000), then F: together ₹1,300 > ₹1,200, yet F keeps all of its ₹300 — only its own monthly limit
+    // applies to it — and its amount isn't counted towards E's limit.
+    expect(await calcJul("E")).toMatchObject({ ok: true, adopted: true });
+    expect(await calcJul("F")).toMatchObject({ ok: true, adopted: true });
     expect(await payable("E")).toBe(RS(1_000));
-    expect(await payable("F")).toBe(27_692);
+    expect(await payable("F")).toBe(RS(300));
+    expect((await inputsOf("F")).allCategories).toBeUndefined();
+    // Then D: it shares the ₹1,200 with E in proportion — ₹1,200 × 250 / 1,250 = ₹240.
+    expect(await calcJul("D")).toMatchObject({ ok: true, adopted: true });
+    expect(await payable("D")).toBe(RS(240));
+    // E's result still says ₹1,000, so E and D together are over the limit until E is recalculated — which is why E
+    // can't be submitted as it stands.
     signIn("locker");
     expect(await act.setCategoryAMonthLocked({ programId, month: JUL, lock: true, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
     expect(await act.submitCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: false, error: expect.stringMatching(/other categories' figures .* changed .*recalculate/) });
-    expect((await one<{ status: string }>(`select status from incentive_calc_periods where category_code = 'E' and month = $1`, [JUL])).status).toBe("locked");
-    // Reopened and recalculated, E takes its share and can be submitted; together they stay within the limit.
+    expect(await status("E")).toBe("locked");
+    // Reopened and recalculated, E takes its share (₹960) and can be submitted: E and D together are exactly the limit.
+    // F is untouched and appears nowhere in E's share.
     expect(await act.setCategoryAMonthLocked({ programId, month: JUL, lock: false, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
     signIn("runner");
-    expect(await act.calculateCategoryAMonth({ programId, month: JUL, asOf: "2026-08-31", category: "E" })).toMatchObject({ ok: true, adopted: true });
-    expect(await payable("E") + (await payable("F"))).toBeLessThanOrEqual(RS(1_200));
+    expect(await calcJul("E")).toMatchObject({ ok: true, adopted: true });
+    expect(await payable("E")).toBe(RS(960));
+    expect((await payable("E")) + (await payable("D"))).toBe(RS(1_200));
+    expect(await payable("F")).toBe(RS(300));
+    expect((await inputsOf("E")).allCategories!.others[who.rep]!.map((o) => o.category)).toEqual(["D"]);
     signIn("locker");
     expect(await act.setCategoryAMonthLocked({ programId, month: JUL, lock: true, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
     expect(await act.submitCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
   });
-  it("…and is checked again at APPROVAL: F changes after E was submitted, so E's approval is refused until it is rejected and recalculated", async () => {
-    const JUL = "2026-07-01";
-    await verifiedReview("2026-07", 3, 60, [who.rep], null);
+  it("…and is checked again at APPROVAL: D changes after E was submitted, so E's approval is refused until it is rejected and recalculated — while F's changes never are", async () => {
+    // D: 10 more approved leads (₹500 before the shared limit).
+    await pg.query(`insert into lead_batches (employee_id, period_month, lead_count, profiled, review_status) values ($1, '2026-07', 10, true, 'approved')`, [who.rep]);
     signIn("runner");
-    expect(await act.calculateCategoryAMonth({ programId, month: JUL, asOf: "2026-08-31", category: "F" })).toMatchObject({ ok: true, adopted: true });
+    expect(await calcJul("D")).toMatchObject({ ok: true, adopted: true });
     signIn("a1");
     expect(await act.decideCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), decision: "approve", reason: null, category: "E" })).toMatchObject({ ok: false, error: expect.stringMatching(/other categories' figures .* changed .* Reject it so it is recalculated and submitted again\. Nothing was approved/) });
-    expect((await one<{ status: string }>(`select status from incentive_calc_periods where category_code = 'E' and month = $1`, [JUL])).status).toBe("submitted");
-    expect(await act.decideCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), decision: "reject", reason: "F changed: recalculate E's share", category: "E" })).toMatchObject({ ok: true, status: "locked" });
+    expect(await status("E")).toBe("submitted");
+    expect(await act.decideCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), decision: "reject", reason: "D changed: recalculate E's share", category: "E" })).toMatchObject({ ok: true, status: "locked" });
+    // Recalculated (₹1,200 × 1,000 / 1,500 = ₹800) and submitted again.
+    signIn("locker");
+    expect(await act.setCategoryAMonthLocked({ programId, month: JUL, lock: false, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
+    signIn("runner");
+    expect(await calcJul("E")).toMatchObject({ ok: true, adopted: true });
+    expect(await payable("E")).toBe(RS(800));
+    signIn("locker");
+    expect(await act.setCategoryAMonthLocked({ programId, month: JUL, lock: true, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
+    expect(await act.submitCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), category: "E" })).toMatchObject({ ok: true });
+    // F changes now (a third review, ₹200 more): it is outside the shared limit, so E's approval goes through.
+    await verifiedReview("2026-07", 3, 60, [who.rep], null);
+    signIn("runner");
+    expect(await calcJul("F")).toMatchObject({ ok: true, adopted: true });
+    expect(await payable("F")).toBe(RS(500));
+    signIn("a1");
+    expect(await act.decideCategoryAMonth({ programId, month: JUL, rowVersion: await rv("E", JUL), decision: "approve", reason: null, category: "E" })).toMatchObject({ ok: true, status: "approved" });
+    expect(await payable("E")).toBe(RS(800));
   });
 });
 
@@ -522,7 +555,7 @@ describe("Category C: below-minimum carry-forward ledger, shared limit, document
   const NOV = "2026-11-01", DEC = "2026-12-01", JAN = "2027-01-01", FEB = "2027-02-01", MAR = "2027-03-01";
   async function publishIn(category: CategoryCode, settings: Record<string, SettingValue>, from: string) {
     const c = completeConfig({}, [{ subjectType: "employee", subjectId: who.rep, role: null, subjectLabel: "rep", mode: "include", effectiveFrom: "2025-01-01", effectiveTo: null }], category);
-    const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", "caps.perEmployeeAllCategoriesMonth": "none", ...settings } };
+    const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", ...(category === "F" || category === "G" ? {} : { "caps.perEmployeeAllCategoriesMonth": "none" }), ...settings } };
     const d = await rules.createDraft(actor("author"), { programId: pid, category, startFrom: "blank" });
     if (!d.ok) throw new Error(d.error);
     const s = await rules.saveDraft(actor("author"), d.versionId, 1, config, null);
@@ -1453,5 +1486,252 @@ describe("Phase 1: after an engine change, a same-day calculation is recorded wi
     expect(await differences(P)).toEqual([]);
     // And the paid month itself can't be changed.
     await expect(pg.query(`update incentive_calc_periods set status = 'approved', row_version = row_version + 1 where id = $1`, [paid.id])).rejects.toThrow(/final/);
+  });
+});
+
+describe("Incentive Management's one-month screens (Overview, Calculate Incentives) assemble only the month they show", () => {
+  type Rights = { approvals: boolean; payouts: boolean };
+  const RIGHTS: Rights[] = [{ approvals: true, payouts: true }, { approvals: false, payouts: false }, { approvals: true, payouts: false }];
+  /** Every query the app sends (drizzle's PGlite driver sends each one through pg.query). */
+  async function counted<T>(fn: () => Promise<T>): Promise<{ out: T; queries: number }> {
+    const spy = vi.spyOn(pg, "query");
+    try {
+      const out = await fn();
+      return { out, queries: spy.mock.calls.length };
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it("every programme's every month — and a month never calculated — reads exactly as when every month was assembled", async () => {
+    const manage = await import("@/lib/queries/incentive-manage");
+    const programs = await manage.programOptions();
+    expect(programs.length).toBeGreaterThan(1);
+    const seen = { rows: 0, paid: 0, voided: 0, decided: 0, salespeople: 0 };
+    for (const p of programs) {
+      const months = (await q1<{ month: string }>(`select distinct month::text as month from incentive_calc_periods where program_id = $1 order by 1`, [p.id])).map((r) => r.month);
+      for (const rights of RIGHTS) {
+        // Before: every month of every category assembled (monthRowsFor, as the Approvals, Payments and History screens
+        // still read it), then the one month picked out — exactly what monthSummaries did.
+        const all = await manage.monthRowsFor([p], rights);
+        for (const month of [...months, "2019-01-01"]) {
+          const [latest, inForce] = await Promise.all([manage.latestRunsFor(p.id, month), manage.rulesInForceFor(p.id, month)]);
+          const before = calc.CALC_CATEGORIES.map((c) => {
+            const l = latest[c];
+            const r = inForce[c];
+            return {
+              category: c,
+              ready: !all.notReady.includes(c),
+              rules: r ? { versionNo: r.versionNo, effectiveFrom: r.effectiveFrom } : null,
+              latest: l ? { status: l.status, computedAt: l.computedAt.toISOString(), asOf: l.asOf, problems: l.problems, heldForReview: l.heldForReview } : null,
+              row: all.rows.find((x) => x.category === c && x.month === month) ?? null,
+            };
+          });
+          const now = await manage.monthSummaries(p, month, rights);
+          expect(now).toEqual(before);
+          for (const s of now) {
+            if (!s.row) continue;
+            seen.rows++;
+            if (s.row.payout) seen.paid++;
+            if (s.row.voided) seen.voided++;
+            if (s.row.decisions.length) seen.decided++;
+            if (s.row.employees.length) seen.salespeople++;
+          }
+        }
+      }
+    }
+    // The comparison covered paid, voided, approved and calculated months (not just empty ones).
+    expect(seen.rows).toBeGreaterThan(10);
+    for (const k of ["paid", "voided", "decided", "salespeople"] as const) expect(seen[k], k).toBeGreaterThan(0);
+  }, 180_000);
+
+  it("the month's screen no longer sends a round of queries for every other month: far fewer, and not growing with the history", async () => {
+    const manage = await import("@/lib/queries/incentive-manage");
+    const programs = await manage.programOptions();
+    const [busiest] = await q1<{ program_id: string; months: number; month: string }>(`select program_id::text, count(distinct month)::int as months, max(month)::text as month from incentive_calc_periods where current_run_id is not null group by program_id order by 2 desc limit 1`);
+    const p = programs.find((x) => x.id === busiest!.program_id)!;
+    expect(busiest!.months).toBeGreaterThan(1);
+    const rights = { approvals: true, payouts: true };
+    const before = await counted(() => Promise.all([manage.monthRowsFor([p], rights), manage.latestRunsFor(p.id, busiest!.month), manage.rulesInForceFor(p.id, busiest!.month)]));
+    const after = await counted(() => manage.monthSummaries(p, busiest!.month, rights));
+    // A month with nothing calculated costs the same fixed queries, whatever the history: the cost no longer depends on
+    // how many months were calculated.
+    const empty = await counted(() => manage.monthSummaries(p, "2019-01-01", rights));
+    console.info(`[overview queries] programme with ${busiest!.months} calculated months: before ${before.queries}, after ${after.queries} (a month never calculated: ${empty.queries})`);
+    expect(after.queries).toBeLessThan(before.queries);
+    // What the selected month adds over an empty month is at most ONE month's assembly per category — its runs,
+    // approvals, payouts and payout lines (4), its payout lines, run, adjustments and results (4); C's void record —
+    // and the salesperson lines: a bound that doesn't depend on the number of months.
+    expect(after.queries - empty.queries).toBeLessThanOrEqual(8 * calc.CALC_CATEGORIES.length + 2);
+  });
+});
+
+describe("each category's own limits, as calculated: Categories F and G each only their own; neither counts towards, nor takes, another's", () => {
+  // A programme of its own, January–February 2032. D and E share an all-categories limit (TEST values, in proportion);
+  // F has only its own ₹750; G only its own monthly limit (TEST: ₹2,000 in January, ₹300 from February) — and no
+  // all-categories limit, so nothing A–F earn reaches it, and nothing it earns reaches A–E.
+  const M = "2032-01-01";
+  const M2 = "2032-02-01";
+  const AS_OF = "2032-02-15";
+  const AS_OF2 = "2032-03-15";
+  let prog = "";
+  let calcB: typeof import("@/lib/queries/incentive-calc-b");
+  let calcX: typeof import("@/lib/queries/incentive-calc-x");
+  async function publishIn(category: CategoryCode, settings: Record<string, SettingValue>, from = M) {
+    const c = completeConfig({}, [{ subjectType: "employee", subjectId: who.rep, role: null, subjectLabel: "rep", mode: "include", effectiveFrom: "2025-01-01", effectiveTo: null }], category);
+    const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", ...settings } };
+    const d = await rules.createDraft(actor("author"), { programId: prog, category, startFrom: "blank" });
+    if (!d.ok) throw new Error(d.error);
+    const s = await rules.saveDraft(actor("author"), d.versionId, 1, config, null);
+    if (!s.ok) throw new Error(s.error);
+    const sub = await rules.submit(actor("author"), d.versionId, s.rowVersion);
+    if (!sub.ok) throw new Error(sub.error);
+    const ap = await rules.approve(actor("checker"), d.versionId, sub.rowVersion, null);
+    if (!ap.ok) throw new Error(ap.error);
+    const pub = await rules.publish(actor("checker"), d.versionId, ap.rowVersion, from, { canBackdate: true });
+    if (!pub.ok) throw new Error(pub.error);
+  }
+  const shareFor = async (c: CategoryCode, month = M) => {
+    const v = await rules.versionInForce(h.db as never, prog, c, month);
+    return calcB.allCategoriesFor(h.db as never, prog, month, c, await rules.loadConfig(h.db as never, v!.id));
+  };
+  const calcIn = (category: CategoryCode, month = M) => onDay(month === M ? AS_OF : AS_OF2, () => act.calculateCategoryAMonth({ programId: prog, month, asOf: month === M ? AS_OF : AS_OF2, category }));
+  const payableIn = async (c: string, month = M) => Number((await one<{ p: string }>(`select coalesce(sum(r.payable_paise), 0)::text p from incentive_calc_results r join incentive_calc_periods per on per.current_run_id = r.run_id where per.program_id = $1 and per.category_code = $2 and per.month = $3`, [prog, c, month])).p);
+  const runIn = async (c: string, month = M) => one<{ inputs: { allCategories?: { capPaise: number | null; others: Record<string, { category: string }[]> } }; limit: unknown; version_no: number }>(`select r.inputs, r.result->'settingsUsed'->'caps.perEmployeeCategoryMonth' as limit, r.config_version_no as version_no from incentive_calc_runs r join incentive_calc_periods per on per.current_run_id = r.id where per.program_id = $1 and per.category_code = $2 and per.month = $3`, [prog, c, month]);
+  const inputsIn = async (c: string, month = M) => (await runIn(c, month)).inputs;
+
+  beforeAll(async () => {
+    calcB = await import("@/lib/queries/incentive-calc-b");
+    calcX = await import("@/lib/queries/incentive-calc-x");
+    const p = await rules.createProgram(actor("author"), { code: "LIMITS", name: "Own limits", description: null });
+    if (!p.ok) throw new Error(p.error);
+    prog = p.programId;
+    await publishIn("D", { ...TEST.D!, "caps.perEmployeeAllCategoriesMonth": RS(1_000), "caps.allCategoriesPolicy": "proportional" });
+    await publishIn("E", { ...TEST.E!, "caps.perEmployeeAllCategoriesMonth": RS(1_200), "caps.allCategoriesPolicy": "proportional" });
+    await publishIn("F", { ...TEST.F!, "caps.perEmployeeCategoryMonth": RS(750) });
+    await publishIn("G", { "caps.perEmployeeCategoryMonth": RS(2_000) });
+  });
+
+  it("the limit each calculation is given: D and E share the lower of THEIR limits (₹1,000); F and G get no all-categories limit at all", async () => {
+    for (const c of ["D", "E"] as const) {
+      const s = await shareFor(c);
+      expect(s, c).toMatchObject({ capPaise: RS(1_000), policy: "proportional" });
+      expect(s!.problem, c).toBeUndefined();
+    }
+    expect(await shareFor("F")).toBeUndefined();
+    expect(await shareFor("G")).toBeUndefined();
+    // …and a Category G version can't even hold one: it is refused with the reason, before anything is saved.
+    const c = completeConfig({}, [{ subjectType: "employee", subjectId: who.rep, role: null, subjectLabel: "rep", mode: "include", effectiveFrom: "2025-01-01", effectiveTo: null }], "G");
+    const d = await rules.createDraft(actor("author"), { programId: prog, category: "G", startFrom: "blank" });
+    if (!d.ok) throw new Error(d.error);
+    expect(await rules.saveDraft(actor("author"), d.versionId, 1, { ...c, settings: { ...c.settings, "caps.perEmployeeAllCategoriesMonth": 18_250_00 } }, null)).toEqual({ ok: false, error: expect.stringMatching(/“Most a salesperson can earn from all categories in a month” isn't a Category G setting/) });
+    expect(await rules.discard(actor("author"), d.versionId, 1)).toMatchObject({ ok: true });
+  });
+
+  it("F pays only its own ₹750 on F.1–F.4 together; its figures (and G's) never count towards another category's limit, so changing them changes nothing for D, E or G", async () => {
+    // D: 30 profiled, approved leads — ₹750. F: three verified reviews appreciating the salesperson by name — 3 × ₹200 = ₹600.
+    await pg.query(`insert into lead_batches (employee_id, period_month, lead_count, profiled, review_status) values ($1, '2032-01', 30, true, 'approved')`, [who.rep]);
+    for (const n of [1, 2, 3]) await verifiedReview("2032-01", n, 60, [who.rep], null);
+    signIn("runner");
+    expect(await calcIn("D")).toMatchObject({ ok: true, adopted: true });
+    expect(await calcIn("F")).toMatchObject({ ok: true, adopted: true });
+    expect(await calcIn("G")).toMatchObject({ ok: true, adopted: true });
+    expect(await payableIn("D")).toBe(RS(750));
+    expect(await payableIn("F")).toBe(RS(600));
+    expect((await inputsIn("F")).allCategories).toBeUndefined();
+    // G takes no all-categories limit: D's ₹750 and F's ₹600 count towards nothing of G's.
+    expect((await inputsIn("G")).allCategories).toBeUndefined();
+    // F changes: two more reviews (₹1,000 before its limit) — F is held at its own ₹750 for F.1–F.4 together…
+    for (const n of [4, 5]) await verifiedReview("2032-01", n, 60, [who.rep], null);
+    expect(await calcIn("F")).toMatchObject({ ok: true, adopted: true });
+    expect(await payableIn("F")).toBe(RS(750));
+    expect(await q1<{ limits: string[] }>(`select r.result->'employees'->0->'limits' as limits from incentive_calc_runs r join incentive_calc_periods per on per.current_run_id = r.id where per.program_id = $1 and per.category_code = 'F' and per.month = $2`, [prog, M])).toEqual([{ limits: ["Limited to the most a salesperson can earn from Category F in a month: ₹750."] }]);
+    // …and D, E and G calculate exactly as before (nothing of F reaches them).
+    for (const c of ["D", "G"] as const) expect(await calcIn(c), c).toMatchObject({ ok: true, unchanged: true });
+    // D shares its limit with E only (E isn't calculated yet, so nothing counts against D) — never with F or G.
+    expect((await inputsIn("D")).allCategories).toMatchObject({ capPaise: RS(1_000), others: {} });
+    expect(await payableIn("D")).toBe(RS(750));
+  });
+
+  it("Category G's limit is read from the Category G version published for the month; a new version changes only Category G", async () => {
+    // January: version 1 (₹2,000) — in the calculation's input and recorded with the stored run.
+    expect((await calcX.loadInputX(h.db as never, "G", prog, M, AS_OF)).config!.settings["caps.perEmployeeCategoryMonth"]).toBe(RS(2_000));
+    expect(await runIn("G")).toMatchObject({ limit: RS(2_000), version_no: 1 });
+    // February: D (10 leads, ₹250) is calculated while version 1 is still in force for G…
+    await pg.query(`insert into lead_batches (employee_id, period_month, lead_count, profiled, review_status) values ($1, '2032-02', 10, true, 'approved')`, [who.rep]);
+    signIn("runner");
+    expect(await calcIn("D", M2)).toMatchObject({ ok: true, adopted: true });
+    expect(await payableIn("D", M2)).toBe(RS(250));
+    const dBefore = await runIn("D", M2);
+    // …then G's limit is changed: a new approved version (₹300) published from February.
+    await publishIn("G", { "caps.perEmployeeCategoryMonth": RS(300) }, M2);
+    expect((await calcX.loadInputX(h.db as never, "G", prog, M2, AS_OF2)).config!.settings["caps.perEmployeeCategoryMonth"]).toBe(RS(300));
+    expect((await calcX.loadInputX(h.db as never, "G", prog, M, AS_OF)).config!.settings["caps.perEmployeeCategoryMonth"]).toBe(RS(2_000)); // January keeps its own version
+    signIn("runner");
+    expect(await calcIn("G", M2)).toMatchObject({ ok: true, adopted: true });
+    const febVersion = (await rules.versionInForce(h.db as never, prog, "G", M2))!;
+    expect(febVersion.versionNo).toBeGreaterThan(1);
+    expect(await runIn("G", M2)).toMatchObject({ limit: RS(300), version_no: febVersion.versionNo });
+    // Category G's change reaches nothing else: D's February recalculates exactly as before; F and E have no G in them.
+    expect(await calcIn("D", M2)).toMatchObject({ ok: true, unchanged: true });
+    expect(await runIn("D", M2)).toEqual(dBefore);
+    expect(await payableIn("D", M2)).toBe(RS(250));
+    expect(await shareFor("D", M2)).toMatchObject({ capPaise: RS(1_000), policy: "proportional" });
+  });
+
+  it("Category G's limit left unset (until the amount is confirmed): the version is saved, but can't be submitted, approved or published", async () => {
+    const c = completeConfig({}, [{ subjectType: "employee", subjectId: who.rep, role: null, subjectLabel: "rep", mode: "include", effectiveFrom: "2025-01-01", effectiveTo: null }], "G");
+    const { "caps.perEmployeeCategoryMonth": _limit, ...unset } = c.settings;
+    const d = await rules.createDraft(actor("author"), { programId: prog, category: "G", startFrom: "reference" });
+    if (!d.ok) throw new Error(d.error);
+    // The reference template leaves it unset — nothing is prefilled.
+    expect(await q1(`select setting_key from incentive_config_settings where version_id = $1 and setting_key like 'caps.%'`, [d.versionId])).toEqual([]);
+    const saved = await rules.saveDraft(actor("author"), d.versionId, 1, { ...c, settings: { ...unset, "payout.approvalSteps": 1, "payout.release": "afterApproval" } }, "limit not confirmed yet");
+    expect(saved).toEqual({ ok: true, rowVersion: 2, missing: 1 });
+    expect(await rules.submit(actor("author"), d.versionId, 2)).toEqual({ ok: false, error: expect.stringMatching(/It isn't complete: Most a salesperson can earn from Category G in a month \(Rounding and Limits\) isn't set\./) });
+    expect(await q1(`select status from incentive_config_versions where id = $1`, [d.versionId])).toEqual([{ status: "draft" }]);
+  });
+});
+
+describe("a custom date range on Incentive Management: the calendar months it touches, each exactly as calculated", () => {
+  const rights = { approvals: true, payouts: true };
+  it("15 Jun – 10 Aug 2026 reads June, July and August — each month exactly as the month itself reads, once, nothing split", async () => {
+    const manage = await import("@/lib/queries/incentive-manage");
+    const { readRange } = await import("@/lib/incentives/period-range");
+    const program = (await manage.programOptions()).find((p) => p.id === programId)!;
+    const r = readRange("2026-06-15", "2026-08-10");
+    if (!r.ok) throw new Error(r.error);
+    expect(r.range.months).toEqual(["2026-06-01", "2026-07-01", "2026-08-01"]);
+    const ranged = await manage.rangeMonthSummaries(program, r.range.months, rights);
+    expect(ranged.map((m) => m.month)).toEqual(r.range.months);
+    for (const { month, categories } of ranged) expect(categories, month).toEqual(await manage.monthSummaries(program, month, rights));
+    // Every calculated month appears once: no category's month row is repeated across the range.
+    const keys = ranged.flatMap((m) => m.categories.map((c) => c.row?.key).filter(Boolean));
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it("each month keeps the rules version in force for it — a version published from July applies from July, June keeps the earlier one", async () => {
+    const manage = await import("@/lib/queries/incentive-manage");
+    const program = (await manage.programOptions()).find((p) => p.id === programId)!;
+    const ranged = await manage.rangeMonthSummaries(program, ["2026-06-01", "2026-07-01", "2026-08-01"], rights);
+    const e = ranged.map((m) => m.categories.find((c) => c.category === "E")!.rules);
+    for (const [i, month] of ["2026-06-01", "2026-07-01", "2026-08-01"].entries()) {
+      const v = await rules.versionInForce(h.db as never, programId, "E", month);
+      expect(e[i]?.versionNo, month).toBe(v!.versionNo);
+    }
+    expect(e[0]!.versionNo).not.toBe(e[1]!.versionNo); // the July version
+    expect(e[1]!.versionNo).toBe(e[2]!.versionNo);
+    // One version for every day of a month: published versions start on a month's first day and end on a month's last.
+    const spans = await q1<{ f: string; t: string | null }>(`select effective_from::text f, effective_to::text t from incentive_config_versions where program_id = $1 and status = 'published'`, [programId]);
+    expect(spans.length).toBeGreaterThan(1);
+    for (const s of spans) {
+      expect(s.f.endsWith("-01"), s.f).toBe(true);
+      if (s.t) expect((await q1<{ end: boolean }>(`select ($1::date + 1) = date_trunc('month', $1::date + 1)::date as end`, [s.t]))[0]!.end, s.t).toBe(true);
+    }
+  });
+  it("a range inside one month reads that month — the same as choosing the month", async () => {
+    const manage = await import("@/lib/queries/incentive-manage");
+    const program = (await manage.programOptions()).find((p) => p.id === programId)!;
+    const [july] = await manage.rangeMonthSummaries(program, ["2026-07-01"], rights);
+    expect(july!.categories).toEqual(await manage.monthSummaries(program, "2026-07-01", rights));
   });
 });

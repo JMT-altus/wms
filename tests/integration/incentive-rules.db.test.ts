@@ -143,16 +143,16 @@ describe("rights (Field Permissions, never implied by admin status)", () => {
     expect((await q1<{ n: number }>(`select count(*)::int n from incentive_programs`))[0]!.n).toBe(0);
     const { incentiveRuleRights } = await import("@/lib/auth/incentive-rules");
     const rightsOf = async (k: Who) => incentiveRuleRights({ ...(await q1(`select * from employees where id = $1`, [who[k]]))[0], id: who[k], email: `${k.toLowerCase()}@example.test`, isAdmin: k !== "staff", isActive: true } as never);
-    expect(await rightsOf("plainAdmin")).toEqual({ view: false, edit: false, submit: false, approve: false, publish: false, backdate: false, history: false });
+    expect(await rightsOf("plainAdmin")).toEqual({ view: false, edit: false, submit: false, approve: false, publish: false, backdate: false, history: false, delete: false });
     expect(await rightsOf("editor")).toMatchObject({ view: true, edit: true, submit: true, approve: false, publish: false });
     // A super-admin holds no Incentive Rules right of their own: every right is an explicit Field Permission grant.
-    expect(await rightsOf("root")).toEqual({ view: false, edit: false, submit: false, approve: false, publish: false, backdate: false, history: false });
+    expect(await rightsOf("root")).toEqual({ view: false, edit: false, submit: false, approve: false, publish: false, backdate: false, history: false, delete: false });
   });
 
-  it("the seven permissions are sensitive, off by default and not given to admins automatically", async () => {
+  it("the eight permissions are sensitive, off by default and not given to admins automatically", async () => {
     const { PERMISSION_FIELDS } = await import("@/db/enums");
     const ours = PERMISSION_FIELDS.filter((f) => f.key.startsWith("incentive.rules."));
-    expect(ours.map((f) => f.key)).toEqual(["incentive.rules.view", "incentive.rules.edit", "incentive.rules.submit", "incentive.rules.approve", "incentive.rules.publish", "incentive.rules.backdate", "incentive.rules.history"]);
+    expect(ours.map((f) => f.key)).toEqual(["incentive.rules.view", "incentive.rules.edit", "incentive.rules.submit", "incentive.rules.approve", "incentive.rules.publish", "incentive.rules.backdate", "incentive.rules.history", "incentive.rules.delete"]);
     for (const f of ours) expect(f, f.key).toMatchObject({ defaultAllowed: false, sensitive: true, adminBypass: false, superAdminBypass: false });
   });
 });

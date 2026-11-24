@@ -7,6 +7,7 @@ import { ManageHeader } from "@/components/incentive/manage/manage-ui";
 import { ManageQueue } from "@/components/incentive/manage/queue";
 import { queueStatuses } from "@/components/incentive/manage/options";
 import { categoryParam, choiceParam, optionalMonth, programsParam } from "@/components/incentive/manage/params";
+import { readOptionalPeriod } from "@/lib/incentives/period-range";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  * Approvals screen; approval decisions show only with the approvals view, payout records only with the payouts view.
  * Acting on a month happens on its Calculation screen, with its existing checks.
  */
-export default async function IncentiveApprovalsQueuePage({ searchParams }: { searchParams: Promise<{ program?: string; month?: string; category?: string; status?: string; employee?: string }> }) {
+export default async function IncentiveApprovalsQueuePage({ searchParams }: { searchParams: Promise<{ program?: string; month?: string; category?: string; status?: string; employee?: string; period?: string; from?: string; to?: string }> }) {
   const me = await requireUser();
   const rights = await incentiveCalcRights(me);
   if (!rights.approvals && !rights.payouts)
@@ -27,6 +28,8 @@ export default async function IncentiveApprovalsQueuePage({ searchParams }: { se
       </main>
     );
   const sp = await searchParams;
+  // A custom date range (period=range&from=&to=) selects the calendar months it touches; the month as before otherwise.
+  const period = readOptionalPeriod(sp);
   const today = todayIST();
   const programs = await programOptions();
   const { program, selected } = programsParam(sp.program, programs);
@@ -45,7 +48,7 @@ export default async function IncentiveApprovalsQueuePage({ searchParams }: { se
         rows={rows}
         notReady={notReady}
         today={today}
-        filters={{ category: categoryParam(sp.category), status: choiceParam(sp.status, queueStatuses(rights.approvals), "pending"), month, employee: sp.employee || null }}
+        filters={{ category: categoryParam(sp.category), status: choiceParam(sp.status, queueStatuses(rights.approvals), "pending"), month, employee: sp.employee || null, range: period?.kind === "range" ? period.range : null, periodError: period?.kind === "invalid" ? period.error : null }}
         employees={employeesOf(rows)}
         showApprovals={rights.approvals}
         reviews={{ month: reviewMonth, programId: reviewProgram?.id ?? null, heldA: latest.A ? latest.A.heldForReview : null, heldB: latest.B ? latest.B.heldForReview : null, heldC: latest.C ? latest.C.heldForReview : null, f }}

@@ -315,8 +315,16 @@ describe("permissions and bad input", () => {
     await expect(actions.startTallyImport({})).rejects.toThrow("Forbidden");
     await expect(actions.importTallyChunk({})).rejects.toThrow("Forbidden");
     await expect(actions.finishTallyImport("x")).rejects.toThrow("Forbidden");
+    // A non-admin holding the grant: refused outside the Forms module, then allowed once Forms is granted — the
+    // explicit grant is what counts, not admin status (lib/auth/tally-import-access.ts).
     h.me = { id: grantee, email: "granted@example.test", name: "granted", isActive: true, isAdmin: false, departmentId: null };
-    await expect(check(data())).rejects.toThrow("Forbidden"); // the grant alone, without admin, is not enough
+    await expect(check(data())).rejects.toThrow("Forbidden");
+    await pg.query(`insert into module_access_grants (module_id, subject_type, subject_id, allowed) values ('forms', 'employee', $1, true)`, [grantee]);
+    try {
+      expect(await check(data())).toMatchObject({ ok: true });
+    } finally {
+      await pg.query(`delete from module_access_grants where subject_id = $1`, [grantee]);
+    }
     h.me = null;
     await expect(check(data())).rejects.toThrow("Forbidden");
     expect(await order("SO/601")).toEqual([]);

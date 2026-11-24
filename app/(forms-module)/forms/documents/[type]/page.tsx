@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileUp } from "lucide-react";
-import { getCurrentEmployee } from "@/lib/auth/current";
 import { requireFormsViewer } from "@/lib/auth/forms-access";
+import { canOpenTallyImport } from "@/lib/auth/tally-import-access";
 import { DOCUMENT_SORTS, batchOptions, documentFinancialYears, listDocuments } from "@/lib/queries/tally-ledger";
 import { readListParams, type SearchParams } from "@/lib/tally/list-params";
-import { DOCUMENT_SECTIONS, isDocumentType, salesOrderImportHref } from "@/lib/tally/sections";
+import { DOCUMENT_SECTIONS, FORMS_ROUTES, isDocumentType, salesOrderImportHref } from "@/lib/tally/sections";
 import { TALLY_CATEGORIES } from "@/lib/tally/categories";
 import { SectionHead } from "@/components/forms/tally/ui";
 import { DocumentList } from "@/components/forms/tally/document-list";
@@ -24,9 +24,11 @@ export default async function DocumentLedgerPage({ params, searchParams }: { par
   if (!isDocumentType(type)) notFound();
   const def = DOCUMENT_SECTIONS[type];
   const list = readListParams(await searchParams, DOCUMENT_SORTS, { sort: "documentDate", dir: "desc" });
-  const [page, financialYears, batches, me] = await Promise.all([listDocuments(viewer, type, list), documentFinancialYears(viewer, type), batchOptions(viewer, type), getCurrentEmployee()]);
-  // The import screen itself needs admin (and the import permission to do anything): the button only saves a click.
-  const importHref = type === "sales-orders" && me?.isAdmin ? salesOrderImportHref : null;
+  const [page, financialYears, batches, canImport] = await Promise.all([listDocuments(viewer, type, list), documentFinancialYears(viewer, type), batchOptions(viewer, type), canOpenTallyImport()]);
+  // The way in to the import, for someone the import screen would let in (lib/auth/tally-import-access.ts): Sales
+  // Orders have their own import screen, every other ledger imports through Tally Data Import. The screen and every
+  // server action check again: the button only saves a click.
+  const importHref = canImport ? (type === "sales-orders" ? salesOrderImportHref : FORMS_ROUTES.tallyImport) : null;
   return (
     <div>
       <SectionHead
@@ -38,6 +40,7 @@ export default async function DocumentLedgerPage({ params, searchParams }: { par
             : `${def.hint}. Imported through Tally Data Import → ${def.label}; each document links to its ${def.party} and to the import that recorded it.`
         }
         right={
+          type === "sales-orders" &&
           importHref && (
             <Link href={importHref} className="inline-flex items-center gap-2 rounded-pill px-4 py-2.5 text-[13.5px] font-bold text-white" style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0B4FB8 100%)" }}>
               <FileUp size={16} strokeWidth={2.3} aria-hidden /> Import Sales Orders

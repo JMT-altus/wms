@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/current";
 import { requireModuleAccess } from "@/lib/auth/module-access";
-import { getCapability } from "@/lib/auth/capability";
+import { getTallyImportAccess } from "@/lib/auth/tally-import-access";
 import { listHistory, salesOrderDetailsReady, salesOrderLinkOptions } from "@/lib/queries/tally-import";
 import { DOCUMENT_SECTIONS } from "@/lib/tally/sections";
 import { loadSalesOrderCatalogue } from "@/lib/queries/sales-order-fields";
 import { SectionHead } from "@/components/forms/tally/ui";
+import { TallyImportDenied } from "@/components/forms/tally/import-denied";
 import { TallyImportShell } from "@/components/admin/master/tally-import-shell";
 
 export const dynamic = "force-dynamic";
@@ -16,21 +16,23 @@ export const dynamic = "force-dynamic";
  * is the existing Tally import (same tables, same server actions, same
  * history) with the category fixed to Sales Orders.
  *
- * The gate is the Tally import's own: the Forms module and admin to open it,
- * and the sensitive `tally.import` permission to validate, match or import —
- * checked again on every server action. Without the permission the screen is
- * read-only and the master lists (used only for matching) are not sent.
+ * The gate is the Tally import's own (lib/auth/tally-import-access.ts): the
+ * Forms module, then the sensitive `tally.import` permission granted to the
+ * person, admin or not, to open it and to validate, match or import — checked
+ * again on every server action. Without the permission an admin may open it
+ * read-only (unless it is set to Deny for them): the master lists, used only
+ * for matching, are then not sent. Anyone else is told so plainly.
  */
 export default async function SalesOrderImportPage({ params }: { params: Promise<{ type: string }> }) {
   await requireModuleAccess("forms");
-  await requireAdmin();
   const { type } = await params;
   // Only Sales Orders have this screen; every other ledger imports through Tally Data Import.
   if (type !== "sales-orders") notFound();
-  const proof = await getCapability("tally.import");
+  const access = await getTallyImportAccess();
+  if (!access.open) return <TallyImportDenied eyebrow="Forms · Sales Orders" title="Import Sales Orders" deniedForPerson={access.deniedForPerson} />;
   const [history, linkOptions, detailsReady, fields] = await Promise.all([
     listHistory(50, "sales-orders"),
-    proof ? salesOrderLinkOptions() : Promise.resolve({ customers: [], products: [], ledgers: [] }),
+    access.canImport ? salesOrderLinkOptions() : Promise.resolve({ customers: [], products: [], ledgers: [] }),
     salesOrderDetailsReady(),
     // The field configuration of Admin & Master Setup → Sales Order Fields (TallyPrime's matrix as it is before 0128).
     loadSalesOrderCatalogue(),
@@ -50,7 +52,7 @@ export default async function SalesOrderImportPage({ params }: { params: Promise
           <strong className="text-ink-strong">Database update 0127 needed.</strong> Orders can be checked and previewed, but importing stays off until the Sales Order details column is added, so none of an order&apos;s fields are dropped.
         </div>
       )}
-      <TallyImportShell lockedCategory="sales-orders" canImport={!!proof} storageReady={history.storageReady} history={history.rows} linkOptions={linkOptions} importBlocked={history.storageReady && !detailsReady ? "Importing needs database update 0127 first." : undefined} soSettings={fields.settings} soConfigVersion={fields.catalogue.version} />
+      <TallyImportShell lockedCategory="sales-orders" canImport={access.canImport} storageReady={history.storageReady} history={history.rows} linkOptions={linkOptions} importBlocked={history.storageReady && !detailsReady ? "Importing needs database update 0127 first." : undefined} soSettings={fields.settings} soConfigVersion={fields.catalogue.version} />
     </div>
   );
 }

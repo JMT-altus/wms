@@ -44,6 +44,9 @@ export const APRIL_SETTINGS: Record<string, SettingValue> = {
   "rounding.precision": "paise",
   "rounding.level": "employeeMonthTotal",
   "caps.perOrder": "none",
+  // A TEST value, set here because no template holds an all-categories limit any more: it is the amount these examples
+  // were recorded with, so the golden master's inputs (and every result) stay exactly as recorded. Never a default.
+  "caps.perEmployeeAllCategoriesMonth": 18_250_00,
 };
 
 export function aprilConfig(settings: Record<string, SettingValue> = {}): IncentiveConfig {

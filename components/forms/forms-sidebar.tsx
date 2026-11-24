@@ -49,8 +49,9 @@ import { DOCUMENT_SECTIONS, FORMS_ROUTES, TALLY_DOCUMENT_TYPES } from "@/lib/tal
  * footer. Three groups: Client KYC (the original Forms), the masters
  * (Customer Master — moved here from Admin & Master Setup — and Vendor Master),
  * and Tally (the import screen, also moved here, plus one ledger per imported
- * category). The two admin-only rows are hidden from non-admins; the server
- * gates them regardless.
+ * category). Customer Master is hidden from non-admins, and Tally Data Import
+ * from anyone its screen wouldn't let in (lib/auth/tally-import-access.ts);
+ * the server gates both regardless.
  */
 
 interface NavItem {
@@ -64,6 +65,8 @@ interface NavItem {
   exact?: boolean;
   /** Shown to admins only; the page itself requires admin too. */
   adminOnly?: boolean;
+  /** Shown only to someone the Tally import screen would let in; the page and its actions check again. */
+  tallyImportOnly?: boolean;
 }
 
 const BASE = "/forms/client-kyc";
@@ -83,14 +86,17 @@ const NAV: ReadonlyArray<NavItem> = [
   { href: `${BASE}/recycle-bin` as Route, label: "Recycle Bin", hint: "Deleted clients", icon: Trash2 },
   { href: FORMS_ROUTES.customerMaster, label: "Customer Master", hint: "Every customer, with Tally imports", icon: Contact, groupLabel: "Masters", adminOnly: true },
   { href: FORMS_ROUTES.vendorMaster, label: "Vendor Master", hint: "Vendors imported from Tally", icon: Building2 },
-  { href: FORMS_ROUTES.tallyImport, label: "Tally Data Import", hint: "Excel / CSV from Tally", icon: FileUp, groupLabel: "Tally", adminOnly: true },
+  { href: FORMS_ROUTES.tallyImport, label: "Tally Data Import", hint: "Excel / CSV from Tally", icon: FileUp, groupLabel: "Tally", tallyImportOnly: true },
   ...TALLY_DOCUMENT_TYPES.map((t) => ({ href: DOCUMENT_SECTIONS[t].href, label: DOCUMENT_SECTIONS[t].label, hint: DOCUMENT_SECTIONS[t].hint, icon: DOC_ICONS[t]! })),
   { href: FORMS_ROUTES.outstanding, label: "Outstanding Balances", hint: "Receivables & payables, by snapshot", icon: Scale },
 ];
 
-/** The rail for one person: admin-only rows drop out for everyone else, and a group's heading moves to its first visible row. */
-export function navFor(isAdmin: boolean): ReadonlyArray<NavItem> {
-  const items = NAV.filter((i) => isAdmin || !i.adminOnly);
+/**
+ * The rail for one person: admin-only rows drop out for everyone else, the Tally Data Import row for anyone its
+ * screen wouldn't let in, and a group's heading moves to its first visible row.
+ */
+export function navFor(isAdmin: boolean, tallyImport = false): ReadonlyArray<NavItem> {
+  const items = NAV.filter((i) => (isAdmin || !i.adminOnly) && (tallyImport || !i.tallyImportOnly));
   const out: NavItem[] = [];
   let pendingGroup: string | undefined;
   for (const i of NAV) {
@@ -116,8 +122,8 @@ const ACCENT_FROM = "#FB7185";
 const ACCENT_TO = "#BE123C";
 const ACCENT = `linear-gradient(135deg, ${ACCENT_FROM} 0%, ${ACCENT_TO} 100%)`;
 
-export function FormsSidebar({ userName, isAdmin = false }: { userName: string; isAdmin?: boolean }) {
-  const items = navFor(isAdmin);
+export function FormsSidebar({ userName, isAdmin = false, tallyImport = false }: { userName: string; isAdmin?: boolean; tallyImport?: boolean }) {
+  const items = navFor(isAdmin, tallyImport);
   const pathname = usePathname();
   const collapsed = useRailCollapsed();
 
@@ -208,8 +214,8 @@ export function FormsSidebar({ userName, isAdmin = false }: { userName: string; 
 }
 
 /** The same links as a scrollable strip, for phones where the rail hides. */
-export function FormsMobileNav({ isAdmin = false }: { isAdmin?: boolean }) {
-  const items = navFor(isAdmin);
+export function FormsMobileNav({ isAdmin = false, tallyImport = false }: { isAdmin?: boolean; tallyImport?: boolean }) {
+  const items = navFor(isAdmin, tallyImport);
   const pathname = usePathname();
   return (
     <div className="rail-navy-top md:hidden sticky top-0 z-30 flex items-center gap-2 px-4 py-2.5 overflow-x-auto" aria-label="Forms">

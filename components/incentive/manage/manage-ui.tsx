@@ -87,9 +87,52 @@ export function TwoApprovals() {
 export interface FilterValues {
   program?: string | null;
   month?: string | null;
+  /** A custom date range in force (period=range), instead of the month. */
+  range?: { from: string; to: string } | null;
   category?: string | null;
   status?: string | null;
   employee?: string | null;
+}
+
+/**
+ * The period of a filter: a MONTH (exactly as before) or a custom DATE RANGE (From, To — inclusive). Both are plain
+ * GET fields (period, month / from, to), so a chosen period is in the address. A range selects the calendar months it
+ * touches; see lib/incentives/period-range.ts.
+ */
+function PeriodField({ action, values, month }: { action: string; values: FilterValues; month: "required" | "optional" }) {
+  const [mode, setMode] = React.useState<"month" | "range">(values.range ? "range" : "month");
+  const seg = (m: "month" | "range", label: string) => (
+    <button type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`h-7 rounded-md px-2 text-[12px] font-semibold ${mode === m ? "bg-white text-ink-strong shadow-sm" : "text-ink-muted"}`}>
+      {label}
+    </button>
+  );
+  return (
+    <div className="grid gap-0.5 text-[11.5px] font-semibold text-ink-muted">
+      <span className="flex items-center gap-2">
+        Period
+        <span role="group" aria-label="Period" className="inline-flex rounded-lg bg-[#EEF2F7] p-0.5">
+          {seg("month", "Month")}
+          {seg("range", "Date range")}
+        </span>
+      </span>
+      <input type="hidden" name="period" value={mode} />
+      {mode === "month" ? (
+        <label className="grid gap-0.5">
+          <span className={month === "optional" ? "font-normal text-ink-subtle" : "sr-only"}>{month === "optional" ? "Month (blank: all)" : "Month"}</span>
+          <input type="month" name="month" defaultValue={values.month?.slice(0, 7) ?? ""} required={month === "required"} className={FIELD} aria-label="Month" />
+        </label>
+      ) : (
+        <span className="flex flex-wrap items-center gap-1.5">
+          <input type="date" name="from" defaultValue={values.range?.from ?? ""} required className={FIELD} aria-label="From date" />
+          <span aria-hidden>–</span>
+          <input type="date" name="to" defaultValue={values.range?.to ?? ""} required className={FIELD} aria-label="To date" />
+          <Link href={`${action}${values.program ? `?program=${encodeURIComponent(values.program)}` : ""}` as Route} className="text-[12px] font-semibold underline-offset-2 hover:underline" style={{ color: BLUE }}>
+            Clear date range
+          </Link>
+        </span>
+      )}
+    </div>
+  );
 }
 
 /** Filters as a GET form: applying them changes the address, so a filtered view can be bookmarked or shared. */
@@ -99,6 +142,7 @@ export function FilterBar({
   values,
   allPrograms,
   month,
+  range,
   category,
   statuses,
   employees,
@@ -110,6 +154,8 @@ export function FilterBar({
   allPrograms?: boolean;
   /** "required": a month must be chosen; "optional": blank means every month. */
   month?: "required" | "optional";
+  /** Also offer a custom date range (Month | Date range). */
+  range?: boolean;
   category?: boolean;
   statuses?: readonly { value: string; label: string }[];
   employees?: readonly { key: string; name: string }[];
@@ -128,7 +174,8 @@ export function FilterBar({
           ))}
         </select>
       </label>
-      {month && (
+      {month && range && <PeriodField action={action} values={values} month={month} />}
+      {month && !range && (
         <label className="grid gap-0.5 text-[11.5px] font-semibold text-ink-muted">
           Month{month === "optional" ? " (blank: all)" : ""}
           <input type="month" name="month" defaultValue={values.month?.slice(0, 7) ?? ""} required={month === "required"} className={FIELD} aria-label="Month" />

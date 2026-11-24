@@ -9,6 +9,8 @@ import type { MonthRow } from "@/lib/queries/incentive-manage";
 import { CategoryName, Empty, FilterBar, ManageHeader, MonthStatus, NotReadyList, TableCard, approvalsHref, calcHref } from "./manage-ui";
 import { historyMatches, historyStatuses } from "./options";
 import { fmtDay, fmtMonth } from "./stages";
+import { PeriodBanner } from "./range-months";
+import { inPeriod, type DateRange } from "@/lib/incentives/period-range";
 
 const ADJUSTMENT_KIND: Record<string, string> = {
   "recalc-difference": "Recalculation difference",
@@ -38,7 +40,7 @@ export interface HistoryProps {
   program: string;
   rows: MonthRow[];
   notReady: CalcCat[];
-  filters: { category: string | null; status: string; month: string | null; employee: string | null };
+  filters: { category: string | null; status: string; month: string | null; employee: string | null; range?: DateRange | null; periodError?: string | null };
   employees: { key: string; name: string }[];
   /** How many times each month was calculated (key: programId|category|yyyy-mm-01). */
   runCounts: Record<string, { runs: number; blocked: number }>;
@@ -56,19 +58,21 @@ export interface HistoryProps {
 export function ManageHistory(p: HistoryProps) {
   const f = p.filters;
   const person = f.employee ? p.employees.find((e) => e.key === f.employee) : null;
-  const inScope = (category: string, month: string) => (!f.category || category === f.category) && (!f.month || month.slice(0, 7) === f.month.slice(0, 7));
+  const inScope = (category: string, month: string) => (!f.category || category === f.category) && inPeriod(month, f);
   const months = p.rows.filter((r) => inScope(r.category, r.month) && (!person || r.employees.some((e) => e.key === person.key)) && historyMatches(r, f.status));
   const rejections = months.flatMap((r) => r.decisions.filter((d) => d.decision === "reject").map((d) => ({ r, d })));
   const voids = months.filter((r) => r.voided);
-  const adjustments = p.adjustments.filter((a) => (!f.category || a.category === f.category) && (!f.month || a.fromMonth.slice(0, 7) === f.month.slice(0, 7) || a.toMonth?.slice(0, 7) === f.month.slice(0, 7)) && (!person || a.employeeName === person.name));
+  const adjustments = p.adjustments.filter((a) => (!f.category || a.category === f.category) && (!(f.month || f.range) || inPeriod(a.fromMonth, f) || (!!a.toMonth && inPeriod(a.toMonth, f))) && (!person || a.employeeName === person.name));
   const carry = p.carry
     .filter((c) => !f.category || c.category === f.category)
-    .flatMap((c) => c.balances.filter((b) => (!person || b.employeeName === person.name) && (!f.month || b.month.slice(0, 7) === f.month.slice(0, 7) || b.entries.some((e) => e.month.slice(0, 7) === f.month!.slice(0, 7)))).map((b) => ({ c, b })));
+    .flatMap((c) => c.balances.filter((b) => (!person || b.employeeName === person.name) && (!(f.month || f.range) || inPeriod(b.month, f) || b.entries.some((e) => inPeriod(e.month, f)))).map((b) => ({ c, b })));
 
   return (
     <div>
       <ManageHeader section="history" keep={{ program: p.program, month: f.month?.slice(0, 7) }} />
-      <FilterBar action="/incentive/manage/history" programs={p.programs} values={{ program: p.program, month: f.month, category: f.category, status: f.status, employee: f.employee }} allPrograms month="optional" category statuses={historyStatuses(p.showApprovals)} employees={p.employees} />
+      <FilterBar action="/incentive/manage/history" programs={p.programs} values={{ program: p.program, month: f.month, range: f.range ?? null, category: f.category, status: f.status, employee: f.employee }} allPrograms month="optional" range category statuses={historyStatuses(p.showApprovals)} employees={p.employees} />
+      {f.range && <PeriodBanner range={f.range} />}
+      {f.periodError && <p role="alert" className="mb-3 rounded-lg border border-[#FCD9A0] bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">The date range can&apos;t be used: {f.periodError} {f.month ? `Showing ${fmtMonth(f.month)} instead.` : "Showing every month instead."}</p>}
       <NotReadyList categories={p.notReady} />
       {!p.programs.length ? (
         <Empty>No incentive programme yet.</Empty>

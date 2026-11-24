@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
+import { listedProgram } from "@/lib/incentives/listed-programs";
 import { db } from "@/lib/db";
 import { customerMasters, incentiveAudit, incentiveCalcBInvoiceReviews, incentiveCalcBOverrides, incentiveCalcBQualifications, incentiveCalcInputHistory, incentiveCalcPeriods, incentiveCalcRuns, incentivePrograms, tallyDocuments } from "@/db/schema";
 import type { CategoryBResult } from "@/lib/incentives/category-b/types";
@@ -68,7 +69,7 @@ export interface ReviewQueue {
 export async function reviewQueue(programId: string | null, month: string, filter: "review" | "all" = "review", q: Q = db): Promise<ReviewQueue> {
   const empty: ReviewQueue = { ready: false, programs: [], programId: null, month, source: null, rows: [], reviewInvoices: [], invoiceReviewsReady: false, invoiceReviews: [] };
   if (!(await incentiveCalcBReady(q))) return empty;
-  const programs = await q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).orderBy(asc(incentivePrograms.code));
+  const programs = await q.select({ id: incentivePrograms.id, code: incentivePrograms.code, name: incentivePrograms.name }).from(incentivePrograms).where(listedProgram).orderBy(asc(incentivePrograms.code));
   const pid = programId && programs.some((p) => p.id === programId) ? programId : (programs[0]?.id ?? null);
   if (!pid) return { ...empty, ready: true, programs };
   const [period] = await q.select().from(incentiveCalcPeriods).where(and(eq(incentiveCalcPeriods.programId, pid), eq(incentiveCalcPeriods.categoryCode, "B"), eq(incentiveCalcPeriods.month, month)));

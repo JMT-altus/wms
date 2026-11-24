@@ -3,6 +3,7 @@ import type { Route } from "next";
 import { ArrowRight, Banknote, Building2, ClipboardList, Contact, FileDiff, FileMinus, FilePlus2, FileUp, Receipt, Scale, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { requireFormsViewer } from "@/lib/auth/forms-access";
 import { getCurrentEmployee } from "@/lib/auth/current";
+import { canOpenTallyImport } from "@/lib/auth/tally-import-access";
 import { formsOverviewCounts } from "@/lib/queries/tally-ledger";
 import { DOCUMENT_SECTIONS, FORMS_ROUTES, TALLY_DOCUMENT_TYPES, outstandingHref } from "@/lib/tally/sections";
 import { SectionHead, StoragePending } from "@/components/forms/tally/ui";
@@ -16,11 +17,12 @@ const ICONS: Record<string, LucideIcon> = { "sales-orders": ClipboardList, "sale
  * holds, so a person who has just imported a Tally file can see where the
  * records went. Counts come from the tables themselves; nothing is cached or
  * estimated. The module gate (Admin → Access) is the only requirement; the
- * admin-only tiles (Customer Master, Tally Data Import) are shown to admins.
+ * Customer Master tile is shown to admins, and the Tally Data Import tile to
+ * whoever that screen would let in (lib/auth/tally-import-access.ts).
  */
 export default async function FormsOverviewPage() {
   const viewer = await requireFormsViewer();
-  const [me, counts] = await Promise.all([getCurrentEmployee(), formsOverviewCounts(viewer)]);
+  const [me, counts, tallyImport] = await Promise.all([getCurrentEmployee(), formsOverviewCounts(viewer), canOpenTallyImport()]);
   const isAdmin = me?.isAdmin === true;
   const n = (v: number) => v.toLocaleString("en-IN");
 
@@ -28,7 +30,7 @@ export default async function FormsOverviewPage() {
     { href: "/forms/client-kyc/new" as Route, label: "Create New Client KYC", hint: "Onboard a client end to end.", icon: FilePlus2, count: "", group: "Client KYC" },
     ...(isAdmin ? [{ href: FORMS_ROUTES.customerMaster, label: "Customer Master", hint: "Every customer, including those Tally Data Import added.", icon: Contact, count: `${n(counts.customers)} active`, group: "Masters" }] : []),
     { href: FORMS_ROUTES.vendorMaster, label: "Vendor Master", hint: "Vendors from Tally, with GSTIN and contact details.", icon: Building2, count: `${n(counts.vendors)} vendors`, group: "Masters" },
-    ...(isAdmin ? [{ href: FORMS_ROUTES.tallyImport, label: "Tally Data Import", hint: "Upload, map, validate and import Tally exports.", icon: FileUp, count: `${n(counts.batches)} imports`, group: "Tally" }] : []),
+    ...(tallyImport ? [{ href: FORMS_ROUTES.tallyImport, label: "Tally Data Import", hint: "Upload, map, validate and import Tally exports.", icon: FileUp, count: `${n(counts.batches)} imports`, group: "Tally" }] : []),
     ...TALLY_DOCUMENT_TYPES.map((t) => ({ href: DOCUMENT_SECTIONS[t].href, label: DOCUMENT_SECTIONS[t].label, hint: DOCUMENT_SECTIONS[t].hint, icon: ICONS[t]!, count: `${n(counts.documents[t])} documents`, group: "Tally" })),
     { href: outstandingHref("receivables"), label: "Outstanding Balances", hint: "Receivables and payables, by snapshot.", icon: Scale, count: `${n(counts.receivables)} receivable · ${n(counts.payables)} payable lines`, group: "Tally" },
   ];

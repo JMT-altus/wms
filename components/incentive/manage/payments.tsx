@@ -8,6 +8,8 @@ import type { MonthRow } from "@/lib/queries/incentive-manage";
 import { CategoryName, Empty, FilterBar, ManageHeader, MonthStatus, NotReadyList, TableCard, Tile, calcHref } from "./manage-ui";
 import { PAYMENT_STATUSES, paymentMatches } from "./options";
 import { fmtDay, fmtMonth, isReleased } from "./stages";
+import { PeriodBanner } from "./range-months";
+import { inPeriod, type DateRange } from "@/lib/incentives/period-range";
 
 export interface PaymentsProps {
   programs: { id: string; code: string; name: string }[];
@@ -15,7 +17,7 @@ export interface PaymentsProps {
   rows: MonthRow[];
   notReady: CalcCat[];
   today: string;
-  filters: { category: string | null; status: string; month: string | null; employee: string | null };
+  filters: { category: string | null; status: string; month: string | null; employee: string | null; range?: DateRange | null; periodError?: string | null };
   employees: { key: string; name: string }[];
   showPayouts: boolean;
 }
@@ -27,7 +29,7 @@ export interface PaymentsProps {
  */
 export function ManagePayments(p: PaymentsProps) {
   const f = p.filters;
-  const base = p.rows.filter((r) => (!f.category || r.category === f.category) && (!f.month || r.month.slice(0, 7) === f.month.slice(0, 7)) && (!f.employee || r.employees.some((e) => e.key === f.employee)));
+  const base = p.rows.filter((r) => (!f.category || r.category === f.category) && inPeriod(r.month, f) && (!f.employee || r.employees.some((e) => e.key === f.employee)));
   const shown = base.filter((r) => paymentMatches(r, f.status, p.today));
   const person = f.employee ? p.employees.find((e) => e.key === f.employee) : null;
   const waiting = base.filter((r) => paymentMatches(r, "waiting", p.today));
@@ -37,7 +39,9 @@ export function ManagePayments(p: PaymentsProps) {
   return (
     <div>
       <ManageHeader section="payments" keep={{ program: p.program, month: f.month?.slice(0, 7) }} />
-      <FilterBar action="/incentive/manage/payments" programs={p.programs} values={{ program: p.program, month: f.month, category: f.category, status: f.status, employee: f.employee }} allPrograms month="optional" category statuses={PAYMENT_STATUSES} employees={p.employees} />
+      <FilterBar action="/incentive/manage/payments" programs={p.programs} values={{ program: p.program, month: f.month, range: f.range ?? null, category: f.category, status: f.status, employee: f.employee }} allPrograms month="optional" range category statuses={PAYMENT_STATUSES} employees={p.employees} />
+      {f.range && <PeriodBanner range={f.range} />}
+      {f.periodError && <p role="alert" className="mb-3 rounded-lg border border-[#FCD9A0] bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">The date range can&apos;t be used: {f.periodError} {f.month ? `Showing ${fmtMonth(f.month)} instead.` : "Showing every month instead."}</p>}
       <NotReadyList categories={p.notReady} />
       {!p.programs.length ? (
         <Empty>No incentive programme yet.</Empty>

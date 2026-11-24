@@ -14,7 +14,7 @@ import { Card, Dash, EmptyState, FilterBar, Money, Pagination, ResultCount, Sort
  * where the type carries them. Amounts are the stored paise — nothing is
  * computed except the filtered total, which the database sums.
  */
-export function DocumentList({ type, page, params, financialYears, batches, importHref = null }: { type: TallyDocumentType; page: DocumentPage; params: ListParams<DocumentSort>; financialYears: string[]; batches: BatchOption[]; /** Sales Orders: its own import screen, for someone who can open it. */ importHref?: Route | null }) {
+export function DocumentList({ type, page, params, financialYears, batches, importHref = null }: { type: TallyDocumentType; page: DocumentPage; params: ListParams<DocumentSort>; financialYears: string[]; batches: BatchOption[]; /** The import screen (Sales Orders: their own; the rest: Tally Data Import), for someone who can open it. */ importHref?: Route | null }) {
   const def = DOCUMENT_SECTIONS[type];
   const base = def.href;
   const filtered = Boolean(params.q || params.fy || params.from || params.to || params.batch);
@@ -44,7 +44,7 @@ export function DocumentList({ type, page, params, financialYears, batches, impo
                 ? "Sales orders arrive from Tally's Sales Order Excel format, through Import Sales Orders. Each order then appears here with its product lines, linked to its customer and its import."
                 : `${def.label} arrive through Tally Data Import → ${def.label}. Each imported voucher then appears here, linked to its party and its batch.`
           }
-          cta={type === "sales-orders" ? (importHref ? { href: importHref, label: "Import Sales Orders" } : undefined) : { href: FORMS_ROUTES.tallyImport, label: "Open Tally Data Import" }}
+          cta={importHref ? { href: importHref, label: type === "sales-orders" ? "Import Sales Orders" : "Open Tally Data Import" } : undefined}
         />
       ) : (
         <div className="overflow-x-auto">

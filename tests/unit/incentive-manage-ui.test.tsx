@@ -113,8 +113,8 @@ describe("Overview", () => {
     const reviews = within(screen.getByRole("region", { name: "Reviews waiting" }));
     expect(reviews.getByText(/4 records held for review/)).toBeTruthy();
     expect(reviews.getByText(/2 testimonials not yet checked, 1 on hold/)).toBeTruthy();
-    // Nothing here acts: the only button is the filters' Apply.
-    expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Apply"]);
+    // Reads only: the period's Month | Date range switch and Apply — nothing that calculates, approves or pays.
+    expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Month", "Date range", "Apply"]);
   });
 });
 
@@ -158,7 +158,8 @@ describe("Review & Incentive Approvals", () => {
     expect(a.getByRole("link", { name: "Open Category A, Nov 2026" }).getAttribute("href")).toBe(`/incentive/category-a?program=${P}&month=2026-11`);
     expect(within(table.getByRole("row", { name: "Category B 2026-11" })).getByText("Submit for Incentive Approval")).toBeTruthy();
     // Nothing is approved, rejected or paid from here.
-    expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Apply"]);
+    // Reads only: the period's Month | Date range switch and Apply — nothing that calculates, approves or pays.
+    expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Month", "Date range", "Apply"]);
   });
   it("without the approvals view, no decision (or rejection reason) is shown", () => {
     const hidden = ROWS.map((r) => ({ ...r, decisions: [], approvalsDone: null }));
@@ -213,7 +214,8 @@ describe("History & Reconciliation", () => {
     expect(within(screen.getByRole("table", { name: "Voided months" })).getByText("Imported twice")).toBeTruthy();
     expect(within(screen.getByRole("table", { name: "Adjustments between months" })).getByText("Recalculation difference")).toBeTruthy();
     expect(within(screen.getByRole("table", { name: "Carried-forward balances" })).getByText(/Released in Sept? 2026/)).toBeTruthy();
-    expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Apply"]);
+    // Reads only: the period's Month | Date range switch and Apply — nothing that calculates, approves or pays.
+    expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Month", "Date range", "Apply"]);
   });
 });
 

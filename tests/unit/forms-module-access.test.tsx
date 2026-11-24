@@ -24,6 +24,8 @@ vi.mock("@/lib/auth/module-access", () => ({
   },
 }));
 vi.mock("@/lib/queries/org-settings", () => ({ getOrgSettings: async () => ({ idleTimeoutMinutes: 10 }) }));
+// The layout's Tally Data Import rail row (lib/auth/tally-import-access.ts; covered by forms-tally-sections.db.test.ts).
+vi.mock("@/lib/auth/tally-import-access", () => ({ canOpenTallyImport: async () => false, getTallyImportAccess: async () => ({ open: false, canImport: false, deniedForPerson: false }) }));
 vi.mock("@/components/auth/idle-timer-client", () => ({ IdleTimerClient: () => null }));
 vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
 vi.mock("@/components/forms/forms-sidebar", () => ({ FormsSidebar: () => null, FormsMobileNav: () => null }));

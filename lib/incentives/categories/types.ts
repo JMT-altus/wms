@@ -17,8 +17,10 @@ export type ExtraCategory = "C" | "D" | "E" | "F" | "G";
  * C is at /3: net turnover, the rolling window anchored at the first QUALIFYING order with a clamp-safe end, per-receipt
  * collection, review cases (incl. historical and unlinked documents, held acquisitions), the per-salesperson cap and the
  * minimum payable with its carry-forward ledger (0136).
+ * F is at /4 and G at /3: only their own monthly limit applies — no all-categories limit, even one supplied with the
+ * inputs.
  */
-export const ENGINE_VERSIONS: Record<ExtraCategory, string> = { C: "category-c/4", D: "category-d/1", E: "category-e/2", F: "category-f/3", G: "category-g/2" };
+export const ENGINE_VERSIONS: Record<ExtraCategory, string> = { C: "category-c/4", D: "category-d/1", E: "category-e/2", F: "category-f/4", G: "category-g/3" };
 
 /** C: what an unmatched record is missing (or what conflicts). */
 export type CReviewKind = "order-customer" | "invoice-order" | "credit-note-invoice" | "return-credit-note" | "receipt-customer" | "customer-salesperson";

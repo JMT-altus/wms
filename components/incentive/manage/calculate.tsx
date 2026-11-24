@@ -8,6 +8,8 @@ import { ActionText, CategoryName, Empty, FilterBar, ManageHeader, MonthStatus, 
 import type { OverviewCategory } from "./overview";
 import { CALC_STATUSES } from "./options";
 import { fmtDay, fmtMonth, nextAction } from "./stages";
+import { PeriodBanner, RangeMonths, type RangeMonth } from "./range-months";
+import type { DateRange } from "@/lib/incentives/period-range";
 
 export interface CalculateProps {
   programs: { id: string; code: string; name: string }[];
@@ -17,6 +19,10 @@ export interface CalculateProps {
   category: string | null;
   status: string | null;
   categories: OverviewCategory[];
+  /** A custom date range instead of the month: each calendar month it touches, each calculated on its own screen. */
+  range?: { range: DateRange; months: RangeMonth[] } | null;
+  /** Why the date range asked for couldn't be used (the month is shown instead). */
+  periodError?: string | null;
 }
 
 const matches = (c: OverviewCategory, status: string | null) => {
@@ -32,11 +38,33 @@ const matches = (c: OverviewCategory, status: string | null) => {
  * locked and submitted. Nothing is calculated from here.
  */
 export function ManageCalculate(p: CalculateProps) {
+  if (p.range) {
+    // Each month the range touches is its own period: it is calculated on its own Calculation screen, by its own rules.
+    const months = p.range.months.map((m) => ({ ...m, categories: m.categories.filter((c) => (!p.category || c.category === p.category) && matches(c, p.status)) }));
+    return (
+      <div>
+        <ManageHeader section="calculate" keep={{ program: p.programId }} />
+        <FilterBar action="/incentive/manage/calculate" programs={p.programs} values={{ program: p.programId, month: p.month, range: p.range.range, category: p.category, status: p.status }} month="required" range category statuses={CALC_STATUSES} />
+        <PeriodBanner range={p.range.range} />
+        {!p.programId ? (
+          <Empty>No incentive programme yet. Programmes and their rules are set up in Admin &amp; Master Setup → Incentive Rules.</Empty>
+        ) : (
+          <>
+            <p className="mb-2 text-[12.5px] text-ink-muted">
+              Each month below is calculated on its own: &ldquo;Calculate this month&rdquo; opens that category&apos;s Calculation screen for that month, with the rules version in force for it and its own permission checks.
+            </p>
+            <RangeMonths range={p.range.range} programId={p.programId} months={months} today={p.today} mode="calculate" />
+          </>
+        )}
+      </div>
+    );
+  }
   const shown = p.categories.filter((c) => (!p.category || c.category === p.category) && matches(c, p.status));
   return (
     <div>
       <ManageHeader section="calculate" keep={{ program: p.programId, month: p.month.slice(0, 7) }} />
-      <FilterBar action="/incentive/manage/calculate" programs={p.programs} values={{ program: p.programId, month: p.month, category: p.category, status: p.status }} month="required" category statuses={CALC_STATUSES} />
+      <FilterBar action="/incentive/manage/calculate" programs={p.programs} values={{ program: p.programId, month: p.month, category: p.category, status: p.status }} month="required" range category statuses={CALC_STATUSES} />
+      {p.periodError && <p role="alert" className="mb-3 rounded-lg border border-[#FCD9A0] bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">The date range can&apos;t be used: {p.periodError} Showing {fmtMonth(p.month)} instead.</p>}
       <NotReadyList categories={p.categories.filter((c) => !c.ready && (!p.category || c.category === p.category)).map((c) => c.category)} />
       {!p.programId ? (
         <Empty>No incentive programme yet. Programmes and their rules are set up in Admin &amp; Master Setup → Incentive Rules.</Empty>

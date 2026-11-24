@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/current";
 import { requireFormsViewer } from "@/lib/auth/forms-access";
+import { getTallyImportAccess } from "@/lib/auth/tally-import-access";
+import { TallyImportDenied } from "@/components/forms/tally/import-denied";
 import { BATCH_ROW_SORTS, getBatchDetail, listBatchRows } from "@/lib/queries/tally-ledger";
 import { readListParams, type SearchParams } from "@/lib/tally/list-params";
 import { TALLY_CATEGORIES, type TallyCategoryKey } from "@/lib/tally/categories";
@@ -17,11 +18,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * One import batch from the history: what was uploaded, by whom, with which
  * column mapping, how it ended, and every row it recorded with its status,
  * reason and a link to the record it produced. Same gate as the import page
- * (Forms module + admin); nothing here imports, re-runs or deletes anything.
+ * (lib/auth/tally-import-access.ts); nothing here imports, re-runs or deletes
+ * anything.
  */
 export default async function TallyBatchPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const viewer = await requireFormsViewer();
-  await requireAdmin();
+  const access = await getTallyImportAccess();
+  if (!access.open) return <TallyImportDenied eyebrow="Forms · Tally Data Import · Batch" title="Import batch" deniedForPerson={access.deniedForPerson} />;
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const list = readListParams(await searchParams, BATCH_ROW_SORTS, { sort: "rowNo", dir: "asc" });

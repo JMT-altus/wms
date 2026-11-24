@@ -28,8 +28,9 @@ export function files() {
   return { migration, rollback, ref: reference(m0136, m0137) };
 }
 export function connect() {
-  const env = readFileSync(resolve(REPO, ".env.local"), "utf8");
-  const url = (env.match(/^DATABASE_URL=(.*)$/m)?.[1] ?? "").trim().replace(/^["']|["']$/g, "");
+  // Only the connection the operator supplies for this session — never read from .env.local or any file.
+  const url = (process.env.INCENTIVE_PRODUCTION_DATABASE_URL ?? "").trim();
+  if (!url) throw new Error("INCENTIVE_PRODUCTION_DATABASE_URL isn't set: supply the production connection for this session (it is never read from a file)");
   const target = assertProduction(url);
   const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 5, onnotice: () => {} });
   return { sql, target };

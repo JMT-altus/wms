@@ -112,7 +112,7 @@ describe("permissions", () => {
     expect(await actions.getTallyBatchProblems("00000000-0000-4000-8000-000000000000")).toEqual([]);
   });
 
-  it("a non-admin holding a stray grant is refused, and one person can't write into another's batch", async () => {
+  it("one person can't write into another's batch, and without the grant a non-admin is refused", async () => {
     const started = await actions.startTallyImport({ category: "sales-invoices", fileName: "a.csv", fileHash: hash(), sheetName: null, headers: VOUCHER, sample: [], mapping: M, totalRows: 1, asOfDate: null, direction: null, includeAttention: false, confirm: true });
     expect(started.ok).toBe(true);
     await pg.query(`insert into field_permission_grants (field_key, subject_type, subject_id, allowed) values ('tally.import', 'employee', $1, true)`, [other]);

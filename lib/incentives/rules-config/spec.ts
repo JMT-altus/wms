@@ -262,8 +262,8 @@ const CATEGORY_A_SETTINGS: readonly SettingDef[] = [
     help: "Choose \"No limit\" or an amount." },
   { key: "caps.perEmployeeCategoryMonth", section: "rounding", label: "Most a salesperson can earn from Category A in a month", kind: "cap", required: true, source: "pdf",
     help: "PDF: upper limit ₹9,000." },
-  { key: "caps.perEmployeeAllCategoriesMonth", section: "rounding", label: "Most a salesperson can earn from all categories in a month", kind: "cap", required: true, source: "pdf",
-    help: "PDF: ₹18,250 across the categories." },
+  { key: "caps.perEmployeeAllCategoriesMonth", section: "rounding", label: "Most a salesperson can earn from all categories in a month", kind: "cap", required: true, source: "option",
+    help: "One limit per salesperson per month across Categories A–E (the lowest of their versions' limits applies to each). Categories F and G never count towards it: each has only its own monthly limit. Choose \"No limit\" deliberately or enter the approved amount; no amount is assumed." },
 
   // ── Approval and Payout Rules ──
   { key: "payout.approvalSteps", section: "payout", label: "Approvals before a payout", kind: "integer", min: 1, max: 3, required: true, source: "option",
@@ -298,13 +298,21 @@ const SHARED_WITH_B = new Set([
  *   every category has the period, adjustment, rounding, limit and payout settings.
  */
 const ALL_CATEGORIES = ["A", "B", "C", "D", "E", "F", "G"] as const;
+/**
+ * The categories whose versions have an all-categories limit: A–E, which share it (D11). NOT Categories F and G
+ * (confirmed decisions): each has only its own monthly limit ("Most a salesperson can earn from Category F / G in a
+ * month"), so neither has an all-categories limit or sharing settings, nothing else's limit applies to it, and its
+ * earnings count towards no other category's limit.
+ */
+const WITH_ALL_CATEGORIES_LIMIT = ["A", "B", "C", "D", "E"] as const;
 const SHARED_WITH_C_G: Record<string, readonly CategoryCode[]> = Object.fromEntries([
   ...["basis.voucherFilter", "attribution.source", "attribution.historical", "attribution.split", "caps.perOrder"].map((k) => [k, ["C", "G"]]),
   ...["collection.delayFrom", "collection.stepBoundary", "collection.dueDateFallback", "collection.defaultDays", "collection.missingDueDate", "collection.onAccountReceipts", "collection.multiInvoiceReceipts", "adjust.refund", "adjust.bouncedCheque", "adjust.reversedReceipt"].map((k) => [k, ["C"]]),
   // Category C uses Category A's receipt-based earning and its credit-note / sales-return rules (confirmed decisions),
   // narrowed for C in CATEGORY_OVERRIDES to the choices those decisions allow (0136 lets the database accept them for C).
   ...["collection.earningBasis", "collection.payableWhen", "adjust.creditNote", "adjust.salesReturn"].map((k) => [k, ["C"]]),
-  ...["eligibility.inactiveEmployees", "period.unit", "period.recalcUntil", "period.recalcDays", "period.lockMode", "period.autoLockDays", "period.lateReceipts", "adjust.openMonths", "adjust.lockedOrPaidMonths", "adjust.negativeBalance", "adjust.carryForwardMonths", "adjust.windowDays", "rounding.method", "rounding.precision", "caps.perEmployeeCategoryMonth", "caps.perEmployeeAllCategoriesMonth", "payout.approvalSteps", "payout.release"].map((k) => [k, ["C", "D", "E", "F", "G"]]),
+  ...["eligibility.inactiveEmployees", "period.unit", "period.recalcUntil", "period.recalcDays", "period.lockMode", "period.autoLockDays", "period.lateReceipts", "adjust.openMonths", "adjust.lockedOrPaidMonths", "adjust.negativeBalance", "adjust.carryForwardMonths", "adjust.windowDays", "rounding.method", "rounding.precision", "caps.perEmployeeCategoryMonth", "payout.approvalSteps", "payout.release"].map((k) => [k, ["C", "D", "E", "F", "G"]]),
+  ["caps.perEmployeeAllCategoriesMonth", ["C", "D", "E"]],
 ]);
 const categoriesOf = (key: string): readonly CategoryCode[] | undefined => {
   const base: CategoryCode[] = SHARED_WITH_B.has(key) ? ["A", "B"] : [];
@@ -346,10 +354,10 @@ const ADDED_SETTINGS: readonly SettingDef[] = [
     choices: [C("include", "Counted in Category A too"), C("exclude", "Left out of Category A")] },
 
   // ── Rounding and Limits: sharing the all-categories limit ──
-  { key: "caps.allCategoriesPolicy", section: "rounding", label: "Sharing the all-categories limit between categories", kind: "choice", required: false, source: "decision", categories: ALL_CATEGORIES,
+  { key: "caps.allCategoriesPolicy", section: "rounding", label: "Sharing the all-categories limit between categories", kind: "choice", required: false, source: "decision", categories: WITH_ALL_CATEGORIES_LIMIT,
     help: "When a salesperson's categories together exceed the all-categories limit in a month. In proportion: each category keeps its share (rounded down to the paisa, so the total never exceeds the limit). In order: the categories are filled one after another in the order chosen. A locked, approved or paid category's figures are never changed; the limit left is shared by the others.",
     choices: [C("proportional", "In proportion to each category's amount"), C("categoryOrder", "One category after another, in a chosen order")] },
-  { key: "caps.allCategoriesOrder", section: "rounding", label: "Order the categories are filled in", kind: "ordered", required: true, requiredWhen: { key: "caps.allCategoriesPolicy", values: ["categoryOrder"] }, source: "option", categories: ALL_CATEGORIES,
+  { key: "caps.allCategoriesOrder", section: "rounding", label: "Order the categories are filled in", kind: "ordered", required: true, requiredWhen: { key: "caps.allCategoriesPolicy", values: ["categoryOrder"] }, source: "option", categories: WITH_ALL_CATEGORIES_LIMIT,
     help: "Only for \"One category after another\".",
     choices: ALL_CATEGORIES.map((c) => C(c, `Category ${c}`)) },
 ];
@@ -464,14 +472,15 @@ const CATEGORY_OVERRIDES: Partial<Record<CategoryCode, Record<string, Partial<Se
     "rounding.level": { help: "Where Category B amounts are rounded.", choices: [C("employeeMonthTotal", "Once, on each salesperson's monthly total"), C("perOrder", "On each Sales Order"), C("perReceipt", "On each receipt")], source: "option" },
     "caps.perOrder": { label: "Most one Sales Order can earn from Category B", help: "Applied to the order's incentive BEFORE collection decay (confirmed decision). Choose \"No limit\" deliberately or enter the approved amount; nothing is assumed.", source: "decision" },
     "caps.perEmployeeCategoryMonth": { label: "Most a salesperson can earn from Category B in a month", help: "Required before publishing. Choose \"No limit\" deliberately or enter the approved amount; a missing value is never treated as no limit.", source: "decision" },
-    "caps.perEmployeeAllCategoriesMonth": { help: "Across the categories the WMS calculates. Shared as \"Sharing the all-categories limit between categories\" says." },
+    "caps.perEmployeeAllCategoriesMonth": { help: "One limit per salesperson per month across Categories A–E, shared as \"Sharing the all-categories limit between categories\" says. Categories F and G never count towards it. Choose \"No limit\" deliberately or enter the approved amount; no amount is assumed." },
     "caps.allCategoriesPolicy": { required: true },
   },
   ...Object.fromEntries(
     (["C", "D", "E", "F", "G"] as const).map((c) => [
       c,
       {
-        "caps.perEmployeeCategoryMonth": { label: `Most a salesperson can earn from Category ${c} in a month`, help: c === "G" ? "No amount exists yet: choose \"No limit\" deliberately or enter the approved amount." : c === "F" ? "The PDF shows ₹750 for Category F. NOT YET CONFIRMED: whether it is per salesperson per month, and whether F.4 doubled rewards count inside it (as entered here they do: the limit applies to the month's Category F total). Required: publishing stays blocked until the approved value is entered — choose \"No limit\" only if that is the decision." : `PDF ceiling for Category ${c}: ${({ C: "₹5,000", D: "₹1,000", E: "₹1,000" } as Record<string, string>)[c]}. Choose "No limit" deliberately or enter the approved amount.` },
+        "caps.perEmployeeCategoryMonth": { label: `Most a salesperson can earn from Category ${c} in a month`, help: c === "G" ? "Category G's own monthly limit, per salesperson — its ONLY limit: it applies to Category G's earnings alone; what Categories A–F earn never counts towards it, and Category G's earnings count towards no other category's limit. Leave it empty until the amount is confirmed: the version can be saved, but not submitted or published, until the approved amount — or \"No limit\", chosen deliberately — is entered. No amount is assumed." : c === "F" ? "Confirmed: ONE limit per salesperson per month on the month's whole Category F — F.1, F.2 and F.3 rewards with F.4's multiplied amounts included (the original scheme: ₹750). It is Category F's only limit: no all-categories limit applies to Category F, and Category F never counts towards another category's limit." : `PDF ceiling for Category ${c}: ${({ C: "₹5,000", D: "₹1,000", E: "₹1,000" } as Record<string, string>)[c]}. Choose "No limit" deliberately or enter the approved amount.` },
+        // Categories F and G have no all-categories settings (WITH_ALL_CATEGORIES_LIMIT): this reaches C, D and E only.
         "caps.allCategoriesPolicy": { required: true },
         "period.unit": { help: `Category ${c} is calculated per calendar month.` },
         ...(c === "C"
@@ -503,6 +512,19 @@ export function settingsFor(category: CategoryCode): readonly SettingDef[] {
   const over = CATEGORY_OVERRIDES[category] ?? {};
   return SETTINGS.filter((d) => usedBy(d, category)).map((d) => (over[d.key] ? { ...d, ...over[d.key] } : d));
 }
+
+/**
+ * The categories that share ONE all-categories limit (D11): each one's calculation is limited by the lowest
+ * all-categories limit, and the sharing policy, of these categories' versions in force, and their amounts are what
+ * counts towards it. Categories F and G have none (confirmed decisions: each has only its own monthly limit, which
+ * applies to its own earnings alone): no other category's limit applies to them, and their earnings count towards no
+ * other category's limit. There is no limit across the whole Incentive Tracker.
+ */
+export const SHARED_ALL_CATEGORIES_LIMIT: readonly CategoryCode[] = ["A", "B", "C", "D", "E"];
+/** Whether a category's versions have an all-categories limit (Categories A–E; not F or G). */
+export const hasAllCategoriesLimit = (category: string) => SETTING["caps.perEmployeeAllCategoriesMonth"]!.categories!.includes(category as CategoryCode);
+/** Whether a category's amounts count towards another category's all-categories limit (Categories A–E only). */
+export const countsTowardsAllCategoriesLimits = (category: string) => SHARED_ALL_CATEGORIES_LIMIT.includes(category as CategoryCode);
 /** The sections a category's versions have (a section with no setting of the category isn't shown). */
 export function sectionsFor(category: CategoryCode): readonly (typeof SECTIONS)[number][] {
   const defs = settingsFor(category);
@@ -577,7 +599,6 @@ export const REFERENCE_TEMPLATE: IncentiveConfig = {
     "period.unit": "calendarMonth",
     "rounding.level": "employeeMonthTotal",
     "caps.perEmployeeCategoryMonth": RS(9000),
-    "caps.perEmployeeAllCategoriesMonth": RS(18250),
   },
   slabs: [
     { lineCode: "A.1", label: "₹1.0 Cr – ₹1.2 Cr", fromPaise: CR(1.0), toPaise: CR(1.2), valueType: "percent", ratePpm: 1_000, fixedPaise: null, capPaise: RS(2000) },
@@ -614,7 +635,6 @@ export const CATEGORY_B_TEMPLATE: IncentiveConfig = {
     "collection.earningBasis": "perReceipt",
     "period.unit": "calendarMonth",
     "rounding.level": "employeeMonthTotal",
-    "caps.perEmployeeAllCategoriesMonth": RS(18250),
     "caps.allCategoriesPolicy": "proportional",
   },
   slabs: [],
@@ -626,9 +646,12 @@ export const CATEGORY_B_TEMPLATE: IncentiveConfig = {
  * Categories C–G: the values the OLD engine pays today (lib/incentives/config.ts — the PDF "Sales BH" sheet), as an
  * editable starting point. A decision the PDF doesn't settle (C's "new customer" look back and amount basis, D's unit
  * counting, F's evidence rule, every limit's final choice, approvals) stays empty. Category G has NO rule: its template
- * holds no value at all. The shared ₹18,250 all-categories limit and proportional sharing are as Category B's.
+ * holds no value at all — its own monthly limit stays empty until the amount is confirmed, then is entered and
+ * approved in its own version. No template holds an all-categories limit amount (it starts empty: "No limit" or the
+ * approved amount is chosen deliberately); C–E share it in proportion, as Category B does. Categories F and G have no
+ * all-categories limit at all.
  */
-const SHARED_TEMPLATE: IncentiveConfig["settings"] = { "period.unit": "calendarMonth", "caps.perEmployeeAllCategoriesMonth": RS(18250), "caps.allCategoriesPolicy": "proportional" };
+const SHARED_TEMPLATE: IncentiveConfig["settings"] = { "period.unit": "calendarMonth", "caps.allCategoriesPolicy": "proportional" };
 export const CATEGORY_TEMPLATES: Partial<Record<CategoryCode, IncentiveConfig>> = {
   C: { settings: { ...SHARED_TEMPLATE, "c.requiredTransactions": 3, "c.minTurnover": RS(2_50_000), "c.ratePpm": 10_000, "caps.perOrder": RS(5_000), "caps.perEmployeeCategoryMonth": RS(5_000), "basis.voucherFilter": ["cancelled"], "collection.delayFrom": "invoiceDueDate",
     // Confirmed decisions and the recommended defaults (H1, H3, H4): editable starting values of a new draft only.
@@ -638,10 +661,10 @@ export const CATEGORY_TEMPLATES: Partial<Record<CategoryCode, IncentiveConfig>> 
   D: { settings: { ...SHARED_TEMPLATE, "d.leadsPerUnit": 10, "d.leadUnitAmount": RS(250), "d.leadsMustBeProfiled": "yes", "d.conversionsPerUnit": 5, "d.conversionUnitAmount": RS(250), "caps.perEmployeeCategoryMonth": RS(1_000) }, slabs: [], delaySteps: [], eligibility: [] },
   E: { settings: { ...SHARED_TEMPLATE, "e.minAward": RS(250), "e.maxAward": RS(1_000), "caps.perEmployeeCategoryMonth": RS(1_000) }, slabs: [], delaySteps: [], eligibility: [] },
   // Category F (the original scheme, confirmed; 0138): F.1 ₹100, F.2 ₹100, F.3 ₹150, F.4 double; five stars, no word or
-  // count minimum, recovery never lapses. The monthly limit is NOT here: the PDF shows ₹750 for Category F, but whether it
-  // is per salesperson per month (and whether F.4 doubling counts inside it) isn't confirmed — it starts empty and blocks
-  // submission and publishing until an approved value is entered. Editable starting values of a new draft only.
-  F: { settings: { ...SHARED_TEMPLATE, "f.googleReviewAmount": RS(100), "f.emailAmount": RS(100), "f.letterheadAmount": RS(150), "f.namedMultiple": 2, "f.minRating": 5, "f.googleMinWords": 0, "f.minQualifyingReviews": 0, "f.googleNeedsEvidence": "yes", "f.recoveryExpiry": "never" }, slabs: [], delaySteps: [], eligibility: [] },
+  // count minimum, recovery never lapses — and its own monthly limit, ₹750 per salesperson on the month's whole Category F
+  // (F.1–F.4 together; confirmed). Category F has no all-categories limit or sharing settings. Editable starting values of
+  // a new draft only.
+  F: { settings: { "period.unit": "calendarMonth", "f.googleReviewAmount": RS(100), "f.emailAmount": RS(100), "f.letterheadAmount": RS(150), "f.namedMultiple": 2, "f.minRating": 5, "f.googleMinWords": 0, "f.minQualifyingReviews": 0, "f.googleNeedsEvidence": "yes", "f.recoveryExpiry": "never", "caps.perEmployeeCategoryMonth": RS(750) }, slabs: [], delaySteps: [], eligibility: [] },
   G: { settings: {}, slabs: [], delaySteps: [], eligibility: [] },
 };
 

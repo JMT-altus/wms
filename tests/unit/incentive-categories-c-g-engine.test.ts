@@ -30,7 +30,7 @@ function input(category: ExtraCategory, over: Partial<CategoryXInput> = {}, sett
     month: "2026-06-01",
     asOf: "2026-09-30",
     configVersion: { id: id("a", 1), programId: id("b", 1), versionNo: 1, status: "published", effectiveFrom: "2026-04-01", effectiveTo: null },
-    config: { ...c, settings: { ...c.settings, ...TEST[category], "caps.perEmployeeCategoryMonth": "none", "caps.perEmployeeAllCategoriesMonth": "none", ...settings } },
+    config: { ...c, settings: { ...c.settings, ...TEST[category], "caps.perEmployeeCategoryMonth": "none", ...(category === "F" || category === "G" ? {} : { "caps.perEmployeeAllCategoriesMonth": "none" }), ...settings } },
     roles: ["doer", "initiator", "both"],
     employees: [{ id: EMP, name: "Rep", role: "doer", departmentId: null, isActive: true }, { id: EMP2, name: "Rep 2", role: "doer", departmentId: null, isActive: true }],
     customers: [{ id: CUST, name: "New Co", salesRepId: EMP, creditPeriodDays: 30 }],
@@ -510,11 +510,11 @@ describe("E · client meetings", () => {
   });
 });
 
-describe("F · reviews and testimonials (category-f/3; detailed rules in incentive-category-f.test.ts)", () => {
+describe("F · reviews and testimonials (category-f/4; detailed rules in incentive-category-f.test.ts)", () => {
   const t = (n: number, kind: "google_review" | "email" | "letterhead") => ({ id: id("f0t", n), employeeId: EMP, periodMonth: "2026-06", kind, wordCount: 60, starRating: 5, hasEvidence: true, namesTeamMember: true, approved: true });
-  it("the old engine's testimonials (approved Google, email and letterhead submissions) earn nothing in Category F/3: only VERIFIED registry testimonials do", () => {
+  it("the old engine's testimonials (approved Google, email and letterhead submissions) earn nothing in Category F/4: only VERIFIED registry testimonials do", () => {
     const r = calculateCategoryX(input("F", { testimonials: [t(1, "google_review"), t(2, "email"), t(3, "letterhead")] }));
-    expect(r.engineVersion).toBe("category-f/3");
+    expect(r.engineVersion).toBe("category-f/4");
     expect(r.items).toEqual([]);
     const v = (kind: "google_review" | "email" | "letterhead", n: number) => ({ reviewId: id("f0v", n), label: `#${n}`, kind, publishedOn: "2026-06-10", rating: kind === "google_review" ? 5 : null, wordCount: 3, namedEmployeeIds: [EMP], appreciatedEmployeeIds: n === 3 ? [EMP] : [], assignedEmployeeId: null, attribution: null, invalidated: false });
     const out = calculateCategoryX(input("F", { fReviews: [v("google_review", 1), v("email", 2), v("letterhead", 3)] }, { "f.googleMinWords": 0 }));
@@ -538,7 +538,7 @@ describe("G · consecutive monthly purchases (proposed structure, TEST values)",
   it("category-g/2 leaves nothing out silently: an order with no customer link, or with no known amount, is listed with the reason (the reward is unchanged)", () => {
     const orders = [...months([["2026-04-05", 60_000], ["2026-05-05", 60_000], ["2026-06-05", 60_000]]), { ...order(200, "2026-06-07", 70_000), customerId: null }, { ...order(201, "2026-06-08", 70_000), taxablePaise: null }];
     const r = calculateCategoryX(input("G", { orders, repHistory: [], attributions: [] }));
-    expect(r.engineVersion).toBe("category-g/2");
+    expect(r.engineVersion).toBe("category-g/3");
     expect(r.items).toEqual([expect.objectContaining({ lineCode: "G.1", payableExact: String(RS(500)) })]);
     expect(r.excluded.map((x) => [x.documentNo, x.message])).toEqual(expect.arrayContaining([
       ["SO 200", "Left out: it has no Customer Master link, so its customer's consecutive months can't be counted."],
@@ -550,5 +550,76 @@ describe("G · consecutive monthly purchases (proposed structure, TEST values)",
     const r = calculateCategoryX({ ...input("G"), config: { ...c, settings: {} } });
     expect(r.status).toBe("blocked");
     expect(r.problems.join(" ")).toMatch(/Consecutive months of purchases .*isn't set/);
+  });
+});
+
+describe("each category's own limits (confirmed: Category F ₹750 on F.1–F.4 combined; Category G's limit is independent of every other category)", () => {
+  // An all-categories limit as the loader would hand one to Categories A–E — a TEST amount, with what the salesperson
+  // earned in Categories A–F beside it (A ₹14,000 fixed, B ₹1,500, C ₹5,000, D ₹1,000, E ₹1,000 and F ₹750).
+  const others = (["A", "B", "C", "D", "E", "F"] as const).map((category) => ({ category, prePaise: RS({ A: 14_000, B: 1_500, C: 5_000, D: 1_000, E: 1_000, F: 750 }[category]), finalPaise: RS({ A: 14_000, B: 1_500, C: 5_000, D: 1_000, E: 1_000, F: 750 }[category]), fixed: true }));
+  const sharedLimit = (capRupees: number) => ({ capPaise: RS(capRupees), policy: "proportional" as const, order: [], others: { [EMP]: others.slice(0, 1) } });
+  // F: F.1 ₹100 × 2, F.2 ₹100 × 2, F.3 ₹150 × 2 (each appreciating the salesperson by name: F.4) + a plain F.3 ₹150 = ₹850.
+  const f = (kind: "google_review" | "email" | "letterhead", n: number, appreciated: boolean) => ({ reviewId: id("f1v", n), label: `#${n}`, kind, publishedOn: "2026-06-10", rating: kind === "google_review" ? 5 : null, wordCount: 60, namedEmployeeIds: [EMP], appreciatedEmployeeIds: appreciated ? [EMP] : [], assignedEmployeeId: null, attribution: null, invalidated: false });
+  const fReviews = [f("google_review", 1, true), f("email", 2, true), f("letterhead", 3, true), f("letterhead", 4, false)];
+  const F = (settings: Record<string, SettingValue>, extra: Partial<CategoryXInput> = {}) => calculateCategoryX({ ...input("F", { fReviews }, settings), ...extra });
+  // G: one customer's three consecutive months complete a run — reward ₹500 (a TEST value).
+  const gOrders = [order(301, "2026-04-05", 60_000), order(302, "2026-05-05", 60_000), order(303, "2026-06-05", 60_000)];
+  const G = (settings: Record<string, SettingValue>, extra: Partial<CategoryXInput> = {}) => calculateCategoryX({ ...input("G", { orders: gOrders, repHistory: [], attributions: [] }, settings), ...extra });
+  const payable = (r: ReturnType<typeof calculateCategoryX>) => r.employees[0]?.payablePaise ?? 0;
+
+  it("Category F applies only its own monthly limit, to the F.1–F.4 total: ₹850 → ₹750; another amount, or none, applies as configured", () => {
+    expect(payable(F({ "caps.perEmployeeCategoryMonth": "none" }))).toBe(RS(850));
+    const r = F({ "caps.perEmployeeCategoryMonth": RS(750) });
+    expect(r.status).toBe("computed");
+    expect(payable(r)).toBe(RS(750));
+    expect(r.employees[0]!.limits).toEqual(["Limited to the most a salesperson can earn from Category F in a month: ₹750."]);
+    expect(payable(F({ "caps.perEmployeeCategoryMonth": RS(600) }))).toBe(RS(600));
+    expect(payable(F({ "caps.perEmployeeCategoryMonth": RS(1_000) }))).toBe(RS(850));
+  });
+  it("Category F never takes an all-categories limit — not even one handed to it, at any amount", () => {
+    for (const cap of [500, 18_250]) {
+      const r = F({ "caps.perEmployeeCategoryMonth": RS(750) }, { allCategories: sharedLimit(cap) });
+      expect(payable(r), `₹${cap}`).toBe(RS(750));
+      expect(r.employees[0]!.limits, `₹${cap}`).toEqual(["Limited to the most a salesperson can earn from Category F in a month: ₹750."]);
+      expect(r.employees[0]!.beforeAllCategoriesPaise, `₹${cap}`).toBeUndefined();
+    }
+    // …and an all-categories setting in a Category F configuration is refused (the calculation is blocked, with the reason).
+    const refused = F({ "caps.perEmployeeCategoryMonth": RS(750), "caps.perEmployeeAllCategoriesMonth": RS(18_250) });
+    expect(refused.status).toBe("blocked");
+    expect(refused.problems.join(" ")).toMatch(/isn't a Category F setting/);
+  });
+  it("Category G applies its own configured monthly limit, and changing it changes G's result", () => {
+    expect(payable(G({ "caps.perEmployeeCategoryMonth": "none" }))).toBe(RS(500));
+    const r = G({ "caps.perEmployeeCategoryMonth": RS(400) });
+    expect(payable(r)).toBe(RS(400));
+    expect(r.employees[0]!.limits).toEqual(["Limited to the most a salesperson can earn from Category G in a month: ₹400."]);
+    expect(payable(G({ "caps.perEmployeeCategoryMonth": RS(300) }))).toBe(RS(300));
+    expect(payable(G({ "caps.perEmployeeCategoryMonth": RS(18_250) }))).toBe(RS(500)); // a limit above G's earnings changes nothing
+  });
+  it("Categories A–F's earnings never consume or reduce Category G's limit: G takes no all-categories limit, whatever is handed to it", () => {
+    const own = payable(G({ "caps.perEmployeeCategoryMonth": RS(400) }));
+    for (const cap of [0, 250, 18_250]) {
+      for (const counted of [others.slice(0, 1), others]) {
+        const r = G({ "caps.perEmployeeCategoryMonth": RS(400) }, { allCategories: { ...sharedLimit(cap), others: { [EMP]: counted } } });
+        expect(payable(r), `₹${cap}, ${counted.length} others`).toBe(own);
+        expect(r.employees[0]!.limits, `₹${cap}`).toEqual(["Limited to the most a salesperson can earn from Category G in a month: ₹400."]);
+        expect(r.employees[0]!.beforeAllCategoriesPaise, `₹${cap}`).toBeUndefined();
+      }
+    }
+    // …and an all-categories limit or sharing setting in a Category G configuration is refused, with the reason.
+    for (const [k, v] of [["caps.perEmployeeAllCategoriesMonth", RS(18_250)], ["caps.allCategoriesPolicy", "proportional"]] as const) {
+      const refused = G({ "caps.perEmployeeCategoryMonth": RS(400), [k]: v });
+      expect(refused.status, k).toBe("blocked");
+      expect(refused.problems.join(" "), k).toMatch(/isn't a Category G setting/);
+    }
+  });
+  it("changing Category F's limit changes nothing for Category G, and G's changes nothing for F: neither holds the other's limit", () => {
+    const g = G({ "caps.perEmployeeCategoryMonth": RS(400) });
+    const fPaid = [RS(750), RS(500), "none"].map((limit) => payable(F({ "caps.perEmployeeCategoryMonth": limit })));
+    expect(fPaid).toEqual([RS(750), RS(500), RS(850)]); // F's own limit changes F…
+    expect(payable(G({ "caps.perEmployeeCategoryMonth": RS(400) }))).toBe(payable(g)); // …and G is what it was
+    expect([RS(100), RS(18_250), "none"].map((limit) => payable(F({ "caps.perEmployeeCategoryMonth": RS(750) }, { allCategories: { ...sharedLimit(0), capPaise: limit === "none" ? null : (limit as number) } })))).toEqual([RS(750), RS(750), RS(750)]); // whatever limit G holds, F is ₹750
+    // A configuration can't even hold the other's: an F setting is refused for G, an all-categories one for F.
+    expect(G({ "caps.perEmployeeCategoryMonth": RS(400), "f.googleReviewAmount": RS(100) }).problems.join(" ")).toMatch(/isn't a Category G setting/);
   });
 });

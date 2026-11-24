@@ -9,6 +9,8 @@ import { ActionText, CategoryName, Empty, FilterBar, ManageHeader, MonthStatus, 
 import { ReviewsWaiting } from "./overview";
 import { queueMatches, queueStatuses } from "./options";
 import { fmtDay, fmtMonth, nextAction } from "./stages";
+import { PeriodBanner } from "./range-months";
+import { inPeriod, type DateRange } from "@/lib/incentives/period-range";
 
 export interface QueueProps {
   programs: { id: string; code: string; name: string }[];
@@ -17,7 +19,7 @@ export interface QueueProps {
   rows: MonthRow[];
   notReady: CalcCat[];
   today: string;
-  filters: { category: string | null; status: string; month: string | null; employee: string | null };
+  filters: { category: string | null; status: string; month: string | null; employee: string | null; range?: DateRange | null; periodError?: string | null };
   employees: { key: string; name: string }[];
   showApprovals: boolean;
   /** The month the B / C review counts are for (the month filter, else the current month). */
@@ -32,13 +34,15 @@ export interface QueueProps {
  */
 export function ManageQueue(p: QueueProps) {
   const f = p.filters;
-  const shown = p.rows.filter((r) => (!f.category || r.category === f.category) && (!f.month || r.month.slice(0, 7) === f.month.slice(0, 7)) && (!f.employee || r.employees.some((e) => e.key === f.employee)) && queueMatches(r, f.status));
+  const shown = p.rows.filter((r) => (!f.category || r.category === f.category) && inPeriod(r.month, f) && (!f.employee || r.employees.some((e) => e.key === f.employee)) && queueMatches(r, f.status));
   const person = f.employee ? p.employees.find((e) => e.key === f.employee) : null;
   return (
     <div>
       <ManageHeader section="approvals" keep={{ program: p.program, month: f.month?.slice(0, 7) }} />
       <TwoApprovals />
-      <FilterBar action="/incentive/manage/approvals" programs={p.programs} values={{ program: p.program, month: f.month, category: f.category, status: f.status, employee: f.employee }} allPrograms month="optional" category statuses={queueStatuses(p.showApprovals)} employees={p.employees} />
+      <FilterBar action="/incentive/manage/approvals" programs={p.programs} values={{ program: p.program, month: f.month, range: f.range ?? null, category: f.category, status: f.status, employee: f.employee }} allPrograms month="optional" range category statuses={queueStatuses(p.showApprovals)} employees={p.employees} />
+      {f.range && <PeriodBanner range={f.range} />}
+      {f.periodError && <p role="alert" className="mb-3 rounded-lg border border-[#FCD9A0] bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">The date range can&apos;t be used: {f.periodError} {f.month ? `Showing ${fmtMonth(f.month)} instead.` : "Showing every month instead."}</p>}
       <NotReadyList categories={p.notReady} />
       <div className="mb-3">
         <ReviewsWaiting heldA={p.reviews.heldA ?? null} heldB={p.reviews.heldB} heldC={p.reviews.heldC} f={p.reviews.f} programId={p.reviews.programId} month={p.reviews.month} />

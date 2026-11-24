@@ -71,7 +71,7 @@ const LINK = (id: string, extra = "") => `https://www.google.com/maps/reviews/da
 
 async function publishF(settings: Record<string, SettingValue>, from: string, without: Who[] = []) {
   const c = completeConfig({}, PEOPLE.filter((p) => (p.startsWith("rep") || p === "leaver") && !without.includes(p)).map((p) => ({ subjectType: "employee" as const, subjectId: who[p], role: null, subjectLabel: p, mode: "include" as const, effectiveFrom: "2025-01-01", effectiveTo: null })), "F");
-  const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", "caps.perEmployeeAllCategoriesMonth": "none", "caps.perEmployeeCategoryMonth": "none", ...settings } };
+  const config = { ...c, settings: { ...c.settings, "payout.approvalSteps": 1, "payout.release": "afterApproval", "caps.perEmployeeCategoryMonth": "none", ...settings } };
   const d = await rules.createDraft(actor("author"), { programId, category: "F", startFrom: "blank" });
   if (!d.ok) throw new Error(d.error);
   const s = await rules.saveDraft(actor("author"), d.versionId, 1, config, null);

@@ -83,10 +83,10 @@ describe("the URL is the listing's state", () => {
 });
 
 describe("the Forms rail", () => {
-  const hrefs = (isAdmin: boolean) => navFor(isAdmin).map((i) => String(i.href));
+  const hrefs = (isAdmin: boolean, tallyImport = false) => navFor(isAdmin, tallyImport).map((i) => String(i.href));
 
   it("lists Overview, Client KYC, the masters and every Tally section, in groups", () => {
-    const all = hrefs(true);
+    const all = hrefs(true, true);
     expect(all[0]).toBe("/forms");
     expect(all).toContain("/forms/client-kyc/new");
     expect(all).toContain("/forms/customer-master");
@@ -95,12 +95,12 @@ describe("the Forms rail", () => {
     for (const t of TALLY_DOCUMENT_TYPES) expect(all).toContain(`/forms/documents/${t}`);
     expect(all).toContain("/forms/outstanding/receivables");
     expect(all.some((h) => h.includes("/collection"))).toBe(false);
-    expect(navFor(true).filter((i) => i.groupLabel).map((i) => i.groupLabel)).toEqual(["Client KYC", "Masters", "Tally"]);
-    const labels = navFor(true).map((i) => i.label);
+    expect(navFor(true, true).filter((i) => i.groupLabel).map((i) => i.groupLabel)).toEqual(["Client KYC", "Masters", "Tally"]);
+    const labels = navFor(true, true).map((i) => i.label);
     expect(labels).toEqual(expect.arrayContaining(["Overview", "Customer Master", "Vendor Master", "Tally Data Import", "Sales Orders", "Sales Invoices", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]));
   });
 
-  it("hides the two admin-only rows from everyone else and moves the group heading to the next row; the server gates them regardless", () => {
+  it("hides Customer Master from non-admins and Tally Data Import from anyone its screen wouldn't let in, moving the group heading to the next row; the server gates them regardless", () => {
     const staff = hrefs(false);
     expect(staff).not.toContain("/forms/customer-master");
     expect(staff).not.toContain("/forms/tally-import");
@@ -108,8 +108,28 @@ describe("the Forms rail", () => {
     expect(staff).toContain("/forms/documents/sales-orders");
     expect(navFor(false).find((i) => String(i.href) === "/forms/vendor-master")?.groupLabel).toBe("Masters");
     expect(navFor(false).find((i) => String(i.href) === "/forms/documents/sales-orders")?.groupLabel).toBe("Tally");
+    // The Tally Data Import row follows the import rule, not admin status: a granted non-admin sees it; an admin the
+    // rule refuses (a Deny set for them) does not; Customer Master stays admin-only either way.
+    const grantedStaff = hrefs(false, true);
+    expect(grantedStaff).toContain("/forms/tally-import");
+    expect(grantedStaff).not.toContain("/forms/customer-master");
+    expect(navFor(false, true).find((i) => String(i.href) === "/forms/tally-import")?.groupLabel).toBe("Tally");
+    const deniedAdmin = hrefs(true, false);
+    expect(deniedAdmin).toContain("/forms/customer-master");
+    expect(deniedAdmin).not.toContain("/forms/tally-import");
+    expect(navFor(true, false).find((i) => String(i.href) === "/forms/documents/sales-orders")?.groupLabel).toBe("Tally");
     expect(read("app/(forms-module)/forms/customer-master/page.tsx")).toMatch(/await requireAdmin\(\)/);
-    expect(read("app/(forms-module)/forms/tally-import/page.tsx")).toMatch(/await requireAdmin\(\)/);
+    // The three import screens use the one import rule and no admin gate.
+    for (const f of ["tally-import/page.tsx", "tally-import/batches/[id]/page.tsx", "documents/[type]/import/page.tsx"]) {
+      const src = read(`app/(forms-module)/forms/${f}`);
+      expect(src, f).toMatch(/await getTallyImportAccess\(\)/);
+      expect(src, f).toMatch(/<TallyImportDenied /);
+      expect(src, f).not.toMatch(/requireAdmin/);
+    }
+    // The ways in (rail, overview tile, Sales Orders button) ask the same rule.
+    for (const f of ["app/(forms-module)/forms/layout.tsx", "app/(forms-module)/forms/page.tsx", "app/(forms-module)/forms/documents/[type]/page.tsx"]) {
+      expect(read(f), f).toMatch(/canOpenTallyImport\(\)/);
+    }
   });
 });
 
@@ -144,11 +164,12 @@ describe("the move out of Admin & Master Setup", () => {
     expect(FORMS_ROUTES.overview).toBe("/forms");
   });
 
-  it("the import actions check the Forms module, admin and the sensitive permission — a Forms grant never implies importing", () => {
+  it("the import actions check the import rule (Forms module + the sensitive permission) — neither a Forms grant nor admin status implies importing", () => {
     const actions = read("app/(forms-module)/forms/tally-import/actions.ts");
-    expect(actions).toMatch(/canAccessModule\("forms"\)/);
-    expect(actions).toMatch(/await requireAdmin\(\)/);
+    expect(actions).toMatch(/await getTallyImportAccess\(\)/);
     expect(actions).toMatch(/requireCapability\("tally\.import"\)/);
+    expect(actions).not.toMatch(/requireAdmin/);
+    expect(read("lib/auth/tally-import-access.ts")).toMatch(/canAccessModule\("forms"\)/);
     expect(read("db/enums.ts")).toMatch(/key: "tally\.import",[\s\S]*?sensitive: true/);
     // Viewing the ledgers needs the module only, through the typed proof every query requires.
     expect(read("lib/queries/tally-ledger.ts")).not.toMatch(/\.insert\(|\.update\(|\.delete\(/);
