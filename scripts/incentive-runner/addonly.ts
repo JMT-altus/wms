@@ -16,9 +16,10 @@ import { checkRole, ledgerRows, lit, sha256, tableCount, type Exec } from "../in
  *   during   the tables its triggers watch are locked against writes (reads continue); every table's data and the
  *            catalogue outside the migration's own objects are fingerprinted before and compared after; the migration
  *            text may not end the transaction; its objects must be EXACTLY the pinned listing, with RLS on, no policies
- *            and no REST access; its new tables empty; each safeguard is PROBED (an insert it must refuse, inside a
- *            savepoint that is always rolled back — nothing is left behind); the ledger row is written in the SAME
- *            transaction (count +1, the migration last);
+ *            and no REST access; its new tables empty; each safeguard is PROBED (an insert it must refuse, inside the
+ *            connection's own savepoint — postgres.js's in production, never written-out statements — always rolled
+ *            back: nothing is left behind); the ledger row is written in the SAME transaction (count +1, the migration
+ *            last);
  *   rollback refused while any row exists in its new tables (they are history; the rollback SQL refuses too); afterwards
  *            none of its objects remains, data and catalogue are unchanged, the ledger is back to its predecessor.
  * Every function throws on anything unexpected; the caller's transaction then rolls everything back.
@@ -179,24 +180,75 @@ export async function assertApplied(s: Spec, x: Exec, opts: { empty: boolean } =
 }
 
 /**
- * Each safeguard refuses what it must: the probe's insert is run inside a savepoint that is ALWAYS rolled back, so
- * nothing is left behind whatever happens. Throws when a probe is accepted or refused for another reason.
+ * The savepoint a connection runs part of a transaction in — the safeguard probes run in one that is ALWAYS rolled back.
+ *   "postgres.js"       the client's own (`tx.savepoint`, wired in session.ts): an error inside it belongs to that savepoint
+ *                       alone. The ONLY kind the production runner accepts (requireNativeSavepoints, cli.ts).
+ *   "plain-statements"  SAVEPOINT / ROLLBACK TO SAVEPOINT written out — PGlite's, in the tests only
+ *                       (tests/integration/_plain-savepoints.ts). NOT enough over postgres.js: it records every failed query
+ *                       of a transaction, caught or not, and then ends the transaction with ROLLBACK instead of COMMIT —
+ *                       what undid the 2026-11-24 production apply of 0140 after every check had passed.
+ * A connection that declares neither is refused before anything runs: there is no fallback.
+ */
+export type SavepointKind = "postgres.js" | "plain-statements";
+export interface SavepointExec extends Exec {
+  readonly savepoints: SavepointKind;
+  /** Runs `fn` in a savepoint: when `fn` throws, the savepoint is rolled back to and the error rethrown. */
+  savepoint<T>(fn: (x: Exec) => Promise<T>): Promise<T>;
+}
+
+/** The savepoint `x` declares — both halves, the kind and the function — or null. */
+export function savepointKind(x: Exec): SavepointKind | null {
+  const s = x as Partial<SavepointExec>;
+  if (typeof s.savepoint !== "function") return null;
+  return s.savepoints === "postgres.js" || s.savepoints === "plain-statements" ? s.savepoints : null;
+}
+
+/** Refuses a connection that declares no savepoint for the safeguard probes (applyIn: before anything runs). */
+export function requireSavepoints(x: Exec): SavepointExec {
+  if (!savepointKind(x)) throw new Error("the connection has no savepoint of its own to probe the safeguards in (postgres.js's tx.savepoint, session.ts) — refused: there is no fallback to written-out SAVEPOINT statements");
+  return x as SavepointExec;
+}
+
+/** The production runner (cli.ts): postgres.js's own savepoint and nothing else — refused before the migration runs. */
+export function requireNativeSavepoints(x: Exec): SavepointExec {
+  const kind = savepointKind(x);
+  if (kind !== "postgres.js") throw new Error(`the production runner probes the safeguards only in postgres.js's own savepoint (session.ts); this connection offers ${kind ? `"${kind}"` : "none"} — refused before the migration ran`);
+  return x as SavepointExec;
+}
+
+/** Thrown inside a probe's savepoint so that it is rolled back even when the probe was accepted. */
+const ROLL_BACK_ACCEPTED = new Error("runner probe accepted: its savepoint is rolled back");
+
+/**
+ * Runs `fn` inside the connection's own savepoint (requireSavepoints — no fallback), ALWAYS rolled back, and says how it
+ * ended: accepted, or refused with its error. The transaction around it stays usable and nothing `fn` did is left
+ * behind. Fails closed: a savepoint that itself fails comes back as that error (not a safeguard's refusal), and one that
+ * doesn't throw as accepted — probe() fails on either.
+ */
+export async function inRolledBackSavepoint(x: Exec, fn: (t: Exec) => Promise<unknown>): Promise<{ ok: true } | { ok: false; error: unknown }> {
+  const sx = requireSavepoints(x);
+  try {
+    await sx.savepoint(async (t) => {
+      await fn(t);
+      throw ROLL_BACK_ACCEPTED;
+    });
+  } catch (err) {
+    return err === ROLL_BACK_ACCEPTED ? { ok: true } : { ok: false, error: err };
+  }
+  return { ok: true }; // never reached: the savepoint always throws (were it reached, "accepted" fails the probe)
+}
+
+/**
+ * Each safeguard refuses what it must: the probe's insert is run inside a savepoint that is ALWAYS rolled back
+ * (inRolledBackSavepoint), so nothing is left behind whatever happens and the transaction can still commit. Throws when a
+ * probe is accepted or refused for another reason.
  */
 export async function probe(s: Spec, x: Exec) {
   for (const p of s.probes) {
-    await x.exec(`SAVEPOINT runner_probe`);
-    let accepted = false;
-    try {
-      await x.query(p.sql, p.params ?? []);
-      accepted = true;
-    } catch (err) {
-      await x.exec(`ROLLBACK TO SAVEPOINT runner_probe`);
-      const m = (err as Error).message ?? String(err);
-      if (!p.refusal.test(m)) throw new Error(`${s.id} safeguard "${p.name}" refused for another reason: ${m}`);
-      continue;
-    }
-    await x.exec(`ROLLBACK TO SAVEPOINT runner_probe`);
-    if (accepted) throw new Error(`${s.id} safeguard "${p.name}" did NOT refuse what it must`);
+    const r = await inRolledBackSavepoint(x, (t) => t.query(p.sql, p.params ?? []));
+    if (r.ok) throw new Error(`${s.id} safeguard "${p.name}" did NOT refuse what it must`);
+    const m = (r.error as Error)?.message ?? String(r.error);
+    if (!p.refusal.test(m)) throw new Error(`${s.id} safeguard "${p.name}" refused for another reason: ${m}`);
   }
 }
 
@@ -244,6 +296,7 @@ export async function preApply(s: Spec, x: Exec, e: Expect) {
 
 /** Applies the migration (its pinned text) and checks everything; throws (the caller rolls back) on any difference. */
 export async function applyIn(s: Spec, x: Exec, migration: string, e: Expect) {
+  requireSavepoints(x); // the safeguard probes need the connection's own savepoint: refused BEFORE anything runs
   if (e.tables.after !== e.tables.before + s.newTables.length || e.ledger.after !== e.ledger.before + 1) throw new Error("the expected counts after the migration don't follow from those before it");
   await lockFor(s, x);
   await preApply(s, x, e);

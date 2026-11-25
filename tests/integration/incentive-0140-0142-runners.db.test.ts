@@ -9,8 +9,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // PGlite is ONE connection and its own catalogue rendering: this proves the LOGIC (order, counts, pins, probes,
 // rollback refusal, data preservation, the uncertain-commit path), NEVER real-PostgreSQL behaviour or that the pinned
 // listings match production's. No connection, no .env, no shared or production database; the command line is never run.
+// Its safeguard probes run in PGlite's written-out savepoints (./_plain-savepoints) — a kind the production runner refuses.
 import * as schema from "@/db/schema";
 import { createTestDb } from "./_pglite";
+import { plainStatementSavepoints } from "./_plain-savepoints";
 import * as R from "@/scripts/incentive-runner/addonly";
 import { approvalProblem, readFlow, writeFlow, type Log, type Session } from "@/scripts/incentive-runner/flow";
 import * as c40 from "@/scripts/incentive-0140/core";
@@ -25,7 +27,7 @@ const LF = (dir: string, f: string) => R.canonicalBytes(RAW(dir, f)).toString("u
 const text = (s: R.Spec) => ({ migration: R.pinned(s.files.migration, RAW("migrations", s.files.migration), s.pins.migration), rollback: R.pinned(s.files.rollback, RAW("rollback", s.files.rollback), s.pins.rollback) });
 const SENTINEL = "__undo__";
 type Q = { query: (t: string, p?: unknown[]) => Promise<{ rows: unknown[] }>; exec: (t: string) => Promise<unknown> };
-const execOf = (q: Q): R.Exec => ({ query: async <T>(t: string, p: unknown[] = []) => (await q.query(t, p)).rows as T[], exec: async (t: string) => void (await q.exec(t)) });
+const execOf = (q: Q): R.SavepointExec => plainStatementSavepoints({ query: async <T>(t: string, p: unknown[] = []) => (await q.query(t, p)).rows as T[], exec: async (t: string) => void (await q.exec(t)) });
 const inTx = <T>(fn: (x: R.Exec) => Promise<T>) => pg.transaction(async (tx) => fn(execOf(tx as unknown as Q)));
 /** Runs `fn` in a transaction that is ALWAYS rolled back (whatever it did is undone). */
 const scratch = (fn: (x: R.Exec) => Promise<void>) =>
@@ -188,6 +190,12 @@ describe("order: nothing runs out of turn (ledger at 0139, 152 rows)", () => {
   });
   it("the counts after a migration must follow from those before it", async () => {
     await expect(inTx((x) => R.applyIn(S40, x, text(S40).migration, { ...E40(), tables: { before: base, after: base + 2 } }))).rejects.toThrow(/don't follow/);
+  });
+  it("a connection that declares no savepoint is refused before anything runs — there is no fallback", async () => {
+    await expect(inTx((x) => R.applyIn(S40, { query: x.query, exec: x.exec }, text(S40).migration, E40()))).rejects.toThrow(/no savepoint of its own .* no fallback/);
+    expect(await R.present(S40, x0())).toEqual({ tables: [], fns: [], triggers: [] });
+    expect((await R.ledger(x0())).files.length).toBe(152);
+    expect(await R.catalogue(S42, x0())).toBe(original);
   });
 });
 

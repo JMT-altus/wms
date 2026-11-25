@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import postgres from "postgres";
-import { PRODUCTION_FINGERPRINT, applyIn, assertProduction, pinned, preApply, preRollback, rollbackIn, verifyApplied, verifyRolledBack, type Expect, type Spec } from "./addonly";
+import { PRODUCTION_FINGERPRINT, applyIn, assertProduction, pinned, preApply, preRollback, requireNativeSavepoints, rollbackIn, verifyApplied, verifyRolledBack, type Exec, type Expect, type Spec } from "./addonly";
 import { approvalProblem, readFlow, writeFlow, type Args, type Log, type Session } from "./flow";
 import { sessionOver } from "./session";
 
@@ -47,6 +47,15 @@ function connect(): { session: Session; target: { fingerprint: string; port: str
 
 const log: Log = { out: (l) => console.log(l), err: (l) => console.error(l) };
 
+/**
+ * The apply transaction's body. The safeguard probes run ONLY in postgres.js's own savepoint (session.ts) — never in
+ * written-out SAVEPOINT statements, the 2026-11-24 failure — so any other connection is refused before the migration runs.
+ */
+export async function applyStep(s: Spec, x: Exec, migration: string, production: Expect): Promise<string> {
+  const out = await applyIn(s, requireNativeSavepoints(x), migration, production);
+  return `${out.tablesFingerprinted} tables' data unchanged · catalogue outside ${s.id} unchanged · ${s.id} exactly as pinned · every safeguard refused its probe · ${out.tables} tables · ledger ${out.ledger}`;
+}
+
 export function main(s: Spec, production: Expect, mode: "preflight" | "apply" | "verify" | "rollback") {
   const run = async () => {
     const a = args();
@@ -73,10 +82,7 @@ export function main(s: Spec, production: Expect, mode: "preflight" | "apply" | 
       return `PREFLIGHT OK: ledger ${pre.ledger.length}, last ${pre.ledger.at(-1)} · ${pre.tables.n} tables · ${s.id} absent · every dependency present`;
     }, log);
     else if (mode === "verify") r = await readFlow(c.session, "VERIFICATION", (x) => verifyApplied(s, x, production), log);
-    else if (mode === "apply") r = await writeFlow(c.session, { id: s.id, action: "apply" }, async (x) => {
-      const out = await applyIn(s, x, f.migration, production);
-      return `${out.tablesFingerprinted} tables' data unchanged · catalogue outside ${s.id} unchanged · ${s.id} exactly as pinned · every safeguard refused its probe · ${out.tables} tables · ledger ${out.ledger}`;
-    }, (x) => verifyApplied(s, x, production), log);
+    else if (mode === "apply") r = await writeFlow(c.session, { id: s.id, action: "apply" }, (x) => applyStep(s, x, f.migration, production), (x) => verifyApplied(s, x, production), log);
     else if (args().check === true) r = await readFlow(c.session, "ROLLBACK CHECK", async (x) => {
       const pre = await preRollback(s, x, production);
       return `ROLLBACK CHECK OK (read only): ledger ${pre.ledger.length} · ${s.id} exactly as pinned and unused`;
