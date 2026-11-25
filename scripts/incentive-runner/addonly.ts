@@ -1,7 +1,8 @@
 import { checkRole, ledgerRows, lit, sha256, tableCount, type Exec } from "../incentive-0136/core";
 
 /**
- * The SAFETY LOGIC shared by the pinned runners of the ADD-ONLY incentive migrations (0140, 0141, 0142): migrations that
+ * The SAFETY LOGIC shared by the pinned runners of the ADD-ONLY migrations (incentives 0140, 0141, 0142; salary slip
+ * templates 0143 — scripts/salary-0143): migrations that
  * add tables, their functions, and triggers on existing tables — and change no existing row, column, constraint or
  * function. Apart from any connection, so it is proven on PGlite (tests/integration/incentive-0140-0142-runners.db.test.ts);
  * PGlite proves the LOGIC, never real-PostgreSQL behaviour (one connection, its own catalogue rendering).
@@ -80,7 +81,9 @@ const trigNames = (s: Spec) => s.newTriggersOnExisting.map((t) => t.split(":")[1
 export async function present(s: Spec, x: Exec) {
   const tables = (await x.query<{ t: string }>(`select relname t from pg_class where relnamespace = 'public'::regnamespace and relname in (${lit(s.newTables)}) order by 1`)).map((r) => r.t);
   const fns = (await x.query<{ f: string }>(`select proname f from pg_proc where pronamespace = 'public'::regnamespace and proname in (${lit(s.newFns)}) order by 1`)).map((r) => r.f);
-  const triggers = (await x.query<{ t: string; n: string }>(`select tgrelid::regclass::text t, tgname n from pg_trigger where not tgisinternal and tgname in (${lit(trigNames(s))}) order by 1, 2`)).map((r) => `${r.t}:${r.n}`);
+  // A migration that adds no trigger to an existing table (0143) has none to look for — and `in ()` isn't SQL.
+  const names = trigNames(s);
+  const triggers = names.length ? (await x.query<{ t: string; n: string }>(`select tgrelid::regclass::text t, tgname n from pg_trigger where not tgisinternal and tgname in (${lit(names)}) order by 1, 2`)).map((r) => `${r.t}:${r.n}`) : [];
   return { tables, fns, triggers };
 }
 const none = (p: Awaited<ReturnType<typeof present>>) => !p.tables.length && !p.fns.length && !p.triggers.length;
