@@ -97,7 +97,7 @@ function revalidateKyc(): void {
   revalidatePath("/forms/client-kyc/credit-limit");
   revalidatePath("/forms/client-kyc/recycle-bin");
   revalidatePath("/masters/customers");
-  revalidatePath("/forms/customer-master");
+  revalidatePath("/master-setup/customer-master");
   revalidatePath("/master-setup/libraries");
 }
 

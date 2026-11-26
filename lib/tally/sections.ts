@@ -66,8 +66,11 @@ export const viewForDirection = (direction: OutstandingDirection): OutstandingVi
 
 export const FORMS_ROUTES = {
   overview: "/forms" as Route,
-  customerMaster: "/forms/customer-master" as Route,
+  /** Customer Master is in Admin & Master Setup (the old Forms address forwards there). */
+  customerMaster: "/master-setup/customer-master" as Route,
+  /** The address every Forms link uses for vendors: it sends admins on to Master Setup and shows others the screen. */
   vendorMaster: "/forms/vendor-master" as Route,
+  masterSetupVendors: "/master-setup/vendor-master" as Route,
   tallyImport: "/forms/tally-import" as Route,
   outstanding: outstandingHref("receivables"),
 } as const;

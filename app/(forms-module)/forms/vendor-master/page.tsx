@@ -1,26 +1,24 @@
+import { redirect } from "next/navigation";
+import type { Route } from "next";
 import { requireFormsViewer } from "@/lib/auth/forms-access";
-import { VENDOR_SORTS, batchOptions, listVendors } from "@/lib/queries/tally-ledger";
-import { readListParams, type SearchParams } from "@/lib/tally/list-params";
-import { SectionHead } from "@/components/forms/tally/ui";
-import { VendorList } from "@/components/forms/tally/vendor-list";
+import { getCurrentEmployee } from "@/lib/auth/current";
+import { FORMS_ROUTES } from "@/lib/tally/sections";
+import type { SearchParams } from "@/lib/tally/list-params";
+import { loadVendorMasterScreen } from "@/components/forms/tally/vendor-screens";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Vendor Master — every vendor in `vendor_masters`, which Tally Data Import →
- * Vendor Master fills. Read-only: there is no vendor form in the WMS, so a
- * vendor is corrected by fixing it in Tally and importing again (a repeat
- * import of the same vendor adds nothing). Forms module access is the gate,
- * checked by the layout and again here before the query runs.
+ * Vendor Master moved to Admin & Master Setup. An admin arriving here (a bookmark, a link in a ledger) is sent there with
+ * the same filters. Other Forms users cannot enter Master Setup, so they keep viewing the same read-only screen here.
+ * Forms module access is the gate, as before.
  */
-export default async function VendorMasterPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function FormsVendorMasterPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const viewer = await requireFormsViewer();
-  const params = readListParams(await searchParams, VENDOR_SORTS, { sort: "name", dir: "asc" });
-  const [page, batches] = await Promise.all([listVendors(viewer, params), batchOptions(viewer, "vendor-master")]);
-  return (
-    <div>
-      <SectionHead eyebrow="Forms · Masters" title="Vendor Master" lede="Vendors brought in from Tally, with their GSTIN, PAN, contact details and the import that added them." />
-      <VendorList page={page} params={params} batches={batches} />
-    </div>
-  );
+  const sp = await searchParams;
+  if ((await getCurrentEmployee())?.isAdmin) {
+    const query = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (v === undefined ? [] : [v].flat().map((x) => [k, x])))).toString();
+    redirect(`${FORMS_ROUTES.masterSetupVendors}${query ? `?${query}` : ""}` as Route);
+  }
+  return loadVendorMasterScreen({ viewer, searchParams: sp, base: FORMS_ROUTES.vendorMaster, eyebrow: "Forms · Masters" });
 }

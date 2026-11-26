@@ -44,7 +44,7 @@ function revalidateMasters(): void {
   // /master-setup edits the same two tables — leaving its cache warm would show
   // an admin stale rows there right after saving here.
   revalidatePath("/master-setup/products");
-  revalidatePath("/forms/customer-master");
+  revalidatePath("/master-setup/customer-master");
 }
 
 /**
@@ -152,8 +152,8 @@ export async function deleteMasterProduct(id: string): Promise<Result> {
  * One round trip regardless of `n`, so a bulk import doesn't pay N queries
  * for N codes.
  *
- * Deliberately app-layer, not a DB default/trigger, so the Forms module's
- * Customer Master (/forms/customer-master, formerly /master-setup/customers,
+ * Deliberately app-layer, not a DB default/trigger, so Admin & Master Setup's
+ * Customer Master (/master-setup/customer-master,
  * which still lets an admin type a code by hand) is completely unaffected —
  * see the migration comment.
  */

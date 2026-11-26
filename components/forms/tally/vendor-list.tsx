@@ -1,17 +1,16 @@
 import Link from "next/link";
+import type { Route } from "next";
 import type { ListParams } from "@/lib/tally/list-params";
 import type { BatchOption, Page, VendorRow, VendorSort } from "@/lib/queries/tally-ledger";
-import { FORMS_ROUTES, vendorHref } from "@/lib/tally/sections";
+import { FORMS_ROUTES } from "@/lib/tally/sections";
 import { Card, Dash, EmptyState, FilterBar, Pagination, ResultCount, SortTh, StoragePending, Th, fmtWhen } from "./ui";
 
-const BASE = FORMS_ROUTES.vendorMaster;
-
 /** Vendor Master: every vendor Tally Data Import created, from `vendor_masters`. Read-only — vendors are edited by re-importing. */
-export function VendorList({ page, params, batches }: { page: Page<VendorRow>; params: ListParams<VendorSort>; batches: BatchOption[] }) {
+export function VendorList({ page, params, batches, base }: { page: Page<VendorRow>; params: ListParams<VendorSort>; batches: BatchOption[]; base: Route }) {
   if (!page.storageReady) return <StoragePending />;
   return (
     <Card>
-      <FilterBar base={BASE} params={params} spec={{ search: "Name, code or GSTIN", dates: { label: "Imported" }, batches }} />
+      <FilterBar base={base} params={params} spec={{ search: "Name, code or GSTIN", dates: { label: "Imported" }, batches }} />
       <ResultCount total={page.total} params={params} noun={page.total === 1 ? "vendor" : "vendors"} />
       {page.total === 0 ? (
         <EmptyState
@@ -24,23 +23,23 @@ export function VendorList({ page, params, batches }: { page: Page<VendorRow>; p
           <table aria-label="Vendor Master" className="w-full text-[12.5px]" style={{ minWidth: 980 }}>
             <thead>
               <tr>
-                <SortTh base={BASE} params={params} sort="name" label="Vendor" />
-                <SortTh base={BASE} params={params} sort="code" label="Code" />
+                <SortTh base={base} params={params} sort="name" label="Vendor" />
+                <SortTh base={base} params={params} sort="code" label="Code" />
                 <Th>GSTIN</Th>
                 <Th>PAN</Th>
                 <Th>Phone</Th>
                 <Th>Email</Th>
-                <SortTh base={BASE} params={params} sort="state" label="State" />
+                <SortTh base={base} params={params} sort="state" label="State" />
                 <Th>Tally group</Th>
                 <Th>Source</Th>
-                <SortTh base={BASE} params={params} sort="createdAt" label="Imported" />
+                <SortTh base={base} params={params} sort="createdAt" label="Imported" />
               </tr>
             </thead>
             <tbody>
               {page.rows.map((v) => (
                 <tr key={v.id} className="border-t border-hairline align-top">
                   <td className="px-2 py-1.5">
-                    <Link href={vendorHref(v.id)} className="font-bold text-ink-strong underline-offset-2 hover:underline">
+                    <Link href={`${base}/${v.id}` as Route} className="font-bold text-ink-strong underline-offset-2 hover:underline">
                       {v.name}
                     </Link>
                     {!v.isActive && <span className="ml-2 text-[11px] font-bold uppercase text-ink-subtle">inactive</span>}
@@ -60,7 +59,7 @@ export function VendorList({ page, params, batches }: { page: Page<VendorRow>; p
           </table>
         </div>
       )}
-      <Pagination base={BASE} params={params} total={page.total} />
+      <Pagination base={base} params={params} total={page.total} />
     </Card>
   );
 }

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { DashboardFooter } from "@/components/layout/footer";
 import { requireAdmin } from "@/lib/auth/current";
+import { canAccessModule } from "@/lib/auth/module-access";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { IdleTimerClient } from "@/components/auth/idle-timer-client";
 import { MasterSidebar } from "@/components/admin/master/master-sidebar";
@@ -20,7 +21,7 @@ const ACCENT_INK = "#b45309";
 
 export default async function MasterSetupLayout({ children }: { children: ReactNode }) {
   const me = await requireAdmin();
-  const settings = await getOrgSettings();
+  const [settings, forms] = await Promise.all([getOrgSettings(), canAccessModule("forms")]);
 
   return (
     <>
@@ -39,13 +40,14 @@ export default async function MasterSetupLayout({ children }: { children: ReactN
           } as CSSProperties
         }
       >
-        <MasterSidebar adminName={me.name} />
+        <MasterSidebar adminName={me.name} forms={forms} />
         <div className="flex-1 min-w-0 flex flex-col">
         {/* The app's slim header bar, same as every other module, so search /
             Live / account are reachable here too. */}
         <DashboardHeader generatedAt={new Date()} />
           <main className="flex-1 min-w-0 px-10 py-10 max-md:px-4 max-md:py-6">
-            <div className="mx-auto max-w-[1280px]">{children}</div>
+            {/* A page marked data-wide-page (the wide master tables) gets the 1600px column the list pages use. */}
+            <div className="mx-auto max-w-[1280px] min-w-0 has-[[data-wide-page]]:max-w-[1600px]">{children}</div>
           </main>
           <DashboardFooter />
         </div>

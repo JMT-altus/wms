@@ -31,7 +31,7 @@ describe("every Tally category has a Forms section", () => {
   });
 
   it("maps each import category to the section that shows its records, outstanding by direction", () => {
-    expect(sectionForCategory("customer-master", null)).toEqual({ label: "Customer Master", href: "/forms/customer-master" });
+    expect(sectionForCategory("customer-master", null)).toEqual({ label: "Customer Master", href: "/master-setup/customer-master" });
     expect(sectionForCategory("vendor-master", null)).toEqual({ label: "Vendor Master", href: "/forms/vendor-master" });
     expect(sectionForCategory("sales-orders", null).href).toBe("/forms/documents/sales-orders");
     expect(sectionForCategory("sales-invoices", null).href).toBe("/forms/documents/sales-invoices");
@@ -44,7 +44,7 @@ describe("every Tally category has a Forms section", () => {
 
   it("an import row's target table + id opens the record's own page, never a different ledger", () => {
     const id = "11111111-1111-4111-8111-111111111111";
-    expect(recordHref("customer_masters", id, { category: "customer-master", direction: null })).toBe("/forms/customer-master");
+    expect(recordHref("customer_masters", id, { category: "customer-master", direction: null })).toBe("/master-setup/customer-master");
     expect(recordHref("vendor_masters", id, { category: "vendor-master", direction: null })).toBe(`/forms/vendor-master/${id}`);
     expect(recordHref("tally_documents", id, { category: "credit-notes", direction: null })).toBe(`/forms/documents/credit-notes/${id}`);
     expect(recordHref("tally_outstanding_lines", id, { category: "outstanding-balances", direction: "payable" })).toBe(`/forms/outstanding/payables/${id}`);
@@ -85,40 +85,34 @@ describe("the URL is the listing's state", () => {
 describe("the Forms rail", () => {
   const hrefs = (isAdmin: boolean, tallyImport = false) => navFor(isAdmin, tallyImport).map((i) => String(i.href));
 
-  it("lists Overview, Client KYC, the masters and every Tally section, in groups", () => {
+  it("lists Overview, Client KYC and every Tally section, in groups — the masters are in Admin & Master Setup", () => {
     const all = hrefs(true, true);
     expect(all[0]).toBe("/forms");
     expect(all).toContain("/forms/client-kyc/new");
-    expect(all).toContain("/forms/customer-master");
-    expect(all).toContain("/forms/vendor-master");
+    expect(all.some((h) => /customer-master|vendor-master/.test(h))).toBe(false);
     expect(all).toContain("/forms/tally-import");
     for (const t of TALLY_DOCUMENT_TYPES) expect(all).toContain(`/forms/documents/${t}`);
     expect(all).toContain("/forms/outstanding/receivables");
     expect(all.some((h) => h.includes("/collection"))).toBe(false);
-    expect(navFor(true, true).filter((i) => i.groupLabel).map((i) => i.groupLabel)).toEqual(["Client KYC", "Masters", "Tally"]);
+    expect(navFor(true, true).filter((i) => i.groupLabel).map((i) => i.groupLabel)).toEqual(["Client KYC", "Tally"]);
     const labels = navFor(true, true).map((i) => i.label);
-    expect(labels).toEqual(expect.arrayContaining(["Overview", "Customer Master", "Vendor Master", "Tally Data Import", "Sales Orders", "Sales Invoices", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]));
+    expect(labels).toEqual(expect.arrayContaining(["Overview", "Tally Data Import", "Sales Orders", "Sales Invoices", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]));
   });
 
-  it("hides Customer Master from non-admins and Tally Data Import from anyone its screen wouldn't let in, moving the group heading to the next row; the server gates them regardless", () => {
+  it("hides Tally Data Import from anyone its screen wouldn't let in, moving the group heading to the next row; the server gates it regardless", () => {
     const staff = hrefs(false);
-    expect(staff).not.toContain("/forms/customer-master");
     expect(staff).not.toContain("/forms/tally-import");
-    expect(staff).toContain("/forms/vendor-master");
     expect(staff).toContain("/forms/documents/sales-orders");
-    expect(navFor(false).find((i) => String(i.href) === "/forms/vendor-master")?.groupLabel).toBe("Masters");
     expect(navFor(false).find((i) => String(i.href) === "/forms/documents/sales-orders")?.groupLabel).toBe("Tally");
     // The Tally Data Import row follows the import rule, not admin status: a granted non-admin sees it; an admin the
-    // rule refuses (a Deny set for them) does not; Customer Master stays admin-only either way.
+    // rule refuses (a Deny set for them) does not.
     const grantedStaff = hrefs(false, true);
     expect(grantedStaff).toContain("/forms/tally-import");
-    expect(grantedStaff).not.toContain("/forms/customer-master");
     expect(navFor(false, true).find((i) => String(i.href) === "/forms/tally-import")?.groupLabel).toBe("Tally");
     const deniedAdmin = hrefs(true, false);
-    expect(deniedAdmin).toContain("/forms/customer-master");
     expect(deniedAdmin).not.toContain("/forms/tally-import");
     expect(navFor(true, false).find((i) => String(i.href) === "/forms/documents/sales-orders")?.groupLabel).toBe("Tally");
-    expect(read("app/(forms-module)/forms/customer-master/page.tsx")).toMatch(/await requireAdmin\(\)/);
+    expect(read("app/(masters)/master-setup/customer-master/page.tsx")).toMatch(/await requireAdmin\(\)/);
     // The three import screens use the one import rule and no admin gate.
     for (const f of ["tally-import/page.tsx", "tally-import/batches/[id]/page.tsx", "documents/[type]/import/page.tsx"]) {
       const src = read(`app/(forms-module)/forms/${f}`);
@@ -133,7 +127,7 @@ describe("the Forms rail", () => {
   });
 });
 
-describe("the move out of Admin & Master Setup", () => {
+describe("where the Forms and Master Setup screens live", () => {
   it("the old pages are gone, the new ones exist, and the old URLs redirect", () => {
     expect(exists("app/(masters)/master-setup/customers/page.tsx")).toBe(false);
     expect(exists("app/(masters)/master-setup/tally-import/page.tsx")).toBe(false);

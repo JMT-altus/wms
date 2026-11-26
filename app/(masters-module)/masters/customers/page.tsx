@@ -20,9 +20,8 @@ export const dynamic = "force-dynamic";
  * one edit path. Only the heading differs, because that is what the rail calls
  * this route.
  *
- * The same table is also the Forms module's Customer Master
- * (/forms/customer-master — it moved there from /master-setup/customers,
- * which now redirects), admin-only inside that module.
+ * The same table is also Customer Master in Admin & Master Setup
+ * (/master-setup/customer-master), for admins with the Forms module.
  */
 export default async function CustomerMasterPage() {
   const [clients, salesPeople, bulk] = await allWithDbRetry([

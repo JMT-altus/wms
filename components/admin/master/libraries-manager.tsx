@@ -4,6 +4,8 @@ import { AlertTriangle, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { LOOKUP_LISTS } from "@/db/enums";
 import type { LookupRow, SlabRow } from "@/lib/queries/master-data";
+import type { ResolvedKycList } from "@/lib/masters/kyc-dropdowns";
+import { CustDropdownMaster } from "@/components/forms/cust-dropdown-master";
 import {
   deleteIncentiveSlab,
   deleteLookupItem,
@@ -21,17 +23,36 @@ import {
   Toggle,
 } from "./drawer";
 
+type Tab = "lists" | "slabs" | "client-master-dd";
+
 export function LibrariesManager({
   lookups,
   slabs,
   overlaps,
+  kycLists,
+  initialTab,
 }: {
   lookups: LookupRow[];
   slabs: SlabRow[];
   /** Pairs of slabs whose day ranges overlap — computed server-side. */
   overlaps: [string, string][];
+  /** The Client KYC form's lists, or null when this person may not manage them. */
+  kycLists: ResolvedKycList[] | null;
+  /** The `?tab=` of the address, so a link can open a section directly. */
+  initialTab?: string;
 }) {
-  const [tab, setTab] = React.useState<"lists" | "slabs">("lists");
+  const [tab, setTab] = React.useState<Tab>(
+    initialTab === "client-master-dd" && kycLists ? "client-master-dd" : "lists",
+  );
+
+  /** Keeps the section in the address, so a reload stays on Client Master DD. */
+  function open(next: Tab) {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "client-master-dd") url.searchParams.set("tab", next);
+    else url.searchParams.delete("tab");
+    window.history.replaceState(null, "", url);
+  }
 
   return (
     <div>
@@ -40,12 +61,13 @@ export function LibrariesManager({
           [
             ["lists", `Dropdown lists · ${LOOKUP_LISTS.length}`],
             ["slabs", `Incentive slabs · ${slabs.length}`],
-          ] as ["lists" | "slabs", string][]
+            ...(kycLists ? [["client-master-dd", `Client Master DD · ${kycLists.length}`]] : []),
+          ] as [Tab, string][]
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
-            onClick={() => setTab(id)}
+            onClick={() => open(id)}
             aria-pressed={tab === id}
             className="rounded-pill px-4 py-2.5 font-bold"
             style={
@@ -64,7 +86,13 @@ export function LibrariesManager({
         ))}
       </div>
 
-      {tab === "lists" ? <ListsTab lookups={lookups} /> : <SlabsTab slabs={slabs} overlaps={overlaps} />}
+      {tab === "client-master-dd" && kycLists ? (
+        <CustDropdownMaster lists={kycLists} />
+      ) : tab === "slabs" ? (
+        <SlabsTab slabs={slabs} overlaps={overlaps} />
+      ) : (
+        <ListsTab lookups={lookups} />
+      )}
     </div>
   );
 }

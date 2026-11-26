@@ -19,13 +19,13 @@ import { DashboardHeader } from "@/components/layout/header";
  * Forms page passes through. Set in Admin → Access like any other module.
  *
  * Collection used to live here too; it is now its own module at /collection
- * (app/(collection-module)), with its own rail and module access. Customer
- * Master and Tally Data Import moved the other way, from Admin & Master Setup
- * into this module, alongside the Forms sections that show what Tally Data
- * Import writes (Vendor Master, the document ledgers, Outstanding Balances).
- * The module gate is the whole of what viewing needs; Customer Master adds
- * its own admin check, and Tally Data Import its own sensitive permission
+ * (app/(collection-module)), with its own rail and module access. Tally Data
+ * Import lives here, alongside the sections that show what it writes (the
+ * document ledgers, Outstanding Balances). The module gate is the whole of what
+ * viewing needs; Tally Data Import adds its own sensitive permission
  * (lib/auth/tally-import-access.ts), whose rule also decides its rail row.
+ * Customer Master and Vendor Master are in Admin & Master Setup; Forms users
+ * who aren't admins still view vendors at /forms/vendor-master (not in the rail).
  */
 export default async function FormsLayout({ children }: { children: ReactNode }) {
   const me = await requireModuleAccess("forms");

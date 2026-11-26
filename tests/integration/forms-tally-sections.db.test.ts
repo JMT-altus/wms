@@ -46,12 +46,15 @@ let access: typeof import("@/lib/auth/forms-access");
 let tallyAccess: typeof import("@/lib/auth/tally-import-access");
 let pages: {
   overview: (typeof import("@/app/(forms-module)/forms/page"))["default"];
-  customers: (typeof import("@/app/(forms-module)/forms/customer-master/page"))["default"];
+  customers: (typeof import("@/app/(masters)/master-setup/customer-master/page"))["default"];
   tally: (typeof import("@/app/(forms-module)/forms/tally-import/page"))["default"];
   soImport: (typeof import("@/app/(forms-module)/forms/documents/[type]/import/page"))["default"];
   batch: (typeof import("@/app/(forms-module)/forms/tally-import/batches/[id]/page"))["default"];
   vendors: (typeof import("@/app/(forms-module)/forms/vendor-master/page"))["default"];
   vendor: (typeof import("@/app/(forms-module)/forms/vendor-master/[id]/page"))["default"];
+  /** Vendor Master as an admin sees it, in Admin & Master Setup (the Forms address sends admins there). */
+  adminVendors: (typeof import("@/app/(masters)/master-setup/vendor-master/page"))["default"];
+  adminVendor: (typeof import("@/app/(masters)/master-setup/vendor-master/[id]/page"))["default"];
   documents: (typeof import("@/app/(forms-module)/forms/documents/[type]/page"))["default"];
   document: (typeof import("@/app/(forms-module)/forms/documents/[type]/[id]/page"))["default"];
   outstanding: (typeof import("@/app/(forms-module)/forms/outstanding/[view]/page"))["default"];
@@ -140,12 +143,14 @@ beforeAll(async () => {
   tallyAccess = await import("@/lib/auth/tally-import-access");
   pages = {
     overview: (await import("@/app/(forms-module)/forms/page")).default,
-    customers: (await import("@/app/(forms-module)/forms/customer-master/page")).default,
+    customers: (await import("@/app/(masters)/master-setup/customer-master/page")).default,
     tally: (await import("@/app/(forms-module)/forms/tally-import/page")).default,
     soImport: (await import("@/app/(forms-module)/forms/documents/[type]/import/page")).default,
     batch: (await import("@/app/(forms-module)/forms/tally-import/batches/[id]/page")).default,
     vendors: (await import("@/app/(forms-module)/forms/vendor-master/page")).default,
     vendor: (await import("@/app/(forms-module)/forms/vendor-master/[id]/page")).default,
+    adminVendors: (await import("@/app/(masters)/master-setup/vendor-master/page")).default,
+    adminVendor: (await import("@/app/(masters)/master-setup/vendor-master/[id]/page")).default,
     documents: (await import("@/app/(forms-module)/forms/documents/[type]/page")).default,
     document: (await import("@/app/(forms-module)/forms/documents/[type]/[id]/page")).default,
     outstanding: (await import("@/app/(forms-module)/forms/outstanding/[view]/page")).default,
@@ -170,7 +175,7 @@ describe("before anything is imported", () => {
       else expect(out).toContain("Open Tally Data Import");
       expect(out).toContain("No documents");
     }
-    expect(await html(pages.vendors({ searchParams: sp() }))).toContain("No vendors yet.");
+    expect(await html(pages.adminVendors({ searchParams: sp() }))).toContain("No vendors yet.");
     const rec = await html(pages.outstanding({ params: Promise.resolve({ view: "receivables" }), searchParams: sp() }));
     expect(rec).toContain("No receivables snapshot yet.");
     expect(rec).toContain("No completed receivables snapshot has been imported.");
@@ -183,7 +188,7 @@ describe("before anything is imported", () => {
   it("an unknown ledger or view, or an id that isn't one, is not found — not an error", async () => {
     expect(await outcome(pages.documents({ params: Promise.resolve({ type: "sales-register" }), searchParams: sp() }))).toBe("not found");
     expect(await outcome(pages.outstanding({ params: Promise.resolve({ view: "receivable" }), searchParams: sp() }))).toBe("not found");
-    expect(await outcome(pages.vendor({ params: Promise.resolve({ id: "nope" }) }))).toBe("not found");
+    expect(await outcome(pages.adminVendor({ params: Promise.resolve({ id: "nope" }) }))).toBe("not found");
     expect(await outcome(pages.document({ params: Promise.resolve({ type: "sales-orders", id: "00000000-0000-4000-8000-000000000000" }) }))).toBe("not found");
     expect(await outcome(pages.batch({ params: Promise.resolve({ id: "00000000-0000-4000-8000-000000000000" }), searchParams: sp() }))).toBe("not found");
   });
@@ -265,12 +270,12 @@ describe("importing through the real actions fills the sections", () => {
     expect(one.batch?.id).toBe(batches.vendors);
     expect(Object.fromEntries(one.documents.map((d) => [d.type, d.n]))).toEqual({ "purchase-invoices": 1, "debit-notes": 1, "vendor-payments": 1 });
     expect(one.outstandingLines).toBe(1);
-    const out = await html(pages.vendor({ params: Promise.resolve({ id: one.id }) }));
+    const out = await html(pages.adminVendor({ params: Promise.resolve({ id: one.id }) }));
     expect(out).toContain("Vendor One");
     expect(out).toContain("27AAAAA0000A1Z5");
     expect(out).toContain(`/forms/tally-import/batches/${batches.vendors}`);
     expect(out).toContain("/forms/documents/purchase-invoices");
-    expect(await html(pages.vendors({ searchParams: sp({ q: "Two" }) }))).toContain("1 vendor");
+    expect(await html(pages.adminVendors({ searchParams: sp({ q: "Two" }) }))).toContain("1 vendor");
   });
 
   it("Outstanding: receivables show the newest completed snapshot and name it; an older one can be chosen; payables are separate", async () => {
@@ -378,7 +383,7 @@ describe("importing through the real actions fills the sections", () => {
     expect(out).toContain("3 documents"); // sales orders
     expect(out).toContain("1 receivable · 1 payable lines");
     expect(out).toContain("/forms/tally-import");
-    expect(out).toContain("/forms/customer-master");
+    expect(out).toContain("/master-setup/customer-master");
   });
 
   it("viewing creates nothing: the row counts are what the imports left", async () => {

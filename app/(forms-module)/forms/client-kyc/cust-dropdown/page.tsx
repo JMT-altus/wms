@@ -1,12 +1,11 @@
-import { listKycDropdowns } from "@/lib/queries/client-kyc";
-import { CustDropdownMaster } from "@/components/forms/cust-dropdown-master";
+import { redirect } from "next/navigation";
+import type { Route } from "next";
 
 /**
- * Client Master DD — configuration for every editable Client KYC dropdown.
- * Reads the same registry and stores the KYC form reads, so there is one
- * source of truth rather than a parallel set of options.
+ * Client Master DD moved to Admin & Master Setup → System Libraries. This old address only forwards there, so bookmarks
+ * and old links keep working; the screen itself (components/forms/cust-dropdown-master.tsx) and its actions are the
+ * same, and Master Setup applies its own access checks.
  */
-export default async function CustDropdownMasterPage() {
-  const lists = await listKycDropdowns();
-  return <CustDropdownMaster lists={lists} />;
+export default function CustDropdownMovedPage() {
+  redirect("/master-setup/libraries?tab=client-master-dd" as Route);
 }

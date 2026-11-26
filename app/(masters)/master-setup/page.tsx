@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { Boxes, Library, KeyRound, DatabaseZap, ArrowRight } from "lucide-react";
+import { Boxes, Building2, Contact, Library, KeyRound, DatabaseZap, ArrowRight } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/current";
+import { canAccessModule } from "@/lib/auth/module-access";
 import { getMasterDataCounts } from "@/lib/queries/master-data";
 import { MasterPageHead } from "@/components/admin/master/page-head";
 
@@ -42,20 +43,27 @@ const CARDS = [
   },
 ];
 
+/** Shown with the Forms module only; they carry no count (the Forms overview shows those). */
+const FORMS_MASTER_CARDS = [
+  { href: "/master-setup/customer-master", label: "Customer Master", hint: "Every customer, including those Tally Data Import added.", icon: Contact, keys: [] as const, unit: "" },
+  { href: "/master-setup/vendor-master", label: "Vendor Master", hint: "Vendors from Tally, with GSTIN and contact details.", icon: Building2, keys: [] as const, unit: "" },
+];
+
 export default async function MasterSetupOverviewPage() {
   await requireAdmin();
-  const counts = await getMasterDataCounts();
+  const [counts, forms] = await Promise.all([getMasterDataCounts(), canAccessModule("forms")]);
+  const cards = forms ? [...CARDS, ...FORMS_MASTER_CARDS] : CARDS;
 
   return (
     <div>
       <MasterPageHead
         eyebrow="Admin & Master Setup"
         title="Master Data"
-        lede="The reference data the business runs on — catalogue, libraries, permissions and ingestion. Separate from the Admin Panel, which handles people and org settings. Customer Master and Tally Data Import live in the Forms module."
+        lede="The reference data the business runs on — catalogue, libraries, permissions and ingestion. Separate from the Admin Panel, which handles people and org settings. Tally Data Import lives in the Forms module."
       />
 
       <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
-        {CARDS.map((c) => {
+        {cards.map((c) => {
           const Icon = c.icon;
           const nums = c.keys.map((k) => counts[k] ?? 0);
           return (
@@ -89,12 +97,14 @@ export default async function MasterSetupOverviewPage() {
                   <p className="mt-1 text-ink-muted" style={{ fontSize: 13.5 }}>
                     {c.hint}
                   </p>
-                  <p className="mt-2.5 tabular-nums font-black text-ink-strong" style={{ fontSize: 20 }}>
-                    {nums.join(" · ")}
-                    <span className="ml-2 font-semibold text-ink-subtle" style={{ fontSize: 12.5 }}>
-                      {c.unit}
-                    </span>
-                  </p>
+                  {nums.length > 0 && (
+                    <p className="mt-2.5 tabular-nums font-black text-ink-strong" style={{ fontSize: 20 }}>
+                      {nums.join(" · ")}
+                      <span className="ml-2 font-semibold text-ink-subtle" style={{ fontSize: 12.5 }}>
+                        {c.unit}
+                      </span>
+                    </p>
+                  )}
                 </div>
                 <ArrowRight
                   size={17}

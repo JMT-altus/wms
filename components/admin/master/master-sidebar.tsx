@@ -12,6 +12,8 @@ import { ListChecks,
   KeyRound,
   DatabaseZap,
   LayoutGrid,
+  Building2,
+  Contact,
   ShieldCheck,
   Scale,
   Calculator,
@@ -34,9 +36,9 @@ import { RailToggle } from "@/components/layout/rail-toggle";
  * business runs on (catalogue, libraries, ingestion). They are reached
  * separately from the Hub and each links across to the other.
  *
- * Customer Master and Tally Data Import moved to the Forms module
- * (/forms/customer-master, /forms/tally-import); next.config.ts redirects the
- * old /master-setup URLs there.
+ * Customer Master and Vendor Master are listed here, for someone who also has
+ * the Forms module their data belongs to. Tally Data Import is in the Forms
+ * module (/forms/tally-import); next.config.ts redirects its old URL there.
  *
  * Amber accent so it is visually distinct from the Admin Panel's blue.
  */
@@ -47,6 +49,8 @@ interface NavItem {
   hint: string;
   icon: LucideIcon;
   exact?: boolean;
+  /** Shown only with the Forms module, which the page checks again. */
+  formsOnly?: boolean;
 }
 
 const NAV: ReadonlyArray<NavItem> = [
@@ -62,6 +66,20 @@ const NAV: ReadonlyArray<NavItem> = [
     label: "Product Master",
     hint: "The product catalogue",
     icon: Boxes,
+  },
+  {
+    href: "/master-setup/customer-master" as Route,
+    label: "Customer Master",
+    hint: "Every customer, with Tally imports",
+    icon: Contact,
+    formsOnly: true,
+  },
+  {
+    href: "/master-setup/vendor-master" as Route,
+    label: "Vendor Master",
+    hint: "Vendors imported from Tally",
+    icon: Building2,
+    formsOnly: true,
   },
   {
     href: "/master-setup/libraries" as Route,
@@ -109,7 +127,7 @@ const NAV: ReadonlyArray<NavItem> = [
 
 const ACCENT = "linear-gradient(135deg, #f59e0b 0%, #f59e0b 42%, #b45309 100%)";
 
-export function MasterSidebar({ adminName }: { adminName: string }) {
+export function MasterSidebar({ adminName, forms = false }: { adminName: string; forms?: boolean }) {
   // Shared across every rail so the choice follows you between modules.
   const collapsed = useRailCollapsed();
   const pathname = usePathname();
@@ -179,7 +197,7 @@ export function MasterSidebar({ adminName }: { adminName: string }) {
         </div>
 
         <nav className="px-2.5 flex flex-col gap-0.5 flex-1 overflow-y-auto min-h-0">
-          {NAV.map((item) => {
+          {NAV.filter((i) => forms || !i.formsOnly).map((item) => {
             const Icon = item.icon;
             const active = isActive(item);
             return (
