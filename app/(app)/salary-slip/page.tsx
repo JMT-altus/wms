@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { Download, Eye, FileText, ScrollText } from "lucide-react";
+import { Download, Eye, FileText, PenLine, ScrollText } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
 import { requireUser } from "@/lib/auth/current";
+import { getHeldCapabilities } from "@/lib/auth/capability";
 import { localDateString } from "@/lib/format";
 import { fmtDate } from "@/lib/dates";
 import { listRunsForEmployee } from "@/lib/queries/salary";
@@ -34,14 +35,17 @@ const PATH = "/salary-slip";
  * (`listRunsForEmployee(me.id)` — never an id from the URL); the statement and
  * the PDF re-check own-run-or-admin on the server. Gross, deductions and net
  * are the run's own stored figures. The month (`?month=YYYY-MM`) only chooses
- * which slip is shown at the top; it defaults to the newest slip.
+ * which slip is shown at the top; it defaults to the newest slip. Whoever holds the
+ * sensitive `salary.slip.template` permission also sees Edit template.
  */
 export default async function SalarySlipPage({ searchParams }: PageProps) {
   const me = await requireUser();
   const sp = await searchParams;
   const current = localDateString(me.timezone || "Asia/Kolkata").slice(0, 7);
 
-  const runs = await listRunsForEmployee(me.id);
+  const [runs, held] = await Promise.all([listRunsForEmployee(me.id), getHeldCapabilities(["salary.slip.template"])]);
+  // The template editor's way in, for whoever holds its permission (the editor and its save check again).
+  const canEditTemplate = held.includes("salary.slip.template");
   const newest = runs[0]?.month ?? current;
   const raw = typeof sp.month === "string" ? sp.month : undefined;
   const month = raw && MONTH_RE.test(raw) && raw <= current ? raw : newest;
@@ -63,6 +67,11 @@ export default async function SalarySlipPage({ searchParams }: PageProps) {
                 View and download your monthly salary statements.
               </p>
             </div>
+            {canEditTemplate && (
+              <Link href={"/salary-slip/template" as Route} className={BTN} style={{ border: `1px solid ${BLUE_LINE}`, color: BLUE_TEXT }}>
+                <PenLine size={14} aria-hidden /> Edit template
+              </Link>
+            )}
           </section>
 
           {/* The chosen month's slip. */}

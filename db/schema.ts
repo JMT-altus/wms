@@ -2795,6 +2795,22 @@ export const salaryRuns = pgTable(
   ],
 );
 
+/**
+ * Salary slip template versions (migration 0143): how View slip and Download PDF lay a slip out
+ * (lib/salary/slip-template.ts). Each save is a new numbered version; versions are never edited or deleted. A slip uses
+ * the newest version in force when its run was generated, unless a later one was saved `applies_to_earlier`. Never a
+ * figure: salary values always come from salary_runs.
+ */
+export const salarySlipTemplates = pgTable("salary_slip_templates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  versionNo: integer("version_no").notNull().unique(),
+  settings: jsonb("settings").notNull(),
+  appliesToEarlier: boolean("applies_to_earlier").notNull().default(false),
+  createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+  createdByName: text("created_by_name").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const salaryPolicies = pgTable("salary_policies", {
   id: uuid("id").primaryKey().defaultRandom(),
   version: text("version").notNull(),

@@ -36,6 +36,12 @@ vi.mock("@/lib/salary/my-salary", () => ({
   },
 }));
 vi.mock("@/lib/queries/salary", () => ({ getRun: async (id: string) => h.runs.get(id) ?? null }));
+// View slip lays the run out with the salary slip template in force for it (the built-in one here).
+vi.mock("@/lib/queries/org-settings", () => ({ getOrgSettings: async () => ({ companyName: "JMT Drive Solutions" }) }));
+vi.mock("@/lib/queries/salary-slip-templates", async () => {
+  const { DEFAULT_SLIP_TEMPLATE } = await import("@/lib/salary/slip-template");
+  return { templateForRun: async () => ({ template: DEFAULT_SLIP_TEMPLATE, versionNo: null }) };
+});
 vi.mock("@/app/(app)/salary/actions", () => ({ recalculateEmployeeRun: (...a: unknown[]) => h.recalc(...a) }));
 
 import type { DayRow, MonthSummary } from "@/lib/queries/attendance-status";
@@ -227,7 +233,7 @@ describe("Salary statement page", () => {
     h.runs.set(run().id, run());
     h.runs.set("33333333-3333-4333-8333-333333333333", run({ id: "33333333-3333-4333-8333-333333333333", employeeId: "emp-b", employeeName: "Beta Two" }));
     render(await statement(run().id));
-    expect(screen.getByTestId("statement-net").textContent).toBe("₹27,800.00");
+    expect(screen.getByTestId("slip-rows").querySelector('[data-row="netPayable"] dd')!.textContent).toBe("₹27,800.00");
     expect(screen.getByText(/October 2026 · FY 26-27/)).toBeTruthy();
     await expect(statement("33333333-3333-4333-8333-333333333333")).rejects.toThrow("NEXT_NOT_FOUND");
     await expect(statement("not-a-uuid")).rejects.toThrow("NEXT_NOT_FOUND");

@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { DashboardHeader } from "@/components/layout/header";
 import { requireUser } from "@/lib/auth/current";
 import { getRun } from "@/lib/queries/salary";
+import { getOrgSettings } from "@/lib/queries/org-settings";
+import { templateForRun } from "@/lib/queries/salary-slip-templates";
+import { buildSlipModel } from "@/lib/salary/slip-model";
 import { SalaryStatement } from "@/components/salary/my/statement";
 import { PAGE_GROUND } from "@/components/attendance/overview/theme";
 
@@ -10,9 +13,11 @@ export const dynamic = "force-dynamic";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * One salary statement. An employee may open only their OWN run; an
+ * One salary statement (View slip). An employee may open only their OWN run; an
  * administrator any run (the same rule as the PDF payslip route). Anyone else's
  * is a 404, not a 403, so the URL reveals nothing about whether a run exists.
+ * Laid out by the salary slip template in force for the run — the same one, and
+ * the same model, the PDF uses.
  */
 export default async function SalaryStatementPage({
   params,
@@ -34,6 +39,8 @@ export default async function SalaryStatementPage({
       : fromSlip
         ? { href: `/salary-slip?month=${run.month}`, label: "Back to Salary Slip" }
         : { href: `/my-salary?month=${run.month}`, label: "Back to My Salary" };
+  const [{ template }, org] = await Promise.all([templateForRun(run.createdAt), getOrgSettings()]);
+  const model = buildSlipModel(run, template, { orgCompanyName: org.companyName });
   return (
     <>
       <div className="print:hidden">
@@ -41,7 +48,7 @@ export default async function SalaryStatementPage({
       </div>
       <div style={{ background: PAGE_GROUND }} className="print:bg-white">
         <main className="w-full px-6 pt-6 pb-10 max-md:px-4 lg:px-8 print:p-0">
-          <SalaryStatement run={run} backHref={back.href} backLabel={back.label} />
+          <SalaryStatement runId={run.id} model={model} backHref={back.href} backLabel={back.label} />
         </main>
       </div>
     </>

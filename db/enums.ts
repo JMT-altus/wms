@@ -1151,6 +1151,18 @@ export const PERMISSION_FIELDS = [
     adminBypass: false,
     superAdminBypass: false,
   },
+  // ── Salary slip template (Employees → Salary Slip → Edit template): how every employee's slip looks, in View slip
+  // and the PDF, so it is an explicit grant made by a super-admin, never implied by admin or super-admin status.
+  {
+    key: "salary.slip.template",
+    label: "Salary slip template — Edit and save",
+    hint: "Change how salary slips look in View slip and the PDF (Employees → Salary Slip → Edit template): company header, logo, which details and salary lines show and in what order, spacing. Each save is a new version; no salary figure is ever changed.",
+    defaultAllowed: false,
+    group: "Salary slip template",
+    sensitive: true,
+    adminBypass: false,
+    superAdminBypass: false,
+  },
   // ── Tally Data Import. Writes accounting history, so it is an explicit grant
   // made by a super-admin, never implied by admin status.
   {

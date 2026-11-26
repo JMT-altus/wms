@@ -9,7 +9,9 @@ const h = vi.hoisted(() => ({
   me: { id: "emp-a", name: "Alpha One", email: "a@example.test", isAdmin: false, isActive: true, timezone: "Asia/Kolkata" } as Record<string, unknown>,
   runs: [] as unknown[],
   calls: [] as unknown[],
+  held: [] as string[],
 }));
+vi.mock("@/lib/auth/capability", () => ({ getHeldCapabilities: async (keys: string[]) => keys.filter((k) => h.held.includes(k)) }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/salary-slip" }));
 vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
@@ -70,6 +72,21 @@ describe("Salary Slip page", () => {
     expect(screen.getByTestId("slip-empty").textContent).toMatch(/No salary slips yet/);
     expect(screen.queryByRole("table", { name: "Salary slips" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Download PDF/ })).toBeNull();
+  });
+});
+
+describe("Edit template", () => {
+  it("is offered only to whoever holds the salary slip template permission — admin status alone isn't enough", async () => {
+    h.held = [];
+    h.me = { ...h.me, isAdmin: true };
+    await page();
+    expect(screen.queryByRole("link", { name: /Edit template/ })).toBeNull();
+    cleanup();
+    h.held = ["salary.slip.template"];
+    await page();
+    expect(screen.getByRole("link", { name: /Edit template/ }).getAttribute("href")).toBe("/salary-slip/template");
+    h.held = [];
+    h.me = { ...h.me, isAdmin: false };
   });
 });
 
