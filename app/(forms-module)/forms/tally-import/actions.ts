@@ -36,6 +36,12 @@ import { NO_LINKS } from "@/lib/tally/sales-order-match";
  */
 
 const today = () => localDateString("Asia/Kolkata");
+/** A short reference for a failure the person can't act on: logged with the error, and shown, so an administrator can find it. */
+function failure(what: string, err: unknown): string {
+  const ref = crypto.randomUUID().slice(0, 8);
+  console.error(`[tally-import] ${what} failed (ref ${ref})`, err instanceof Error ? err.message : err);
+  return ref;
+}
 const NOT_READY = "Tally import isn't set up on this database yet (database update 0122 is needed), so nothing was changed.";
 /** tally_documents without its `details` column (0127): a document can't be written without dropping a Sales Order's fields. */
 const DETAILS_NOT_READY = "Importing Tally documents needs database update 0127 (Sales Order details) first, so nothing was changed.";
@@ -93,8 +99,8 @@ export async function checkTallyChunk(raw: unknown) {
     return { ok: true as const, rows: checked.rows, matches: checked.matches, fieldConfigVersion: checked.fieldConfigVersion };
   } catch (err) {
     if (isMissingTable(err)) return { ok: false as const, error: NOT_READY };
-    console.error("[tally-import] validation failed", err instanceof Error ? err.message : err);
-    return { ok: false as const, error: "Validation could not finish. Nothing was changed. Please try again." };
+    const ref = failure("validation", err);
+    return { ok: false as const, error: `Validation could not finish. Nothing was changed. Please try again; if it keeps failing, give an administrator the reference ${ref}.` };
   }
 }
 
@@ -140,8 +146,8 @@ export async function startTallyImport(raw: unknown): Promise<StartResult> {
     return started;
   } catch (err) {
     if (isMissingTable(err)) return { ok: false, error: NOT_READY };
-    console.error("[tally-import] start failed", err instanceof Error ? err.message : err);
-    return { ok: false, error: "The import could not start. Nothing was changed." };
+    const ref = failure("start", err);
+    return { ok: false, error: `The import could not start. Nothing was changed. If it keeps failing, give an administrator the reference ${ref}.` };
   }
 }
 
@@ -169,9 +175,9 @@ export async function importTallyChunk(raw: unknown) {
   } catch (err) {
     // Not a failure to retry: nothing of this part was written, and the person must validate again.
     if (err instanceof FieldConfigChanged) return { ok: false as const, error: FIELDS_CHANGED };
-    console.error("[tally-import] chunk failed", err instanceof Error ? err.message : err);
-    await recordChunkFailure(own.batch, p.data.rows, "This part of the file couldn't be saved. Upload the same file again to retry it.");
-    return { ok: false as const, error: "Part of the file couldn't be saved." };
+    const ref = failure("chunk", err);
+    await recordChunkFailure(own.batch, p.data.rows, `This part of the file couldn't be saved (reference ${ref}). Upload the same file again to retry it.`);
+    return { ok: false as const, error: `Part of the file couldn't be saved (reference ${ref}).` };
   }
 }
 

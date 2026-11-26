@@ -11,6 +11,7 @@ import { allocationAmountPaise, emptyItem, emptyLedger, emptySalesOrder, itemAmo
 import type { LinkOption } from "@/components/forms/tally/sales-order-preview";
 import { BASE_CATALOGUE, activeGroups, formFields, groupFields, groupLabel, isRequired, type ConfiguredField, type FieldScope, type SoCatalogue } from "@/lib/tally/sales-order-config";
 import { SO_GROUP, type SoGroupKey } from "@/lib/tally/sales-order-catalogue";
+import { clearSalesOrderDraft, readSalesOrderDraft, saveSalesOrderDraft } from "@/lib/tally/sales-order-draft";
 
 /**
  * Forms → Sales Orders → Import Sales Orders → "Enter an order". One Sales
@@ -318,6 +319,11 @@ export interface SalesOrderEntryFormProps {
   /** The field configuration to follow; TallyPrime's matrix as it is when not given. */
   catalogue?: SoCatalogue;
   loadCustomer: (id: string) => Promise<{ name: string; gstin: string | null; state: string | null; country: string | null; registrationType: string | null; address: string | null; pincode: string | null } | null>;
+  /**
+   * Where this person's unsaved order is kept in this browser tab (lib/tally/sales-order-draft.ts), so a session that
+   * ends while it is being filled doesn't lose it. None: nothing is kept.
+   */
+  draftKey?: string | null;
 }
 
 export function SalesOrderEntryForm({ catalogue = BASE_CATALOGUE, ...props }: SalesOrderEntryFormProps) {
@@ -328,8 +334,26 @@ export function SalesOrderEntryForm({ catalogue = BASE_CATALOGUE, ...props }: Sa
   );
 }
 
-function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, catalogue }: SalesOrderEntryFormProps & { catalogue: SoCatalogue }) {
-  const [order, setOrder] = React.useState<SoFormOrder>(emptySalesOrder);
+function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, catalogue, draftKey = null }: SalesOrderEntryFormProps & { catalogue: SoCatalogue }) {
+  // This person's unsaved order, restored as the form opens. The form only ever mounts in the browser (the page renders
+  // the file upload first), so this tab's storage can be read straight away.
+  const [restored] = React.useState(() => (draftKey ? readSalesOrderDraft(draftKey) : null));
+  const [order, setOrder] = React.useState<SoFormOrder>(() => restored?.order ?? emptySalesOrder());
+  /** The order as the form opened (or was last discarded): until it changes, there is nothing (new) to keep. */
+  const untouched = React.useRef(order);
+  /** When the order restored from this tab was kept, while its notice shows. */
+  const [restoredAt, setRestoredAt] = React.useState<string | null>(() => (restored ? restored.savedAt || new Date().toISOString() : null));
+  // Keep it while it is being filled; an untouched form keeps nothing.
+  React.useEffect(() => {
+    if (draftKey && order !== untouched.current) saveSalesOrderDraft(draftKey, order);
+  }, [draftKey, order]);
+  function discardDraft() {
+    if (draftKey) clearSalesOrderDraft(draftKey);
+    const fresh = emptySalesOrder();
+    untouched.current = fresh;
+    setOrder(fresh);
+    setRestoredAt(null);
+  }
   const [tried, setTried] = React.useState(false);
   const [filledFrom, setFilledFrom] = React.useState<string | null>(null);
   const ledgerListId = React.useId();
@@ -457,6 +481,16 @@ function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, c
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label="Enter a Sales Order">
+      {restoredAt && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-3 text-[13px] text-ink-strong" style={{ background: "#EFF6FF", border: "1px solid #BFDBFE" }}>
+          <span>
+            <strong>Your unsaved order was restored</strong> (last kept {new Date(restoredAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}). Check it, then import it, or start again.
+          </span>
+          <button type="button" onClick={discardDraft} className="rounded-md border border-hairline-strong bg-white px-3 py-1.5 text-[12.5px] font-bold text-ink-strong">
+            Discard it
+          </button>
+        </div>
+      )}
       <datalist id={ledgerListId}>
         {options.ledgers.map((l) => (
           <option key={l.value} value={l.value} />

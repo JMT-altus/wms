@@ -867,12 +867,69 @@ function settleLines(b: Block) {
     const extra = others > 0 ? ` plus ${rupees(others)} of other ledgers` : others < 0 ? ` less ${rupees(others)} of other ledgers` : "";
     return fail(b, b.start, `The product lines add up to ${rupees(itemsSum)}${extra}, but the order total is ${rupees(rec.totalPaise)}.`);
   }
-  if (others !== 0) rec.taxablePaise = itemsSum;
+  settleTax(b, rec);
   rec.dueDate = rec.lines.map((l) => l.dueDate).filter((d): d is string => !!d).sort()[0] ?? null;
   if (rec.dueDate && rec.dueDate < rec.documentDate) warn(b, b.start, "The order is due before its own date.");
   rec.details = buildDetails(b);
 }
 
+
+/**
+ * A tax ledger, by its name: GST (CGST, SGST, UTGST, IGST, GST), cess, TCS, VAT, duty or tax. The WMS has no ledger
+ * master that records a ledger's group (the Tally Ledgers list in Libraries holds names only), so the name is all there
+ * is. Letters may not touch the word on either side ("Output CGST 9%" and "CGST@9" are tax; "Taxable Sales" is not).
+ */
+const TAX_LEDGER = /(?<![a-z])(?:(?:c|s|i|u|ut)?gst|cess|tcs|vat|tax|taxes|duty|duties)(?![a-z])/i;
+const GST_LEDGER = /(?<![a-z])(?:c|s|i|u|ut)?gst(?![a-z])/i;
+/** A ledger plainly not a tax: a discount, a round-off, or a charge such as freight or packing. */
+const NOT_TAX_LEDGER = /discount|round(?:ing)?[\s-]*off|rounding|freight|packing|forwarding|insurance|transport|cartage|carriage|courier|postage|delivery|loading|handling|installation|commission/i;
+export const isTaxLedgerName = (name: string) => TAX_LEDGER.test(name);
+
+/**
+ * The order's taxable value and tax, stored on it (Forms → Sales Orders → Taxable / Tax; the incentive calculations read
+ * the taxable value). The taxable value is the sum of its product lines' Taxable Value, which every line carries. The tax
+ * is the sum of the ledgers recognisable as tax ledgers; an order whose other ledgers are all plainly not tax (a discount,
+ * a round-off, freight…), or that has none, carries no tax in its total. When a ledger is neither, and none is
+ * recognisable as tax, the tax is worked out from the items' GST rates and the order is flagged for review; so is an
+ * order whose GST ledgers disagree with those rates, and one with no tax ledger at all while its items are taxed. A tax
+ * that can't be worked out either way stays empty, and the order says why.
+ */
+function settleTax(b: Block, rec: DocumentRecord) {
+  rec.taxablePaise = rec.lines.reduce((n, l) => n + (l.gst?.taxablePaise ?? Math.abs(l.amountPaise ?? 0)), 0);
+  // The items' GST at their own rates; null when any line's rate comes from Tally's masters (not given here).
+  const lineGst = rec.lines.map((l) => {
+    const g = l.gst;
+    if (!g) return null;
+    if (g.taxability && g.taxability !== "Taxable") return 0;
+    const rate = g.igstRate !== null && g.igstRate > 0 ? g.igstRate : g.cgstRate !== null && g.sgstRate !== null ? g.cgstRate + g.sgstRate : g.igstRate;
+    return rate === null ? null : Math.round((g.taxablePaise * rate) / 100);
+  });
+  const fromRates = lineGst.every((x) => x !== null) ? lineGst.reduce<number>((n, x) => n + x!, 0) : null;
+  // The ledgers other than the sales ledger carrying its own item lines (those count in the lines already).
+  const others = rec.ledgers!.filter((l) => !(l.itemsPaise > 0 && near(l.itemsPaise, Math.abs(l.signedPaise))));
+  const taxLedgers = others.filter((l) => isTaxLedgerName(l.name));
+  const unknown = others.filter((l) => !isTaxLedgerName(l.name) && !NOT_TAX_LEDGER.test(l.name));
+  const names = (ls: readonly { name: string }[]) => ls.map((l) => `“${l.name}”`).join(", ");
+  if (taxLedgers.length === 0 && unknown.length === 0) {
+    rec.taxPaise = 0;
+    if (fromRates !== null && fromRates > 0) warn(b, b.start, `This order has no tax ledger, so its total ${rupees(rec.totalPaise)} carries no GST, although its items' GST rates come to ${rupees(fromRates)}. Check the order's GST ledgers.`);
+    return;
+  }
+  if (taxLedgers.length) {
+    rec.taxPaise = taxLedgers.reduce((n, l) => n + l.signedPaise, 0);
+    const gst = taxLedgers.filter((l) => GST_LEDGER.test(l.name));
+    const gstPaise = gst.reduce((n, l) => n + l.signedPaise, 0);
+    if (gst.length && fromRates !== null && !near(gstPaise, fromRates)) warn(b, b.start, `The GST ledgers (${names(gst)}) come to ${rupees(gstPaise)}, but the items' GST rates on their taxable value give ${rupees(fromRates)}.`);
+    return;
+  }
+  if (fromRates !== null) {
+    rec.taxPaise = fromRates;
+    warn(b, b.start, `No ledger on this order is recognisable as a tax ledger by its name (${names(unknown)}), so its tax, ${rupees(fromRates)}, is worked out from the items' GST rates. Name the tax ledgers as in Tally (Output CGST, Output SGST, Output IGST…) to take the tax from them.`);
+    return;
+  }
+  rec.taxPaise = null;
+  warn(b, b.start, `This order's tax can't be worked out: no ledger is recognisable as a tax ledger by its name (${names(unknown)}), and its items' GST rates come from Tally's masters. Name the tax ledgers as in Tally (Output CGST, Output SGST, Output IGST…).`);
+}
 
 /** One product line: its Y fields (with their GST/HSN conditions), every value, its GST/HSN and allocations. */
 function settleLine(b: Block, d: LineDraft) {

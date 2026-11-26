@@ -138,8 +138,9 @@ describe("3 · 9 · GST and HSN/SAC, conditionally", () => {
   it("“Specify Details Here” needs the three rates; “As per Masters/Company” doesn't", () => {
     const specify = plan(head(), item({ gstRateDetails: "Specify Details Here" }));
     expect(specify.rows[1]!.messages.join(" ")).toMatch(/“IGST Rate”, “CGST Rate”, “SGST\/UTGST Rate”/);
-    const given = plan(head(), item({ gstRateDetails: "specify details here", gstTaxability: "Taxable", igstRate: "18", cgstRate: "9", sgstRate: "9 %" }));
-    expect(states(given)).toEqual(["valid", "valid"]);
+    // With its tax ledger: an order taxed at 18% with none is flagged (tests/unit/tally-sales-orders.test.ts).
+    const given = plan(head({}, "Alpha Traders", "1180"), item({ gstRateDetails: "specify details here", gstTaxability: "Taxable", igstRate: "18", cgstRate: "9", sgstRate: "9 %" }), soRow({ partyName: "Output IGST 18%", amount: "180", drCr: "Cr", ...soEntry }));
+    expect(states(given)).toEqual(["valid", "valid", "valid"]);
     expect(doc(given).lines[0]!.gst).toMatchObject({ rateDetails: "Specify Details Here", taxability: "Taxable", igstRate: 18, cgstRate: 9, sgstRate: 9 });
     expect(states(plan(head(), item()))).toEqual(["valid", "valid"]); // As per Masters/Company: no rates needed
   });

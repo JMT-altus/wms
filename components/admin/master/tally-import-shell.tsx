@@ -41,6 +41,8 @@ import { partyKey } from "@/lib/tally/values";
 import type { TallyField } from "@/lib/tally/categories";
 import { checkTallyChunk, finishTallyImport, getSalesOrderCustomer, getSavedTallyMapping, getTallyBatchProblems, importTallyChunk, startTallyImport } from "@/app/(forms-module)/forms/tally-import/actions";
 import type { HistoryRow } from "@/lib/queries/tally-import";
+import { SESSION_ENDED_MESSAGE, logInAgainHref, sessionHasEnded } from "@/lib/auth/session-status";
+import { clearSalesOrderDraft, readSalesOrderDraft } from "@/lib/tally/sales-order-draft";
 
 /**
  * Tally Data Import. The file is read in this browser and only its cells go to
@@ -81,6 +83,8 @@ const BASE_CARD_STYLE: React.CSSProperties = {
 const FIELD = "h-9 rounded-lg border border-hairline-strong bg-white px-2 text-[13px] text-ink-strong";
 const PRIMARY = "rounded-pill px-5 py-2.5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50";
 /* The Forms module's rose (see STYLES.forms in app/(app)/hub/page.tsx): this screen is a Forms section now. */
+/** This tab's own storage changes only by this tab's own actions, which re-render it: nothing to subscribe to. */
+const NO_SUBSCRIPTION = () => () => {};
 const FORMS_ACCENT = "linear-gradient(135deg, #FB7185 0%, #BE123C 100%)";
 const FORMS_ACCENT_BAR = "linear-gradient(90deg, #FB7185 0%, #BE123C 100%)";
 /* The Sales Order import uses the WMS blue on white. */
@@ -140,6 +144,7 @@ export function TallyImportShell({
   importBlocked,
   soSettings,
   soConfigVersion = 0,
+  draftKey = null,
 }: {
   canImport?: boolean;
   storageReady?: boolean;
@@ -153,6 +158,8 @@ export function TallyImportShell({
   /** Sales Orders: the field settings of Admin & Master Setup → Sales Order Fields, and the configuration version they make. */
   soSettings?: FieldSetting[];
   soConfigVersion?: number;
+  /** Sales Orders: where the person's unsaved order on the form is kept in this tab (lib/tally/sales-order-draft.ts). */
+  draftKey?: string | null;
 }) {
   const router = useRouter();
   const [selected, setSelected] = React.useState<TallyCategoryKey | null>(lockedCategory ?? null);
@@ -163,7 +170,15 @@ export function TallyImportShell({
   const fieldList = so ? soFields : undefined;
   const version = so ? { fieldConfigVersion: catalogue.version } : {};
   /** Sales Orders: from a file, or one order entered on the form. Both go through the same validation and import. */
-  const [mode, setMode] = React.useState<"file" | "form">("file");
+  const [chosenMode, setMode] = React.useState<"file" | "form" | null>(null);
+  // An order left unsaved on the form in this tab (a session that ended, a reload): the form opens by itself, where it is
+  // restored. This tab's storage is read only in the browser (the server renders the file upload), and the choice is
+  // kept once made, so discarding or importing the order doesn't switch the screen back.
+  const draftWaiting = React.useSyncExternalStore(NO_SUBSCRIPTION, () => !!draftKey && readSalesOrderDraft(draftKey) !== null, () => false);
+  if (chosenMode === null && draftWaiting) setMode("form");
+  const mode = chosenMode ?? "file";
+  /** The last call to the server failed because the session had ended: the problem offers "Log in again". */
+  const [sessionEnded, setSessionEnded] = React.useState(false);
   const PRIMARY_STYLE: React.CSSProperties = { fontSize: 14, background: so ? SO_ACCENT : FORMS_ACCENT };
   const CARD_STYLE = so ? SO_CARD_STYLE : BASE_CARD_STYLE;
   const [matches, setMatches] = React.useState<SalesOrderMatches | null>(null);
@@ -278,9 +293,24 @@ export function TallyImportShell({
     return f.rows.filter((r) => keep.has(r.rowNo));
   };
 
+  /**
+   * Why a call to the server failed. A session that has ended says so, and offers to log in again (the order on the
+   * form is kept in this tab and restored afterwards); anything else keeps its own message with the error's reference.
+   */
+  async function explainFailure(message: string, err: unknown) {
+    if (await sessionHasEnded()) {
+      setSessionEnded(true);
+      setProblem(`${SESSION_ENDED_MESSAGE}${so && mode === "form" ? " The order you entered is kept on this page and comes back after you log in." : " Nothing was changed."}`);
+      return;
+    }
+    const ref = (err as { digest?: unknown } | null)?.digest;
+    setProblem(typeof ref === "string" && ref ? `${message} (error reference ${ref})` : message);
+  }
+
   /** Validation of the file — or of the form's rows, passed in directly, since state set in the same click can't be read yet. */
   async function validate(over?: { file: Loaded; mapping: TallyMapping; links: SalesOrderLinks }) {
     resetChecks();
+    setSessionEnded(false);
     const f = over?.file ?? file!;
     const m = over?.mapping ?? mapping;
     const l = over?.links ?? links;
@@ -299,8 +329,8 @@ export function TallyImportShell({
       }
       if (so) setMatches(mergeMatches(found));
       setChecked(all.sort((a, b) => a.rowNo - b.rowNo));
-    } catch {
-      setProblem("Validation could not finish. Nothing was changed. Please try again.");
+    } catch (err) {
+      await explainFailure("Validation could not reach the server. Nothing was changed. Please try again.", err);
     } finally {
       setProgress(null);
     }
@@ -309,6 +339,7 @@ export function TallyImportShell({
   async function runImport() {
     setConfirming(false);
     setProblem(null);
+    setSessionEnded(false);
     const plan = planLocally();
     const rows = liveRows(plan);
     try {
@@ -322,7 +353,7 @@ export function TallyImportShell({
         let res = await importTallyChunk(part).catch(() => null);
         if (!res) res = await importTallyChunk(part).catch(() => null);
         if (!res) {
-          setProblem("The connection dropped during the import. Upload the same file again to continue where it stopped: nothing will be imported twice.");
+          await explainFailure("The connection dropped during the import. Upload the same file again to continue where it stopped: nothing will be imported twice.", null);
           break;
         }
         setProgress({ label: "Importing", done: i + 1, total: chunks.length });
@@ -331,12 +362,14 @@ export function TallyImportShell({
       setResult(finished);
       if (finished.ok) {
         const b = finished.batch;
+        // The order entered on the form is in Sales Orders now: nothing of it needs keeping.
+        if (draftKey && file?.manual && b.status === "completed") clearSalesOrderDraft(draftKey);
         const done = so ? `Imported ${(finished.documents ?? 0).toLocaleString("en-IN")} sales orders.` : `Imported ${b.importedRows.toLocaleString("en-IN")} rows.`;
         fireToast({ message: b.status === "completed" ? done : `Import finished with ${b.failedRows} rows not saved.`, type: b.status === "completed" ? "success" : "error" });
       }
       router.refresh();
-    } catch {
-      setProblem("The import stopped. Upload the same file again to continue: nothing will be imported twice.");
+    } catch (err) {
+      await explainFailure("The import stopped. Upload the same file again to continue: nothing will be imported twice.", err);
     } finally {
       setProgress(null);
     }
@@ -538,6 +571,7 @@ export function TallyImportShell({
               onCheck={(order) => void checkOrder(order)}
               loadCustomer={getSalesOrderCustomer}
               catalogue={catalogue}
+              draftKey={draftKey}
             />
           </div>
         </section>
@@ -769,6 +803,14 @@ export function TallyImportShell({
         {problem && (
           <p role="alert" className="mt-3 text-[13px] font-semibold text-[#B91C1C]">
             {problem}
+            {sessionEnded && (
+              <>
+                {" "}
+                <a href={logInAgainHref()} className="underline underline-offset-2 text-[#0B4FB8]">
+                  Log in again
+                </a>
+              </>
+            )}
           </p>
         )}
 

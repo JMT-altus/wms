@@ -251,7 +251,11 @@ describe("interrupted imports", () => {
     await actions.importTallyChunk({ batchId: s.batchId, rows: good });
     await pg.exec("alter table tally_documents add constraint block check (document_no <> 'P-2')");
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await actions.importTallyChunk({ batchId: s.batchId, rows: bad })).toEqual({ ok: false, error: "Part of the file couldn't be saved." });
+    const res = await actions.importTallyChunk({ batchId: s.batchId, rows: bad });
+    expect(res).toEqual({ ok: false, error: expect.stringMatching(/^Part of the file couldn't be saved \(reference [0-9a-f]{8}\)\.$/) });
+    // The reference shown is the one logged with the error, so an administrator can find it.
+    const ref = /reference ([0-9a-f]{8})/.exec((res as { error: string }).error)![1];
+    expect(err.mock.calls.some((c) => String(c[0]).includes(`(ref ${ref})`))).toBe(true);
     err.mockRestore();
     const done = await actions.finishTallyImport(s.batchId);
     expect(done.ok && done.batch).toMatchObject({ status: "partial", importedRows: 1, failedRows: 1 });

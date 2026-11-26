@@ -366,7 +366,7 @@ describe("failures, retries and the history", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const failed = await run(data, { fileHash });
     err.mockRestore();
-    expect(failed.chunks).toEqual([{ ok: false, error: "Part of the file couldn't be saved." }]);
+    expect(failed.chunks).toEqual([{ ok: false, error: expect.stringMatching(/^Part of the file couldn't be saved \(reference [0-9a-f]{8}\)\.$/) }]);
     expect(failed.batch).toMatchObject({ status: "failed", importedRows: 0, failedRows: 5 });
     expect(failed.documents).toBe(0);
     expect(await count("tally_documents", "document_no in ('SO/701','SO/702')")).toBe(0); // not even the order that could have been saved

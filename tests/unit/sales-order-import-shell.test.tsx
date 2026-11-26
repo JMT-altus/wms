@@ -38,6 +38,7 @@ import { TallyImportShell } from "@/components/admin/master/tally-import-shell";
 import { planRows, type RawRow } from "@/lib/tally/plan";
 import type { TallyMapping } from "@/lib/tally/mapping";
 import { SO_HEADERS, soEntry, soLine, soRow, soVoucher } from "../fixtures/sales-order-rows";
+import { emptySalesOrder } from "@/lib/tally/sales-order-form";
 
 const BETA = "22222222-2222-4222-8222-222222222222";
 const SKU = "33333333-3333-4333-8333-333333333333";
@@ -440,5 +441,69 @@ describe("entering an order on the form", () => {
     await screen.findByText("Validation summary");
     expect(screen.getByRole("alert", { name: "What to fix" }).textContent).toMatch(/Customer: The import would match this order to "Beta Corp · 00002", not the customer you chose/);
     expect(button("Import").disabled).toBe(true);
+  });
+});
+
+describe("a session that ends while the order is being entered", () => {
+  const KEY = "wms:so-form-draft:e1";
+  /** What /api/auth/status answers: the middleware's redirect to /login for an ended session, 200 for a live one. */
+  const sessionIs = (live: boolean) =>
+    vi.spyOn(globalThis, "fetch").mockResolvedValue((live ? { type: "basic", status: 200, ok: true, redirected: false, url: "http://localhost/api/auth/status" } : { type: "opaqueredirect", status: 0, ok: false, redirected: false, url: "" }) as Response);
+  const openForm = () => {
+    shell({ draftKey: KEY });
+    fireEvent.click(screen.getByRole("tab", { name: "Enter an order" }));
+    return screen.getByLabelText("Enter a Sales Order");
+  };
+  beforeEach(() => window.sessionStorage.clear());
+
+  it("“Check order” says the session has expired, offers to log in again, and keeps the order in this tab", async () => {
+    const form = openForm();
+    fireEvent.change(within(form).getByLabelText("Voucher Number"), { target: { value: "SO/KEEP/1" } });
+    // The order is kept as it is typed, under this person's key.
+    expect(JSON.parse(window.sessionStorage.getItem(KEY)!).order.voucher.documentNo).toBe("SO/KEEP/1");
+    a.check.mockRejectedValue(new Error("An unexpected response was received from the server."));
+    const status = sessionIs(false);
+    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check order" })));
+    const alert = await screen.findByText(/Your session has expired\. Please log in again\./);
+    expect(alert.textContent).toMatch(/The order you entered is kept on this page and comes back after you log in\./);
+    expect(alert.textContent).not.toMatch(/Validation could not/);
+    expect(status).toHaveBeenCalledWith("/api/auth/status", expect.objectContaining({ redirect: "manual" }));
+    expect(within(alert).getByRole("link", { name: "Log in again" }).getAttribute("href")).toMatch(/^\/login\?next=%2F/);
+    expect(window.sessionStorage.getItem(KEY)).not.toBeNull();
+  });
+
+  it("after logging in again the form opens by itself with the order restored; discarding it empties the form and the tab", async () => {
+    const kept = emptySalesOrder();
+    window.sessionStorage.setItem(KEY, JSON.stringify({ savedAt: "2026-11-24T10:30:00.000Z", order: { ...kept, voucher: { ...kept.voucher, documentNo: "SO/KEEP/2" } } }));
+    shell({ draftKey: KEY });
+    const form = await screen.findByLabelText("Enter a Sales Order");
+    expect(await within(form).findByText("Your unsaved order was restored")).toBeTruthy();
+    await waitFor(() => expect((within(form).getByLabelText("Voucher Number") as HTMLInputElement).value).toBe("SO/KEEP/2"));
+    fireEvent.click(within(form).getByRole("button", { name: "Discard it" }));
+    expect((within(form).getByLabelText("Voucher Number") as HTMLInputElement).value).toBe("");
+    expect(within(form).queryByText("Your unsaved order was restored")).toBeNull();
+    expect(window.sessionStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("another person signing in on this tab doesn't see it; without a key nothing is kept", () => {
+    window.sessionStorage.setItem(KEY, JSON.stringify({ savedAt: "2026-11-24T10:30:00.000Z", order: emptySalesOrder() }));
+    shell({ draftKey: "wms:so-form-draft:someone-else" });
+    expect(screen.queryByLabelText("Enter a Sales Order")).toBeNull(); // the file upload, as usual
+    cleanup();
+    window.sessionStorage.clear();
+    shell();
+    fireEvent.click(screen.getByRole("tab", { name: "Enter an order" }));
+    fireEvent.change(within(screen.getByLabelText("Enter a Sales Order")).getByLabelText("Voucher Number"), { target: { value: "SO/NOKEY" } });
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it("any other failure keeps its own message, with the error's reference — not a session message", async () => {
+    const form = openForm();
+    a.check.mockRejectedValue(Object.assign(new Error("server error"), { digest: "1553135583" }));
+    sessionIs(true);
+    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check order" })));
+    const alert = await screen.findByText(/Validation could not reach the server/);
+    expect(alert.textContent).toBe("Validation could not reach the server. Nothing was changed. Please try again. (error reference 1553135583)");
+    expect(within(alert).queryByRole("link", { name: "Log in again" })).toBeNull();
   });
 });

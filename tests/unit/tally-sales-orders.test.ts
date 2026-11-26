@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkMapping, findHeaderRow, mappingIsUsable, suggestMapping } from "@/lib/tally/mapping";
 import { chunkRows, planRows, type DocumentRecord, type RawRow } from "@/lib/tally/plan";
 import { importDecisions, resolveRows } from "@/lib/tally/resolve";
-import { isSalesOrderType, salesOrderSignature, salesOrderViews, summarizeSalesOrders } from "@/lib/tally/sales-orders";
+import { isSalesOrderType, isTaxLedgerName, salesOrderSignature, salesOrderViews, summarizeSalesOrders } from "@/lib/tally/sales-orders";
 import { MatchCollector, NO_LINKS, buildSalesOrderMasters, findCustomer, findProduct, mergeMatches, resolveSalesOrder, type SalesOrderLinks } from "@/lib/tally/sales-order-match";
 import { salesOrderErrorReport } from "@/lib/tally/error-report";
 import { SO_TEMPLATE_EXAMPLE, SO_TEMPLATE_HEADINGS, salesOrderTemplateSheets } from "@/lib/tally/sales-order-template";
@@ -494,5 +494,62 @@ describe("the preview, the error report and the template", () => {
     const example = readTallyBytes("template.xlsx", bytes, "Example (not imported)");
     expect(example.ok && example.sheet).toBe("Example (not imported)");
     expect(example.ok && example.grid[1]![2]).toBe("SO/EXAMPLE/001");
+  });
+});
+
+describe("the order's taxable value and tax (Forms → Sales Orders → Taxable / Tax)", () => {
+  /** GST given on the line itself: 18% (CGST 9 + SGST 9, IGST 18). */
+  const GST18: Cells = { gstRateDetails: "Specify Details Here", gstTaxability: "Taxable", igstRate: "18", cgstRate: "9", sgstRate: "9" };
+  const messages = (p: ReturnType<typeof plan>) => p.rows.flatMap((r) => r.messages);
+
+  it("the reported order: ₹50,00,000 of items at 18% with Output CGST and Output SGST of ₹4,50,000 each — taxable ₹50,00,000, tax ₹9,00,000, no warning", () => {
+    const p = plan(head("TEST-A-01", "Alpha Traders", "5900000"), item("Gear Motor", "10", "500000", "5000000", GST18), ledger("Output CGST", "450000"), ledger("Output SGST", "450000"));
+    expect(states(p)).toEqual(["valid", "valid", "valid", "valid"]);
+    expect(doc(p)).toMatchObject({ totalPaise: 590000000, taxablePaise: 500000000, taxPaise: 90000000 });
+  });
+
+  it("an order with no ledger but its sales ledger (SO/26-27/0001's shape) stores its taxable value, and no tax in its total", () => {
+    const p = plan(head("SO/26-27/0001", "Alpha Traders", "155000"), item("Gear Motor", "1", "155000", "155000"));
+    expect(states(p)).toEqual(["valid", "valid"]);
+    expect(doc(p)).toMatchObject({ totalPaise: 15500000, taxablePaise: 15500000, taxPaise: 0 });
+  });
+
+  it("…but with its items taxed at 18% and no tax ledger, it is flagged for review instead of saying nothing", () => {
+    const p = plan(head("SO/NT", "Alpha Traders", "100000"), item("Gear Motor", "1", "100000", "100000", GST18));
+    expect(states(p)).toEqual(["attention", "valid"]);
+    expect(doc(p)).toMatchObject({ taxablePaise: 10000000, taxPaise: 0 });
+    expect(messages(p).join(" ")).toMatch(/no tax ledger.*items' GST rates come to ₹18,000\.00/);
+  });
+
+  it("ledgers no one can recognise as tax: the tax is worked out from the items' GST rates, and the order is flagged", () => {
+    const p = plan(head("SO/UN", "Alpha Traders", "118000"), item("Gear Motor", "1", "100000", "100000", GST18), ledger("Levy 1", "9000"), ledger("Levy 2", "9000"));
+    expect(doc(p)).toMatchObject({ taxablePaise: 10000000, taxPaise: 1800000 });
+    expect(states(p)[0]).toBe("attention");
+    expect(messages(p).join(" ")).toMatch(/No ledger on this order is recognisable as a tax ledger by its name \(“Levy 1”, “Levy 2”\), so its tax, ₹18,000\.00, is worked out from the items' GST rates/);
+  });
+
+  it("no recognisable tax ledger and no rates on the items: the tax stays empty, and the order says why", () => {
+    const p = plan(head("SO/NR", "Alpha Traders", "118000"), item("Gear Motor", "1", "100000", "100000"), ledger("Levy 1", "9000"), ledger("Levy 2", "9000"));
+    expect(doc(p)).toMatchObject({ taxablePaise: 10000000, taxPaise: null });
+    expect(states(p)[0]).toBe("attention");
+    expect(messages(p).join(" ")).toMatch(/tax can't be worked out/);
+  });
+
+  it("GST ledgers that disagree with the items' rates are flagged; the ledgers decide the tax", () => {
+    const p = plan(head("SO/DIS", "Alpha Traders", "120000"), item("Gear Motor", "1", "100000", "100000", GST18), ledger("Output IGST", "20000"));
+    expect(doc(p)).toMatchObject({ taxPaise: 2000000 });
+    expect(states(p)[0]).toBe("attention");
+    expect(messages(p).join(" ")).toMatch(/GST ledgers \(“Output IGST”\) come to ₹20,000\.00, but the items' GST rates .* give ₹18,000\.00/);
+  });
+
+  it("a round-off or freight ledger is not tax; a TCS ledger is", () => {
+    const p = plan(head("SO/RO", "Alpha Traders", "118101"), item("Gear Motor", "1", "100000", "100000", GST18), ledger("Output IGST 18%", "18000"), ledger("Freight Outward", "100"), ledger("TCS on Sales", "1"));
+    expect(doc(p)).toMatchObject({ taxablePaise: 10000000, taxPaise: 1800100 });
+    expect(states(p)).toEqual(["valid", "valid", "valid", "valid", "valid"]);
+  });
+
+  it("recognises tax ledgers by name", () => {
+    for (const n of ["Output CGST", "Output SGST 9%", "CGST@9", "Output IGST 18%", "UTGST Payable", "GST Output", "Cess on Sales", "TCS on Sales", "VAT 5%", "Duties & Taxes", "Output Tax"]) expect(isTaxLedgerName(n), n).toBe(true);
+    for (const n of ["Sales", "Taxable Sales", "Round Off", "Freight Outward", "Packing Charges", "Discount Allowed", "Levy 2"]) expect(isTaxLedgerName(n), n).toBe(false);
   });
 });

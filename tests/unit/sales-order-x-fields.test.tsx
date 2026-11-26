@@ -45,7 +45,8 @@ describe("the x fields the WMS offers", () => {
   });
 
   it("an order carrying every one is valid and keeps each value with its order, line and delivery", () => {
-    const p = plan(head(VOUCHER_X), item({ ...SPECIFY, ...ITEM_X }));
+    // With its tax ledger: an order taxed at 18% with none is flagged for review (tests/unit/tally-sales-orders.test.ts).
+    const p = plan(head({ ...VOUCHER_X, amount: "1180" }), item({ ...SPECIFY, ...ITEM_X }), soRow({ partyName: "Output IGST 18%", amount: "180", drCr: "Cr", ...soEntry }));
     expect(all(p)).toBe("");
     const d = doc(p);
     expect(d.details!.custom).toEqual({
@@ -56,7 +57,7 @@ describe("the x fields the WMS offers", () => {
     expect(d.lines[0]!.allocations![0]!.custom).toEqual({ allocActualQuantity: "1", allocUom: "Box" });
     // They describe the order; they never change its amounts.
     expect(d.lines[0]!.amountPaise).toBe(100000);
-    expect(d.totalPaise).toBe(100000);
+    expect(d).toMatchObject({ totalPaise: 118000, taxablePaise: 100000, taxPaise: 18000 });
   });
 
   it("a value that isn't valid for its type is refused, named by its Tally name", () => {

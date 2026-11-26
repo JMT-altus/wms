@@ -7,6 +7,7 @@ import { loadSalesOrderCatalogue } from "@/lib/queries/sales-order-fields";
 import { SectionHead } from "@/components/forms/tally/ui";
 import { TallyImportDenied } from "@/components/forms/tally/import-denied";
 import { TallyImportShell } from "@/components/admin/master/tally-import-shell";
+import { salesOrderDraftKey } from "@/lib/tally/sales-order-draft";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
  * for matching, are then not sent. Anyone else is told so plainly.
  */
 export default async function SalesOrderImportPage({ params }: { params: Promise<{ type: string }> }) {
-  await requireModuleAccess("forms");
+  const me = await requireModuleAccess("forms");
   const { type } = await params;
   // Only Sales Orders have this screen; every other ledger imports through Tally Data Import.
   if (type !== "sales-orders") notFound();
@@ -52,7 +53,7 @@ export default async function SalesOrderImportPage({ params }: { params: Promise
           <strong className="text-ink-strong">Database update 0127 needed.</strong> Orders can be checked and previewed, but importing stays off until the Sales Order details column is added, so none of an order&apos;s fields are dropped.
         </div>
       )}
-      <TallyImportShell lockedCategory="sales-orders" canImport={access.canImport} storageReady={history.storageReady} history={history.rows} linkOptions={linkOptions} importBlocked={history.storageReady && !detailsReady ? "Importing needs database update 0127 first." : undefined} soSettings={fields.settings} soConfigVersion={fields.catalogue.version} />
+      <TallyImportShell lockedCategory="sales-orders" canImport={access.canImport} storageReady={history.storageReady} history={history.rows} linkOptions={linkOptions} importBlocked={history.storageReady && !detailsReady ? "Importing needs database update 0127 first." : undefined} soSettings={fields.settings} soConfigVersion={fields.catalogue.version} draftKey={salesOrderDraftKey(me.id)} />
     </div>
   );
 }
