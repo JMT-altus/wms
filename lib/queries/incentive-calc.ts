@@ -36,7 +36,7 @@ import { canonical } from "@/lib/incentives/category-a/hash";
 import { allCategoriesFor, categoryBOrderIds, CALC_B_NOT_READY, incentiveCalcBReady, loadInputB } from "@/lib/queries/incentive-calc-b";
 import { incentiveCalcBInvoiceReviews, incentiveCalcBOverrides, incentiveCalcBQualifications, incentiveCalcCarry, incentiveCalcCarryWriteoffs, incentiveCalcItems, incentiveCalcPeriodVoids } from "@/db/schema";
 import { unattributedBlock } from "@/lib/queries/incentive-c-review";
-import { aAllCategoriesFor, aSafeguardsReady, aUnresolved, acknowledgedHeld, heldItems, staleCategoryBOrders } from "@/lib/queries/incentive-calc-a";
+import { A_SECOND_PERSON_UNAVAILABLE, aAllCategoriesFor, aSafeguardsReady, aUnresolved, acknowledgedHeld, heldItems, staleCategoryBOrders } from "@/lib/queries/incentive-calc-a";
 export { aSafeguardsReady };
 /** A Category A run's held items with their acknowledgments (for the screen). Reads only. */
 export const heldItemsOf = (runId: string) => heldItems(db, runId);
@@ -555,7 +555,7 @@ async function secondPersonMissing(tx: Tx, p: PeriodRowT, category: CalcCategory
   const need = negatives.filter((x) => SECOND_PERSON.has(x.nb.kind));
   if (!need.length) return null;
   const what = (x: NegativeAtLock) => `${x.name}'s negative balance of ₹${(x.nb.amountPaise / 100).toFixed(2)} is to be ${x.nb.kind === "write-off" ? "written off" : "recovered from salary"}`;
-  if (!(await aSafeguardsReady(tx))) return `${need.map(what).join("; ")}: a second person approves that, which needs database update 0142.`;
+  if (!(await aSafeguardsReady(tx))) return `${need.map(what).join("; ")}: that needs a second person's approval, which isn't available yet.`;
   const approved = await tx.select().from(incentiveCalcNegativeDecisions).where(and(eq(incentiveCalcNegativeDecisions.periodId, p.id), eq(incentiveCalcNegativeDecisions.runId, p.currentRunId!), eq(incentiveCalcNegativeDecisions.kind, "approve")));
   const missing = need.filter((x) => !approved.some((a) => a.employeeId === x.employeeId && a.outcome === x.nb.kind && Number(a.amountPaise) === x.nb.amountPaise));
   return missing.length ? `${missing.map(what).join("; ")}: a second person must approve ${missing.length === 1 ? "it" : "each"} first (request it on the month's calculation).` : null;
@@ -624,7 +624,7 @@ export async function requestNegativeDecision(actor: Actor, input: { programId: 
   const reason = input.reason.trim();
   if (!isMonthStart(input.month)) return { ok: false, error: "Choose a month." };
   if (!reason || reason.length > 1000) return { ok: false, error: "Give the reason (up to 1,000 characters)." };
-  if (!(await incentiveCalcReady()) || !(await aSafeguardsReady())) return { ok: false, error: "A second person's approval of a negative balance needs database update 0142, so nothing was requested." };
+  if (!(await incentiveCalcReady()) || !(await aSafeguardsReady())) return { ok: false, error: `${A_SECOND_PERSON_UNAVAILABLE}, so nothing was requested.` };
   return db.transaction(async (tx) => {
     const p = await periodRow(tx, input.programId, input.month, "A");
     if (!p || p.status !== "open" || !p.currentRunId) return { ok: false as const, error: "Only an open, calculated month's negative balances are decided before it is locked." };
@@ -641,7 +641,7 @@ export async function decideNegativeDecision(actor: Actor, requestId: string, de
   const reason = reasonIn.trim();
   if (!/^[0-9a-f-]{36}$/i.test(requestId)) return { ok: false, error: "That request doesn't exist." };
   if (!reason || reason.length > 1000) return { ok: false, error: "Give the reason (up to 1,000 characters)." };
-  if (!(await incentiveCalcReady()) || !(await aSafeguardsReady())) return { ok: false, error: "A second person's approval of a negative balance needs database update 0142, so nothing was decided." };
+  if (!(await incentiveCalcReady()) || !(await aSafeguardsReady())) return { ok: false, error: `${A_SECOND_PERSON_UNAVAILABLE}, so nothing was decided.` };
   return db.transaction(async (tx) => {
     const [req] = await tx.select().from(incentiveCalcNegativeDecisions).where(eq(incentiveCalcNegativeDecisions.id, requestId));
     if (!req || req.kind !== "request") return { ok: false as const, error: "That request doesn't exist." };
@@ -1424,9 +1424,14 @@ export interface MonthView {
   qualifications?: (typeof incentiveCalcBQualifications.$inferSelect)[];
   /** Category B: the month's invoices with no Sales Order, in the latest calculation (they need review). */
   reviewInvoices?: CategoryBResult["reviewInvoices"];
-  /** Categories C–G: each credited item of the adopted calculation, and why some weren't credited. */
+  /** Categories C–G: each credited item of the adopted calculation. */
   items?: (typeof incentiveCalcItems.$inferSelect)[];
-  excludedNotes?: { documentNo: string | null; message: string }[];
+  /**
+   * Every category: each document of the month the adopted calculation did NOT count, with its reason and the salesperson
+   * it names (a salesperson outside Salesperson Eligibility, a left-out order, no amount…), so nothing leaves the month
+   * silently. Orders credited to nobody are held instead (Category A's held items).
+   */
+  excludedNotes?: { documentNo: string | null; message: string; employeeName?: string | null }[];
   /** Category C: the month's void (0136) — kept for the record; it no longer blocks later months. */
   voided?: { reason: string; byName: string; at: string; carriedToMonth: string | null; carriedPaise: number } | null;
 }
@@ -1464,9 +1469,15 @@ export async function monthView(programId: string | null, month: string, q: Q = 
   const [payoutRow] = period ? await q.select().from(incentiveCalcPayouts).where(eq(incentiveCalcPayouts.periodId, period.id)) : [];
   const payout = payoutRow ? { payout: payoutRow, lines: await q.select().from(incentiveCalcPayoutLines).where(eq(incentiveCalcPayoutLines.payoutId, payoutRow.id)).orderBy(asc(incentiveCalcPayoutLines.employeeName)) } : null;
   const [submitter] = period?.submittedById ? await q.select({ name: employees.name }).from(employees).where(eq(employees.id, period.submittedById)) : [];
+  // What the adopted calculation left out of the month, and why (stored with the run's result by every engine).
+  const notes = current ? ((current.run.result as { excluded?: { documentNo: string | null; message: string; employeeId: string | null }[] }).excluded ?? []) : [];
+  const noteIds = [...new Set(notes.map((n) => n.employeeId).filter((x): x is string => !!x))];
+  const noteNames = new Map(noteIds.length ? (await q.select({ id: employees.id, name: employees.name }).from(employees).where(inArray(employees.id, noteIds))).map((e) => [e.id, e.name]) : []);
+  const excludedNotes = notes.map((n) => ({ documentNo: n.documentNo, message: n.message, employeeName: n.employeeId ? (noteNames.get(n.employeeId) ?? null) : null }));
   return {
     ready: true,
     programs,
+    excludedNotes,
     period: period ?? null,
     current,
     runs: runs.map(({ result: _r, ...r }) => ({ ...r, asOf: D(r.asOf) })),
@@ -1486,7 +1497,6 @@ export async function monthView(programId: string | null, month: string, q: Q = 
     ...(category !== "A" && category !== "B"
       ? {
           items: period?.currentRunId ? await q.select().from(incentiveCalcItems).where(eq(incentiveCalcItems.runId, period.currentRunId)).orderBy(asc(incentiveCalcItems.lineCode), asc(incentiveCalcItems.label)) : [],
-          excludedNotes: period?.currentRunId && current ? (((current.run.result as CategoryXResult).excluded ?? []).map((n) => ({ documentNo: n.documentNo, message: n.message }))) : [],
         }
       : {}),
     ...(category === "C" && period ? await voidedView(q, period.id) : {}),

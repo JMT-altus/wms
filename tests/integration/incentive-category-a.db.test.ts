@@ -70,7 +70,7 @@ async function doc(type: string, no: string, date: string, total: number, extra:
   return r[0]!.id;
 }
 const day = (days: number) => new Date(Date.parse("2026-04-05T00:00:00Z") + days * 86_400_000).toISOString().slice(0, 10);
-async function formsOrders(month: "04" | "05", payments: Pay[][]) {
+async function formsOrders(month: "04" | "05" | "06", payments: Pay[][]) {
   for (const [i, pays] of payments.entries()) {
     const n = `${month}-${i + 1}`;
     const date = `2026-${month}-05`;
@@ -296,5 +296,23 @@ describe("nothing else is touched", () => {
     // tally_documents: every April row byte-for-byte as before (May's were added by this test).
     const april = (await q1<{ f: string }>(`select count(*)::text || ':' || coalesce(md5(string_agg(md5(t::text), '' order by md5(t::text))), '') as f from tally_documents t where document_no like '% 04-%'`))[0]!.f;
     expect(april).toBe(formsBefore.tally_documents);
+  });
+});
+
+describe("orders the calculation doesn't count are listed, with the reason", () => {
+  it("an order credited to someone outside the version's Salesperson Eligibility is shown under Orders not counted, not lost", async () => {
+    // June's version covers only "staff"; June's order belongs to Customer One, whose representative is "rep".
+    const june = forRep(aprilConfig());
+    june.eligibility = [{ subjectType: "employee" as const, subjectId: who.staff, role: null, subjectLabel: "staff", mode: "include" as const, effectiveFrom: "2026-01-01", effectiveTo: null }];
+    await publishVersion(june, "2026-06-01");
+    await formsOrders("06", [[[1, 5]]]);
+    signIn("runner");
+    const r = await act.calculateCategoryAMonth({ programId, month: "2026-06-01", asOf: "2026-09-30" });
+    expect(r).toMatchObject({ ok: true, status: "computed", adopted: true });
+    const { monthView } = await import("@/lib/queries/incentive-calc");
+    const view = await monthView(programId, "2026-06-01");
+    expect(view.current?.orders).toEqual([]); // nothing counted…
+    // …and the order is listed, with whom it names and why — the calculation itself is unchanged.
+    expect(view.excludedNotes).toEqual([{ documentNo: "SO 06-1", employeeName: "rep", message: "rep isn't included in Salesperson Eligibility on 2026-06-05." }]);
   });
 });

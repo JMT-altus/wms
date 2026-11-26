@@ -29,11 +29,26 @@ interface Actor {
   name: string;
 }
 
-export const A_REVIEWS_NOT_READY = "Acknowledging a held Category A item needs database update 0142, so nothing was recorded. Until then, resolve it at its source (Forms, or the calculation's inputs) and recalculate.";
+/**
+ * What people are told while 0142's safeguards aren't in the database: what they can do, never the database update itself
+ * (that goes to the server log, below).
+ */
+export const A_REVIEWS_NOT_READY = "Acknowledging held items isn't available yet, so nothing was recorded. Resolve the item at its source (Forms, or the calculation's inputs) and recalculate.";
+export const A_ACK_UNAVAILABLE = "Acknowledging held items isn't available yet";
+export const A_SECOND_PERSON_UNAVAILABLE = "A second person's approval of a negative balance isn't available yet";
 
-/** Whether 0142's tables exist (asked in a way that can't fail inside a transaction). */
+let warnedMissing = false;
+/**
+ * Whether 0142's tables exist (asked in a way that can't fail inside a transaction). When they don't, the technical
+ * reason is written to the server log once per server process — the screens only say what is unavailable.
+ */
 export async function aSafeguardsReady(q: Db = db): Promise<boolean> {
-  return rowsOf<{ ok: boolean }>(await q.execute(sql`select to_regclass('public.incentive_calc_a_reviews') is not null and to_regclass('public.incentive_calc_negative_decisions') is not null as ok`))[0]?.ok === true;
+  const ok = rowsOf<{ ok: boolean }>(await q.execute(sql`select to_regclass('public.incentive_calc_a_reviews') is not null and to_regclass('public.incentive_calc_negative_decisions') is not null as ok`))[0]?.ok === true;
+  if (!ok && !warnedMissing) {
+    warnedMissing = true;
+    console.warn("[incentive] Category A safeguards are off: database migration 0142 (incentive_calc_a_reviews, incentive_calc_negative_decisions) isn't applied. Held items can't be acknowledged and negative-balance write-offs / salary recoveries can't be approved until it is.");
+  }
+  return ok;
 }
 
 /* ── held items ─────────────────────────────────────────────────────────── */
@@ -71,7 +86,7 @@ export async function aUnresolved(q: Db, runId: string, step: "submit" | "approv
   const fix = step === "submit" ? "resolve each at its source and recalculate (the month must be reopened first if it is locked), or acknowledge it with a reason" : step === "approve" ? "reject the month, then resolve or acknowledge them" : "resolve or acknowledge them first";
   const list = open.slice(0, 3).map((h) => `${h.documentNo ?? "a document"} (${h.label.toLowerCase()})`).join(", ");
   const ready = await aSafeguardsReady(q);
-  return `${open.length} item${open.length === 1 ? "" : "s"} of this month ${open.length === 1 ? "is" : "are"} held: ${list}${open.length > 3 ? ", …" : ""}. ${ready ? `To go on, ${fix}` : "Acknowledging a held item needs database update 0142; until then, resolve each at its source and recalculate"}. Nothing was ${what}.`;
+  return `${open.length} item${open.length === 1 ? "" : "s"} of this month ${open.length === 1 ? "is" : "are"} held: ${list}${open.length > 3 ? ", …" : ""}. ${ready ? `To go on, ${fix}` : `${A_ACK_UNAVAILABLE}: resolve each at its source and recalculate`}. Nothing was ${what}.`;
 }
 
 /** Whether the person recorded or retired an acknowledgment of an item the run holds (they never approve that month). */

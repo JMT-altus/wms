@@ -47,10 +47,11 @@ describe("held items", () => {
     await waitFor(() => expect(m.ack).toHaveBeenCalledWith({ documentId: DOC, code: "credit-note-unlinked", reason: "Goodwill credit on account" }));
     await waitFor(() => expect(m.refresh).toHaveBeenCalled());
   });
-  it("is read-only without the review right, and says 0142 is needed before it is applied", () => {
-    render(<AHeldItems items={[held()]} canReview={false} ready={false} />);
+  it("is read-only without the review right, and before 0142 says plainly what to do — never the database update itself", () => {
+    const { container } = render(<AHeldItems items={[held()]} canReview={false} ready={false} />);
     expect(screen.queryByRole("button", { name: "Acknowledge" })).toBeNull();
-    expect(screen.getByText(/needs database update 0142/)).toBeTruthy();
+    expect(screen.getByText("Acknowledging held items isn't available yet. Resolve each item at its source (Forms, or the calculation's inputs) and recalculate.")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/0142|database update|migration/i);
   });
   it("shows an acknowledgment, who made it and why", () => {
     render(<AHeldItems items={[held({ acknowledged: { id: "a", reason: "Goodwill", byName: "reviewer", at: "2026-11-21T00:00:00Z" } })]} canReview ready />);

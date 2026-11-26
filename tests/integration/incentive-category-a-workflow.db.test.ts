@@ -377,7 +377,7 @@ describe("negative balances at lock", () => {
     // (D30, migration 0142). Without 0142 nothing can be approved, so the month isn't locked and nothing is written off;
     // the approved path (0142 applied) is in incentive-category-a-completion.db.test.ts.
     signIn("locker");
-    expect(await calcAct.setCategoryAMonthLocked({ programId: WF, month: "2026-11-01", lock: true, rowVersion: await rv(WF, "2026-11-01") })).toMatchObject({ ok: false, error: expect.stringMatching(/rep's negative balance of ₹166.67 is to be written off: a second person approves that, which needs database update 0142. Nothing was locked./) });
+    expect(await calcAct.setCategoryAMonthLocked({ programId: WF, month: "2026-11-01", lock: true, rowVersion: await rv(WF, "2026-11-01") })).toMatchObject({ ok: false, error: expect.stringMatching(/rep's negative balance of ₹166\.67 is to be written off: that needs a second person's approval, which isn't available yet\. Nothing was locked\./) });
     expect(await count(`select count(*)::int n from incentive_calc_adjustments where program_id = $1 and from_month = '2026-11-01'`, [WF])).toBe(0);
     expect((await one<{ status: string }>(`select status from incentive_calc_periods where program_id = $1 and month = '2026-11-01'`, [WF])).status).toBe("open");
   });

@@ -50,14 +50,85 @@ export interface CalcProps {
   workflow?: WorkflowProps | null;
   /** The category (absent: Category A). */
   category?: "A" | "B" | "C" | "D" | "E" | "F" | "G";
-  /** Categories C–G: each credited item, and why others weren't credited. */
+  /** Categories C–G: each credited item. */
   items?: XItemRow[];
-  excludedNotes?: { documentNo: string | null; message: string }[];
+  /** Every category: each document of the month the calculation did not count, with its reason (never left out silently). */
+  excludedNotes?: { documentNo: string | null; message: string; employeeName?: string | null }[];
   /** Category B: each order's qualification and evidence, and the month's invoices with no Sales Order. */
   qualifications?: BQualificationRow[];
   reviewInvoices?: BReviewInvoice[];
   /** Category B: whether the signed-in admin may decide qualification by hand (links to Review & decisions). */
   canQualify?: boolean;
+}
+
+/**
+ * What each column of the salesperson summary holds, in the words of the rules (Incentive Rules → Partial Payment Rules
+ * and the other sections). Shown as the header's tooltip and under the table. The columns themselves are unchanged.
+ */
+const PAYMENT_COLUMNS: Record<string, string> = {
+  Earned: "Incentive on the payments received up to the “as of” date, each at its step of Collection and Payment Delay, as “How payments earn incentive” says — after the limits in Rounding and Limits.",
+  Payable: "The part of Earned that can be paid now, as “When earned incentive becomes payable” says.",
+  Pending: "Earned but not payable yet (Earned − Payable): payments already received on orders not yet fully collected, when the rules pay only once an order is fully collected. It is not the “Pending until it is received” choice — that is the next column.",
+  "Not yet received": "For information only: what the part of the orders not yet received would earn. It is not earned, not payable and not in Pending. “Amounts not yet received” decides how it is shown: “Pending until it is received” shows it here at the full rate; “Shown at today's delay step” at the step its delay has reached today.",
+};
+export const COLUMN_HELP: { A: Record<string, string>; B: Record<string, string> } = {
+  A: {
+    Salesperson: "Who the month's orders are credited to, as Salesperson Eligibility allows.",
+    Sales: "This salesperson's share of the month's counted Sales Orders, at the “Amount counted” the rules set. It is compared with the “Monthly sales threshold”.",
+    Qualifies: "Yes when Sales reaches the “Monthly sales threshold” (“Sales exactly at the threshold” decides an exact tie).",
+    ...PAYMENT_COLUMNS,
+  },
+  B: {
+    Salesperson: "Who the month's qualifying orders are credited to, as Salesperson Eligibility allows.",
+    "Qualifying taxable": "This salesperson's share of the net taxable value (after credit notes) of the month's qualifying invoices.",
+    Credited: "Yes when a qualifying order of the month is credited to this salesperson.",
+    ...PAYMENT_COLUMNS,
+  },
+};
+
+/**
+ * Categories A and B: every document of the month the calculation did not count, with its reason — a salesperson
+ * outside Salesperson Eligibility, an order left out (cancelled, optional, post-dated), no amount to count, the month
+ * decided by another date… — so no order leaves the month silently. Orders credited to nobody are held instead.
+ */
+function NotCounted({ notes, isB, versionNo }: { notes: NonNullable<CalcProps["excludedNotes"]>; isB: boolean; versionNo: number | null }) {
+  const title = isB ? "Not counted" : "Orders not counted";
+  return (
+    <section aria-label={title} className="rounded-section bg-white p-4 text-[12.5px]" style={CARD}>
+      <h2 className="text-[14px] font-bold text-ink-strong">
+        {title} ({notes.length})
+      </h2>
+      <p className="mt-0.5 text-ink-muted">
+        Each {isB ? "document" : "Sales Order"} of the month this calculation{versionNo !== null ? ` (configuration version ${versionNo})` : ""} didn&apos;t count, and why. {isB ? "" : "Orders credited to nobody are under Held items."}
+      </p>
+      {notes.length === 0 ? (
+        <p className="mt-2 text-ink-muted">None.</p>
+      ) : (
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-[12.5px]" style={{ minWidth: 640 }} aria-label={title}>
+            <thead>
+              <tr className="text-left text-ink-subtle">
+                {[isB ? "Document" : "Sales Order", "Salesperson", "Reason"].map((h) => (
+                  <th key={h} className="px-2 py-1 font-semibold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {notes.map((n, i) => (
+                <tr key={i} className="border-t border-hairline align-top">
+                  <td className="px-2 py-1.5 font-semibold text-ink-strong">{n.documentNo ?? "—"}</td>
+                  <td className="px-2 py-1.5">{n.employeeName ?? "—"}</td>
+                  <td className="px-2 py-1.5 text-ink-muted">{n.message}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function CategoryACalculation(p: CalcProps) {
@@ -185,8 +256,8 @@ export function CategoryACalculation(p: CalcProps) {
               <thead>
                 <tr className="text-left text-ink-subtle">
                   {(isB ? ["Salesperson", "Qualifying taxable", "Credited", "Earned", "Payable", "Pending", "Not yet received"] : ["Salesperson", "Sales", "Qualifies", "Earned", "Payable", "Pending", "Not yet received"]).map((h) => (
-                    <th key={h} className="px-2 py-1 font-semibold">
-                      {h}
+                    <th key={h} scope="col" className="px-2 py-1 font-semibold" title={COLUMN_HELP[isB ? "B" : "A"][h]}>
+                      <span className="cursor-help underline decoration-dotted underline-offset-2">{h}</span>
                     </th>
                   ))}
                 </tr>
@@ -216,8 +287,22 @@ export function CategoryACalculation(p: CalcProps) {
               </tbody>
             </table>
           </div>
+          <details className="mt-2 text-[12px]">
+            <summary className="cursor-pointer font-semibold text-ink-muted">What the columns mean</summary>
+            <dl className="mt-1 grid gap-1 text-ink-muted" aria-label="What the columns mean">
+              {Object.entries(COLUMN_HELP[isB ? "B" : "A"]).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="inline font-semibold text-ink-strong">{k}: </dt>
+                  <dd className="inline">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
           <details className="mt-3">
-            <summary className="cursor-pointer text-[13px] font-semibold text-ink-strong">{isB ? "Qualifying invoices" : "Orders"} ({p.current.orders.length})</summary>
+            <summary className="cursor-pointer text-[13px] font-semibold text-ink-strong">
+              {isB ? "Qualifying invoices" : "Orders"} ({p.current.orders.length})
+              {!isX && !!p.excludedNotes?.length && <span className="font-normal text-[#B45309]"> · {p.excludedNotes.length} not counted — listed under “{isB ? "Not counted" : "Orders not counted"}”</span>}
+            </summary>
             <div className="mt-1 overflow-x-auto">
               <table className="w-full text-[12.5px]" style={{ minWidth: 760 }} aria-label="Orders">
                 <thead>
@@ -287,6 +372,8 @@ export function CategoryACalculation(p: CalcProps) {
       )}
 
       {isX && <XItems items={p.items ?? []} excluded={p.excludedNotes ?? []} />}
+
+      {!isX && p.current && <NotCounted notes={p.excludedNotes ?? []} isB={isB} versionNo={p.current.configVersionNo} />}
 
       {isB && <BQualifications rows={p.qualifications ?? []} reviewInvoices={p.reviewInvoices ?? []} canQualify={!!p.canQualify} />}
 

@@ -66,7 +66,7 @@ export function AHeldItems({ items, canReview, ready }: { items: HeldItemView[];
       </p>
       {!ready && items.length > 0 && (
         <div className="mt-2">
-          <Notice tone="info">Acknowledging a held item needs database update 0142. Until then each one is resolved at its source and the month recalculated.</Notice>
+          <Notice tone="info">Acknowledging held items isn&apos;t available yet. Resolve each item at its source (Forms, or the calculation&apos;s inputs) and recalculate.</Notice>
         </div>
       )}
       {items.length > 0 && (
@@ -148,7 +148,7 @@ export function ANegativeBalances({ programId, month, items, ready, canRequest, 
       <p className="mt-0.5 text-ink-muted">As the configuration says (&quot;When adjustments make a month negative&quot;). A write-off or a recovery from salary is a decision about money: one person requests it and a second person approves or refuses it, for exactly the amount shown. The month can&apos;t be locked — by hand or automatically — until it is approved.</p>
       {!ready && items.some((x) => x.needsSecondPerson) && (
         <div className="mt-2">
-          <Notice tone="info">A second person&apos;s approval needs database update 0142; until then a month with such a balance isn&apos;t locked.</Notice>
+          <Notice tone="info">A second person&apos;s approval of a negative balance isn&apos;t available yet, so a month with such a balance can&apos;t be locked for now.</Notice>
         </div>
       )}
       <ul className="mt-2 grid gap-2">
