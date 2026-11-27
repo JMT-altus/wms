@@ -13,6 +13,9 @@ const PUBLIC_PATHS = [
 const PUBLIC_API = [
   "/api/auth/session",
   "/api/auth/signout",
+  // The mobile app's sign-in handoff: exchanges a one-time token for the web
+  // session (app/api/auth/handoff/route.ts). It runs before a session cookie exists.
+  "/api/auth/handoff",
   "/api/health",
   // Cron routes are authenticated by their own `Authorization: Bearer <CRON_SECRET>`
   // check inside the route handler (see e.g. app/api/cron/digest/route.ts).

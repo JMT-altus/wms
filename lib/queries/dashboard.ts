@@ -53,13 +53,16 @@ const { description: _description, notes: _notes, ...TASK_COLS } =
  */
 export async function loadDashboardData(
   filters: DashboardFilters,
+  opts?: { viewer?: Viewer | null },
 ): Promise<DashboardData> {
   // The viewer is PART OF THE KEY. Dashboard aggregates now depend on
   // row-level visibility, so a key built from filters alone would serve one
   // person's totals — including counts of tasks they can't open — to the next
   // person with the same filters. Super-admins collapse to one shared entry
   // since they see everything.
-  const viewer = await getViewer();
+  // The mobile app passes the person it authenticated with its own token; the
+  // web page passes nothing and reads the session cookie, as before.
+  const viewer = opts && "viewer" in opts ? (opts.viewer ?? null) : await getViewer();
   const viewerKey = !viewer
     ? "anon"
     : viewer.isSuperAdmin

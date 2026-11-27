@@ -127,9 +127,16 @@ export async function POST(req: Request) {
         target: authSessions.sessionHash,
         set: { lastSeenAt: new Date(), revokedAt: null },
       });
-    updateTag(PROFILE_CACHE_TAGS.authSessions(emp.id));
   } catch (err) {
     console.warn("[session] auth_sessions insert failed (non-fatal):", err);
+  }
+  // Refresh the profile's session list. This is a cache step, separate from the
+  // insert above: updateTag only works inside Server Actions, so it is skipped
+  // when the sign-in comes from a route handler (for example the mobile handoff).
+  try {
+    updateTag(PROFILE_CACHE_TAGS.authSessions(emp.id));
+  } catch {
+    // Not in a Server Action: the list refreshes on its next cache expiry.
   }
 
   try {
