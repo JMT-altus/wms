@@ -1,26 +1,33 @@
 "use server";
 
 import * as XLSX from "xlsx";
-import { and, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { weeklyGoals, employees } from "@/db/schema";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { requireUser, requireAdmin } from "@/lib/auth/current";
 import { rateLimitOrError } from "@/lib/rate-limit";
-import { mondayOf, nextWeekStart } from "@/lib/weekly-goals/week";
-import { TASK_PRIORITIES, type TaskPriority } from "@/db/enums";
-import {
-  CreateWeeklyGoalSchema,
-  type CreateWeeklyGoalInput,
-  EditWeeklyGoalSchema,
-  type EditWeeklyGoalInput,
-  SetPctDoneSchema,
-  type SetPctDoneInput,
-  CarryOverSchema,
-  type CarryOverInput,
-  DeleteWeeklyGoalSchema,
+import { mondayOf } from "@/lib/weekly-goals/week";
+import { type TaskPriority } from "@/db/enums";
+import type {
+  CreateWeeklyGoalInput,
+  EditWeeklyGoalInput,
+  SetPctDoneInput,
+  CarryOverInput,
 } from "@/lib/validators/weekly-goal";
+// The write rules live in lib/weekly-goals/mutations.ts, shared with the JMT
+// mobile endpoints; each action below signs the person in, rate-limits where it
+// always has, and passes its page revalidation in.
+import {
+  carryOverWeeklyGoalAs,
+  createWeeklyGoalAs,
+  deleteWeeklyGoalAs,
+  editWeeklyGoalAs,
+  nextPosition,
+  setWeeklyGoalIncentiveAs,
+  setWeeklyGoalPctAs,
+} from "@/lib/weekly-goals/mutations";
 
 type ActionOk<T> = T extends undefined ? { ok: true } : { ok: true } & T;
 type ActionResult<T = undefined> = ActionOk<T> | { ok: false; error: string };
@@ -29,37 +36,6 @@ function revalidateWeeklyGoals() {
   revalidatePath("/weekly-goals");
   revalidatePath("/weekly-goals/dashboard");
   updateTag(CACHE_TAGS.weeklyGoals);
-}
-
-/** Next Sr. No. for an (employee, week) — max(position)+1, 1-based. */
-async function nextPosition(employeeId: string, weekStart: string): Promise<number> {
-  const [row] = await db
-    .select({ max: sql<number>`coalesce(max(${weeklyGoals.position}), 0)::int` })
-    .from(weeklyGoals)
-    .where(
-      and(eq(weeklyGoals.employeeId, employeeId), eq(weeklyGoals.weekStart, weekStart)),
-    );
-  return (row?.max ?? 0) + 1;
-}
-
-/**
- * Fetch a goal + decide whether the signed-in user may write it.
- * Owners (the goal's employee) and admins may edit; nobody else.
- */
-type LoadResult =
-  | { ok: false; error: string }
-  | { ok: true; row: typeof weeklyGoals.$inferSelect };
-
-async function loadWritableGoal(
-  id: string,
-  me: { id: string; isAdmin: boolean },
-): Promise<LoadResult> {
-  const [row] = await db.select().from(weeklyGoals).where(eq(weeklyGoals.id, id)).limit(1);
-  if (!row) return { ok: false, error: "Goal not found" };
-  if (!me.isAdmin && row.employeeId !== me.id) {
-    return { ok: false, error: "You can only edit your own weekly goals" };
-  }
-  return { ok: true, row };
 }
 
 /**
@@ -73,43 +49,7 @@ export async function createWeeklyGoal(
   const me = await requireUser();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
-
-  const parsed = CreateWeeklyGoalSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
-  const data = parsed.data;
-
-  // Owner enforcement: a non-admin may only target their own row.
-  const employeeId = me.isAdmin ? data.employeeId : me.id;
-  const weekStart = mondayOf(data.weekStart);
-
-  try {
-    const position = await nextPosition(employeeId, weekStart);
-    const [row] = await db
-      .insert(weeklyGoals)
-      .values({
-        employeeId,
-        weekStart,
-        position,
-        client: data.client,
-        subject: data.subject,
-        priority: data.priority,
-        incentive: data.incentive,
-        kpi: data.kpi,
-        targetDone: data.targetDone,
-        explanation: data.explanation,
-        linkUrl: data.linkUrl,
-        createdById: me.id,
-        updatedById: me.id,
-      })
-      .returning({ id: weeklyGoals.id });
-    if (!row) return { ok: false, error: "Insert returned no row" };
-    revalidateWeeklyGoals();
-    return { ok: true, id: row.id };
-  } catch (err) {
-    return { ok: false, error: `DB: ${err instanceof Error ? err.message : String(err)}` };
-  }
+  return createWeeklyGoalAs(me, input, { afterWrite: revalidateWeeklyGoals });
 }
 
 /** Edit a goal's content fields (client/subject/priority/flags/notes). */
@@ -117,28 +57,7 @@ export async function editWeeklyGoal(
   input: EditWeeklyGoalInput,
 ): Promise<ActionResult> {
   const me = await requireUser();
-  const parsed = EditWeeklyGoalSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
-  const { id, ...fields } = parsed.data;
-
-  const loaded = await loadWritableGoal(id, me);
-  if (!loaded.ok) return loaded;
-
-  // Only write the keys actually provided so a partial edit doesn't clobber.
-  const patch: Record<string, unknown> = { updatedById: me.id, updatedAt: new Date() };
-  for (const [k, v] of Object.entries(fields)) {
-    if (v !== undefined) patch[k] = v;
-  }
-
-  try {
-    await db.update(weeklyGoals).set(patch).where(eq(weeklyGoals.id, id));
-    revalidateWeeklyGoals();
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: `DB: ${err instanceof Error ? err.message : String(err)}` };
-  }
+  return editWeeklyGoalAs(me, input, { afterWrite: revalidateWeeklyGoals });
 }
 
 /**
@@ -149,29 +68,7 @@ export async function setWeeklyGoalPct(
   input: SetPctDoneInput,
 ): Promise<ActionResult> {
   const me = await requireUser();
-  const parsed = SetPctDoneSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid percentage" };
-  }
-  const loaded = await loadWritableGoal(parsed.data.id, me);
-  if (!loaded.ok) return loaded;
-
-  try {
-    await db
-      .update(weeklyGoals)
-      .set({
-        pctDone: parsed.data.pctDone,
-        pctUpdatedById: me.id,
-        pctUpdatedAt: new Date(),
-        updatedById: me.id,
-        updatedAt: new Date(),
-      })
-      .where(eq(weeklyGoals.id, parsed.data.id));
-    revalidateWeeklyGoals();
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: `DB: ${err instanceof Error ? err.message : String(err)}` };
-  }
+  return setWeeklyGoalPctAs(me, input, { afterWrite: revalidateWeeklyGoals });
 }
 
 /**
@@ -183,63 +80,12 @@ export async function carryOverWeeklyGoal(
   input: CarryOverInput,
 ): Promise<ActionResult<{ id: string }>> {
   const me = await requireUser();
-  const parsed = CarryOverSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
-  const loaded = await loadWritableGoal(parsed.data.id, me);
-  if (!loaded.ok) return loaded;
-  const src = loaded.row;
-
-  const toWeek = parsed.data.toWeekStart
-    ? mondayOf(parsed.data.toWeekStart)
-    : nextWeekStart(src.weekStart);
-
-  try {
-    const position = await nextPosition(src.employeeId, toWeek);
-    const [row] = await db
-      .insert(weeklyGoals)
-      .values({
-        employeeId: src.employeeId,
-        weekStart: toWeek,
-        position,
-        client: src.client,
-        subject: src.subject,
-        priority: src.priority,
-        incentive: src.incentive,
-        kpi: src.kpi,
-        targetDone: src.targetDone,
-        explanation: src.explanation,
-        linkUrl: src.linkUrl,
-        pctDone: parsed.data.keepProgress ? src.pctDone : 0,
-        carriedFromId: src.id,
-        createdById: me.id,
-        updatedById: me.id,
-      })
-      .returning({ id: weeklyGoals.id });
-    if (!row) return { ok: false, error: "Insert returned no row" };
-    revalidateWeeklyGoals();
-    return { ok: true, id: row.id };
-  } catch (err) {
-    return { ok: false, error: `DB: ${err instanceof Error ? err.message : String(err)}` };
-  }
+  return carryOverWeeklyGoalAs(me, input, { afterWrite: revalidateWeeklyGoals });
 }
 
 export async function deleteWeeklyGoal(input: { id: string }): Promise<ActionResult> {
   const me = await requireUser();
-  const parsed = DeleteWeeklyGoalSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Invalid id" };
-
-  const loaded = await loadWritableGoal(parsed.data.id, me);
-  if (!loaded.ok) return loaded;
-
-  try {
-    await db.delete(weeklyGoals).where(eq(weeklyGoals.id, parsed.data.id));
-    revalidateWeeklyGoals();
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: `DB: ${err instanceof Error ? err.message : String(err)}` };
-  }
+  return deleteWeeklyGoalAs(me, input, { afterWrite: revalidateWeeklyGoals });
 }
 
 /* ================================================================== */
@@ -466,23 +312,5 @@ export async function setWeeklyGoalIncentive(input: {
   const me = await requireAdmin();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
-  if (!/^[0-9a-f-]{36}$/i.test(input.id)) return { ok: false, error: "Invalid id" };
-  const amount = Math.max(0, Math.min(10_000_000, Math.round(Number(input.amount) || 0)));
-
-  const [goal] = await db.select().from(weeklyGoals).where(eq(weeklyGoals.id, input.id)).limit(1);
-  if (!goal) return { ok: false, error: "Goal not found" };
-
-  // Weekly-goal incentive is now goal metadata only. The Sales-BH Incentive
-  // Tracker (lib/incentives/) computes payouts from commercial + activity data,
-  // not from weekly goals, so we no longer write to the incentive ledger here.
-  try {
-    await db.update(weeklyGoals)
-      .set({ incentive: input.incentive, incentiveAmount: input.incentive ? amount : 0, updatedById: me.id, updatedAt: new Date() })
-      .where(eq(weeklyGoals.id, input.id));
-  } catch (err) {
-    return { ok: false, error: `DB: ${err instanceof Error ? err.message : String(err)}` };
-  }
-
-  revalidateWeeklyGoals();
-  return { ok: true };
+  return setWeeklyGoalIncentiveAs(me, input, { afterWrite: revalidateWeeklyGoals });
 }
