@@ -7,6 +7,7 @@ import { TASK_STATUSES, TASK_PRIORITIES, PENDING_STATUSES } from "@/db/enums";
 import type { ApprovalLevel, TaskStatus, ApprovalStatus, Visibility } from "@/db/enums";
 import { employeeIdsInDepartments } from "@/lib/queries/departments";
 import { visibleTaskCondition } from "@/lib/auth/task-visibility";
+import type { Viewer } from "@/lib/access/visibility";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { TaskListFilters, TaskListRow } from "@/lib/types";
 import { dueBucketRange } from "@/lib/due-buckets";
@@ -123,7 +124,16 @@ function approvalAndDueConditions(filters: TaskListFilters) {
   return out;
 }
 
-export async function listTasks(filters: TaskListFilters): Promise<TaskListRow[]> {
+/**
+ * `opts.viewer`: the person the rows are for. The web pages pass nothing and the
+ * viewer comes from the signed-in session, as before. The mobile task list
+ * passes the employee it authenticated from the phone's Firebase token (it has
+ * no session cookie); the same visibility rule then applies to them.
+ */
+export async function listTasks(
+  filters: TaskListFilters,
+  opts?: { viewer?: Viewer | null },
+): Promise<TaskListRow[]> {
   const conditions = [
     eq(tasks.archived, filters.archived),
     // 0102 — abandoned tasks live only in the Recycle Bin. They are not
@@ -157,7 +167,7 @@ export async function listTasks(filters: TaskListFilters): Promise<TaskListRow[]
   // Row-level visibility. Undefined for super-admins (no restriction), so the
   // guard is not optional-looking sloppiness — pushing `undefined` would be a
   // no-op anyway, but skipping keeps their query plan unchanged.
-  const visible = await visibleTaskCondition();
+  const visible = await (opts && "viewer" in opts ? visibleTaskCondition(opts.viewer ?? null) : visibleTaskCondition());
   if (visible) conditions.push(visible);
 
   if (filters.departments.length > 0) {
@@ -503,11 +513,20 @@ export interface BoardTask {
  * dimension (date range, status, doer, priority, subject, client, department)
  * narrows the board.
  */
-export async function listBoardTasks(filters?: TaskListFilters): Promise<BoardTask[]> {
+/**
+ * `opts.viewer`: as for listTasks — the web Kanban page passes nothing (the
+ * viewer comes from the session, as before); the mobile Kanban passes the
+ * employee it authenticated from the phone's Firebase token, and the same
+ * visibility applies to them.
+ */
+export async function listBoardTasks(
+  filters?: TaskListFilters,
+  opts?: { viewer?: Viewer | null },
+): Promise<BoardTask[]> {
   // 0102 — same rule as the list: the board never shows a binned task, not
   // even in its Archived column.
   const conditions = [isNull(tasks.abandonedAt)];
-  const visible = await visibleTaskCondition();
+  const visible = await (opts && "viewer" in opts ? visibleTaskCondition(opts.viewer ?? null) : visibleTaskCondition());
   if (visible) conditions.push(visible);
   if (filters) {
     if (filters.startDate) conditions.push(gte(tasks.createdAt, filters.startDate));
@@ -822,7 +841,12 @@ export type TaskDetail = {
   abandonedAt: Date | null;
 };
 
-export async function getTaskById(taskId: string): Promise<TaskDetail | null> {
+/**
+ * `opts.viewer`: as for listTasks — the web pages pass nothing (the viewer comes
+ * from the session, as before); the mobile task detail passes the employee it
+ * authenticated from the phone's Firebase token, and the same visibility applies.
+ */
+export async function getTaskById(taskId: string, opts?: { viewer?: Viewer | null }): Promise<TaskDetail | null> {
   const doerEmp      = alias(employees, "doer_emp");
   const initEmp      = alias(employees, "init_emp");
   const creatorEmp   = alias(employees, "creator_emp");
@@ -886,7 +910,7 @@ export async function getTaskById(taskId: string): Promise<TaskDetail | null> {
     .leftJoin(adminEmp,   eq(tasks.adminApprovedById,   adminEmp.id))
     // Visibility is enforced in the QUERY, not after it: a caller that forgets
     // to check gets null rather than a populated object it might render.
-    .where(and(eq(tasks.id, taskId), await visibleTaskCondition()))
+    .where(and(eq(tasks.id, taskId), await (opts && "viewer" in opts ? visibleTaskCondition(opts.viewer ?? null) : visibleTaskCondition())))
     .limit(1);
 
   if (!row) return null;
