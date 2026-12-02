@@ -62,8 +62,8 @@ async function readDayTimes(
 
 /**
  * Decide + fire the right attendance email for a SELF check-in. A late arrival
- * gets the `attendance_late` heads-up immediately (the waiver, if any, comes
- * later on check-out). Best-effort.
+ * gets the `attendance_late` heads-up immediately; it stays late whatever hours
+ * are then worked (no full-day waiver). Best-effort.
  */
 export async function notifyOnInPunch(
   emp: NotifyEmp,

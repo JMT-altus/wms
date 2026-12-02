@@ -20,8 +20,9 @@
  *                         Holiday Half-Day 1.5. Leave, weekly-offs and
  *                         un-worked holidays are not worked days.
  *  Half Days              days graded Half Day (H/D).
- *  Grace + Condoned       days where a late arrival / early exit was forgiven
- *                         because a full day was still worked (`lateWaived`).
+ *  Grace + Condoned       days flagged `lateWaived`. The grader no longer sets it
+ *                         (a full day does not forgive a late arrival since
+ *                         2 Dec 2026), so this is 0 for newly graded days.
  *  Salary Lost (in DAYS)  absent days + unpaid-leave days + ½ per half day
  *                         + the late deduction (½ day for every 3 un-waived
  *                         lates in the month — the same rule `computeSalary`

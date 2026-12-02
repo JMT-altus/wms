@@ -135,9 +135,13 @@ describe("grading reads the saved settings, from their effective dates only", ()
   it("the batched dashboard (and strict salary read) uses the same settings; a corrupt stored value stops salary but not the page", async () => {
     const rows = await status.getMonthDashboard(2026, 3, "2026-03-31", { strictPolicy: true });
     const alpha = rows.find((r) => r.employeeId === EMP)!;
-    // Only the 4th is late (shift, no grace yet) — and waived by the existing rule, since 8h50m worked ≥ the shift's 8.5 h full day.
+    // Only the 4th is late (shift, no grace yet). It stays a late mark although 8h50m worked ≥ the shift's 8.5 h full day:
+    // a full day no longer waives a late arrival (approved 2 Dec 2026). Early departures are counted on their own, as before:
+    // the 2nd and 3rd (18:00, before the company 19:20 — no shift yet) and the 6th (before the Store shift's 18:30 end).
     expect(alpha.summary.lateRaw).toBe(1);
-    expect(alpha.summary.lateWaived).toBe(2); // the 4th (late) and the 6th (left before the Store shift's 18:30 end), both full days
+    expect(alpha.summary.late).toBe(1); // the late mark the salary run reads (every 3rd → ½ day, unchanged)
+    expect(alpha.summary.lateWaived).toBe(0);
+    expect(alpha.summary.leftEarly).toBe(3);
     await setting("check_out_grace", { enabled: "yes", minutes: -1 }, "2026-03-01");
     await expect(status.getMonthDashboard(2026, 3, "2026-03-31", { strictPolicy: true })).rejects.toThrow(/invalid value/);
     const display = await status.getMonthDashboard(2026, 3, "2026-03-31");

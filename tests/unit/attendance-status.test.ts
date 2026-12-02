@@ -13,9 +13,9 @@ describe("computeDayCode", () => {
     const r = computeDayCode({inAt:"11:10", outAt:"19:30"}, sched, work, "20:00");
     expect(r.late).toBe(true); expect(r.code).toBe("P"); expect(r.lateWaived).toBe(false);
   });
-  it("late but >=9h waives", () => {
+  it("late but >=9h stays late — a full day no longer waives it", () => {
     const r = computeDayCode({inAt:"11:00", outAt:"20:05"}, sched, work, "21:00");
-    expect(r.late).toBe(true); expect(r.lateWaived).toBe(true); expect(r.code).toBe("P");
+    expect(r.late).toBe(true); expect(r.lateWaived).toBe(false); expect(r.code).toBe("P");
   });
   it("left early flagged", () => {
     const r = computeDayCode({inAt:"10:30", outAt:"19:00"}, sched, work, "20:00");

@@ -28,10 +28,10 @@ describe("decideCheckoutNotification", () => {
     ).toBe("attendance_half_day");
   });
 
-  it("waives a late arrival that still completes a full day", () => {
+  it("sends no \"late waived\" message for a late arrival that completes a full day — it stays late", () => {
     expect(
       decideCheckoutNotification({ inAt: "11:00", outAt: "20:05", sched }),
-    ).toBe("attendance_late_waived");
+    ).toBeNull();
   });
 
   it("does NOT waive a late arrival under a full day (but >= half) — returns null", () => {
@@ -41,11 +41,11 @@ describe("decideCheckoutNotification", () => {
     ).toBeNull();
   });
 
-  it("waives a left-early day that still hit full hours", () => {
-    // in 09:00, out 19:15 (<= earlyBefore 19:20) → leftEarly, worked 615 >= 540.
+  it("sends no \"waived\" message for a left-early day that still hit full hours", () => {
+    // in 09:00, out 19:15 (<= earlyBefore 19:20) → leftEarly, worked 615 >= 540: not waived any more.
     expect(
       decideCheckoutNotification({ inAt: "09:00", outAt: "19:15", sched }),
-    ).toBe("attendance_late_waived");
+    ).toBeNull();
   });
 
   it("half-day takes precedence over a late flag", () => {

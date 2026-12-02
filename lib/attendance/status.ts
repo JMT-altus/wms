@@ -21,8 +21,16 @@ export interface DayContext {
 export interface DayCodeResult {
   code: AttendanceCode;
   dayValue: number;
+  /** Checked in strictly after the schedule's late-after time (shift start + check-in grace). */
   late: boolean;
+  /** Checked out strictly before shift end − check-out grace (at or before `earlyBefore`). */
   leftEarly: boolean;
+  /**
+   * Always false from this engine. A full day used to waive a late arrival; Sir's approved rule
+   * (2 Dec 2026) is that a late arrival stays late whatever hours are worked. Kept on the result
+   * because the screens, exports and counts read it; an HR waiver (`applyWaiver`) is how a day
+   * is excused.
+   */
   lateWaived: boolean;
   workedMinutes: number;
 }
@@ -91,11 +99,15 @@ export function computeDayCode(
     return { code: "H/D", dayValue: 0.5, late, leftEarly, lateWaived: false, workedMinutes: worked };
   }
 
-  // Late/early arrival is forgiven when the person still puts in a full day.
-  const lateWaived = (late || leftEarly) && worked >= sched.fullDayMinutes;
+  // Late arrival, early departure and the day's credit are three independent
+  // results. Late = check-in after the configured shift start + check-in grace;
+  // early = check-out before the configured shift end − check-out grace; the
+  // credit (P here, H/D above) comes from the configured hours. Completing the
+  // configured full-day hours does NOT cancel a late mark (approved 2 Dec 2026),
+  // so nothing is waived here.
   // Phase A keeps a worked weekly-off as "P" — HP (holiday-pay) extra-pay
   // crediting is a Phase B concern, so we don't special-case W/O here.
-  return { code: "P", dayValue: 1, late, leftEarly, lateWaived, workedMinutes: worked };
+  return { code: "P", dayValue: 1, late, leftEarly, lateWaived: false, workedMinutes: worked };
 }
 
 /**
@@ -117,10 +129,12 @@ export function lateDeductionCrossed(
 
 /** Which attendance kind a finalized in+out day should email about (Task A8).
  *  Pure so it can be unit-tested alongside `computeDayCode`. Returns null when
- *  no email is warranted (clean day, or the day isn't finalized yet). */
-export type CheckoutNotifyKind =
-  | "attendance_late_waived"
-  | "attendance_half_day";
+ *  no email is warranted (clean day, or the day isn't finalized yet).
+ *
+ *  Only the half day now: there is no "late waived" message, because a full day
+ *  no longer waives a late arrival (see `computeDayCode`). The late arrival
+ *  itself is announced at check-in (`attendance_late`). */
+export type CheckoutNotifyKind = "attendance_half_day";
 
 export function decideCheckoutNotification(input: {
   inAt: string | null;
@@ -130,11 +144,6 @@ export function decideCheckoutNotification(input: {
   const { inAt, outAt, sched } = input;
   if (!inAt || !outAt) return null;
   const worked = Math.max(0, toMin(outAt) - toMin(inAt));
-  const late = toMin(inAt) > toMin(sched.lateAfter);
-  const leftEarly = toMin(outAt) <= toMin(sched.earlyBefore);
   if (worked < sched.halfDayMinutes) return "attendance_half_day";
-  if ((late || leftEarly) && worked >= sched.fullDayMinutes) {
-    return "attendance_late_waived";
-  }
   return null;
 }
