@@ -51,6 +51,17 @@ export interface HoursHighlight {
 }
 export const DEFAULT_HOURS_HIGHLIGHT: HoursHighlight = { shortBelowMinutes: 8 * 60 + 30, longAboveMinutes: 9 * 60 + 30 };
 
+/**
+ * The earliest date an Attendance Settings change (work shifts, check-in / check-out
+ * grace, daily hours highlight) may take effect: 1 April 2026, the date from which
+ * these settings grade attendance. A date before it is refused (the page's date
+ * field and the server both use this); days before a change keep the rules they had.
+ * Attendance is graded from the punches on every read, so a change re-grades the
+ * days from its date — late / left-early marks only (checked by a read-only dry run
+ * on 2026-12-02: no status, payable day or saved salary run changed).
+ */
+export const SHIFT_SETTINGS_EARLIEST_DATE = "2026-04-01";
+
 export interface WorkShift {
   /** Stable id within the shift list (not a database row). */
   id: string;

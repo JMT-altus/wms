@@ -16,8 +16,7 @@ import { AttendanceSettingsPanel } from "@/components/admin/attendance-settings"
 const legacy = { lateAfter: "10:50", earlyBefore: "19:20", fullDayMinutes: 540, halfDayMinutes: 300 };
 const base = {
   today: "2026-11-07",
-  minDate: "2026-11-01",
-  paidThrough: null,
+  minDate: "2026-04-01", // SHIFT_SETTINGS_EARLIEST_DATE
   readError: null,
   legacy,
   people: [{ id: "11111111-1111-4111-8111-111111111111", name: "Alpha One" }],
@@ -68,11 +67,32 @@ describe("Attendance Settings panel", () => {
   });
 
   it("shows the server's refusal as an error message", async () => {
-    m.grace.mockResolvedValue({ ok: false, error: "Salary is already generated for 2026-11, so a change can take effect from 01/12/26 at the earliest." });
+    m.grace.mockResolvedValue({ ok: false, error: "A change can take effect from 01/04/26 at the earliest." });
     render(<AttendanceSettingsPanel {...base} current={{ shifts: null, checkIn: null, checkOut: null, hoursHighlight: null }} />);
     fireEvent.click(screen.getAllByRole("button", { name: "Save changes" })[2]!);
-    await waitFor(() => expect(m.toast).toHaveBeenCalledWith({ type: "error", message: expect.stringMatching(/Salary is already generated/) }));
+    await waitFor(() => expect(m.toast).toHaveBeenCalledWith({ type: "error", message: "A change can take effect from 01/04/26 at the earliest." }));
     expect(m.refresh).not.toHaveBeenCalled();
+  });
+
+  it("effective from: 1 April 2026 is the earliest date — earlier is flagged, 01/04/2026 is accepted and sent", async () => {
+    render(<AttendanceSettingsPanel {...base} current={{ shifts: { shifts: [saved] }, checkIn: null, checkOut: null, hoursHighlight: null }} />);
+    expect(screen.getByText(/Changes can take effect from/).textContent).toMatch(/from 01\/04\/26 onwards; earlier days keep their rules/);
+    // Every card's calendar starts at 1 April 2026.
+    const calendars = screen.getAllByLabelText("Open calendar") as HTMLInputElement[];
+    expect(calendars).toHaveLength(4);
+    for (const c of calendars) expect(c.min).toBe("2026-04-01");
+    const field = screen.getByLabelText("Shifts effective from") as HTMLInputElement;
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "31/03/2026" } });
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(field.title).toBe("Enter a date on or after 01/04/26");
+    fireEvent.change(field, { target: { value: "01/04/2026" } });
+    expect(field.getAttribute("aria-invalid")).not.toBe("true");
+    fireEvent.blur(field);
+    expect(field.value).toBe("01/04/26");
+    fireEvent.change(screen.getByLabelText("Shifts reason"), { target: { value: "Timings applied from April" } });
+    fireEvent.click(screen.getAllByRole("button", { name: "Save changes" })[0]!);
+    await waitFor(() => expect(m.shifts).toHaveBeenCalledWith({ shifts: [saved], effectiveFrom: "2026-04-01", reason: "Timings applied from April" }));
   });
 
   it("adds a shift (the first new one becomes the default) and lists employees with personal times", () => {

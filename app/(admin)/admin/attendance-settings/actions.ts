@@ -7,11 +7,10 @@ import { db } from "@/lib/db";
 import { attendancePolicyChanges, departments, employees } from "@/db/schema";
 import { requireAttendanceSettingsManager } from "@/lib/auth/attendance-settings";
 import { rateLimitOrError } from "@/lib/rate-limit";
-import { localDateString } from "@/lib/format";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { listPolicyChanges } from "@/lib/queries/attendance-policy";
-import { companyDefaults, minShiftEffectiveDate } from "@/lib/queries/attendance-schedule";
-import { resolveShiftSettings, validateGrace, validateHoursHighlight, validateShifts, type Grace, type HoursHighlight, type ShiftKey, type WorkShifts } from "@/lib/attendance/shift-settings";
+import { companyDefaults } from "@/lib/queries/attendance-schedule";
+import { resolveShiftSettings, SHIFT_SETTINGS_EARLIEST_DATE, validateGrace, validateHoursHighlight, validateShifts, type Grace, type HoursHighlight, type ShiftKey, type WorkShifts } from "@/lib/attendance/shift-settings";
 import { fmtDate } from "@/lib/dates";
 
 /**
@@ -39,14 +38,10 @@ const GraceInput = z
 const PATHS = ["/admin/attendance-settings", "/attendance", "/attendance/dashboard", "/attendance/manage"];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+/** A real date on or after SHIFT_SETTINGS_EARLIEST_DATE (1 April 2026) — the same limit as the page's date field. */
 async function checkEffectiveDate(effectiveFrom: string): Promise<string | null> {
   if (Number.isNaN(Date.parse(`${effectiveFrom}T00:00:00Z`))) return "Choose a valid effective date.";
-  const min = await minShiftEffectiveDate(localDateString("Asia/Kolkata"));
-  if (effectiveFrom < min.date) {
-    return min.paidThrough
-      ? `Salary is already generated for ${min.paidThrough}, so a change can take effect from ${fmtDate(min.date)} at the earliest.`
-      : `A change can take effect from ${fmtDate(min.date)} at the earliest.`;
-  }
+  if (effectiveFrom < SHIFT_SETTINGS_EARLIEST_DATE) return `A change can take effect from ${fmtDate(SHIFT_SETTINGS_EARLIEST_DATE)} at the earliest.`;
   return null;
 }
 

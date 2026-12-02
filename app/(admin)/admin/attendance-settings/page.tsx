@@ -7,8 +7,8 @@ import { departments, employees } from "@/db/schema";
 import { localDateString } from "@/lib/format";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { listPolicyChanges, listPolicyHistory } from "@/lib/queries/attendance-policy";
-import { companyDefaults, minShiftEffectiveDate } from "@/lib/queries/attendance-schedule";
-import { describeShiftValue, isShiftKey, resolveShiftSettings, SHIFT_KEY_LABEL, type ShiftKey, type ShiftSettings } from "@/lib/attendance/shift-settings";
+import { companyDefaults } from "@/lib/queries/attendance-schedule";
+import { describeShiftValue, isShiftKey, resolveShiftSettings, SHIFT_KEY_LABEL, SHIFT_SETTINGS_EARLIEST_DATE, type ShiftKey, type ShiftSettings } from "@/lib/attendance/shift-settings";
 import { AttendanceSettingsPanel } from "@/components/admin/attendance-settings";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +52,7 @@ export default async function AttendanceSettingsPage() {
   }
 
   const today = localDateString("Asia/Kolkata");
-  const [org, all, history, people, depts, overrides, min] = await Promise.all([
+  const [org, all, history, people, depts, overrides] = await Promise.all([
     getOrgSettings(),
     listPolicyChanges(),
     listPolicyHistory(100, "shifts"),
@@ -63,7 +63,6 @@ export default async function AttendanceSettingsPage() {
       .from(employees)
       .where(and(eq(employees.isActive, true), or(isNotNull(employees.attLateAfter), isNotNull(employees.attEarlyBefore))))
       .orderBy(asc(employees.name)),
-    minShiftEffectiveDate(today),
   ]);
   const changes = all.filter((c) => isShiftKey(c.key));
 
@@ -84,8 +83,7 @@ export default async function AttendanceSettingsPage() {
       {header}
       <AttendanceSettingsPanel
         today={today}
-        minDate={min.date}
-        paidThrough={min.paidThrough}
+        minDate={SHIFT_SETTINGS_EARLIEST_DATE}
         current={current}
         readError={readError}
         legacy={companyDefaults(org)}

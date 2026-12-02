@@ -151,7 +151,6 @@ function DurationField({ label, idPrefix, minutes, onChange }: { label: string; 
 export function AttendanceSettingsPanel({
   today,
   minDate,
-  paidThrough,
   current,
   readError,
   legacy,
@@ -162,8 +161,8 @@ export function AttendanceSettingsPanel({
   history,
 }: {
   today: string;
+  /** The earliest effective date a change may have (SHIFT_SETTINGS_EARLIEST_DATE). */
   minDate: string;
-  paidThrough: string | null;
   current: ShiftSettings;
   readError: string | null;
   legacy: AttendanceSchedule;
@@ -233,8 +232,7 @@ export function AttendanceSettingsPanel({
         <span>
           Without a shift, attendance uses the company times: late after <strong className="tabular-nums">{legacy.lateAfter}</strong>, early before{" "}
           <strong className="tabular-nums">{legacy.earlyBefore}</strong>, full day <strong>{hoursLabel(legacy.fullDayMinutes)}</strong>, half day{" "}
-          <strong>{hoursLabel(legacy.halfDayMinutes)}</strong>. Changes can take effect from <strong>{fmtDate(minDate)}</strong>
-          {paidThrough ? ` (salary is already generated for ${paidThrough})` : " (the first day of this month)"}; earlier days keep their rules.
+          <strong>{hoursLabel(legacy.halfDayMinutes)}</strong>. Changes can take effect from <strong>{fmtDate(minDate)}</strong> onwards; earlier days keep their rules.
         </span>
       </p>
 

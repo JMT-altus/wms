@@ -1,13 +1,13 @@
 import "server-only";
-import { eq, inArray, sql } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { employeeDepartments, employees, salaryRuns } from "@/db/schema";
+import { employeeDepartments, employees } from "@/db/schema";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import type { OrgSettings } from "@/db/schema";
 import { listPolicyChanges } from "@/lib/queries/attendance-policy";
 import { PolicyReadError } from "@/lib/attendance/policy-read";
 import type { AttendanceSchedule } from "@/lib/attendance/schedule";
-import { earliestEffectiveDate, type PolicyChange } from "@/lib/attendance/policy";
+import type { PolicyChange } from "@/lib/attendance/policy";
 import { isShiftKey, resolveShiftSettings, scheduleOn, validateShiftValue, type ScheduleEmployee, type ShiftSettings, type WorkShifts } from "@/lib/attendance/shift-settings";
 
 /**
@@ -111,23 +111,6 @@ export function scheduleFor(ctx: ScheduleContext, emp: ScheduleEmployee): (ymd: 
 export async function scheduleForEmployeeOn(emp: ScheduleEmployee, ymd: string): Promise<AttendanceSchedule> {
   const ctx = await loadScheduleContext({ employeeIds: [emp.id] });
   return scheduleFor(ctx, emp)(ymd);
-}
-
-/**
- * The earliest date a shift / grace change may take effect: the first day of the
- * current month (the attendance-policy rule), and never inside a month whose
- * salary has already been generated — so a change can't silently re-grade
- * attendance that was paid. Returns the date and, when a salary run pushed it,
- * the month that did.
- */
-export async function minShiftEffectiveDate(todayIso: string): Promise<{ date: string; paidThrough: string | null }> {
-  const [row] = await db.select({ m: sql<string | null>`max(${salaryRuns.month})` }).from(salaryRuns);
-  const paidThrough = row?.m ?? null;
-  const policyEarliest = earliestEffectiveDate(todayIso);
-  if (!paidThrough) return { date: policyEarliest, paidThrough: null };
-  const [y, m] = paidThrough.split("-").map(Number) as [number, number];
-  const after = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); // first day of the next month
-  return { date: after > policyEarliest ? after : policyEarliest, paidThrough: after > policyEarliest ? paidThrough : null };
 }
 
 /** The same, loading the employee's personal overrides by id. */

@@ -193,25 +193,20 @@ describe("saving: history, validation and effective-date limits", () => {
     expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 20, effectiveFrom: eff, reason: "Again" })).toEqual({ ok: false, error: expect.stringMatching(/Nothing changed/) });
   });
 
-  it("refuses a date before this month, a month whose salary exists, bad shifts and unknown assignees — writing nothing", async () => {
+  it("refuses a date before 1 April 2026, bad shifts and unknown assignees — writing nothing", async () => {
     await signIn(SUPER);
     const count = async () => (await pg.query(`select count(*)::int n from attendance_policy_changes`)).rows[0];
     const before = await count();
-    expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 5, effectiveFrom: "2026-01-01", reason: "Backdated" })).toEqual({ ok: false, error: expect.stringMatching(/at the earliest/) });
+    const tooEarly = { ok: false, error: "A change can take effect from 01/04/26 at the earliest." };
+    expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 5, effectiveFrom: "2026-01-01", reason: "Backdated" })).toEqual(tooEarly);
+    expect(await settings.saveGrace({ key: "check_out_grace", enabled: true, minutes: 5, effectiveFrom: "2026-03-31", reason: "Backdated" })).toEqual(tooEarly);
+    expect(await settings.saveWorkShifts({ shifts: [shift()], effectiveFrom: "2026-03-31", reason: "Backdated" })).toEqual(tooEarly);
+    expect(await settings.saveHoursHighlight({ shortBelowMinutes: 480, longAboveMinutes: 570, effectiveFrom: "2026-03-31", reason: "Backdated" })).toEqual(tooEarly);
     expect(await settings.saveWorkShifts({ shifts: [shift({ start: "18:00", end: "09:00" })], effectiveFrom: nextMonthFirst(), reason: "Bad shift" })).toEqual({ ok: false, error: expect.stringMatching(/end time must be after/) });
     expect(await settings.saveWorkShifts({ shifts: [shift({ workingHours: 4 })], effectiveFrom: nextMonthFirst(), reason: "Too short" })).toEqual({ ok: false, error: expect.stringMatching(/half-day threshold/) });
     expect(await settings.saveWorkShifts({ shifts: [shift({ employeeIds: ["99999999-9999-4999-8999-999999999999"] })], effectiveFrom: nextMonthFirst(), reason: "Ghost" })).toEqual({ ok: false, error: expect.stringMatching(/doesn't exist or is inactive/) });
     expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 5, effectiveFrom: nextMonthFirst(), reason: "" })).toEqual({ ok: false, error: expect.stringMatching(/reason/) });
-
-    // A salary run for next month: changes must now start the month after.
-    const month = nextMonthFirst().slice(0, 7);
-    await pg.query(`insert into salary_runs (employee_id, month, payable_days, gross_paise, net_paise) values ($1, $2, 0, 0, 0)`, [EMP, month]).catch(async () => {
-      // Column set differs by schema version: fall back to the minimal NOT NULL columns.
-      const cols = (await pg.query<{ column_name: string }>(`select column_name from information_schema.columns where table_name = 'salary_runs' and is_nullable = 'NO' and column_default is null`)).rows.map((c) => c.column_name);
-      const vals = cols.map((c) => (c === "employee_id" ? EMP : c === "month" ? month : c.endsWith("_by") || c.endsWith("_id") ? null : 0));
-      await pg.query(`insert into salary_runs (${cols.join(",")}) values (${cols.map((_, i) => `$${i + 1}`).join(",")})`, vals);
-    });
-    expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 5, effectiveFrom: nextMonthFirst(), reason: "After payroll" })).toEqual({ ok: false, error: expect.stringMatching(/Salary is already generated/) });
+    expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 5, effectiveFrom: "2026-02-30", reason: "No such day" })).toEqual({ ok: false, error: expect.stringMatching(/valid effective date|at the earliest/) });
     expect(await count()).toEqual(before);
   });
 
@@ -226,5 +221,78 @@ describe("saving: history, validation and effective-date limits", () => {
     const row = (await pg.query<{ value: { shifts: unknown[] }; previous_value: unknown }>(`select value, previous_value from attendance_policy_changes where policy_key = 'work_shifts' and effective_from = '2099-01-01'`)).rows[0]!;
     expect(row.value.shifts).toHaveLength(2);
     expect((row.previous_value as { shifts: { name: string }[] }).shifts.map((s) => s.name)).toEqual(["General", "Store"]); // the 6-March set
+  });
+});
+
+describe("1 April 2026 is the earliest effective date (Attendance Settings only)", () => {
+  const normal = { id: "normal", name: "Normal", start: "10:00", end: "19:00", workingHours: 9, active: true, isDefault: true, employeeIds: [], departmentIds: [] };
+  const april = async () => {
+    const s = await status.getEmployeeMonthStatus(EMP, 2026, 4, "2026-04-30");
+    return Object.fromEntries(s.days.filter((d) => d.inAt).map((d) => [d.logDate, { late: d.late, leftEarly: d.leftEarly, code: d.code, inAt: d.inAt, outAt: d.outAt, workedMinutes: d.workedMinutes }]));
+  };
+  /** A salary run for EMP (only its NOT NULL columns), optionally marked disbursed. */
+  async function salaryRun(month: string, disbursed: boolean) {
+    const cols = (await pg.query<{ column_name: string }>(`select column_name from information_schema.columns where table_name = 'salary_runs' and is_nullable = 'NO' and column_default is null`)).rows.map((c) => c.column_name);
+    const vals = cols.map((c) => (c === "employee_id" ? EMP : c === "month" ? month : c === "fy" ? "2026-27" : 0));
+    await pg.query(`insert into salary_runs (${cols.join(",")}) values (${cols.map((_, i) => `$${i + 1}`).join(",")})`, vals);
+    if (disbursed) await pg.query(`update salary_runs set disbursed = true where employee_id = $1 and month = $2`, [EMP, month]);
+  }
+
+  it("accepts 1 April 2026 for the shift and both grace periods, even with a paid salary month after it; April re-grades by date, March keeps its rules", async () => {
+    await signIn(SUPER);
+    // Mon 6 and Tue 7 April 2026.
+    await punch(EMP, "2026-04-06", "10:15", "18:50");
+    await punch(EMP, "2026-04-07", "10:25", "19:05");
+    // October's salary was generated and disbursed (it used to push the earliest date past October).
+    await salaryRun("2026-10", true);
+    const runBefore = (await pg.query(`select to_jsonb(r) as r from salary_runs r where employee_id = $1 and month = '2026-10'`, [EMP])).rows[0];
+    const marchBefore = await march();
+    const aprilBefore = await april();
+    // Before: April still uses the 6-March department shift (Store 09:05–18:30) with 15 min grace → late after 09:20.
+    expect(aprilBefore["2026-04-06"]).toMatchObject({ late: true, leftEarly: false });
+
+    expect(await settings.saveWorkShifts({ shifts: [normal], effectiveFrom: "2026-04-01", reason: "Timings applied from April" })).toEqual({ ok: true, message: "Shifts saved — in force from 01/04/26." });
+    expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 20, effectiveFrom: "2026-04-01", reason: "Timings applied from April" })).toMatchObject({ ok: true });
+    expect(await settings.saveGrace({ key: "check_out_grace", enabled: true, minutes: 20, effectiveFrom: "2026-04-01", reason: "Timings applied from April" })).toMatchObject({ ok: true });
+
+    // Three new history rows, each with what was in force on 1 April as its previous value; no hours-highlight row.
+    const rows = (
+      await pg.query<{ policy_key: string; value: unknown; previous_value: unknown }>(
+        `select policy_key, value, previous_value from attendance_policy_changes where effective_from = '2026-04-01' order by policy_key`,
+      )
+    ).rows;
+    expect(rows.map((r) => r.policy_key)).toEqual(["check_in_grace", "check_out_grace", "work_shifts"]);
+    expect(rows[0]).toMatchObject({ value: { enabled: true, minutes: 20 }, previous_value: { enabled: true, minutes: 15 } });
+    expect(rows[1]).toMatchObject({ value: { enabled: true, minutes: 20 }, previous_value: null });
+    expect((rows[2]!.previous_value as { shifts: { name: string }[] }).shifts.map((s) => s.name)).toEqual(["General", "Store"]);
+    expect((await pg.query(`select count(*)::int n from attendance_policy_changes where policy_key = 'hours_highlight'`)).rows[0]).toEqual({ n: 0 });
+
+    // After: April graded with Normal 10:00–19:00 + 20 min grace each side (late after 10:20, early at or before 18:39).
+    const aprilAfter = await april();
+    expect(aprilAfter["2026-04-06"]).toMatchObject({ late: false, leftEarly: false, code: "P" });
+    expect(aprilAfter["2026-04-07"]).toMatchObject({ late: true, leftEarly: false, code: "P" });
+    // The punches and worked time are the same; only the marks moved.
+    for (const d of ["2026-04-06", "2026-04-07"]) {
+      expect(aprilAfter[d]).toMatchObject({ inAt: aprilBefore[d]!.inAt, outAt: aprilBefore[d]!.outAt, workedMinutes: aprilBefore[d]!.workedMinutes });
+    }
+    // Days before 1 April keep their rules; the paid salary run is untouched.
+    expect(await march()).toEqual(marchBefore);
+    expect((await pg.query(`select to_jsonb(r) as r from salary_runs r where employee_id = $1 and month = '2026-10'`, [EMP])).rows[0]).toEqual(runBefore);
+  });
+
+  it("current-date and future changes still save normally; settings are still picked by attendance date", async () => {
+    await signIn(SUPER);
+    const today = istToday();
+    expect(await settings.saveGrace({ key: "check_in_grace", enabled: true, minutes: 25, effectiveFrom: today, reason: "From today" })).toMatchObject({ ok: true });
+    expect(await settings.saveWorkShifts({ shifts: [{ ...normal, start: "09:30" }], effectiveFrom: "2099-06-01", reason: "Far future" })).toMatchObject({ ok: true });
+    const { resolveShiftSettings } = await import("@/lib/attendance/shift-settings");
+    const changes = (await policy.listPolicyChanges()).filter((c) => ["work_shifts", "check_in_grace", "check_out_grace"].includes(c.key));
+    const graceOn = (d: string) => resolveShiftSettings(changes, d).checkIn?.minutes;
+    expect(graceOn("2026-03-31")).toBe(15); // before 1 April: the March setting
+    expect(graceOn("2026-04-15")).toBe(20); // the 1 April setting
+    expect(graceOn(today)).toBe(25); // today's change, from today
+    expect(graceOn(nextMonthFirst())).toBe(20); // the change saved earlier for next month
+    expect(resolveShiftSettings(changes, "2026-04-15").shifts!.shifts[0]!.start).toBe("10:00");
+    expect(resolveShiftSettings(changes, "2099-06-01").shifts!.shifts[0]!.start).toBe("09:30");
   });
 });
