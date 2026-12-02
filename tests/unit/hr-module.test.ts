@@ -17,15 +17,16 @@ const read = (p: string) => readFileSync(root(p), "utf8");
 describe("the HR module", () => {
   const hr = MODULES.find((m) => m.id === "hr")!;
 
-  it("is registered once, last, with Policies, HR Help Desk, Attendance Import, Attendance Correction, then the Post-Appointment, During Employment, Appraisal Letters and Exit groups", () => {
+  it("is registered once, last, as HR and Salary, with Policies, HR Help Desk, Attendance Import, Attendance Correction, Salary, then the Post-Appointment, During Employment, Appraisal Letters and Exit groups", () => {
     expect(MODULE_IDS.filter((id) => id === "hr")).toHaveLength(1);
     expect(MODULES[MODULES.length - 1]!.id).toBe("hr");
-    expect(hr.label).toBe("HR");
+    expect(hr.label).toBe("HR and Salary");
     expect(hr.items.map((i) => [i.label, i.href])).toEqual([
       ["Policies", "/hr/policies"],
       ["HR Help Desk", "/hr/help-desk"],
       ["Attendance Import", "/hr/attendance-import"],
       ["Attendance Correction", "/hr/attendance-correction"],
+      ["Salary", "/salary"],
       ["Post-Appointment", "/hr/post-appointment"],
       ["During Employment", "/hr/during-employment"],
       ["Appraisal Letters", "/hr/appraisal-letters"],
@@ -36,20 +37,25 @@ describe("the HR module", () => {
     expect(hr.hiddenFromHub).toBeUndefined();
   });
 
-  it("does not rename or duplicate any existing module", () => {
+  it("renames only HR (to HR and Salary) and duplicates no module", () => {
     expect(MODULES.map((m) => m.label)).toEqual([
       "WMS", "Employees", "Incentive Tracker", "Training", "Masters",
-      "Targets & Forecasts", "Project", "Forms", "Collection", "HR",
+      "Targets & Forecasts", "Project", "Forms", "Collection", "HR and Salary",
     ]);
     expect(new Set(MODULE_IDS).size).toBe(MODULE_IDS.length);
   });
 
-  it("owns /hr/* and the old /salary/policy URL, but leaves the rest of /salary to Employees", () => {
+  it("owns /hr/*, the old /salary/policy URL and the whole Salary section at its same URLs; My Salary and Salary Slip stay in Employees", () => {
     expect(moduleIdForPath("/hr/policies")).toBe("hr");
     expect(moduleIdForPath("/salary/policy")).toBe("hr");
-    expect(moduleIdForPath("/salary")).toBe("employees");
-    expect(moduleIdForPath("/salary/import")).toBe("employees");
-    expect(moduleIdForPath("/salary/payslip/abc")).toBe("employees");
+    for (const p of ["/salary", "/salary/import", "/salary/employee", "/salary/employee/abc", "/salary/payslip/abc", "/salary/export.xlsx"]) {
+      expect(moduleIdForPath(p), p).toBe("hr");
+    }
+    for (const p of ["/salary-slip", "/salary-slip/template", "/my-salary", "/my-salary/statement/abc"]) {
+      expect(moduleIdForPath(p), p).toBe("employees");
+      expect(moduleForPath(p).id, p).toBe("employees");
+    }
+    expect(moduleForPath("/salary").id).toBe("hr");
     // The rail follows the same rule, so the right items light up.
     expect(moduleForPath("/hr/policies").id).toBe("hr");
     expect(moduleForPath("/attendance").id).toBe("employees");

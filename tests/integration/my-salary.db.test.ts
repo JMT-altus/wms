@@ -77,6 +77,12 @@ beforeAll(async () => {
     payingEntities: schema.payingEntities,
     salaryProfiles: schema.salaryProfiles,
     salaryAdvances: schema.salaryAdvances,
+    // The Salary section guard (lib/auth/salary-access.ts) reads module access and the permission matrix for real:
+    // with no grants, admins pass by the admin bypass and staff are refused — the section's access before the move.
+    departments: schema.departments,
+    employeeDepartments: schema.employeeDepartments,
+    moduleAccessGrants: schema.moduleAccessGrants,
+    fieldPermissionGrants: schema.fieldPermissionGrants,
   });
   pg = made.pg;
   h.db = made.db;

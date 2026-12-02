@@ -247,9 +247,10 @@ describe("the page (source checks)", () => {
   });
 
   it("the Salary pages ask the header for the full-width breadcrumb — in JMT's blue, never a page-specific colour — so the bar lines up with their gutters", () => {
-    for (const p of ["app/(app)/salary/page.tsx", "app/(app)/my-salary/page.tsx", "app/(app)/my-salary/statement/[runId]/page.tsx"]) {
+    // The Salary section lives in HR and Salary now; the employee's own My Salary pages stay in Employees.
+    for (const [p, crumb] of [["app/(app)/salary/page.tsx", "HR and Salary ▸ Salary"], ["app/(app)/my-salary/page.tsx", "Employees ▸ "], ["app/(app)/my-salary/statement/[runId]/page.tsx", "Employees ▸ "]] as const) {
       const s = src(p);
-      expect(s, p).toMatch(/<DashboardHeader [^>]*title="Employees ▸ [^"]+"[^>]*fullWidth/);
+      expect(s, p).toMatch(new RegExp(`<DashboardHeader [^>]*title="${crumb}[^"]*"[^>]*fullWidth`));
       expect(s, p).not.toMatch(/titleTone|#E53935|#B71C1C/);
     }
     const header = src("components/layout/header.tsx");

@@ -1163,6 +1163,18 @@ export const PERMISSION_FIELDS = [
     adminBypass: false,
     superAdminBypass: false,
   },
+  // ── HR and Salary → Salary (the admin Salary section, moved from Employees): who may open it. An administrator grants
+  // or denies it per person or department here. Admins keep the access they always had (the admin bypass) unless denied
+  // by name or department; super-admins always have it. The person needs the HR and Salary module as well — neither
+  // grant implies the other, so HR access alone never shows Salary and a Salary grant opens no other HR section.
+  // Guard: lib/auth/salary-access.ts. An employee's own My Salary, Salary Slip and payslips never need it.
+  {
+    key: "hr.salary.access",
+    label: "HR and Salary — Salary section access",
+    hint: "Open HR and Salary → Salary: monthly salary runs, Generate / Recalculate Salary, marking runs disbursed, salary history, the employee salary report, Import Salary Log, the Excel export, and other employees' salary statements and payslips. The person also needs the HR and Salary module. Admins have it unless denied here; super-admins always have it.",
+    defaultAllowed: false,
+    group: "HR and Salary",
+  },
   // ── Tally Data Import. Writes accounting history, so it is an explicit grant
   // made by a super-admin, never implied by admin status.
   {

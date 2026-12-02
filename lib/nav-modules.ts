@@ -117,7 +117,8 @@ export const MODULES: ModuleDef[] = [
     tagline: "Attendance, leave, salary, daily compliance & the team roster.",
     icon: "Users",
     landing: "/attendance",
-    routes: ["/attendance", "/salary", "/my-salary", "/salary-slip", "/reimbursements", "/leave-approval", "/dcc"],
+    // The admin Salary section (/salary) moved to HR and Salary; the employee's own My Salary and Salary Slip stay here.
+    routes: ["/attendance", "/my-salary", "/salary-slip", "/reimbursements", "/leave-approval", "/dcc"],
     accent: { from: "#12B3A0", to: "#0C7C6F", ink: "#0C7C6F" },
     items: [
       { href: "/attendance", label: "Attendance", icon: "CalendarCheck", notMatch: ["/attendance/dashboard", "/attendance/leave"] },
@@ -131,8 +132,6 @@ export const MODULES: ModuleDef[] = [
       { href: "/my-salary", label: "My Salary", icon: "Wallet" },
       // The signed-in employee's own salary slips (statement + PDF per stored run).
       { href: "/salary-slip", label: "Salary Slip", icon: "ScrollText" },
-      // notMatch: /salary-slip starts with "/salary" but is its own page.
-      { href: "/salary", label: "Salary", icon: "IndianRupee", adminOnly: true, notMatch: ["/salary-slip"] },
       { href: "/reimbursements", label: "Reimbursements", icon: "Receipt" },
     ],
   },
@@ -274,22 +273,29 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "hr",
-    label: "HR",
-    tagline: "People policies and HR resources.",
+    label: "HR and Salary",
+    tagline: "People policies, HR resources and salary.",
     icon: "BriefcaseBusiness",
     // Straight to Policies — with one entry there is nothing for a landing page
     // to add. Add a /hr page when a second section exists.
     landing: "/hr/policies",
     // Policies used to live at /salary/policy under Employees. That URL still
-    // works (it redirects) but belongs to HR now, so access is judged by HR for
-    // old links too: the longest matching prefix wins over "/salary".
-    routes: ["/hr", "/salary/policy"],
+    // works (it redirects) and belongs to HR. The admin Salary section (/salary,
+    // its employee report, payslip and export routes) moved here from
+    // Employees at the same URLs, so the layout's module guard is HR and
+    // Salary's; the section itself also needs the hr.salary.access permission
+    // (lib/auth/salary-access.ts). /salary-slip and /my-salary stay in
+    // Employees: moduleIdForPath matches "/salary" only as "/salary" or
+    // "/salary/…", never "/salary-slip".
+    routes: ["/hr", "/salary/policy", "/salary"],
     accent: { from: "#D946EF", to: "#A21CAF", ink: "#86198F" },
     items: [
       { href: "/hr/policies", label: "Policies", icon: "ScrollText" },
       { href: "/hr/help-desk", label: "HR Help Desk", icon: "MessageSquare" },
       { href: "/hr/attendance-import", label: "Attendance Import", icon: "CalendarDays" },
       { href: "/hr/attendance-correction", label: "Attendance Correction", icon: "CalendarCheck" },
+      // Shown only with the Salary section permission; the pages and actions check it again (with the module).
+      { href: "/salary", label: "Salary", icon: "IndianRupee", requires: "hr.salary.access", notMatch: ["/salary/policy"] },
       {
         href: POST_APPOINTMENT_BASE,
         label: "Post-Appointment",

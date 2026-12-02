@@ -3,7 +3,7 @@ import type { Route } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
-import { requireAdmin } from "@/lib/auth/current";
+import { requireSalaryPage } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { loadMySalary } from "@/lib/salary/my-salary";
 import { getReportEmployee, listReportEmployees } from "@/lib/salary/employee-report";
@@ -38,11 +38,11 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  *
  * Exactly the data and payroll calculations My Salary shows (loadMySalary and
  * the same builders), for the employee chosen here instead of the signed-in
- * one. Access is the Salary page's: requireAdmin(), checked on the server
+ * one. Access is the Salary page's: requireSalaryPage(), checked on the server
  * before anything is read. My Salary itself is unchanged.
  */
 export default async function EmployeeSalaryReportPage({ params, searchParams }: PageProps) {
-  await requireAdmin();
+  await requireSalaryPage();
   const { employeeId } = await params;
   if (!UUID_RE.test(employeeId)) notFound();
   const employee = await getReportEmployee(employeeId);
@@ -72,7 +72,7 @@ export default async function EmployeeSalaryReportPage({ params, searchParams }:
 
   return (
     <>
-      <DashboardHeader generatedAt={new Date()} title="Employees ▸ Salary ▸ Employee report" fullWidth />
+      <DashboardHeader generatedAt={new Date()} title="HR and Salary ▸ Salary ▸ Employee report" fullWidth />
       <div style={{ background: PAGE_GROUND }}>
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page" data-testid="employee-salary-main">
           <section aria-labelledby="emp-report-title" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">

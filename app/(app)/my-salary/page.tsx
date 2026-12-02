@@ -1,5 +1,6 @@
 import { DashboardHeader } from "@/components/layout/header";
 import { requireUser } from "@/lib/auth/current";
+import { canAccessSalarySection } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { loadMySalary } from "@/lib/salary/my-salary";
 import { attendanceCards, buildBreakdown, buildDailyReport, monthTitle, shiftMonthKey } from "@/lib/salary/daily-report";
@@ -50,7 +51,8 @@ export default async function MySalaryPage({ searchParams }: PageProps) {
   const prev = shiftMonthKey(month, -1);
   const next = shiftMonthKey(month, 1);
   const selector = <SalaryMonthPicker key={month} month={month} min={data.bounds.earliest} max={data.bounds.latest} />;
-  const action = me.isAdmin ? (
+  // Recalculate is a Salary section action, so it is offered exactly to those the action accepts (admins by default).
+  const action = (await canAccessSalarySection(me)) ? (
     <RecalculateButton month={month} employeeId={me.id} monthLabel={title} disabledReason={!data.profile.hasProfile ? "No salary profile (CTC) is set for your login." : undefined} />
   ) : undefined;
 

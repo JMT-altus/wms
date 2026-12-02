@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { DashboardHeader } from "@/components/layout/header";
 import { requireUser } from "@/lib/auth/current";
+import { canAccessSalarySection } from "@/lib/auth/salary-access";
 import { getRun } from "@/lib/queries/salary";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { templateForRun } from "@/lib/queries/salary-slip-templates";
@@ -32,7 +33,8 @@ export default async function SalaryStatementPage({
   const fromSlip = (await searchParams).from === "salary-slip";
   if (!UUID_RE.test(runId)) notFound();
   const run = await getRun(runId);
-  if (!run || (!me.isAdmin && run.employeeId !== me.id)) notFound();
+  // Your own run, or anyone's with Salary section access (the Salary report's View slip opens this page).
+  if (!run || (run.employeeId !== me.id && !(await canAccessSalarySection(me)))) notFound();
   const back =
     run.employeeId !== me.id
       ? { href: `/salary?month=${run.month}`, label: "Back to Salary" }

@@ -1,6 +1,6 @@
 import * as XLSX from "xlsx";
 import { requireUser } from "@/lib/auth/current";
-import { canAccessModule } from "@/lib/auth/module-access";
+import { canAccessSalarySection } from "@/lib/auth/salary-access";
 import { listRunsForMonth } from "@/lib/queries/salary";
 
 /**
@@ -42,9 +42,8 @@ export async function GET(request: Request): Promise<Response> {
   } catch {
     return new Response("Forbidden", { status: 403 });
   }
-  if (!me.isAdmin) return new Response("Forbidden", { status: 403 });
-  // Route handlers skip layouts, so the module guard has to run here too.
-  if (!(await canAccessModule("employees"))) {
+  // Route handlers skip layouts, so the HR and Salary module and the Salary section permission are checked here.
+  if (!(await canAccessSalarySection(me))) {
     return new Response("Forbidden", { status: 403 });
   }
 

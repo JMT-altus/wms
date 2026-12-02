@@ -12,7 +12,7 @@ import { AttendanceSummaryCards } from "@/components/salary/my/attendance-cards"
 import { SalaryMonthPicker } from "@/components/salary/my/month-picker";
 import { PAGE_GROUND } from "@/components/attendance/overview/theme";
 import { BORDER, BTN, NAVY, SLATE } from "@/components/salary/ui";
-import { requireAdmin } from "@/lib/auth/current";
+import { requireSalaryPage } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { listRunsForMonth, listSalaryMonths, listSalaryProfiles } from "@/lib/queries/salary";
 import { readMonthAttendance, staleChecksFrom } from "@/lib/queries/salary-stale";
@@ -37,7 +37,7 @@ const MONTH_RE = /^\d{4}-\d{2}$/;
  * one. Import, Export and Generate keep their places as the page's actions.
  */
 export default async function SalaryPage({ searchParams }: PageProps) {
-  await requireAdmin();
+  await requireSalaryPage();
   const sp = await searchParams;
   const today = localDateString("Asia/Kolkata");
   const current = today.slice(0, 7);
@@ -56,7 +56,7 @@ export default async function SalaryPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <DashboardHeader generatedAt={new Date()} title="Employees ▸ Salary" fullWidth />
+      <DashboardHeader generatedAt={new Date()} title="HR and Salary ▸ Salary" fullWidth />
       <div style={{ background: PAGE_GROUND }}>
         {/* Full width after the sidebar: the same gutters as the header row above, no centred cap. */}
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page" data-testid="salary-admin-main">

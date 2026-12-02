@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { ArrowLeft } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
-import { requireAdmin } from "@/lib/auth/current";
+import { requireSalaryPage } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { listReportEmployees } from "@/lib/salary/employee-report";
 import { EmployeeReportPicker } from "@/components/salary/admin/employee-report-picker";
@@ -13,15 +13,15 @@ export const dynamic = "force-dynamic";
 
 /**
  * Employee Salary Report — the admin's starting point: choose an employee to
- * open their salary report. Same access as the Salary page (requireAdmin).
+ * open their salary report. Same access as the Salary page (requireSalaryPage: HR and Salary module + the Salary section permission).
  */
 export default async function EmployeeSalaryReportIndex() {
-  await requireAdmin();
+  await requireSalaryPage();
   const month = localDateString("Asia/Kolkata").slice(0, 7);
   const people = await listReportEmployees();
   return (
     <>
-      <DashboardHeader generatedAt={new Date()} title="Employees ▸ Salary ▸ Employee report" fullWidth />
+      <DashboardHeader generatedAt={new Date()} title="HR and Salary ▸ Salary ▸ Employee report" fullWidth />
       <div style={{ background: PAGE_GROUND }}>
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page">
           <section className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-3.5" style={SURFACE} aria-labelledby="emp-report-title">

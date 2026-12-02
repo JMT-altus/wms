@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { salaryRuns } from "@/db/schema";
-import { requireAdmin } from "@/lib/auth/current";
+import { requireSalaryAccess } from "@/lib/auth/salary-access";
 import { rateLimitOrError } from "@/lib/rate-limit";
 import { computeSalary } from "@/lib/salary/compute";
 import { assembleMonthInputs } from "@/lib/salary/generate";
@@ -50,7 +50,7 @@ const UUID_RE = /^[0-9a-f-]{36}$/i;
 export async function generateSalary(
   input: unknown,
 ): Promise<ActionResult<{ generated: number; skippedDisbursed: number; skippedNoProfile: number }>> {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -94,7 +94,7 @@ export async function generateSalary(
  * this only to administrators.
  */
 export async function recalculateEmployeeRun(input: unknown): Promise<ActionResult<{ netPayable: number }>> {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -132,7 +132,7 @@ export async function recalculateEmployeeRun(input: unknown): Promise<ActionResu
  * net = gross - pt - tds - advances + pendingBalanceIn
  */
 export async function editRun(input: unknown): Promise<ActionResult> {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -187,7 +187,7 @@ export async function setDisbursed(
   disbursed: boolean,
   disbursedAmount?: number,
 ): Promise<ActionResult> {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 

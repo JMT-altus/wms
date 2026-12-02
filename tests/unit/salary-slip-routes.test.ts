@@ -6,10 +6,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // (/salary-slip/template/preview). Session, permission, module and loaders are mocked; the PDF is really rendered (the
 // renderer is wrapped only to see the slip it was given).
 const h = vi.hoisted(() => ({
-  me: null as null | { id: string; name: string; isAdmin: boolean },
+  me: null as null | { id: string; name: string; isAdmin: boolean; isActive?: boolean },
   run: null as null | Record<string, unknown>,
   capability: false,
   module: true,
+  /** HR and Salary module and the Salary section permission; undefined = the default with no grants (admins yes, staff no). */
+  hrModule: undefined as undefined | boolean,
+  salaryCap: undefined as undefined | boolean,
   templateCalls: [] as Date[],
   runReads: 0,
   orgFails: false,
@@ -54,7 +57,12 @@ vi.mock("@/lib/queries/salary-slip-templates", async () => {
   };
 });
 vi.mock("@/lib/auth/capability", () => ({ getCapability: async (k: string) => (h.capability && k === "salary.slip.template" && h.me ? { employeeId: h.me.id, capability: k } : null) }));
-vi.mock("@/lib/auth/module-access", () => ({ canAccessModule: async (m: string) => m === "employees" && h.module }));
+vi.mock("@/lib/auth/module-access", () => ({
+  canAccessModule: async (m: string) => (m === "employees" ? h.module : m === "hr" ? (h.hrModule ?? h.me?.isAdmin === true) : false),
+}));
+vi.mock("@/lib/auth/field-access", () => ({
+  getMyFieldAccess: async () => ({ "hr.salary.access": { allowed: h.salaryCap ?? h.me?.isAdmin === true, source: "default" } }),
+}));
 
 import { GET as payslip } from "@/app/(app)/salary/payslip/[runId]/route";
 import * as previewRoute from "@/app/(app)/salary-slip/template/preview/route";
@@ -73,17 +81,19 @@ const get = (id = RUN_ID) => payslip(new Request(`http://x.test/salary/payslip/$
 const post = (body: unknown) => preview(new Request("http://x.test/salary-slip/template/preview", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }));
 
 beforeEach(() => {
-  h.me = { id: "emp-a", name: "Alpha One", isAdmin: false };
+  h.me = { id: "emp-a", name: "Alpha One", isAdmin: false, isActive: true };
   h.run = run("emp-a");
   h.capability = false;
   h.module = true;
+  h.hrModule = undefined;
+  h.salaryCap = undefined;
   h.templateCalls = [];
   h.runReads = 0;
   h.orgFails = false;
   h.drawn = [];
 });
 
-describe("Download PDF: only your own slip, or any slip for an admin (unchanged)", () => {
+describe("Download PDF: your own slip, or any slip with Salary section access (admins by default)", () => {
   it("an employee downloads their own slip as a PDF, laid out by the template in force when the run was generated", async () => {
     const res = await get();
     expect(res.status).toBe(200);
@@ -93,17 +103,28 @@ describe("Download PDF: only your own slip, or any slip for an admin (unchanged)
     expect(h.templateCalls).toEqual([new Date("2026-11-23T10:00:00Z")]);
   });
 
-  it("another employee's slip is refused, by direct URL; an admin may open it", async () => {
+  it("another employee's slip is refused, by direct URL, without Salary section access; an admin (by default) may open it", async () => {
     h.run = run("emp-b");
     expect((await get()).status).toBe(403);
-    h.me = { id: "admin-1", name: "Admin", isAdmin: true };
+    h.hrModule = true; // HR access alone is not enough
+    expect((await get()).status).toBe(403);
+    h.salaryCap = true; // HR and Salary module + the Salary permission: allowed, admin or not
+    expect((await get()).status).toBe(200);
+    h.hrModule = undefined;
+    h.salaryCap = undefined;
+    h.me = { id: "admin-1", name: "Admin", isAdmin: true, isActive: true };
+    expect((await get()).status).toBe(200);
+    h.salaryCap = false; // an admin denied the Salary section
+    expect((await get()).status).toBe(403);
+    // Your own slip never needs it.
+    h.me = { id: "emp-b", name: "Beta Two", isAdmin: false, isActive: true };
     expect((await get()).status).toBe(200);
   });
 
   it("signed out, an unknown run and a malformed id are turned away before anything is drawn", async () => {
     h.me = null;
     expect((await get()).status).toBe(403);
-    h.me = { id: "emp-a", name: "Alpha One", isAdmin: false };
+    h.me = { id: "emp-a", name: "Alpha One", isAdmin: false, isActive: true };
     expect((await get("22222222-2222-4222-8222-222222222222")).status).toBe(404);
     expect((await get("not-a-uuid'; drop table")).status).toBe(404);
     expect(h.templateCalls).toEqual([]);
@@ -112,7 +133,7 @@ describe("Download PDF: only your own slip, or any slip for an admin (unchanged)
 
 describe("the template's PDF preview: only with the permission", () => {
   it("refused without the salary slip template permission — admins and super-admins included — or without the Employees module", async () => {
-    h.me = { id: "admin-1", name: "Admin", isAdmin: true };
+    h.me = { id: "admin-1", name: "Admin", isAdmin: true, isActive: true };
     expect((await post({ template: DEFAULT_SLIP_TEMPLATE, month: "2026-11" })).status).toBe(403);
     h.capability = true;
     h.module = false;

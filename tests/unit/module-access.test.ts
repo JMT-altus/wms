@@ -111,7 +111,9 @@ describe("moduleIdForPath", () => {
     expect(moduleIdForPath("/tasks/kanban")).toBe("wms");
     expect(moduleIdForPath("/attendance")).toBe("employees");
     expect(moduleIdForPath("/attendance/dashboard")).toBe("employees");
-    expect(moduleIdForPath("/salary")).toBe("employees");
+    // The Salary section moved to HR and Salary at the same URL; My Salary stays in Employees.
+    expect(moduleIdForPath("/salary")).toBe("hr");
+    expect(moduleIdForPath("/my-salary")).toBe("employees");
     // Policies moved under HR; the old URL belongs to HR too, so its guard is HR's.
     expect(moduleIdForPath("/salary/policy")).toBe("hr");
     expect(moduleIdForPath("/hr/policies")).toBe("hr");

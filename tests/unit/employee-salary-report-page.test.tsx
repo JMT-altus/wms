@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 // The admin Employee Salary Report (/salary/employee/[employeeId]) composed from the SAME loader My Salary uses, with
-// the session, the loader, the employee lookups and navigation mocked. Checked: only admins (requireAdmin) get in; the
+// the session, the loader, the employee lookups and navigation mocked. Checked: only people with Salary section access get in
+// (the real guard, lib/auth/salary-access.ts: the HR and Salary module AND the hr.salary.access permission); the
 // loader is asked for the CHOSEN employee (not the signed-in admin) and the URL's month; the day-by-day report shows
 // check-in, check-out and hours (HR-imported punches are ordinary attendance, so they arrive the same way); a day with
 // a punch missing shows no hours; the picker lists every employee; My Salary keeps its own wording.
@@ -18,6 +19,9 @@ const h = vi.hoisted(() => ({
   loads: [] as unknown[],
   push: vi.fn(),
   recalc: vi.fn(),
+  /** Module access and the Salary permission; undefined = the default with no grants (admins yes, staff no). */
+  hrModule: undefined as undefined | boolean,
+  salaryCap: undefined as undefined | boolean,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -37,6 +41,9 @@ vi.mock("@/lib/auth/current", () => ({
     return h.me;
   },
 }));
+const isAdmin = () => (h.me as { isAdmin?: boolean } | null)?.isAdmin === true;
+vi.mock("@/lib/auth/module-access", () => ({ canAccessModule: async (m: string) => m === "hr" && (h.hrModule ?? isAdmin()) }));
+vi.mock("@/lib/auth/field-access", () => ({ getMyFieldAccess: async () => ({ "hr.salary.access": { allowed: h.salaryCap ?? isAdmin(), source: "default" } }) }));
 vi.mock("@/lib/format", async (orig) => ({ ...(await orig<typeof import("@/lib/format")>()), localDateString: () => h.today }));
 vi.mock("@/lib/salary/my-salary", () => ({
   loadMySalary: async (...a: unknown[]) => {
@@ -91,18 +98,36 @@ beforeEach(() => {
   h.loads = [];
   h.push.mockReset();
   h.recalc.mockReset();
+  h.hrModule = undefined;
+  h.salaryCap = undefined;
 });
 afterEach(cleanup);
 
 describe("Employee Salary Report (admin)", () => {
-  it("is for admins only: anyone else is refused before anything is loaded", async () => {
-    h.me = STAFF;
-    await expect(page(ALPHA)).rejects.toThrow("Forbidden");
-    h.me = null;
-    await expect(page(ALPHA)).rejects.toThrow("Forbidden");
+  it("needs Salary section access (admins by default): anyone else gets a 404 before anything is loaded", async () => {
     const { default: Index } = await import("@/app/(app)/salary/employee/page");
-    await expect(Index()).rejects.toThrow("Forbidden");
+    h.me = STAFF; // staff: no HR and Salary module, no Salary permission
+    await expect(page(ALPHA)).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(Index()).rejects.toThrow("NEXT_NOT_FOUND");
+    h.hrModule = true; // HR access alone does not open Salary
+    await expect(page(ALPHA)).rejects.toThrow("NEXT_NOT_FOUND");
+    h.hrModule = false;
+    h.salaryCap = true; // nor does the Salary permission without the HR and Salary module
+    await expect(page(ALPHA)).rejects.toThrow("NEXT_NOT_FOUND");
+    h.me = ADMIN;
+    h.hrModule = undefined;
+    h.salaryCap = false; // an admin denied the Salary section by name
+    await expect(page(ALPHA)).rejects.toThrow("NEXT_NOT_FOUND");
+    h.me = null;
+    h.salaryCap = undefined;
+    await expect(page(ALPHA)).rejects.toThrow("NEXT_NOT_FOUND");
     expect(h.loads).toEqual([]);
+    // A member of staff granted both may open it.
+    h.me = STAFF;
+    h.hrModule = true;
+    h.salaryCap = true;
+    await page(ALPHA);
+    expect(h.loads).toHaveLength(1);
   });
 
   it("loads the CHOSEN employee's month with the same loader as My Salary — never the signed-in admin's", async () => {

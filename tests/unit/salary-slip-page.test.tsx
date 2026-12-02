@@ -91,11 +91,11 @@ describe("Edit template", () => {
 });
 
 describe("Employees menu", () => {
-  it("lists Salary Slip directly below My Salary, and the Salary item does not light up on /salary-slip", () => {
+  it("lists Salary Slip directly below My Salary; the Salary section is no longer here (it moved to HR and Salary)", () => {
     const items = MODULES.find((m) => m.id === "employees")!.items;
     const hrefs = items.map((i) => i.href);
-    expect(hrefs.slice(hrefs.indexOf("/dcc/dashboard"))).toEqual(["/dcc/dashboard", "/my-salary", "/salary-slip", "/salary", "/reimbursements"]);
-    expect(items.find((i) => i.href === "/salary")!.notMatch).toContain("/salary-slip");
+    expect(hrefs.slice(hrefs.indexOf("/dcc/dashboard"))).toEqual(["/dcc/dashboard", "/my-salary", "/salary-slip", "/reimbursements"]);
     expect(MODULES.find((m) => m.id === "employees")!.routes).toContain("/salary-slip");
+    expect(MODULES.find((m) => m.id === "employees")!.routes).not.toContain("/salary");
   });
 });

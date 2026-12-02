@@ -6,7 +6,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 // and the navigation mocked. What's checked: the page shows the signed-in
 // employee's OWN month (the loader is called with the session's employee and the
 // URL's month only), the figures reconcile, the counts come from the summary,
-// history shows only what the loader returned, Recalculate is admins-only, the
+// history shows only what the loader returned, Recalculate follows the Salary section access, the
 // main column is full width, and the statement page refuses another
 // employee's run with a 404.
 const h = vi.hoisted(() => ({
@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   loads: [] as unknown[],
   runs: new Map<string, unknown>(),
   recalc: vi.fn(),
+  /** Salary section access (lib/auth/salary-access.ts); null = its default with no grants: admins yes, staff no. */
+  salaryAccess: null as null | boolean,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -28,6 +30,7 @@ vi.mock("@/lib/toast", () => ({ fireToast: vi.fn() }));
 vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
 vi.mock("@/components/layout/footer", () => ({ DashboardFooter: () => null }));
 vi.mock("@/lib/auth/current", () => ({ requireUser: async () => h.me, getCurrentEmployee: async () => h.me }));
+vi.mock("@/lib/auth/salary-access", () => ({ canAccessSalarySection: async (me: { isAdmin?: boolean } | null) => h.salaryAccess ?? me?.isAdmin === true }));
 vi.mock("@/lib/format", async (orig) => ({ ...(await orig<typeof import("@/lib/format")>()), localDateString: () => h.today }));
 vi.mock("@/lib/salary/my-salary", () => ({
   loadMySalary: async (...a: unknown[]) => {
@@ -100,6 +103,7 @@ const page = async (sp: Record<string, string> = {}) => {
 
 beforeEach(() => {
   h.me = { id: "emp-a", name: "Alpha One", email: "a@example.test", isAdmin: false, isActive: true, timezone: "Asia/Kolkata" };
+  h.salaryAccess = null;
   h.data = data();
   h.loads = [];
   h.runs = new Map();
@@ -170,7 +174,7 @@ describe("My Salary page", () => {
     expect(within(hist).getAllByText("Paid")).toHaveLength(1);
   });
 
-  it("Recalculate is offered to administrators only; the employee sees the saved figure and, when attendance changed, a notice", async () => {
+  it("Recalculate is offered with Salary section access only (admins by default); the employee sees the saved figure and, when attendance changed, a notice", async () => {
     h.data = data({ stale: { status: "stale", savedPayableDays: 28.5, nowPayableDays: 29.5, savedLateMarks: 3, nowLateMarks: 3 } });
     await page();
     expect(screen.queryByRole("button", { name: /Recalculate my salary/ })).toBeNull();
@@ -182,6 +186,17 @@ describe("My Salary page", () => {
     h.recalc.mockResolvedValue({ ok: true, netPayable: 28_800 });
     fireEvent.click(btn);
     await vi.waitFor(() => expect(h.recalc).toHaveBeenCalledWith({ month: "2026-10", employeeId: "emp-a" }));
+    // An admin denied the Salary section is not offered it; a non-admin granted it is.
+    cleanup();
+    h.salaryAccess = false;
+    await page();
+    expect(screen.queryByRole("button", { name: /Recalculate my salary/ })).toBeNull();
+    cleanup();
+    h.me = { ...h.me, isAdmin: false };
+    h.salaryAccess = true;
+    await page();
+    expect(screen.getByRole("button", { name: /Recalculate my salary/ })).toBeTruthy();
+    h.salaryAccess = null;
   });
 
   it("with no run: says so (and why, without a CTC profile), shows no breakdown, keeps the live attendance; history empty state", async () => {

@@ -19,6 +19,8 @@ vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next
 vi.mock("@/lib/toast", () => ({ fireToast: a.toast }));
 vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
 vi.mock("@/lib/auth/current", () => ({ requireUser: async () => a.me }));
+// Salary section access (lib/auth/salary-access.ts) with no grants: admins yes, staff no — opening someone else's statement needs it.
+vi.mock("@/lib/auth/salary-access", () => ({ canAccessSalarySection: async (me: { isAdmin?: boolean } | null) => me?.isAdmin === true }));
 vi.mock("@/lib/auth/capability", () => ({ getCapability: async () => (a.capability ? { employeeId: "emp-a", capability: "salary.slip.template" } : null) }));
 vi.mock("@/lib/format", async (orig) => ({ ...(await orig<typeof import("@/lib/format")>()), localDateString: () => "2026-11-25" }));
 vi.mock("@/lib/queries/org-settings", () => ({ getOrgSettings: async () => ({ companyName: "JMT Drive Solutions" }) }));

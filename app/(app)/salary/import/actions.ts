@@ -6,7 +6,7 @@ import { z } from "zod";
 import * as XLSX from "xlsx";
 import { db } from "@/lib/db";
 import { employees, salaryProfiles, salaryRuns } from "@/db/schema";
-import { requireAdmin } from "@/lib/auth/current";
+import { requireSalaryAccess } from "@/lib/auth/salary-access";
 import { rateLimitOrError } from "@/lib/rate-limit";
 import { computeSalary } from "@/lib/salary/compute";
 import {
@@ -204,7 +204,7 @@ function computeForRow(m: MatchedRow) {
 export async function previewSalaryImport(
   form: FormData,
 ): Promise<ActionResult<{ preview: SalaryImportPreview }>> {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -278,7 +278,7 @@ export async function confirmSalaryImport(
     skipped: { outOfRange: number; unmatched: number; noProfile: number };
   }>
 > {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -375,7 +375,7 @@ export async function confirmSalaryImport(
 export async function undoSalaryImport(
   batchId: string,
 ): Promise<ActionResult<{ deleted: number }>> {
-  const me = await requireAdmin();
+  const me = await requireSalaryAccess();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
