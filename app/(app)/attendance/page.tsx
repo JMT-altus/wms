@@ -160,6 +160,7 @@ export default async function AttendancePage({ searchParams }: PageProps) {
               nextHref={nextHref}
               todayHref={hrefFor(ty, tm)}
               error={overview === null}
+              dayDetails
             />
             <UpcomingHolidays holidays={holidays ?? []} today={today} error={holidays === null} />
           </div>

@@ -8,7 +8,10 @@ import {
   type StatusGroup,
 } from "@/lib/attendance/overview";
 import type { DayRow } from "@/lib/queries/attendance-status";
+import { buildAttendanceReport } from "@/lib/attendance/weekly-report";
 import { fmtMonth } from "@/lib/dates";
+import { dayDetailFrom, type DayDetail } from "./day-details-model";
+import { DayDetailsTrigger } from "./day-details";
 import {
   ACCENT,
   ACCENT_SOFT,
@@ -68,8 +71,11 @@ const CODE_SHORT: Record<string, string> = {
 
 /**
  * The month as a Monday-first grid. Status comes straight from the graded
- * days; nothing is re-derived here. Hours are not tracked for employees, so no
- * weekly hours column or worked time is shown. The lead and trail days of the neighbouring
+ * days; nothing is re-derived here. The grid itself shows no hours and no
+ * weekly hours column. With `dayDetails`, pointing at (or tapping) a date opens
+ * a small card with that day's status, punches, hours and late / left-early
+ * marks — the very row the Attendance Report shows for the date
+ * (`buildAttendanceReport`), so nothing is graded twice. The lead and trail days of the neighbouring
  * months are drawn faded and carry no status, and a day that hasn't happened
  * shows none either unless it's already a known holiday, weekly off or
  * approved leave.
@@ -87,6 +93,7 @@ export function MonthCalendar({
   nextHref,
   todayHref,
   error,
+  dayDetails = false,
 }: {
   days: readonly DayRow[];
   year: number;
@@ -97,8 +104,17 @@ export function MonthCalendar({
   nextHref: string | null;
   todayHref: string;
   error?: boolean;
+  /** Show each date's attendance details on hover / tap (the Employees Attendance page). Off: the grid is unchanged. */
+  dayDetails?: boolean;
 }) {
   const weeks = error ? [] : buildCalendar(days, year, month, today);
+  // One row per in-month date, from the Attendance Report's own builder (same days, same rules).
+  const details = new Map<string, DayDetail>();
+  if (dayDetails && !error) {
+    for (const w of buildAttendanceReport(days, year, month, today).weeks) {
+      for (const r of w.rows) details.set(r.date, dayDetailFrom(r, (g) => TONE[GROUP_TONE[g]]));
+    }
+  }
   const title = fmtMonth(`${year}-${String(month).padStart(2, "0")}`, "long");
   const navBtn =
     "grid place-items-center rounded-lg size-9 transition-colors duration-150 hover:bg-[#F3F6FA] hover:text-[#172B4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] active:bg-[#E9EEF5] motion-reduce:transition-none";
@@ -192,7 +208,7 @@ export function MonthCalendar({
               {weeks.map((w, i) => (
                 <div key={i} className="grid gap-1 items-stretch" style={{ gridTemplateColumns: COLUMNS }}>
                   {w.cells.map((c) => (
-                    <DayCell key={c.date} cell={c} />
+                    <DayCell key={c.date} cell={c} detail={details.get(c.date)} />
                   ))}
                 </div>
               ))}
@@ -206,7 +222,7 @@ export function MonthCalendar({
   );
 }
 
-function DayCell({ cell }: { cell: CalendarCell }) {
+function DayCell({ cell, detail }: { cell: CalendarCell; detail?: DayDetail }) {
   // A date from the neighbouring month: faded and flat, without a status.
   if (!cell.inMonth) {
     return (
@@ -223,18 +239,16 @@ function DayCell({ cell }: { cell: CalendarCell }) {
   const c = cell.group ? TONE[GROUP_TONE[cell.group]] : null;
   const label = cell.group ? STATUS_GROUP_LABEL[cell.group] : "No record";
   const tinted = cell.group != null && TINTED.has(cell.group);
-  return (
-    <div
-      title={`${cell.date} · ${label}`}
-      aria-current={cell.isToday ? "date" : undefined}
-      className="rounded-md px-2 py-1.5 min-h-[56px] max-md:min-h-[46px] flex flex-col justify-between transition-colors duration-150 hover:bg-[#F1F5F9] motion-reduce:transition-none"
-      style={{
-        // A status tint wins; otherwise today alone gets a pale accent wash.
-        background: tinted && c ? c.bg : cell.isToday ? ACCENT_SOFT : undefined,
-        // Today: a hairline accent ring, not a thick border …
-        boxShadow: cell.isToday ? `inset 0 0 0 1px ${ACCENT}` : undefined,
-      }}
-    >
+  const cellClass =
+    "rounded-md px-2 py-1.5 min-h-[56px] max-md:min-h-[46px] flex flex-col justify-between transition-colors duration-150 hover:bg-[#F1F5F9] motion-reduce:transition-none";
+  const cellStyle = {
+    // A status tint wins; otherwise today alone gets a pale accent wash.
+    background: tinted && c ? c.bg : cell.isToday ? ACCENT_SOFT : undefined,
+    // Today: a hairline accent ring, not a thick border …
+    boxShadow: cell.isToday ? `inset 0 0 0 1px ${ACCENT}` : undefined,
+  };
+  const content = (
+    <>
       {/* … and its number sits in a small filled disc, so today reads at a
           glance without depending on the cell's colour. */}
       <span
@@ -267,6 +281,25 @@ function DayCell({ cell }: { cell: CalendarCell }) {
           </span>
         </span>
       )}
+    </>
+  );
+
+  // With details on, the date is a button that opens its card (hover, tap or keyboard); the look is unchanged.
+  if (detail) {
+    return (
+      <DayDetailsTrigger
+        detail={detail}
+        ariaCurrent={cell.isToday ? "date" : undefined}
+        className={`${cellClass} w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0A6CFF]`}
+        style={cellStyle}
+      >
+        {content}
+      </DayDetailsTrigger>
+    );
+  }
+  return (
+    <div title={`${cell.date} · ${label}`} aria-current={cell.isToday ? "date" : undefined} className={cellClass} style={cellStyle}>
+      {content}
     </div>
   );
 }
