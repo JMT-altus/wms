@@ -40,7 +40,9 @@ const SQL = readFileSync(resolve(__dirname, "../../db/migrations/0143_salary_sli
 const ROLLBACK = readFileSync(resolve(__dirname, "../../db/rollback/0143_salary_slip_templates.rollback.sql"), "utf8").replace(/\r\n/g, "\n");
 const as = (k: keyof typeof who, isAdmin = k !== "staff" && k !== "editor") => (h.me = { id: who[k], email: `${k}@example.test`, name: k, isActive: true, isAdmin, departmentId: null });
 const grant = (key: string, id: string, allowed = true) => pg.query(`insert into field_permission_grants (field_key, subject_type, subject_id, allowed) values ($1, 'employee', $2, $3)`, [key, id, allowed]);
-const forms = (id: string) => pg.query(`insert into module_access_grants (module_id, subject_type, subject_id, allowed) values ('employees', 'employee', $1, true)`, [id]);
+/** A module grant for one person: the editor lives in HR and Salary ("hr"); "employees" is the module it moved out of. */
+const moduleGrant = (moduleId: "hr" | "employees", id: string) => pg.query(`insert into module_access_grants (module_id, subject_type, subject_id, allowed) values ($1, 'employee', $2, true)`, [moduleId, id]);
+const hrModule = (id: string) => moduleGrant("hr", id);
 const tpl = (f: (t: SlipTemplate) => void = () => {}): SlipTemplate => {
   const t = structuredClone(DEFAULT_SLIP_TEMPLATE);
   f(t);
@@ -85,7 +87,7 @@ beforeEach(() => as("editor"));
 describe("before migration 0143", () => {
   it("every slip uses the built-in template, and saving is refused saying database update 0143 is needed — nothing is saved", async () => {
     await grant("salary.slip.template", who.editor);
-    await forms(who.editor);
+    await hrModule(who.editor);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await q.slipTemplatesReady()).toBe(false);
     expect(await q.templateForRun(new Date())).toEqual({ template: DEFAULT_SLIP_TEMPLATE, versionNo: null });
@@ -144,12 +146,15 @@ describe("who may save", () => {
     }
   });
 
-  it("the explicit permission and the Employees module; a person's Deny beats an organisation-wide Allow", async () => {
+  it("the explicit permission and the HR and Salary module (the Employees module is no longer enough); a person's Deny beats an organisation-wide Allow", async () => {
     await pg.query(`delete from field_permission_grants`);
     await pg.query(`delete from module_access_grants`);
     await grant("salary.slip.template", who.editor);
-    await expect(save()).rejects.toThrow("Forbidden"); // no Employees module yet
-    await forms(who.editor);
+    await expect(save()).rejects.toThrow("Forbidden"); // no HR and Salary module yet
+    await moduleGrant("employees", who.editor);
+    await expect(save()).rejects.toThrow("Forbidden"); // the Employees module, where the editor used to be: refused
+    expect((await previewOf(tpl())).status).toBe(403);
+    await hrModule(who.editor);
     const before = await count();
     expect(await save()).toEqual({ ok: true, versionNo: before + 1 });
     await pg.query(`delete from field_permission_grants`);
@@ -232,7 +237,7 @@ describe("the PDF preview, with 0143 applied", () => {
     await pg.query(`delete from field_permission_grants`);
     await pg.query(`delete from module_access_grants`);
     await grant("salary.slip.template", who.editor);
-    await forms(who.editor);
+    await hrModule(who.editor);
     const versionsBefore = await versions();
     const runsBefore = await runs();
     as("editor");

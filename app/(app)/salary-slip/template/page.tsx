@@ -14,14 +14,15 @@ import { SalarySlipTemplateEditor } from "@/components/salary/slip-template-edit
 export const dynamic = "force-dynamic";
 
 /**
- * Employees → Salary Slip → Edit template. Only for someone granted the sensitive `salary.slip.template` permission in
- * Field Permissions (no admin or super-admin holds it otherwise); anyone else is told so plainly. The editor previews
+ * HR and Salary → Salary Slip Template (moved from Employees → Salary Slip at the same URL; the layout's module guard is
+ * HR and Salary's). Only for someone granted the sensitive `salary.slip.template` permission in Field Permissions (no
+ * admin or super-admin holds it otherwise); anyone else is told so plainly. The editor previews
  * with invented figures — it never shows anyone's salary — and every save is checked again on the server.
  */
 export default async function SalarySlipTemplatePage() {
   const me = await requireUser();
   const proof = await getCapability("salary.slip.template");
-  const head = <DashboardHeader generatedAt={new Date()} title="Employees ▸ Salary Slip ▸ Template" fullWidth />;
+  const head = <DashboardHeader generatedAt={new Date()} title="HR and Salary ▸ Salary Slip Template" fullWidth />;
   if (!proof) {
     return (
       <>

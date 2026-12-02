@@ -130,7 +130,7 @@ export const MODULES: ModuleDef[] = [
       { href: "/dcc", label: "DCC", icon: "Gauge", notMatch: ["/dcc/dashboard", "/dcc/ranking"] },
       { href: "/dcc/dashboard", label: "DCC Dashboard", icon: "Users" },
       { href: "/my-salary", label: "My Salary", icon: "Wallet" },
-      // The signed-in employee's own salary slips (statement + PDF per stored run).
+      // The signed-in employee's own salary slips (statement + PDF per stored run). The template editor moved to HR and Salary.
       { href: "/salary-slip", label: "Salary Slip", icon: "ScrollText" },
       { href: "/reimbursements", label: "Reimbursements", icon: "Receipt" },
     ],
@@ -287,7 +287,10 @@ export const MODULES: ModuleDef[] = [
     // (lib/auth/salary-access.ts). /salary-slip and /my-salary stay in
     // Employees: moduleIdForPath matches "/salary" only as "/salary" or
     // "/salary/…", never "/salary-slip".
-    routes: ["/hr", "/salary/policy", "/salary"],
+    // The Salary Slip Template editor (/salary-slip/template, its save action and PDF preview) moved here from
+    // Employees at the same URL: the longest matching prefix wins over Employees' "/salary-slip", which keeps the
+    // employee's own slips. The editor also needs the existing `salary.slip.template` permission.
+    routes: ["/hr", "/salary/policy", "/salary", "/salary-slip/template"],
     accent: { from: "#D946EF", to: "#A21CAF", ink: "#86198F" },
     items: [
       { href: "/hr/policies", label: "Policies", icon: "ScrollText" },
@@ -295,7 +298,10 @@ export const MODULES: ModuleDef[] = [
       { href: "/hr/attendance-import", label: "Attendance Import", icon: "CalendarDays" },
       { href: "/hr/attendance-correction", label: "Attendance Correction", icon: "CalendarCheck" },
       // Shown only with the Salary section permission; the pages and actions check it again (with the module).
-      { href: "/salary", label: "Salary", icon: "IndianRupee", requires: "hr.salary.access", notMatch: ["/salary/policy"] },
+      // notMatch: "/salary-slip/template" starts with "/salary" but is its own item below.
+      { href: "/salary", label: "Salary", icon: "IndianRupee", requires: "hr.salary.access", notMatch: ["/salary/policy", "/salary-slip"] },
+      // Shown only with the existing salary slip template permission; the page, save and preview check it again (with the module).
+      { href: "/salary-slip/template", label: "Salary Slip Template", icon: "ScrollText", requires: "salary.slip.template" },
       {
         href: POST_APPOINTMENT_BASE,
         label: "Post-Appointment",

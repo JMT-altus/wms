@@ -9,7 +9,7 @@ import { renderSalarySlipPdf } from "@/lib/salary/slip-pdf";
 /**
  * POST /salary-slip/template/preview — the template being edited, as a PDF, BEFORE it is saved. Drawn with invented
  * sample figures, never anyone's salary. Only for someone who may edit the template (the sensitive
- * `salary.slip.template` permission and the Employees module), checked from the signed session; nothing is saved.
+ * `salary.slip.template` permission and the HR and Salary module), checked from the signed session; nothing is saved.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ const MAX_BODY = 1_200_000;
 export async function POST(request: Request): Promise<Response> {
   try {
     const proof = await getCapability("salary.slip.template");
-    if (!proof || !(await canAccessModule("employees"))) return Response.json({ error: "You don't have the permission to preview the salary slip template." }, { status: 403 });
+    if (!proof || !(await canAccessModule("hr"))) return Response.json({ error: "You don't have the permission to preview the salary slip template." }, { status: 403 });
     const text = await request.text();
     if (text.length > MAX_BODY) return Response.json({ error: "That template is too large." }, { status: 413 });
     let json: unknown;

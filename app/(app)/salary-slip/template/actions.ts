@@ -10,17 +10,17 @@ import { SLIP_TEMPLATES_NOT_READY, SlipTemplateSchema } from "@/lib/salary/slip-
 import { saveTemplateVersion, slipTemplatesReady } from "@/lib/queries/salary-slip-templates";
 
 /**
- * Employees → Salary Slip → Edit template: saving a new version of the salary slip template. Checked here from the signed
- * session on every call — the Employees module and the sensitive `salary.slip.template` permission, which no admin or
+ * HR and Salary → Salary Slip Template: saving a new version of the salary slip template. Checked here from the signed
+ * session on every call — the HR and Salary module and the sensitive `salary.slip.template` permission, which no admin or
  * super-admin holds without an explicit grant. Nothing here touches a salary figure.
  */
 
 const SaveInput = z.object({ template: SlipTemplateSchema, appliesToEarlier: z.boolean() }).strict();
 
-/** The Employees module and the template permission, or "Forbidden" before anything is read or written. */
+/** The HR and Salary module and the template permission, or "Forbidden" before anything is read or written. */
 async function editor() {
   const proof = await requireCapability("salary.slip.template");
-  if (!(await canAccessModule("employees"))) throw new Error("Forbidden");
+  if (!(await canAccessModule("hr"))) throw new Error("Forbidden");
   return proof;
 }
 

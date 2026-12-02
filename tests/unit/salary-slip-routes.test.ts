@@ -132,11 +132,14 @@ describe("Download PDF: your own slip, or any slip with Salary section access (a
 });
 
 describe("the template's PDF preview: only with the permission", () => {
-  it("refused without the salary slip template permission — admins and super-admins included — or without the Employees module", async () => {
+  beforeEach(() => {
+    h.hrModule = true; // the editor lives in HR and Salary
+  });
+  it("refused without the salary slip template permission — admins and super-admins included — or without the HR and Salary module (Employees is not enough)", async () => {
     h.me = { id: "admin-1", name: "Admin", isAdmin: true, isActive: true };
     expect((await post({ template: DEFAULT_SLIP_TEMPLATE, month: "2026-11" })).status).toBe(403);
     h.capability = true;
-    h.module = false;
+    h.hrModule = false; // the Employees module alone: refused
     expect((await post({ template: DEFAULT_SLIP_TEMPLATE, month: "2026-11" })).status).toBe(403);
   });
 

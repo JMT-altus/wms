@@ -13,7 +13,7 @@ import { SLIP_EMPLOYEE_FIELDS, SLIP_LIMITS, SLIP_PREVIEW_URL, SLIP_ROWS, SLIP_TE
 import { BLUE, BLUE_LINE, BLUE_TEXT, BORDER, BTN, CONTROL, NAVY, SECTION_HEAD, SECTION_TITLE, SLATE, SURFACE } from "@/components/salary/ui";
 
 /**
- * Employees → Salary Slip → Edit template. A simple form on the left, the slip as it will look on the right (live, with
+ * HR and Salary → Salary Slip Template. A simple form on the left, the slip as it will look on the right (live, with
  * invented sample figures), a PDF preview of the unsaved template, and Save / Cancel. Saving makes a new version; the
  * server checks the permission and every value again (app/(app)/salary-slip/template/actions.ts).
  */

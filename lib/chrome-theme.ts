@@ -19,7 +19,7 @@ const DARK_CHROME_PREFIXES = [
  * (The whole Employees module now uses it — see LIGHT_CHROME_MODULES — so these
  * stay listed only as the original, explicit entries.)
  */
-const LIGHT_CHROME_PREFIXES = ["/salary", "/my-salary"];
+const LIGHT_CHROME_PREFIXES = ["/salary", "/my-salary", "/salary-slip/template"]; // the template editor kept its look when it moved to HR and Salary
 
 /**
  * Whole modules that use the approved WMS white-and-blue shell besides WMS

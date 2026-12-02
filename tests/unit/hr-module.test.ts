@@ -27,6 +27,7 @@ describe("the HR module", () => {
       ["Attendance Import", "/hr/attendance-import"],
       ["Attendance Correction", "/hr/attendance-correction"],
       ["Salary", "/salary"],
+      ["Salary Slip Template", "/salary-slip/template"],
       ["Post-Appointment", "/hr/post-appointment"],
       ["During Employment", "/hr/during-employment"],
       ["Appraisal Letters", "/hr/appraisal-letters"],
@@ -45,13 +46,13 @@ describe("the HR module", () => {
     expect(new Set(MODULE_IDS).size).toBe(MODULE_IDS.length);
   });
 
-  it("owns /hr/*, the old /salary/policy URL and the whole Salary section at its same URLs; My Salary and Salary Slip stay in Employees", () => {
+  it("owns /hr/*, the old /salary/policy URL, the whole Salary section and the Salary Slip Template editor at their same URLs; My Salary and Salary Slip stay in Employees", () => {
     expect(moduleIdForPath("/hr/policies")).toBe("hr");
     expect(moduleIdForPath("/salary/policy")).toBe("hr");
-    for (const p of ["/salary", "/salary/import", "/salary/employee", "/salary/employee/abc", "/salary/payslip/abc", "/salary/export.xlsx"]) {
+    for (const p of ["/salary", "/salary/import", "/salary/employee", "/salary/employee/abc", "/salary/payslip/abc", "/salary/export.xlsx", "/salary-slip/template", "/salary-slip/template/preview"]) {
       expect(moduleIdForPath(p), p).toBe("hr");
     }
-    for (const p of ["/salary-slip", "/salary-slip/template", "/my-salary", "/my-salary/statement/abc"]) {
+    for (const p of ["/salary-slip", "/my-salary", "/my-salary/statement/abc"]) {
       expect(moduleIdForPath(p), p).toBe("employees");
       expect(moduleForPath(p).id, p).toBe("employees");
     }
