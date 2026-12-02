@@ -24,7 +24,7 @@ import {
   STANDARD_COLUMN_KEYS,
   groupedColumns,
   isBlankRow,
-  matchHeader,
+  mapUploadedSheet,
   optionsFor,
   orderColumns,
   splitMulti,
@@ -381,7 +381,8 @@ function BulkImportSheet({
   /* ── Template + file ───────────────────────────────────────────────────── */
 
   /**
-   * Download the template for the columns currently on screen.
+   * Download the template: every column the import reads, whatever the sheet
+   * is showing right now.
    *
    * An .xlsx from the server, not a CSV built here: the point of the file is
    * the dropdowns, and only a workbook can carry them. It opens in Google
@@ -389,9 +390,7 @@ function BulkImportSheet({
    * against the live masters — see lib/forms/client-template-workbook.ts.
    */
   function downloadTemplate() {
-    const href = `/forms/client-kyc/client-template.xlsx?cols=${encodeURIComponent(
-      state.columns.join(","),
-    )}`;
+    const href = "/forms/client-kyc/client-template.xlsx";
     const a = document.createElement("a");
     a.href = href;
     a.rel = "noopener";
@@ -435,28 +434,19 @@ function BulkImportSheet({
         return;
       }
 
-      const matched = new Map<string, string>();
-      const unmatched: string[] = [];
-      for (const header of parsed.headers) {
-        const column = matchHeader(header);
-        if (column) matched.set(header, column.key);
-        else if (header.trim()) unmatched.push(header.trim());
-      }
-      if (matched.size === 0) {
+      const { recognised, columns: filled, rows, unmatched } = mapUploadedSheet(parsed);
+      if (recognised === 0) {
         setError(
           "None of that file's headings matched a client field. Download the Template to see the headings the sheet reads.",
         );
         return;
       }
+      if (filled.length === 0) {
+        setError("That file's client columns are all empty — fill in at least Company for each client.");
+        return;
+      }
 
-      const nextColumns = orderColumns([
-        ...new Set([...state.columns, ...matched.values()]),
-      ]);
-      const rows: SheetRow[] = parsed.rows.map((source) => {
-        const row: SheetRow = {};
-        for (const [header, key] of matched) row[key] = (source[header] ?? "").trim();
-        return row;
-      });
+      const nextColumns = orderColumns([...new Set([...state.columns, ...filled])]);
       // A few spare rows under the file, so adding one more client after an
       // import does not need Add row first.
       commit({ columns: nextColumns, rows: [...rows, ...blankRows(3)] });

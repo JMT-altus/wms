@@ -1356,9 +1356,15 @@ export function DataTable<T extends { id: string }>({
            that creates a row on top; everything that narrows or exports what's
            already there below. */
         <>
-          {/* Line one never wraps. Title and the New button hold their width,
-              so the search absorbs whatever is left. Phones wrap. */}
-          <div className="flex items-center gap-3 mb-2.5 flex-nowrap max-md:flex-wrap max-md:gap-y-2">
+          {/* Line one: title, search, actions — on one line whenever they fit,
+              with the search absorbing what is left (200px at least, 520px at
+              most). When they don't, the actions drop to a line of their own,
+              still right-aligned, rather than being pushed past the edge of
+              the page: the title is the global page-title size (up to 46px),
+              so on a laptop-width screen all three never fit side by side and
+              New used to be cut off. On a phone the actions wrap among
+              themselves too. */}
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mb-2.5">
             <h1
               className="shrink-0 font-bold text-ink-strong whitespace-nowrap"
               style={{
@@ -1371,52 +1377,43 @@ export function DataTable<T extends { id: string }>({
               {title}
             </h1>
             {renderSearch(true)}
-            <div className="ml-auto shrink-0 flex items-center gap-2">
+            <div className="ml-auto max-w-full flex items-center justify-end flex-wrap gap-2">
               {fullscreen && <FullscreenToggle />}
               {headerActions}
               {newButton}
             </div>
           </div>
 
-          {/* Line two — ONE flex row with ONE gap, so the spacing between
-              every control is identical, inside a card of its own so the
-              controls read as one band rather than floating on the page.
-              
-              One line, kept readable by making the controls small rather
-              than by cutting their labels: an earlier pass ellipsized them to
-              fit and turned "All designations" into "All designati…", which
-              is not a filter anyone can use.
-              
-              One line, always. A table with a dozen filters used to spill
-              onto a second row, which pushed the table down and made the band
-              read as two unrelated strips.
+          {/* Line two — ONE band with ONE gap, so the spacing between every
+              control is identical, inside a card of its own so the controls
+              read as one band rather than floating on the page.
 
-              Two things keep it to one line. Everything is a size smaller than
-              the rest of the toolbar — 11.5px labels, 4px gaps, tight padding
-              — because these are controls you glance at, not ones you read.
-              And the chips sit in their own scrolling strip, so a table with
-              fifteen filters scrolls rather than wraps. See the note inside
-              for why only the chips scroll. */}
+              Kept readable by making the controls small rather than by
+              cutting their labels: an earlier pass ellipsized them to fit and
+              turned "All designations" into "All designati…", which is not a
+              filter anyone can use. Everything is a size smaller than the rest
+              of the toolbar — 11.5px labels, 4px gaps, tight padding — because
+              these are controls you glance at, not ones you read.
+
+              One line when it fits. When it doesn't, the chips wrap inside the
+              same card instead of scrolling: a scrolling strip with no
+              scrollbar hid whichever filters fell past its edge (Status and
+              GSTIN on a laptop-width Customer Master) and cut the next one off
+              mid-word. Rows, Columns and the exports stay top-right; on a
+              phone they move under the chips. Nothing in the band scrolls, so
+              the Columns menu's popup is never clipped. */}
           <div
-            className="flex items-center gap-1 mb-4 flex-nowrap rounded-section px-2 py-1.5 min-w-0"
+            className="flex items-start flex-wrap gap-1 mb-4 rounded-section px-2 py-1.5 min-w-0"
             style={{
               background: "var(--color-surface-card)",
               border: "1px solid var(--color-hairline)",
               boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
             }}
           >
-            {/* The chips scroll; the buttons on the right do not.
-
-                Splitting the band in two is what keeps it to one line at any
-                width AND keeps the Columns menu working. `overflow-x` makes an
-                element a clipping context, so anything with a custom popup
-                inside it gets trapped — which is exactly what happened when
-                the whole band scrolled. The chips are safe in here because
-                every one of them opens a NATIVE <select>, and the browser
-                draws those in their own layer, outside the page's clipping.
-                ColumnPicker's popup is a plain absolutely-positioned div, so
-                it has to live outside this container. */}
-            <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto no-scrollbar py-0.5">
+            {/* The chips. A 320px basis decides when Rows / Columns / exports
+                still fit beside them (the chips then wrap in what is left) and
+                when that group moves to its own line. */}
+            <div className="flex items-center flex-wrap gap-1 min-w-0" style={{ flex: "1 1 320px" }}>
               <SlidersHorizontal
                 size={13}
                 strokeWidth={2.4}
@@ -1461,9 +1458,9 @@ export function DataTable<T extends { id: string }>({
               )}
             </div>
 
-            {/* Never scrolled away: these are the controls you reach for
+            {/* Always in view, top-right: the controls you reach for
                 regardless of how many filters a table happens to have. */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="ml-auto max-w-full flex items-center justify-end flex-wrap gap-1">
               {rowsControl}
               {columnsControl}
               {/* Export before Bulk Upload — matches the reference band's

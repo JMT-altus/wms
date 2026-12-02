@@ -1040,3 +1040,40 @@ export function matchHeader(header: string): ClientBulkColumn | null {
     ) ?? null
   );
 }
+
+/**
+ * An uploaded file's rows, mapped onto the sheet's columns by heading — what
+ * Bulk Import → Upload file does with a CSV or the downloaded template.
+ *
+ * `recognised` counts the headings that matched a column at all; `columns`
+ * keeps only those the file actually fills on some row. The template carries
+ * every column the import reads, and a sheet fifty columns wide for the dozen
+ * you filled would bury them — an empty cell imports as blank either way, so
+ * leaving its column out loses nothing. A heading nothing matches is listed in
+ * `unmatched`, to be reported rather than silently dropped.
+ */
+export function mapUploadedSheet(parsed: { headers: readonly string[]; rows: readonly Record<string, string>[] }): {
+  recognised: number;
+  columns: string[];
+  rows: SheetRow[];
+  unmatched: string[];
+} {
+  const matched = new Map<string, string>();
+  const unmatched: string[] = [];
+  let recognised = 0;
+  for (const header of parsed.headers) {
+    const column = matchHeader(header);
+    if (column) {
+      recognised++;
+      if (parsed.rows.some((r) => (r[header] ?? "").trim() !== "")) matched.set(header, column.key);
+    } else if (header.trim()) {
+      unmatched.push(header.trim());
+    }
+  }
+  const rows = parsed.rows.map((source) => {
+    const row: SheetRow = {};
+    for (const [header, key] of matched) row[key] = (source[header] ?? "").trim();
+    return row;
+  });
+  return { recognised, columns: orderColumns([...new Set(matched.values())]), rows, unmatched };
+}

@@ -1,10 +1,9 @@
 import { canAccessModule } from "@/lib/auth/module-access";
 import { listClientBulkOptions } from "@/lib/queries/client-bulk-options";
 import { buildClientTemplateWorkbook } from "@/lib/forms/client-template-workbook";
-import { COLUMN_BY_KEY, STANDARD_COLUMN_KEYS } from "@/lib/forms/client-bulk-columns";
 
 /**
- * GET /forms/client-kyc/client-template.xlsx?cols=name,gstin,…
+ * GET /forms/client-kyc/client-template.xlsx
  *
  * The Bulk Import sheet's Template button. An .xlsx rather than a CSV
  * because the point of it is the dropdowns: every option-backed column
@@ -12,11 +11,11 @@ import { COLUMN_BY_KEY, STANDARD_COLUMN_KEYS } from "@/lib/forms/client-bulk-col
  * file opens in Google Sheets or Excel with the sales roster, customer
  * types, products and admin-managed lists already in it.
  *
- * `cols` is the sheet's current columns, so the template matches what the
- * user is looking at rather than all fifty-odd every time — nobody wants a
- * workbook carrying a Bank Details block they never asked for. Anything
- * unrecognised is dropped; an empty or absent list falls back to the standard
- * columns.
+ * Every column the import reads, always (see buildClientTemplateWorkbook).
+ * It used to take the Bulk Import sheet's current columns as `cols`, so the
+ * default download carried only the ten standard ones; any `cols` an old link
+ * still sends is ignored. This is the blank template only — exporting the
+ * clients already on record is the separate Excel / PDF / CSV export.
  *
  * The guard is explicit even though `(forms-module)/forms/layout.tsx` already
  * calls `requireModuleAccess`: a route handler is not wrapped by the layout, so
@@ -31,17 +30,8 @@ export async function GET(request: Request): Promise<Response> {
     return new Response("Forbidden", { status: 403 });
   }
 
-  const requested = new URL(request.url).searchParams.get("cols");
-  const keys = (requested ?? "")
-    .split(",")
-    .map((k) => k.trim())
-    .filter((k) => COLUMN_BY_KEY.has(k));
-
   const { options } = await listClientBulkOptions();
-  const buffer = await buildClientTemplateWorkbook(
-    keys.length > 0 ? keys : STANDARD_COLUMN_KEYS,
-    options,
-  );
+  const buffer = await buildClientTemplateWorkbook(options);
 
   return new Response(new Uint8Array(buffer), {
     status: 200,

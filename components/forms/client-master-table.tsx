@@ -263,6 +263,14 @@ function editFields(salesPeople: EmployeeOption[], o: ClientBulkOptions, tags: s
 const YES_NO = ["Yes", "No"] as const;
 const YES_NO_OPTIONS = asOptions(YES_NO);
 
+/**
+ * Excel and PDF, in the filter band's own control style — the same pill, height
+ * and 11.5px label as the table's CSV, Rows and Columns beside them, so the band
+ * reads as one row of controls rather than two sizes of button.
+ */
+const EXPORT_LINK =
+  "shrink-0 inline-flex items-center gap-1 rounded-pill px-2 h-8 text-[11.5px] font-semibold text-ink-soft bg-surface-card border border-hairline whitespace-nowrap transition-colors hover:border-hairline-strong hover:text-ink-strong";
+
 /** Volume class, the KYC form's "Grade". */
 const GRADES = ["A", "B", "C"] as const;
 
@@ -972,18 +980,18 @@ export function ClientMasterTable({
           <>
             <a
               href="/forms/client-kyc/export.xlsx"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-chip px-3 h-8 text-[12.5px] font-semibold text-ink-soft bg-surface-card border border-hairline whitespace-nowrap transition-colors hover:border-hairline-strong hover:text-ink-strong"
+              className={EXPORT_LINK}
               title="Download every onboarded client as a spreadsheet"
             >
-              <FileSpreadsheet size={14} strokeWidth={2.3} className="shrink-0" />
+              <FileSpreadsheet size={13} strokeWidth={2.3} className="shrink-0" />
               Excel
             </a>
             <a
               href="/forms/client-kyc/export.pdf"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-chip px-3 h-8 text-[12.5px] font-semibold text-ink-soft bg-surface-card border border-hairline whitespace-nowrap transition-colors hover:border-hairline-strong hover:text-ink-strong"
+              className={EXPORT_LINK}
               title="Download the client KYC register as a PDF"
             >
-              <FileText size={14} strokeWidth={2.3} className="shrink-0" />
+              <FileText size={13} strokeWidth={2.3} className="shrink-0" />
               PDF
             </a>
           </>

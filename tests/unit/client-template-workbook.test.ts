@@ -1,11 +1,14 @@
 import ExcelJS from "exceljs";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  COLUMN_GUIDE_SHEET_NAME,
   TEMPLATE_SHEET_NAME,
   buildClientTemplateWorkbook,
 } from "@/lib/forms/client-template-workbook";
 import {
+  CLIENT_BULK_COLUMNS,
   STANDARD_COLUMN_KEYS,
+  matchHeader,
   type ClientBulkOptions,
 } from "@/lib/forms/client-bulk-columns";
 
@@ -32,8 +35,8 @@ const options: ClientBulkOptions = {
 };
 
 /** Load a generated workbook back, the way Sheets or Excel would read it. */
-async function build(keys: readonly string[]): Promise<ExcelJS.Workbook> {
-  const buffer = await buildClientTemplateWorkbook(keys, options);
+async function build(): Promise<ExcelJS.Workbook> {
+  const buffer = await buildClientTemplateWorkbook(options);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buffer as unknown as ExcelJS.Buffer);
   return wb;
@@ -51,28 +54,37 @@ function validationFor(wb: ExcelJS.Workbook, heading: string) {
 describe("buildClientTemplateWorkbook", () => {
   let wb: ExcelJS.Workbook;
   beforeAll(async () => {
-    wb = await build(STANDARD_COLUMN_KEYS);
+    wb = await build();
   });
 
   it("puts the data sheet first, because an upload reads sheet one", () => {
     expect(wb.worksheets[0]!.name).toBe(TEMPLATE_SHEET_NAME);
   });
 
-  it("writes the sheet's headings, marking the required one", () => {
-    const ws = wb.getWorksheet(TEMPLATE_SHEET_NAME)!;
-    expect(ws.getRow(1).values).toEqual([
-      undefined,
-      "Company *",
-      "GSTIN",
-      "Sales Co-ordinator",
-      "Grade",
-      "Tags",
-      "Customer Type",
-      "Industry Type",
-      "Credit Limit",
-      "Focused View",
-      "Status",
-    ]);
+  it("writes every heading the import reads, in catalogue order, marking the required one", () => {
+    const headers = (wb.getWorksheet(TEMPLATE_SHEET_NAME)!.getRow(1).values as (string | undefined)[]).slice(1);
+    expect(headers).toEqual(CLIENT_BULK_COLUMNS.map((c) => (c.required ? `${c.label} *` : c.label)));
+    expect(headers).toHaveLength(52);
+    expect(headers.slice(0, 4)).toEqual(["Company *", "GSTIN", "Reference", "Sales Co-ordinator"]);
+    expect(headers.slice(-2)).toEqual(["Focused View", "Status"]);
+    expect(headers.filter((h) => h!.endsWith(" *"))).toEqual(["Company *"]);
+  });
+
+  it("is the whole catalogue, not the ten standard columns the Bulk Import sheet opens with", () => {
+    const headers = (wb.getWorksheet(TEMPLATE_SHEET_NAME)!.getRow(1).values as string[]).slice(1);
+    expect(STANDARD_COLUMN_KEYS).toHaveLength(10);
+    expect(headers.length).toBeGreaterThan(STANDARD_COLUMN_KEYS.length);
+    for (const block of ["Contact Type", "First Name", "Street Address", "Pin Code", "Account No", "IFSC / SWIFT", "Product Types", "PAN / IT No", "Credit Days"]) {
+      expect(headers, block).toContain(block);
+    }
+  });
+
+  it("every heading is one the upload recognises, as the column it heads — none the import would drop", () => {
+    const headers = (wb.getWorksheet(TEMPLATE_SHEET_NAME)!.getRow(1).values as string[]).slice(1);
+    expect(headers.map((h) => matchHeader(h)?.key)).toEqual(CLIENT_BULK_COLUMNS.map((c) => c.key));
+    // Client Code and Created are the system's, not the importer's: not in the file.
+    expect(headers).not.toContain("Client Code");
+    expect(headers).not.toContain("Created");
   });
 
   it("carries the live lists on a hidden sheet", () => {
@@ -98,15 +110,8 @@ describe("buildClientTemplateWorkbook", () => {
     }
   });
 
-  it("only suggests where the column is stored as free text or takes several values", async () => {
-    const wide = await build([
-      "state",
-      "paymentTerms",
-      "currency",
-      "customerTypes",
-      "products",
-      "exportClient",
-    ]);
+  it("only suggests where the column is stored as free text or takes several values", () => {
+    const wide = wb;
     for (const heading of [
       "State",
       "Payment Terms",
@@ -138,21 +143,31 @@ describe("buildClientTemplateWorkbook", () => {
     expect(validationFor(wb, "GSTIN")).toBeUndefined();
   });
 
-  it("builds only the columns it was asked for, in catalogue order", async () => {
-    const picked = await build(["isActive", "name", "gstin"]);
-    expect(picked.getWorksheet(TEMPLATE_SHEET_NAME)!.getRow(1).values).toEqual([
-      undefined,
-      "Company *",
-      "GSTIN",
-      "Status",
-    ]);
+  it("has no sample rows — an unchanged template uploads nothing", () => {
+    const ws = wb.getWorksheet(TEMPLATE_SHEET_NAME)!;
+    for (let r = 2; r <= 501; r++) {
+      const values = (ws.getRow(r).values as unknown[]).filter((v) => v !== undefined && v !== null && v !== "");
+      expect(values, `row ${r}`).toEqual([]);
+    }
   });
 
-  it("falls back to the standard columns when asked for nothing usable", async () => {
-    const fallback = await build(["not-a-column"]);
-    const headers = fallback.getWorksheet(TEMPLATE_SHEET_NAME)!.getRow(1).values as string[];
-    expect(headers).toHaveLength(STANDARD_COLUMN_KEYS.length + 1);
-    expect(headers[1]).toBe("Company *");
+  it("lists every column on a visible guide: section, Required or Optional, and what it takes", () => {
+    const guide = wb.getWorksheet(COLUMN_GUIDE_SHEET_NAME)!;
+    expect(guide.state).toBe("visible");
+    const rows = guide.getSheetValues().slice(1).map((r) => (r as unknown[]).slice(1));
+    expect(rows[0]).toEqual(["Column heading", "Section", "Required", "What to enter"]);
+    const body = rows.slice(1);
+    expect(body.map((r) => r[0])).toEqual(CLIENT_BULK_COLUMNS.map((c) => (c.required ? `${c.label} *` : c.label)));
+    expect(body.filter((r) => r[2] === "Required").map((r) => r[0])).toEqual(["Company *"]);
+    expect(body.filter((r) => r[2] === "Optional")).toHaveLength(51);
+    const what = new Map(body.map((r) => [r[0], r[3]]));
+    expect(what.get("Sales Co-ordinator")).toBe("Must match someone on the roster. Pick from the dropdown.");
+    expect(what.get("State")).toBe("Pick from the dropdown, or type your own.");
+    expect(what.get("GSTIN")).toBe("15 letters and digits.");
+    expect(what.get("Contact Email")).toBe("An email address.");
+    expect(what.get("Credit Limit")).toBe("A number, 0 or more.");
+    expect(what.get("Product Types")).toBe("Must match Product Master names. Pick from the dropdown; several allowed, separated by commas.");
+    expect(body.find((r) => r[0] === "Account No")?.[1]).toBe("Bank Details");
   });
 
   it("ships the instructions visible — a hidden instruction is no instruction", () => {
@@ -162,5 +177,8 @@ describe("buildClientTemplateWorkbook", () => {
     expect(lines).toContain("Company is the only column that must be filled in");
     expect(lines).toContain("type a comma and add the next");
     expect(lines).toContain("Status blank = Active");
+    expect(lines).toContain("Every column the import accepts is in this file — 52 of them. Required columns are marked * (Company); all the others are optional.");
+    expect(lines).toContain("There are no sample rows: every row you fill in is imported as a client.");
+    expect(lines).toContain("A company already in the Client Master is reported and skipped, never overwritten.");
   });
 });
