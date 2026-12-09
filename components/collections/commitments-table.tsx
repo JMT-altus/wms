@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { CheckCircle2, Search } from "lucide-react";
 import { formatInrExact, toPaise } from "@/lib/collections/money";
 import { fmtDate } from "@/lib/dates";
 import { CommentList, type CommentEntry } from "@/components/collections/comment-list";
@@ -11,6 +11,7 @@ import { OverdueBadge, overdueRowStyle, useBusinessToday } from "@/components/co
 import { confirmationLabel, type ConfirmationValue } from "@/lib/collections/review";
 import { commentDate, commentTime } from "@/lib/collections/comment-audit";
 import { addEscalationComment, closeEscalation } from "@/app/(collection-module)/collection/commitments/actions";
+import { fmtDateTime } from "@/lib/dates";
 
 /**
  * One company on the commitments and escalations page: a recorded commitment, an open
@@ -46,6 +47,21 @@ export interface CommitmentView {
     /** Reason for Escalation recorded with this escalation; null = raised before reasons were recorded. */
     reason?: string | null;
   } | null;
+}
+
+/**
+ * Payment Done on the Commitments page: the Tracker's Collection Done, run through the same runner and action
+ * (confirmation, one request at a time, collection.done.set and the caller's scope checked on the server), which
+ * moves the company to Collection Logs. `done` holds each company that is in Collection Logs — why ("Payment done",
+ * "Collection done", "₹0 balance"), when and who; `canMark` says where the button may appear.
+ */
+export interface CommitmentPayment {
+  done: Record<string, { label: string; at: Date; byName: string | null }>;
+  canMark: (companyId: string) => boolean;
+  onMark: (row: CommitmentView) => void;
+  pending: boolean;
+  /** How a paid row looks: the Tracker's Collection done row style, passed in so this shared table imports no marks code. */
+  doneStyle: React.CSSProperties;
 }
 
 const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(15,23,42,0.05)" } as const;
@@ -227,6 +243,9 @@ export function CommitmentsTable({
   canClose = true,
   canComment = false,
   emptyMessage = "No commitments or open escalations yet.",
+  onOpenCompany,
+  openableCompanyIds,
+  payment,
 }: {
   rows: CommitmentView[];
   today: string;
@@ -237,6 +256,12 @@ export function CommitmentsTable({
   canComment?: boolean;
   /** Shown when there are no rows at all (what "empty" means depends on what the viewer may see). */
   emptyMessage?: string;
+  /** Opens the company's Collection Tracker popup (the Commitments page, for Tracker users in scope). */
+  onOpenCompany?: (companyId: string) => void;
+  /** The companies whose name opens the popup; any other stays plain text. */
+  openableCompanyIds?: ReadonlySet<string>;
+  /** Payment Done (the Commitments page only); absent = no button and no payment status, as before. */
+  payment?: CommitmentPayment;
 }) {
   // Same business date and midnight rollover as the Tracker.
   const today = useBusinessToday(initialToday);
@@ -311,23 +336,72 @@ export function CommitmentsTable({
               shown.map((r) => {
                 // The Tracker's rule, unchanged: worst level across the company's due dates.
                 const od = partyOverdue(r.due, today);
+                const done = payment?.done[r.companyId] ?? null;
                 return (
-                  <tr key={r.companyId} data-overdue={od.level} className="border-t border-[#EEF1F6] align-top" style={overdueRowStyle(od.level)}>
+                  <tr
+                    key={r.companyId}
+                    data-overdue={od.level}
+                    data-payment={payment ? (done ? "done" : "pending") : undefined}
+                    className="border-t border-[#EEF1F6] align-top"
+                    // A company in Collection Logs reads as done (faded), not as overdue or pending.
+                    style={(done ? payment?.doneStyle : undefined) ?? overdueRowStyle(od.level)}
+                  >
                     <td className="px-3 py-2 font-semibold text-ink-strong">
-                      {r.companyName}
-                      <OverdueBadge level={od.level} daysOverdue={od.daysOverdue} />
+                      {onOpenCompany && openableCompanyIds?.has(r.companyId) ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCompany(r.companyId)}
+                          aria-haspopup="dialog"
+                          title="Open the company's Collection Tracker details"
+                          className="text-left font-semibold text-ink-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#14336B]"
+                        >
+                          {r.companyName}
+                        </button>
+                      ) : (
+                        r.companyName
+                      )}
+                      {!done && <OverdueBadge level={od.level} daysOverdue={od.daysOverdue} />}
                       <span className="mt-1 flex flex-wrap gap-1">
                         {showEscalations && r.escalation && (
                           <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#EEF4FF", color: "#0B4FB8" }}>
                             Escalated
                           </span>
                         )}
-                        {showCommitments && r.amount !== null && (
-                          <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#ECFDF5", color: "#047857" }}>
-                            Commitment recorded
+                        {done ? (
+                          <span
+                            data-payment-done
+                            title={`${done.label} · in Collection Logs since ${fmtDateTime(done.at)}${done.byName ? ` · ${done.byName}` : ""}`}
+                            className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold"
+                            style={{ background: "#E2E8F0", color: "#334155" }}
+                          >
+                            <CheckCircle2 size={11} aria-hidden /> {done.label}
                           </span>
+                        ) : (
+                          showCommitments &&
+                          r.amount !== null && (
+                            <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#ECFDF5", color: "#047857" }}>
+                              Commitment recorded
+                            </span>
+                          )
                         )}
                       </span>
+                      {done && (
+                        <span className="mt-0.5 block text-[11.5px] font-normal text-ink-subtle">
+                          In Collection Logs · by {done.byName ?? "Not on record"} · <span className="tabular-nums">{fmtDateTime(done.at)}</span>
+                        </span>
+                      )}
+                      {payment && !done && showCommitments && r.amount !== null && payment.canMark(r.companyId) && (
+                        <button
+                          type="button"
+                          disabled={payment.pending}
+                          onClick={() => payment.onMark(r)}
+                          aria-label={`Payment done for ${r.companyName}`}
+                          className="mt-1.5 inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[12px] font-semibold hover:bg-[#DCFCE7] disabled:opacity-50"
+                          style={{ borderColor: "#A7F3D0", color: "#047857", background: "#ECFDF5" }}
+                        >
+                          <CheckCircle2 size={13} aria-hidden /> Payment Done
+                        </button>
+                      )}
                     </td>
                     {showCommitments && (
                       <>

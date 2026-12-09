@@ -404,7 +404,7 @@ describe("Collection Tracker with the Collection Master", () => {
   it("says how many companies are in Collection Logs, and nothing when none are", () => {
     const { unmount } = render(<CollectionTracker rows={masterRows} connected storageReady today={TODAY} transactionSource={NO_SOURCE} logsNote={{ count: 1, href: "/collection/logs" }} />);
     const note = screen.getByLabelText("Companies in Collection Logs");
-    expect(note.textContent).toMatch(/^1 company has ₹0 Debit and ₹0 Credit/);
+    expect(note.textContent).toMatch(/^1 company is in Collection Logs \(₹0 Debit and ₹0 Credit in a confirmed upload, or Collection Done \/ Payment Done\)/);
     expect(screen.getAllByRole("row")).toHaveLength(3); // the rows it was given, unchanged
     unmount();
     render(<CollectionTracker rows={masterRows} connected storageReady today={TODAY} transactionSource={NO_SOURCE} />);

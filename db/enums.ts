@@ -1058,14 +1058,15 @@ export const PERMISSION_FIELDS = [
     group: "Collections",
   },
   {
-    // COLLECTION DONE in the Collection Tracker (and undoing it). Sensitive —
-    // explicit grant only, never implied by admin or super-admin status: it
-    // moves a company to the bottom of everyone's Tracker. Not the ₹0-balance
-    // rule (Collection Logs): a person's decision only, reversible, and it
-    // changes no other record.
+    // COLLECTION DONE in the Collection Tracker and PAYMENT DONE on the
+    // Commitments page (one action). Sensitive — explicit grant only, never
+    // implied by admin or super-admin status: it moves a company out of
+    // everyone's Tracker into Collection Logs (a closure episode, migration
+    // 0144) until a newly confirmed Bulk Upload gives it a non-zero Debit or Credit. Also undoes an
+    // older done mark, which only faded the row.
     key: "collection.done.set",
     label: "Collection Tracker — Collection Done",
-    hint: "Mark a company's collection as done in the Collection Tracker (faded, at the bottom of the list) and undo it. The company stays in the Tracker with everything recorded; nothing moves to Collection Logs. Who marked or undid it and when is recorded.",
+    hint: "Mark a company's collection as done — Collection Done in the Collection Tracker, Payment Done on the Commitments page. The company moves to Collection Logs with everything recorded (comments, commitments, confirmations, escalations, balances) and returns to the Tracker when a newly confirmed Bulk Upload gives it a non-zero Debit or Credit. Who did it and when is recorded. Also undoes an older Collection Done mark.",
     defaultAllowed: false,
     group: "Collections",
     sensitive: true,

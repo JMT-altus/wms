@@ -13,7 +13,8 @@ import type { MarkTarget } from "./mark-controls";
  *   [N] selected · Priority ▾ · Collection Done ▾             Clear
  *
  * Priority offers Mark as priority / Remove priority (collection.priority.set);
- * Collection Done offers Mark as Collection Done / Undo Collection Done
+ * Collection Done offers Mark as Collection Done (moves the companies to
+ * Collection Logs) / Undo Collection Done (clears an older done mark)
  * (collection.done.set — sensitive, an explicit grant). Without that grant the
  * Collection Done chip is still drawn beside Priority, disabled, saying which
  * permission it needs — so a missing grant is visible instead of looking like

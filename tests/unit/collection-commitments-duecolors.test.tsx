@@ -58,6 +58,11 @@ vi.mock("@/lib/auth/field-access", () => ({
 vi.mock("@/lib/queries/collection-followups", () => ({ listFollowUps: async () => ({ storageReady: true, entries: [] }) }));
 vi.mock("@/lib/queries/collection-commitments", () => ({ listOwnerCommitments: (...a: unknown[]) => h.listCommitments(...a) }));
 vi.mock("@/lib/collections/load", () => ({ loadTransactionsByMaster: (...a: unknown[]) => h.txByMaster(...a), loadCollectionParties: async () => ({ connected: true, parties: [] }) }));
+// The Commitments page reads which companies are in Collection Logs (open closures) for its Payment Done status; none here.
+vi.mock("@/lib/queries/collection-closures", () => ({ openClosuresFor: async () => ({ storageReady: true, byCompany: new Map() }) }));
+// The Commitments page renders its table through CommitmentsWorkspace (company popup + Payment Done); stubbed by name
+// here so the page's props can be read without loading the client components and their server actions.
+vi.mock("@/components/collections/commitments-workspace", () => ({ CommitmentsWorkspace: function CommitmentsWorkspace() { return null; } }));
 vi.mock("@/lib/queries/collection-review", () => ({
   latestConfirmedAmounts: async () => ({ storageReady: true, byCompany: new Map() }),
   latestConfirmations: async () => ({ storageReady: true, byCompany: new Map() }),
@@ -196,7 +201,7 @@ describe("owner page data", () => {
       new Map([["c1", [{ id: "t1", collectionMasterId: "c1", reference: "INV-77", amount: 9999, outstanding: 500, dueDate: "2026-10-17", status: "open" }]]]),
     );
     const { default: Page } = await import("@/app/(collection-module)/collection/commitments/page");
-    const props = findProps(await Page(), "CommitmentsTable")!;
+    const props = findProps(await Page(), "CommitmentsWorkspace")!;
     expect(h.txByMaster).toHaveBeenCalledWith(["c1", "c2"]);
     const rows = props.rows as CommitmentView[];
     expect(rows.map((r) => [r.companyId, r.due])).toEqual([

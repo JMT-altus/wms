@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import {
@@ -18,8 +18,9 @@ import type { ConfirmationValue } from "@/lib/collections/review";
 /**
  * Collection Logs — READ-ONLY. Closure episodes (migration 0119) and the
  * history that already exists for a company. Nothing in this file writes: there
- * is no close, reopen, edit or delete here. Episodes are written only by a
- * confirmed Bulk Upload, through lib/queries/collection-closures-write.ts.
+ * is no close, reopen, edit or delete here. Episodes are written only through
+ * lib/queries/collection-closures-write.ts — by a confirmed Bulk Upload, and by
+ * Collection Done / Payment Done (migration 0144).
  *
  * Each read takes a proof of its own capability (lib/auth/capability.ts):
  * collection.logs.view for the log itself; restricted history keeps its own
@@ -34,18 +35,18 @@ export interface ClosureRow {
   companyName: string;
   collectionPerson: string | null;
   closedAt: Date;
-  closeReason: "outstanding_zero";
+  closeReason: "outstanding_zero" | "collection_done";
   closeSourceKey: string;
   closeSourceRef: string | null;
-  /** Exact decimal text as stored (numeric(16,2)); never a float. */
-  finalOutstanding: string;
+  /** Exact decimal text as stored (numeric(16,2)); never a float. null = a Collection Done closure (none is worked out). */
+  finalOutstanding: string | null;
   finalDebit: string | null;
   finalCredit: string | null;
   /** YYYY-MM-DD, as the source states it. */
   asOfDate: string | null;
   closedByName: string | null;
   reopenedAt: Date | null;
-  reopenReason: "outstanding_positive" | null;
+  reopenReason: "outstanding_positive" | "listed_in_upload" | null;
   reopenSourceRef: string | null;
   reopenedByName: string | null;
 }
@@ -80,7 +81,7 @@ const closureQuery = () =>
     .leftJoin(reopener, eq(reopener.id, collectionClosures.reopenedById));
 const tidy = (r: Awaited<ReturnType<typeof closureQuery>>[number]): ClosureRow => ({
   ...r,
-  finalOutstanding: String(r.finalOutstanding),
+  finalOutstanding: r.finalOutstanding === null ? null : String(r.finalOutstanding),
   finalDebit: r.finalDebit === null ? null : String(r.finalDebit),
   finalCredit: r.finalCredit === null ? null : String(r.finalCredit),
   closedByName: r.closedByName ?? null,
@@ -99,6 +100,42 @@ export async function openClosureCompanyIds(): Promise<{ storageReady: boolean; 
     return { storageReady: true, ids: new Set(rows.map((r) => r.companyId)) };
   } catch (err) {
     if (isMissingTable(err)) return { storageReady: false, ids: new Set() };
+    throw err;
+  }
+}
+
+/** A company's OPEN closure episode: why and when it went to Collection Logs, and who moved it. */
+export interface OpenClosure {
+  closedAt: Date;
+  closeReason: ClosureRow["closeReason"];
+  closeSourceKey: string;
+  closedByName: string | null;
+}
+
+/**
+ * The open closure episode of each of `companyIds` that is in Collection Logs — what the Commitments page shows for a
+ * company that is done (Payment Done / Collection Done) or closed at ₹0. A status only: no figures, no history. A
+ * missing table reads as storageReady: false.
+ */
+export async function openClosuresFor(companyIds: string[]): Promise<{ storageReady: boolean; byCompany: Map<string, OpenClosure> }> {
+  const byCompany = new Map<string, OpenClosure>();
+  if (companyIds.length === 0) return { storageReady: true, byCompany };
+  try {
+    const rows = await db
+      .select({
+        companyId: collectionClosures.companyId,
+        closedAt: collectionClosures.closedAt,
+        closeReason: collectionClosures.closeReason,
+        closeSourceKey: collectionClosures.closeSourceKey,
+        closedByName: closer.name,
+      })
+      .from(collectionClosures)
+      .leftJoin(closer, eq(closer.id, collectionClosures.closedById))
+      .where(and(isNull(collectionClosures.reopenedAt), inArray(collectionClosures.companyId, companyIds)));
+    for (const r of rows) byCompany.set(r.companyId, { closedAt: r.closedAt, closeReason: r.closeReason, closeSourceKey: r.closeSourceKey, closedByName: r.closedByName ?? null });
+    return { storageReady: true, byCompany };
+  } catch (err) {
+    if (isMissingTable(err)) return { storageReady: false, byCompany };
     throw err;
   }
 }

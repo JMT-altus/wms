@@ -92,11 +92,13 @@ describe("pins, files and the sequence", () => {
     const withCommit = Buffer.from(`${LF("migrations", S43.files.migration)}\nCOMMIT;\n`, "utf8");
     expect(() => R.pinned(S43.files.migration, withCommit, R.sha256(R.canonicalBytes(withCommit)))).toThrow(/must not contain its own transaction control/);
   });
-  it("the sequence: 0142 → 0143, the last migration file; production 155 → 156 ledger rows, 174 → 175 tables; every dependency a repository file", () => {
+  it("the sequence: 0142 → 0143, followed only by the Collection migration 0144; production 155 → 156 ledger rows, 174 → 175 tables; every dependency a repository file", () => {
     expect(S43.predecessor).toBe("0142_incentive_category_a_safeguards.sql");
     expect([c43.PRODUCTION.ledger, c43.PRODUCTION.tables, c43.PRODUCTION.role]).toEqual([{ before: 155, after: 156 }, { before: 174, after: 175 }, true]);
     expect(FILES.filter((f) => f <= S43.predecessor).length).toBe(c43.PRODUCTION.ledger.before);
-    expect(FILES.at(-1)).toBe(S43.files.migration);
+    // 0143 follows 0142 directly; the only file after it is 0144 (Collection Done closures), which needs none of 0143.
+    expect(FILES[FILES.indexOf(S43.predecessor) + 1]).toBe(S43.files.migration);
+    expect(FILES.filter((f) => f > S43.files.migration)).toEqual(["0144_collection_done_closures.sql"]);
     expect(S43.requiredFiles.every((f) => FILES.includes(f))).toBe(true);
     expect(S43.requiredFiles).toEqual(expect.arrayContaining(["0000_harsh_thena.sql", "0062_salary.sql", S43.predecessor]));
     expect([S43.newTables, S43.newFns, S43.newTriggersOnExisting, S43.lockTables]).toEqual([["salary_slip_templates"], ["salary_slip_templates_keep"], [], ["employees"]]);

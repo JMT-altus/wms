@@ -2484,16 +2484,19 @@ export const collectionClosures = pgTable(
       .notNull()
       .references(() => collectionMasterCompanies.id, { onDelete: "restrict" }),
     closedAt: timestamp("closed_at", { withTimezone: true }).notNull().defaultNow(),
-    closeReason: text("close_reason").$type<"outstanding_zero">().notNull(),
+    // 'collection_done' (Collection Done / Payment Done) arrives with migration 0144.
+    closeReason: text("close_reason").$type<"outstanding_zero" | "collection_done">().notNull(),
     closeSourceKey: text("close_source_key").notNull(),
     closeSourceRef: text("close_source_ref"),
-    finalOutstanding: numeric("final_outstanding", { precision: 16, scale: 2 }).notNull(),
+    // NULL only for a 'collection_done' closure (0144): outstanding is never worked out from Debit and Credit.
+    finalOutstanding: numeric("final_outstanding", { precision: 16, scale: 2 }),
     finalDebit: numeric("final_debit", { precision: 16, scale: 2 }),
     finalCredit: numeric("final_credit", { precision: 16, scale: 2 }),
     asOfDate: date("as_of_date"),
     closedById: uuid("closed_by_id").references(() => employees.id, { onDelete: "set null" }),
     reopenedAt: timestamp("reopened_at", { withTimezone: true }),
-    reopenReason: text("reopen_reason").$type<"outstanding_positive">(),
+    // 0144 also allows 'listed_in_upload'; the app writes only 'outstanding_positive' (a non-zero Debit or Credit).
+    reopenReason: text("reopen_reason").$type<"outstanding_positive" | "listed_in_upload">(),
     reopenSourceRef: text("reopen_source_ref"),
     reopenedById: uuid("reopened_by_id").references(() => employees.id, { onDelete: "set null" }),
   },
@@ -2501,10 +2504,14 @@ export const collectionClosures = pgTable(
     uniqueIndex("collection_closures_one_open_uq").on(t.companyId).where(sql`${t.reopenedAt} IS NULL`),
     index("collection_closures_company_idx").on(t.companyId, t.closedAt.desc().nullsFirst()),
     index("collection_closures_closed_at_idx").on(t.closedAt.desc().nullsFirst()),
-    check("collection_closures_close_reason_check", sql`${t.closeReason} IN ('outstanding_zero')`),
+    // As 0119 + 0144 leave them.
+    check("collection_closures_close_reason_check", sql`${t.closeReason} IN ('outstanding_zero', 'collection_done')`),
     check("collection_closures_source_key_check", sql`btrim(${t.closeSourceKey}) <> ''`),
-    check("collection_closures_zero_check", sql`${t.closeReason} <> 'outstanding_zero' OR ${t.finalOutstanding} = 0`),
-    check("collection_closures_reopen_reason_check", sql`${t.reopenReason} IS NULL OR ${t.reopenReason} IN ('outstanding_positive')`),
+    check(
+      "collection_closures_zero_check",
+      sql`(${t.closeReason} = 'outstanding_zero' AND ${t.finalOutstanding} IS NOT NULL AND ${t.finalOutstanding} = 0) OR (${t.closeReason} = 'collection_done' AND ${t.finalOutstanding} IS NULL)`,
+    ),
+    check("collection_closures_reopen_reason_check", sql`${t.reopenReason} IS NULL OR ${t.reopenReason} IN ('outstanding_positive', 'listed_in_upload')`),
     check(
       "collection_closures_reopen_check",
       sql`(${t.reopenedAt} IS NULL AND ${t.reopenReason} IS NULL AND ${t.reopenSourceRef} IS NULL AND ${t.reopenedById} IS NULL) OR (${t.reopenedAt} IS NOT NULL AND ${t.reopenReason} IS NOT NULL AND ${t.reopenedAt} >= ${t.closedAt})`,

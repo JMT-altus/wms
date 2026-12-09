@@ -5,15 +5,17 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 // MARK AS PRIORITY / COLLECTION DONE in the Collection Tracker's UI: the Status filter chip, the three groups and
 // their styling, the per-row ⋯ menu and the bulk bar (checkboxes, "N selected", Priority / Status), confirmation
 // before COLLECTION DONE, one request at a time, toasts and refresh — and nothing of it for someone without the
-// capabilities (the server decides; flags are passed down). The server action is mocked.
+// capabilities (the server decides; flags are passed down). Collection Done moves the company to Collection Logs
+// (completeCollection, from the Tracker); priority and undoing an older done mark use setCompanyMarks. The server
+// actions are mocked.
 vi.setConfig({ testTimeout: 30_000 });
-const h = vi.hoisted(() => ({ refresh: vi.fn(), toast: vi.fn(), setMarks: vi.fn() }));
+const h = vi.hoisted(() => ({ refresh: vi.fn(), toast: vi.fn(), setMarks: vi.fn(), complete: vi.fn() }));
 vi.mock("@/app/(collection-module)/collection/scorecard-actions", () => ({ getScorecardEscalations: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: h.refresh }) }));
 vi.mock("@/lib/toast", () => ({ fireToast: (o: unknown) => h.toast(o) }));
 vi.mock("@/app/(collection-module)/collection/actions", () => ({ saveFollowUp: vi.fn(), setCollectionConfirmation: vi.fn(), setConfirmedAmount: vi.fn(), escalateForReview: vi.fn(), assignSalesCoordinator: vi.fn() }));
 vi.mock("@/app/(collection-module)/collection/commitments/actions", () => ({ getCompanyCommitment: vi.fn(), saveCompanyCommitment: vi.fn(), closeEscalation: vi.fn() }));
-vi.mock("@/app/(collection-module)/collection/marks-actions", () => ({ setCompanyMarks: (...a: unknown[]) => h.setMarks(...a) }));
+vi.mock("@/app/(collection-module)/collection/marks-actions", () => ({ setCompanyMarks: (...a: unknown[]) => h.setMarks(...a), completeCollection: (...a: unknown[]) => h.complete(...a) }));
 
 import { CollectionTracker } from "@/components/collections/collection-tracker";
 import { buildRows, type PartyRow } from "@/lib/collections/derive";
@@ -54,6 +56,7 @@ beforeEach(() => {
   h.refresh.mockReset();
   h.toast.mockReset();
   h.setMarks.mockReset().mockResolvedValue({ ok: true, updated: 1, skipped: 0 });
+  h.complete.mockReset().mockResolvedValue({ ok: true, updated: 1, skipped: 0 });
 });
 afterEach(cleanup);
 
@@ -131,7 +134,7 @@ describe("the row menu", () => {
     expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ message: "Marked 1 company as priority.", type: "success" }));
   });
 
-  it("a priority row offers Remove priority; a done row offers Undo collection done (and not Mark as priority)", async () => {
+  it("a priority row offers Remove priority; a row with an older done mark offers Undo collection done and Collection Done (not Mark as priority)", async () => {
     tracker(both);
     openMenu(screen.getByRole("button", { name: "Actions for Bravo" }));
     fireEvent.click(await menuItem("Remove priority"));
@@ -140,28 +143,35 @@ describe("the row menu", () => {
     expect(await menuItem("Undo Collection Done")).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Mark as priority" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "Remove priority" })).toBeTruthy(); // its lingering priority mark can be cleared
+    expect(screen.getByRole("menuitem", { name: "Mark as Collection Done" })).toBeTruthy(); // an older (faded) done mark can still be moved to Logs
     fireEvent.click(screen.getByRole("menuitem", { name: "Undo Collection Done" }));
     await waitFor(() => expect(h.setMarks).toHaveBeenCalledWith({ companyIds: [ID.Delta], kind: "done", active: false }));
     expect(h.toast).toHaveBeenLastCalledWith(expect.objectContaining({ message: "Undid collection done for 1 company." }));
   });
 
-  it("Collection done asks first: Cancel sends nothing; confirming sends it", async () => {
+  it("Collection done asks first, saying the company moves to Collection Logs: Cancel sends nothing; confirming moves it", async () => {
     tracker(both);
     openMenu(screen.getByRole("button", { name: "Actions for Alpha" }));
     fireEvent.click(await menuItem("Mark as Collection Done"));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Mark collection done?")).toBeTruthy();
     expect(within(dialog).getByText("Alpha")).toBeTruthy();
-    expect(h.setMarks).not.toHaveBeenCalled();
+    expect(dialog.textContent).toMatch(/This company moves to Collection Logs and leaves the Collection Tracker./);
+    expect(dialog.textContent).toMatch(/Nothing is deleted: comments, commitments, confirmations, escalations and balances stay with it./);
+    expect(dialog.textContent).toMatch(/It returns to the Tracker automatically when a newly confirmed Bulk Upload gives it a non-zero Debit or Credit. Who did it and when is recorded./);
+    expect(dialog.textContent).not.toMatch(/bottom|faded/);
+    expect(h.complete).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(h.setMarks).not.toHaveBeenCalled();
+    expect(h.complete).not.toHaveBeenCalled();
 
     openMenu(screen.getByRole("button", { name: "Actions for Alpha" }));
     fireEvent.click(await menuItem("Mark as Collection Done"));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Yes, collection done" }));
-    await waitFor(() => expect(h.setMarks).toHaveBeenCalledWith({ companyIds: [ID.Alpha], kind: "done", active: true }));
-    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ message: "Marked 1 company as collection done." }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Yes, move to Collection Logs" }));
+    await waitFor(() => expect(h.complete).toHaveBeenCalledWith({ companyIds: [ID.Alpha], origin: "tracker" }));
+    expect(h.setMarks).not.toHaveBeenCalled(); // no faded mark any more: the closure is the record
+    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ message: "Moved 1 company to Collection Logs." }));
+    await waitFor(() => expect(h.refresh).toHaveBeenCalled());
   });
 
   it("an error from the server is shown and nothing refreshes; a thrown request too", async () => {
@@ -240,9 +250,10 @@ describe("selection and the bulk bar", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("2 companies")).toBeTruthy();
     expect(within(dialog).getByRole("list", { name: "Companies to mark" }).textContent).toBe("AlphaEcho");
+    expect(h.complete).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Yes, move 2 to Collection Logs" }));
+    await waitFor(() => expect(h.complete).toHaveBeenCalledWith({ companyIds: [ID.Alpha, ID.Echo], origin: "tracker" }));
     expect(h.setMarks).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Yes, mark 2 done" }));
-    await waitFor(() => expect(h.setMarks).toHaveBeenCalledWith({ companyIds: [ID.Alpha, ID.Echo], kind: "done", active: true }));
 
     cleanup();
     h.setMarks.mockClear();

@@ -7,16 +7,19 @@ import { CenterDialog } from "@/components/ui/center-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { fireToast } from "@/lib/toast";
 import { fmtDateTime } from "@/lib/dates";
-import { setCompanyMarks } from "@/app/(collection-module)/collection/marks-actions";
+import { completeCollection, setCompanyMarks } from "@/app/(collection-module)/collection/marks-actions";
 import { MARKS_NOT_READY, STATE_LABELS, markStateOf, marksMessage, type CompanyMarks, type MarkKind, type MarkState } from "@/lib/collections/marks";
+import type { CompletionOrigin } from "@/lib/collections/balances/closures";
 
 /**
  * MARK AS PRIORITY / COLLECTION DONE in the Tracker: the shared runner (one
  * request at a time, confirmation before COLLECTION DONE, toast, refresh), the
  * row's ⋯ menu, the badge beside the company name and the row's colouring.
- * The bulk bar (tracker-bulk-bar.tsx) uses the same runner, so a row action
- * and a bulk action behave identically. Permissions are decided on the server
- * and passed down as flags; the action checks them again.
+ * The bulk bar (tracker-bulk-bar.tsx) and the Commitments page's Payment Done
+ * use the same runner, so every way in behaves identically. Collection Done
+ * moves the company to Collection Logs (completeCollection); priority, and
+ * undoing an older done mark, go through setCompanyMarks. Permissions are
+ * decided on the server and passed down as flags; the actions check them again.
  */
 
 export interface MarkTarget {
@@ -24,7 +27,8 @@ export interface MarkTarget {
   name: string;
 }
 
-export function useMarkRunner({ onDone }: { onDone?: () => void } = {}) {
+/** `origin` = where Collection Done is used: the Tracker ("Collection Done") or the Commitments page ("Payment Done"). */
+export function useMarkRunner({ onDone, origin = "tracker" }: { onDone?: () => void; origin?: CompletionOrigin } = {}) {
   const router = useRouter();
   const [pending, setPending] = React.useState(false);
   const pendingRef = React.useRef(false); // blocks a second request before React re-renders the disabled controls
@@ -36,7 +40,9 @@ export function useMarkRunner({ onDone }: { onDone?: () => void } = {}) {
       pendingRef.current = true;
       setPending(true);
       try {
-        const res = await setCompanyMarks({ companyIds: targets.map((t) => t.id), kind, active });
+        const companyIds = targets.map((t) => t.id);
+        // Collection Done / Payment Done moves the companies to Collection Logs; everything else is a mark.
+        const res = kind === "done" && active ? await completeCollection({ companyIds, origin }) : await setCompanyMarks({ companyIds, kind, active });
         if (!res.ok) fireToast({ message: res.error, type: "error" });
         else {
           fireToast({ message: marksMessage(kind, active, res.updated, res.skipped), type: res.updated > 0 ? "success" : "info" });
@@ -50,7 +56,7 @@ export function useMarkRunner({ onDone }: { onDone?: () => void } = {}) {
         setPending(false);
       }
     },
-    [onDone, router],
+    [onDone, router, origin],
   );
 
   /** COLLECTION DONE asks first; everything else runs at once. */
@@ -65,6 +71,7 @@ export function useMarkRunner({ onDone }: { onDone?: () => void } = {}) {
   const dialog = confirm ? (
     <ConfirmDoneDialog
       targets={confirm}
+      origin={origin}
       busy={pending}
       onCancel={() => setConfirm(null)}
       onConfirm={() => {
@@ -80,12 +87,25 @@ export function useMarkRunner({ onDone }: { onDone?: () => void } = {}) {
 
 const LISTED = 8;
 
-function ConfirmDoneDialog({ targets, busy, onCancel, onConfirm }: { targets: MarkTarget[]; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
+function ConfirmDoneDialog({
+  targets,
+  origin,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  targets: MarkTarget[];
+  origin: CompletionOrigin;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   const n = targets.length;
+  const one = n === 1;
   return (
     <CenterDialog
       open
-      title="Mark collection done?"
+      title={origin === "commitments" ? "Mark payment done?" : "Mark collection done?"}
       subtitle={n === 1 ? targets[0]!.name : `${n.toLocaleString("en-IN")} companies`}
       onClose={() => !busy && onCancel()}
       accentBar="linear-gradient(90deg, #475569 0%, #1E293B 100%)"
@@ -96,14 +116,16 @@ function ConfirmDoneDialog({ targets, busy, onCancel, onConfirm }: { targets: Ma
             Cancel
           </button>
           <button type="button" disabled={busy} onClick={onConfirm} className="h-9 rounded-lg px-4 text-[13.5px] font-semibold text-white disabled:opacity-50" style={{ background: "#1E293B" }}>
-            {busy ? "Saving…" : n === 1 ? "Yes, collection done" : `Yes, mark ${n.toLocaleString("en-IN")} done`}
+            {busy ? "Saving…" : one ? "Yes, move to Collection Logs" : `Yes, move ${n.toLocaleString("en-IN")} to Collection Logs`}
           </button>
         </>
       }
     >
       <p className="text-[13.5px] text-ink-soft">
-        {n === 1 ? "This company moves" : "These companies move"} to the bottom of the Collection Tracker, faded, and {n === 1 ? "stays" : "stay"} there for everyone until
-        someone undoes it. Nothing is deleted: comments, commitments, escalations and balances are kept, and nothing moves to Collection Logs. Who marked it and when is recorded.
+        {one ? "This company moves" : "These companies move"} to Collection Logs and {one ? "leaves" : "leave"} the Collection Tracker
+        {origin === "commitments" ? `; ${one ? "its commitment is" : "their commitments are"} no longer pending` : ""}. Nothing is deleted: comments, commitments,
+        confirmations, escalations and balances stay with {one ? "it" : "them"}. {one ? "It returns" : "They return"} to the Tracker automatically when a newly
+        confirmed Bulk Upload gives {one ? "it" : "them"} a non-zero Debit or Credit. Who did it and when is recorded.
       </p>
       {n > 1 && (
         <ul className="mt-3 grid gap-0.5 text-[13px] text-ink-strong" aria-label="Companies to mark">
@@ -122,9 +144,10 @@ function ConfirmDoneDialog({ targets, busy, onCancel, onConfirm }: { targets: Ma
 /**
  * The row's ⋯ menu. Only the entries the viewer may use are offered (decided on
  * the server): Mark as priority / Remove priority with collection.priority.set,
- * Mark as Collection Done / Undo Collection Done with collection.done.set. A done
- * company offers its undo (and removing a lingering priority mark) — marking it
- * priority while done would change nothing visible.
+ * Mark as Collection Done (moves the company to Collection Logs) with
+ * collection.done.set. A company still carrying an older done mark (faded) also
+ * offers Undo Collection Done, and removing a lingering priority mark — marking
+ * it priority while done would change nothing visible.
  */
 export function MarkMenu({
   target,
@@ -150,8 +173,8 @@ export function MarkMenu({
     else if (state !== "done") items.push({ label: "Mark as priority", icon: <Flag size={15} />, kind: "priority", active: true });
   }
   if (canSetDone) {
+    items.push({ label: "Mark as Collection Done", icon: <CheckCircle2 size={15} />, kind: "done", active: true });
     if (state === "done") items.push({ label: "Undo Collection Done", icon: <Undo2 size={15} />, kind: "done", active: false });
-    else items.push({ label: "Mark as Collection Done", icon: <CheckCircle2 size={15} />, kind: "done", active: true });
   }
   if (items.length === 0) return null;
   return (

@@ -60,15 +60,15 @@ describe("the Tracker table after the move to Collection Logs", () => {
   it("says how many companies are in Collection Logs, linking there for someone who may open it", () => {
     render(<CollectionTracker rows={rowsOf(LISTED)} connected storageReady today={TODAY} logsNote={{ count: 3, href: "/collection/logs" }} />);
     const note = screen.getByLabelText("Companies in Collection Logs");
-    expect(note.textContent).toMatch(/^3 companies have ₹0 Debit and ₹0 Credit in the latest upload that included them, so they are in Collection Logs\./);
-    expect(note.textContent).toMatch(/They return here automatically when an upload gives them a Debit or Credit\./);
+    expect(note.textContent).toMatch(/^3 companies are in Collection Logs \(₹0 Debit and ₹0 Credit in a confirmed upload, or Collection Done \/ Payment Done\)\./);
+    expect(note.textContent).toMatch(/They return here automatically when a newly confirmed Bulk Upload gives them a non-zero Debit or Credit\./);
     expect(within(note).getByRole("link", { name: "Collection Logs" }).getAttribute("href")).toBe("/collection/logs");
   });
 
   it("without the Logs permission the note has no link; with no logged companies there is no note", () => {
     const { unmount } = render(<CollectionTracker rows={rowsOf(LISTED)} connected storageReady today={TODAY} logsNote={{ count: 1, href: null }} />);
     const note = screen.getByLabelText("Companies in Collection Logs");
-    expect(note.textContent).toMatch(/^1 company has ₹0 Debit and ₹0 Credit in the latest upload that included it, so it is in Collection Logs\./);
+    expect(note.textContent).toMatch(/^1 company is in Collection Logs \(₹0 Debit and ₹0 Credit in a confirmed upload, or Collection Done \/ Payment Done\)\. It returns here automatically when a newly confirmed Bulk Upload gives it a non-zero Debit or Credit\./);
     expect(within(note).queryByRole("link")).toBeNull();
     unmount();
     render(<CollectionTracker rows={rowsOf(LISTED)} connected storageReady today={TODAY} />);

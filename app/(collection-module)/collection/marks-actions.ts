@@ -5,16 +5,17 @@ import { requireCollectionCapability } from "@/lib/auth/capability";
 import { rateLimitOrError } from "@/lib/rate-limit";
 import { loadCollectionParties } from "@/lib/collections/load";
 import { collectionScopeFor } from "@/lib/collections/scope-server";
-import { MARKS_NOT_READY, MarksInput } from "@/lib/collections/marks";
+import { COLLECTION_DONE_NOT_READY, CompleteInput, DONE_MARK_RETIRED, MARKS_NOT_READY, MarksInput } from "@/lib/collections/marks";
 import { isMissingTable } from "@/lib/queries/collection-master";
 import { clearCompanyMark, setCompanyMark } from "@/lib/queries/collection-marks";
+import { closeAsCollectionDone } from "@/lib/queries/collection-closures-write";
 
 export type MarksResult = { ok: true; updated: number; skipped: number } | { ok: false; error: string };
 
 /**
- * MARK AS PRIORITY / COLLECTION DONE for one or several companies, or the
- * reverse of either (`active: false`). One action for the row menu and the
- * bulk bar, so both follow the same rules:
+ * MARK AS PRIORITY for one or several companies, or the reverse of it, and
+ * UNDO of an older COLLECTION DONE mark (`kind: "done", active: false`). One
+ * action for the row menu and the bulk bar, so both follow the same rules:
  *
  *   - the capability is the mark's own — collection.priority.set for priority,
  *     collection.done.set (sensitive, explicit grant) for done — checked from
@@ -26,8 +27,8 @@ export type MarksResult = { ok: true; updated: number; skipped: number } | { ok:
  *     create two episodes;
  *   - every change is a row with who and when (lib/queries/collection-marks.ts).
  *
- * Nothing else changes: no comment, commitment, confirmation, escalation,
- * closure or balance, and no company enters or leaves Collection Logs.
+ * Setting a NEW done mark is refused: Collection Done moves the company to
+ * Collection Logs instead (completeCollection, below).
  */
 export async function setCompanyMarks(raw: unknown): Promise<MarksResult> {
   const p = MarksInput.safeParse(raw);
@@ -35,6 +36,7 @@ export async function setCompanyMarks(raw: unknown): Promise<MarksResult> {
   const { companyIds, kind, active } = p.data;
 
   const proof = await requireCollectionCapability(kind === "priority" ? "collection.priority.set" : "collection.done.set");
+  if (kind === "done" && active) return { ok: false, error: DONE_MARK_RETIRED };
   const limited = rateLimitOrError(proof.employeeId, "write");
   if (limited) return limited;
 
@@ -61,4 +63,54 @@ export async function setCompanyMarks(raw: unknown): Promise<MarksResult> {
   }
   if (updated > 0) revalidatePath("/collection/tracker");
   return { ok: true, updated, skipped };
+}
+
+/**
+ * COLLECTION DONE (Collection Tracker) and PAYMENT DONE (Commitments) — one
+ * action, one closure mechanism: each company moves to Collection Logs as an
+ * open 'collection_done' closure episode recording who, when and where
+ * (lib/queries/collection-closures-write.ts, the only closure writer). It
+ * leaves the Tracker's list and is no longer a pending commitment; nothing is
+ * deleted, and its comments, commitments, confirmations, escalations and
+ * balances stay with it. A newly confirmed Bulk Upload that gives it a
+ * non-zero Debit or Credit returns it to the Tracker.
+ *
+ *   - collection.done.set (sensitive, explicit grant) is checked from the
+ *     signed session before anything is read or written — the same permission
+ *     from either page, and for a direct request;
+ *   - only companies inside the caller's scope are moved; any other id, and a
+ *     company already in Collection Logs, is counted as skipped;
+ *   - the database allows one open episode per company, so a double click or
+ *     two people at once can't create two;
+ *   - before migration 0144 nothing is written and the reason is reported.
+ */
+export async function completeCollection(raw: unknown): Promise<MarksResult> {
+  const p = CompleteInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Choose at least one company." };
+  const { companyIds, origin } = p.data;
+
+  const proof = await requireCollectionCapability("collection.done.set");
+  const limited = rateLimitOrError(proof.employeeId, "write");
+  if (limited) return limited;
+
+  const wanted = [...new Set(companyIds)];
+  const scoped = await loadCollectionParties(await collectionScopeFor());
+  const movable = new Set(scoped.parties.filter((c) => !!c.masterId && !c.inLogs).map((c) => c.masterId!));
+  const targets = wanted.filter((id) => movable.has(id));
+  if (targets.length === 0) return { ok: true, updated: 0, skipped: wanted.length };
+
+  let moved: number;
+  try {
+    const res = await closeAsCollectionDone(proof, { companyIds: targets, origin });
+    if (res.status !== "ok") return { ok: false, error: COLLECTION_DONE_NOT_READY };
+    moved = res.closed.length;
+  } catch (err) {
+    if (isMissingTable(err)) return { ok: false, error: COLLECTION_DONE_NOT_READY };
+    console.error("[collection-done] could not move the companies to Collection Logs");
+    return { ok: false, error: "The change could not be saved. Please try again." };
+  }
+  if (moved > 0) {
+    for (const path of ["/collection/tracker", "/collection/commitments", "/collection/logs", "/collection/dashboard"]) revalidatePath(path);
+  }
+  return { ok: true, updated: moved, skipped: wanted.length - moved };
 }

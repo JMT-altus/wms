@@ -43,9 +43,9 @@ export default async function CollectionTrackerPage() {
   // every company for a super-admin, only their own for a linked Sales
   // Coordinator, none for anyone else — decided on the server from the session,
   // never from anything the browser sent. Companies in Collection Logs (₹0 Debit
-  // and ₹0 Credit in the latest confirmed upload that included them) are left
-  // out of the list; they stay in the Master with everything recorded, and the
-  // next confirmed upload that gives them a balance brings them back.
+  // and ₹0 Credit in a confirmed upload, or Collection Done / Payment Done) are
+  // left out of the list; they stay in the Master with everything recorded, and
+  // the next confirmed upload that lists them brings them back.
   const scope = await collectionScopeFor();
   const [loaded, followUps] = await Promise.all([loadCollectionParties(scope), listFollowUps()]);
   const loggedCount = loaded.parties.filter((p) => p.inLogs).length;

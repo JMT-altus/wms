@@ -177,7 +177,8 @@ describe("Collection Logs page — states", () => {
   it("empty: says honestly that nothing has been closed and why", async () => {
     await renderPage(LogsPage());
     expect(screen.getByText(LOGS_EMPTY_MESSAGE)).toBeTruthy();
-    expect(LOGS_EMPTY_MESSAGE).toMatch(/moves here automatically when a confirmed Bulk Upload gives it ₹0 Debit and ₹0 Credit/);
+    expect(LOGS_EMPTY_MESSAGE).toMatch(/moves here when a confirmed Bulk Upload gives it ₹0 Debit and ₹0 Credit, or when someone marks it Collection Done \(Tracker\) or Payment Done \(Commitments\)/);
+    expect(LOGS_EMPTY_MESSAGE).toMatch(/returns to the Collection Tracker when a newly confirmed Bulk Upload gives it a non-zero Debit or Credit/);
     expect(document.querySelector("table")).toBeNull();
   });
 
@@ -220,6 +221,41 @@ describe("Collection Logs page — states", () => {
     // 18:40 UTC is 12:10 AM IST the NEXT day.
     expect(rows[1]!.querySelector("[data-closure-status]")?.getAttribute("data-closure-status")).toBe("reopened");
     expect(rows[1]!.textContent).toContain("28/10/26 · 12:10 AM IST");
+  });
+
+  it("a Collection Done / Payment Done episode says so: who did it, where, no outstanding worked out; reopened by a later balance", async () => {
+    h.q.listClosures.mockResolvedValue({
+      storageReady: true,
+      rows: [
+        closure({ closeReason: "collection_done", closeSourceKey: "collection-commitments-payment-done", closeSourceRef: null, finalOutstanding: null, closedByName: "MV" }),
+        closure({ id: "44444444-4444-4444-8444-444444444444", companyName: "Gamma Pvt Ltd", closeReason: "collection_done", closeSourceKey: "collection-tracker-done", closeSourceRef: null, finalOutstanding: null, reopenedAt: new Date("2026-10-28T06:00:00Z"), reopenReason: "outstanding_positive" }),
+      ],
+    });
+    await renderPage(LogsPage());
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows[0]!.textContent).toContain("Marked done by a person");
+    expect(rows[0]!.textContent).toContain("Payment Done — Commitments");
+    expect(rows[0]!.textContent).toContain("Not worked out");
+    expect(rows[0]!.textContent).not.toContain("₹0");
+    expect(rows[1]!.textContent).toContain("Collection Done — Collection Tracker");
+    expect(rows[1]!.querySelector("[data-closure-status]")?.getAttribute("data-closure-status")).toBe("reopened");
+  });
+
+  it("the detail of a Collection Done episode names who did it and the reopening by a later upload", async () => {
+    h.q.getClosure.mockResolvedValue({
+      storageReady: true,
+      row: closure({ closeReason: "collection_done", closeSourceKey: "collection-tracker-done", closeSourceRef: null, finalOutstanding: null, finalCredit: null, closedByName: "MV", reopenedAt: new Date("2026-10-28T06:00:00Z"), reopenReason: "outstanding_positive", reopenSourceRef: "snap-43", reopenedByName: "Admin" }),
+    });
+    await renderPage(LogPage({ params: Promise.resolve({ closureId: ID }) }));
+    const section = document.querySelector("[data-log-section=\"closure\"]")!;
+    expect(section.textContent).toContain("Marked done by a person");
+    expect(section.textContent).toContain("Collection Done — Collection Tracker");
+    expect(section.textContent).toContain("Closed byMV");
+    expect(section.textContent).toContain("Final outstandingNot worked out");
+    expect(section.textContent).toContain("Final debit₹1,25,000.50"); // what the latest upload showed when it was marked done
+    expect(section.textContent).toContain("Debit or Credit no longer zero"); // a later upload gave it a balance
+    expect(section.textContent).toContain("snap-43");
+    expect(section.textContent).toContain("Reopened byAdmin");
   });
 
   it("shows money exactly, keeping a sign the source wrote", () => {
@@ -319,7 +355,7 @@ describe("Collection Log detail — existing history, read-only", () => {
   });
 });
 
-describe("closures are written in exactly one place: the confirmed Bulk Upload", () => {
+describe("closures are written in exactly one place (lib/queries/collection-closures-write.ts): the confirmed Bulk Upload and Collection Done / Payment Done", () => {
   it("the closure queries only read", () => {
     const q = read("lib/queries/collection-closures.ts");
     expect(q).not.toMatch(/\.(insert|update|delete)\(|\bexecute\(|sql`/);
@@ -357,6 +393,18 @@ describe("closures are written in exactly one place: the confirmed Bulk Upload",
         "tests/unit/collection-source.test.ts",
         "tests/unit/collection-zero-outstanding.test.ts",
         "tests/unit/collection-logs.test.tsx",
+        // Collection Done (Tracker) and Payment Done (Commitments): one action calling the one writer (0144), and the
+        // Commitments page reading which companies are in Logs; their migration, rollback and tests.
+        "app/(collection-module)/collection/marks-actions.ts",
+        "app/(collection-module)/collection/commitments/page.tsx",
+        "db/migrations/0144_collection_done_closures.sql",
+        "db/rollback/0144_collection_done_closures.rollback.sql",
+        "tests/unit/collection-commitments-payment.test.tsx",
+        "tests/unit/collection-marks-actions.test.ts",
+        "tests/unit/collection-action-guards.test.ts",
+        "tests/integration/collection-done-closures.db.test.ts",
+        "tests/unit/collection-commitments-comments.test.tsx",
+        "tests/unit/collection-commitments-duecolors.test.tsx",
         // Company marks (0125): the migration's notes say a closure never touches a mark, and its test proves it by
         // writing a closure beside one. Neither reads or writes closures in app code.
         "db/migrations/0125_collection_company_marks.sql",
@@ -365,15 +413,25 @@ describe("closures are written in exactly one place: the confirmed Bulk Upload",
     );
   });
 
-  it("the writer is called once, inside the confirmed import's transaction after its lines; nothing else writes closures", () => {
+  it("the upload's writer is called once, inside the confirmed import's transaction after its lines; Collection Done's once, after the permission and scope; nothing else writes closures", () => {
     const bulk = read("app/(collection-module)/collection/tracker/bulk-actions.ts");
     expect(bulk.match(/applyClosureMovement\(/g)).toHaveLength(1);
     const importFn = bulk.slice(bulk.indexOf("export async function importCollectionBalances"), bulk.indexOf("const AddCompaniesSchema"));
     expect(importFn.indexOf("applyClosureMovement(")).toBeGreaterThan(importFn.indexOf("db.transaction("));
     expect(importFn.indexOf("applyClosureMovement(")).toBeGreaterThan(importFn.indexOf("insert(collectionBalanceLines)"));
-    expect(read("lib/queries/collection-closures-write.ts")).not.toMatch(/\.delete\(/);
+    // Collection Done and Payment Done: one action (marks-actions.ts) → one call → the same writer module.
+    const marksActions = read("app/(collection-module)/collection/marks-actions.ts");
+    expect(marksActions.match(/closeAsCollectionDone\(/g)).toHaveLength(1);
+    const complete = marksActions.slice(marksActions.indexOf("export async function completeCollection"));
+    expect(complete.indexOf("closeAsCollectionDone(")).toBeGreaterThan(complete.indexOf("requireCollectionCapability(\"collection.done.set\")"));
+    expect(complete.indexOf("closeAsCollectionDone(")).toBeGreaterThan(complete.indexOf("loadCollectionParties(await collectionScopeFor())"));
+    const writer = read("lib/queries/collection-closures-write.ts");
+    expect(writer).not.toMatch(/\.delete\(/);
+    expect(writer.match(/\.insert\(collectionClosures\)/g)).toHaveLength(2); // a ₹0 closure (upload) and a Collection Done closure
     expect(read("lib/collections/load.ts")).not.toMatch(/\.(insert|update|delete)\(/);
-    for (const f of ["lib/collections/derive.ts", "lib/collections/balances/plan.ts", "app/(collection-module)/collection/commitments/page.tsx", "lib/queries/collection-review.ts"]) {
+    // The Commitments page only reads which companies are in Logs; it writes nothing.
+    expect(read("app/(collection-module)/collection/commitments/page.tsx")).not.toMatch(/\.(insert|update|delete)\(|closeAsCollectionDone|applyClosureMovement|logs\.view/);
+    for (const f of ["lib/collections/derive.ts", "lib/collections/balances/plan.ts", "lib/queries/collection-review.ts"]) {
       expect(read(f), f).not.toMatch(/closure|Closure|logs\.view/);
     }
   });

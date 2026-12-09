@@ -95,6 +95,9 @@ vi.mock("@/lib/queries/collection-setup", () => ({ capabilityHolders: (...a: unk
 vi.mock("@/lib/queries/collection-commitments", () => ({ listOwnerCommitments: (...a: unknown[]) => h.listCommitments(...a) }));
 vi.mock("@/lib/queries/collection-followups", () => ({ listFollowUps: async () => ({ storageReady: true, entries: [] }) }));
 vi.mock("@/components/collections/commitments-table", () => ({ CommitmentsTable: () => null }));
+// The Commitments page renders its table through CommitmentsWorkspace (company popup + Payment Done); stubbed by name
+// here so the page's props can be read without loading the client components and their server actions.
+vi.mock("@/components/collections/commitments-workspace", () => ({ CommitmentsWorkspace: function CommitmentsWorkspace() { return null; } }));
 vi.mock("@/components/collections/collection-tracker", () => ({ CollectionTracker: () => null }));
 
 import { escalateForReview, setCollectionConfirmation, setConfirmedAmount } from "@/app/(collection-module)/collection/actions";
@@ -354,8 +357,8 @@ describe("pages", () => {
   it("commitments-view only: commitments are read, escalations are not", async () => {
     h.caps.add("collection.commitments.view");
     const { default: Page } = await import("@/app/(collection-module)/collection/commitments/page");
-    const props = findProps(await Page(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: true, showEscalations: false });
+    const props = findProps(await Page(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: true });
     expect(h.listCommitments).toHaveBeenCalledWith(proof("emp-asha", "collection.commitments.view"));
     expect(h.listOpen).not.toHaveBeenCalled();
   });
@@ -449,7 +452,7 @@ describe("pages", () => {
     expect(findProps(await Escalations(), "CommitmentsTable")!.emptyMessage).toMatch(/No escalations are waiting for review\. When someone escalates a party/);
     h.caps.delete("collection.escalation.review");
     h.caps.add("collection.commitments.view");
-    expect(findProps(await Commitments(), "CommitmentsTable")!.emptyMessage).toMatch(/No commitments recorded yet/);
+    expect(findProps(await Commitments(), "CommitmentsWorkspace")!.emptyMessage).toMatch(/No commitments recorded yet/);
   });
 
   it("Review page: a failed load shows a clear error panel — no table, no details, no crash", async () => {
@@ -502,8 +505,10 @@ describe("pages", () => {
   it("Commitments page: never reads or shows escalations, whatever the person holds", async () => {
     h.caps = new Set(["collection.view", "collection.commitments.page", "collection.commitments.view", "collection.escalation.review", "collection.escalation.close"]);
     const { default: Page } = await import("@/app/(collection-module)/collection/commitments/page");
-    const props = findProps(await Page(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: true, showEscalations: false, canClose: false });
+    // The workspace fixes showEscalations / canClose to false; the page passes no escalation data at all.
+    const props = findProps(await Page(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: true });
+    expect((props.rows as { escalation?: unknown }[]).every((r) => !r.escalation)).toBe(true);
     expect(h.listOpen).not.toHaveBeenCalled();
   });
 
@@ -514,8 +519,8 @@ describe("pages", () => {
     expect(h.listOpen).not.toHaveBeenCalled();
     expect(h.listCommitments).not.toHaveBeenCalled();
     h.caps = new Set(["collection.view", "collection.commitments.page"]);
-    const props = findProps(await Page(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: false, showEscalations: false, rows: [] });
+    const props = findProps(await Page(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: false, rows: [] });
     expect(h.listOpen).not.toHaveBeenCalled();
     expect(h.listCommitments).not.toHaveBeenCalled();
   });

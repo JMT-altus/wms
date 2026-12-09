@@ -247,8 +247,9 @@ describe("the Commitments page (Permission B) and the separate Escalations page"
     await grant("collection.commitments.view", "everyone", null, true);
     as("staff");
     expect((await rail())?.showCommitments).toBe(true);
-    const props = findProps(await CommitmentsPage(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: true, showEscalations: false });
+    const props = findProps(await CommitmentsPage(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: true });
+    expect(props).not.toHaveProperty("showEscalations"); // the Commitments page never shows escalations (see below)
     as("other");
     expect((await rail())?.showCommitments).toBe(false);
     expect(await outcome(CommitmentsPage())).toBe("not found");
@@ -280,24 +281,31 @@ describe("the Commitments page (Permission B) and the separate Escalations page"
   it("each page shows only its own records: commitments with the popup View key, escalations with Review on their own page; closing still needs Close", async () => {
     await grant("collection.commitments.page", "employee", ids.staff!, true);
     as("staff");
-    let props = findProps(await CommitmentsPage(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: false, showEscalations: false, canClose: false, rows: [] });
+    let props = findProps(await CommitmentsPage(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: false, rows: [] });
     await grant("collection.escalation.review", "employee", ids.staff!, true);
     // Review never adds escalations to the Commitments page; it opens the Escalations page.
-    props = findProps(await CommitmentsPage(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: false, showEscalations: false });
+    props = findProps(await CommitmentsPage(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: false });
+    expect(props).not.toHaveProperty("showEscalations");
     props = findProps(await EscalationsPage(), "CommitmentsTable")!;
     expect(props).toMatchObject({ showCommitments: false, showEscalations: true, canClose: false });
     expect((await popupFlags()).reviewQueue).toEqual({ openCount: 0, href: "/collection/escalations" });
     await grant("collection.commitments.view", "employee", ids.staff!, true);
-    props = findProps(await CommitmentsPage(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: true, showEscalations: false });
+    props = findProps(await CommitmentsPage(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: true });
     expect((props.rows as { companyName: string; amount: string | null }[]).map((r) => [r.companyName, r.amount])).toEqual([["Alpha Traders", "125000.50"]]); // the commitment recorded earlier is still there
     // The Escalations page still reads no commitment, even for someone who may see them.
     expect((findProps(await EscalationsPage(), "CommitmentsTable")!.rows as unknown[]).length).toBe(0);
     await grant("collection.escalation.close", "employee", ids.staff!, true);
     expect(findProps(await EscalationsPage(), "CommitmentsTable")).toMatchObject({ canClose: true });
-    expect(findProps(await CommitmentsPage(), "CommitmentsTable")).toMatchObject({ canClose: false });
+    expect(findProps(await CommitmentsPage(), "CommitmentsWorkspace")).not.toHaveProperty("canClose");
+  });
+
+  it("the Commitments page's table comes from its workspace, with escalations and the Close button fixed off — no prop turns them on", () => {
+    const src = readFileSync(resolve(__dirname, "../../components/collections/commitments-workspace.tsx"), "utf8");
+    expect(src).toMatch(/<CommitmentsTable[^>]*?showEscalations={false}[^>]*?canClose={false}/);
+    expect(src).not.toMatch(/(showEscalations|canClose)??:/);
   });
 });
 
@@ -314,7 +322,7 @@ describe("the existing workflows and grants", () => {
     expect(await tracker.escalateForReview({ companyId: ALPHA, reason: "Customer disputes the invoice amount." })).toEqual({ ok: true });
     as("admin");
     // The commitment on the Commitments page (no escalation there); the escalation on the Escalations page (no amount there).
-    const committed = findProps(await CommitmentsPage(), "CommitmentsTable")!.rows as { companyName: string; amount: string | null; escalation: unknown }[];
+    const committed = findProps(await CommitmentsPage(), "CommitmentsWorkspace")!.rows as { companyName: string; amount: string | null; escalation: unknown }[];
     expect(committed).toHaveLength(1);
     expect(committed[0]).toMatchObject({ companyName: "Alpha Traders", amount: "300000.00", escalation: null });
     const rows = findProps(await EscalationsPage(), "CommitmentsTable")!.rows as { companyName: string; amount: string | null; escalation: { id: string; reason: string | null } | null }[];

@@ -105,8 +105,8 @@ export function CollectionTracker({
    */
   defaultCollectionPerson?: string;
   /**
-   * How many companies in the viewer's scope are in Collection Logs (₹0 Debit and ₹0 Credit in a confirmed upload),
-   * and the Logs link when the viewer may open it (collection.logs.view). Absent when there are none.
+   * How many companies in the viewer's scope are in Collection Logs (₹0 Debit and ₹0 Credit in a confirmed upload, or
+   * Collection Done / Payment Done), and the Logs link when the viewer may open it (collection.logs.view). Absent when there are none.
    */
   logsNote?: { count: number; href: string | null };
   /** The transaction source, so the detail can say when none is approved. */
@@ -267,7 +267,7 @@ export function CollectionTracker({
       )}
       {logsNote && logsNote.count > 0 && (
         <p aria-label="Companies in Collection Logs" className="mb-3 rounded-lg border border-hairline bg-[#F8FAFD] px-3 py-2 text-[12.5px] text-ink-subtle">
-          {logsNote.count} {logsNote.count === 1 ? "company has" : "companies have"} ₹0 Debit and ₹0 Credit in the latest upload that included {logsNote.count === 1 ? "it, so it is" : "them, so they are"} in{" "}
+          {logsNote.count} {logsNote.count === 1 ? "company is" : "companies are"} in{" "}
           {logsNote.href ? (
             <a href={logsNote.href} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
               Collection Logs
@@ -275,7 +275,8 @@ export function CollectionTracker({
           ) : (
             "Collection Logs"
           )}
-          . {logsNote.count === 1 ? "It returns" : "They return"} here automatically when an upload gives {logsNote.count === 1 ? "it" : "them"} a Debit or Credit.
+          {" "}(₹0 Debit and ₹0 Credit in a confirmed upload, or Collection Done / Payment Done). {logsNote.count === 1 ? "It returns" : "They return"} here
+          automatically when a newly confirmed Bulk Upload gives {logsNote.count === 1 ? "it" : "them"} a non-zero Debit or Credit.
         </p>
       )}
       {setupHints.length > 0 && (

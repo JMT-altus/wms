@@ -172,6 +172,11 @@ describe("company popup", () => {
 });
 
 // ── owner page ────────────────────────────────────────────────────────────────
+// The Commitments page reads which companies are in Collection Logs (open closures) for its Payment Done status; none here.
+vi.mock("@/lib/queries/collection-closures", () => ({ openClosuresFor: async () => ({ storageReady: true, byCompany: new Map() }) }));
+// The Commitments page renders its table through CommitmentsWorkspace (company popup + Payment Done); stubbed by name
+// here so the page's props can be read without loading the client components and their server actions.
+vi.mock("@/components/collections/commitments-workspace", () => ({ CommitmentsWorkspace: function CommitmentsWorkspace() { return null; } }));
 vi.mock("@/components/collections/commitments-table", async (orig) => {
   const real = (await orig()) as Record<string, unknown>;
   return { ...real, CommitmentsTable: Object.assign((p: unknown) => (real.CommitmentsTable as (x: unknown) => unknown)(p), { displayName: "CommitmentsTable" }) };
@@ -206,7 +211,7 @@ describe("commitments page (collection.commitments.view)", () => {
     asOwner();
     h.listCommitments.mockResolvedValue({ storageReady: true, rows: [commitment("c1", "Alpha Traders", "Mihir"), commitment("c2", "Beta Corp", "Ravi"), commitment("c3", "Gamma Ltd", null)] });
     const { default: Page } = await import("@/app/(collection-module)/collection/commitments/page");
-    const rows = findProps(await Page(), "CommitmentsTable")!.rows as CommitmentView[];
+    const rows = findProps(await Page(), "CommitmentsWorkspace")!.rows as CommitmentView[];
     expect(rows.map((r) => [r.companyName, r.comments.map((c) => c.note)])).toEqual([
       ["Alpha Traders", ["Cheque promised", "First call — will pay next week"]],
       ["Beta Corp", ["Disputed invoice 114"]],
@@ -226,7 +231,7 @@ describe("commitments page (collection.commitments.view)", () => {
     const { default: Page } = await import("@/app/(collection-module)/collection/commitments/page");
     const tree = await Page();
     expect(JSON.stringify(tree)).toMatch(/Tracker comments aren.+t available yet/);
-    expect((findProps(tree, "CommitmentsTable")!.rows as CommitmentView[])[0]!.comments).toEqual([]);
+    expect((findProps(tree, "CommitmentsWorkspace")!.rows as CommitmentView[])[0]!.comments).toEqual([]);
   });
 
   it("is still not found without the capability, and reads neither commitments nor comments", async () => {

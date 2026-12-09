@@ -53,8 +53,9 @@ export async function loadCollectionParties(scope: CollectionScope): Promise<Col
   // Debit / Credit come from the LATEST uploaded balance snapshot only; a company
   // missing from it stays blank. Outstanding is never worked out from them.
   // Whether a company is in Collection Logs is its OPEN closure episode, written
-  // only by a confirmed upload that gave it ₹0 Debit and ₹0 Credit (and closed
-  // again by one that gave it a balance). It is never inferred here.
+  // by a confirmed upload that gave it ₹0 Debit and ₹0 Credit or by Collection
+  // Done / Payment Done (and ended by a confirmed upload that gives it a non-zero Debit or Credit).
+  // It is never inferred here.
   const [balances, logged] = await Promise.all([loadLatestBalances(), openClosureCompanyIds()]);
 
   const parties: CollectionParty[] = rows.map((r) => {

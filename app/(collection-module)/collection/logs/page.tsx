@@ -7,10 +7,11 @@ import { CollectionLogsList, LogsLoadError, LogsShell } from "@/components/colle
 
 /**
  * Collection Logs — companies a confirmed Bulk Upload gave ₹0 Debit and ₹0
- * Credit, newest first, with each episode's time (IST), final figures, source
- * and whether a later upload returned it to the Tracker. READ-ONLY: this page
- * closes, reopens, edits or deletes nothing. The only writer is the confirmed
- * Bulk Upload (lib/queries/collection-closures-write.ts).
+ * Credit, and companies a person marked Collection Done (Tracker) or Payment
+ * Done (Commitments), newest first, with each episode's time (IST), reason,
+ * final figures, source and whether a later upload returned it to the Tracker.
+ * READ-ONLY: this page closes, reopens, edits or deletes nothing. Closures are
+ * written only through lib/queries/collection-closures-write.ts.
  *
  * Needs collection.logs.view, checked on the server from the signed session
  * before any data is read; without it the page is a plain "not found". Loading

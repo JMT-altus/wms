@@ -70,6 +70,7 @@ vi.mock("@/lib/queries/collection-marks", () => ({
   setCompanyMark: touch("setCompanyMark"),
   clearCompanyMark: touch("clearCompanyMark"),
 }));
+vi.mock("@/lib/queries/collection-closures-write", () => ({ closeAsCollectionDone: touch("closeAsCollectionDone"), applyClosureMovement: touch("applyClosureMovement") }));
 vi.mock("@/lib/queries/collection-master", () => ({
   isMissingTable: () => false,
   assignCoordinatorLabel: touch("assignCoordinatorLabel"),
@@ -130,6 +131,9 @@ const ACTIONS: [string, string, () => Promise<unknown>][] = [
   ["setCompanyMarks (remove priority)", "collection.priority.set", () => marks.setCompanyMarks({ companyIds: [CO], kind: "priority", active: false })],
   ["setCompanyMarks (done)", "collection.done.set", () => marks.setCompanyMarks({ companyIds: [CO], kind: "done", active: true })],
   ["setCompanyMarks (undo done)", "collection.done.set", () => marks.setCompanyMarks({ companyIds: [CO], kind: "done", active: false })],
+  // Collection Done (Tracker) and Payment Done (Commitments): one action, one permission, whichever page sends it.
+  ["completeCollection (Collection Done, Tracker)", "collection.done.set", () => marks.completeCollection({ companyIds: [CO], origin: "tracker" })],
+  ["completeCollection (Payment Done, Commitments)", "collection.done.set", () => marks.completeCollection({ companyIds: [CO], origin: "commitments" })],
 ];
 
 const PAGES: [string, string[], () => Promise<unknown>, RegExp][] = [

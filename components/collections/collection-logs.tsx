@@ -5,13 +5,16 @@ import { commentDate, commentTime } from "@/lib/collections/comment-audit";
 import { fmtDate } from "@/lib/dates";
 import { formatInrExact } from "@/lib/collections/money";
 import { CommentAudit, type CommentEntry } from "@/components/collections/comment-list";
+import { COLLECTION_DONE_SOURCE } from "@/lib/collections/balances/closures";
 import type { ClosureRow, CommitmentHistoryRow, ConfirmationHistoryRow, EscalationHistoryRow } from "@/lib/queries/collection-closures";
 
 /**
- * Collection Logs — READ-ONLY views of closure episodes (migration 0119) and the
- * history a company already has. There is no close, reopen, edit or delete
- * control anywhere here, on purpose: closure is not built yet, and the history
- * shown is exactly what is stored.
+ * Collection Logs — READ-ONLY views of closure episodes (migrations 0119 and
+ * 0144) and the history a company already has. There is no close, reopen, edit
+ * or delete control anywhere here, on purpose: companies arrive through a
+ * confirmed Bulk Upload (₹0 / ₹0) or Collection Done / Payment Done, and leave
+ * through a confirmed upload that gives them a non-zero Debit or Credit; the history shown is
+ * exactly what is stored.
  *
  * Times are shown in IST (the same "27-Oct-2026 · 01:35 PM IST" format as
  * Collection comments); money is shown exactly as stored, never rounded.
@@ -19,19 +22,28 @@ import type { ClosureRow, CommitmentHistoryRow, ConfirmationHistoryRow, Escalati
 
 export const CLOSE_REASON_LABEL: Record<ClosureRow["closeReason"], string> = {
   outstanding_zero: "Debit and Credit both zero",
+  collection_done: "Marked done by a person",
 };
 export const REOPEN_REASON_LABEL: Record<NonNullable<ClosureRow["reopenReason"]>, string> = {
   outstanding_positive: "Debit or Credit no longer zero",
+  listed_in_upload: "Listed again in a confirmed Bulk Upload",
 };
 
 export const LOGS_EMPTY_MESSAGE =
-  "No company is in Collection Logs yet. A company moves here automatically when a confirmed Bulk Upload gives it ₹0 Debit and ₹0 Credit, and returns to the Collection Tracker when a later upload gives it a balance.";
+  "No company is in Collection Logs yet. A company moves here when a confirmed Bulk Upload gives it ₹0 Debit and ₹0 Credit, or when someone marks it Collection Done (Tracker) or Payment Done (Commitments). It returns to the Collection Tracker when a newly confirmed Bulk Upload gives it a non-zero Debit or Credit.";
 
 /** Friendly names for the sources that record a closure; anything else is shown as its key. */
 export const CLOSE_SOURCE_LABEL: Record<string, string> = {
   "tracker-balances-upload": "Collection Tracker Bulk Upload",
   "tracker-balances-backfill": "Clean-up of companies with no balance",
+  [COLLECTION_DONE_SOURCE.tracker]: "Collection Done — Collection Tracker",
+  [COLLECTION_DONE_SOURCE.commitments]: "Payment Done — Commitments",
 };
+
+/** A closure's final outstanding: exact for a ₹0 closure; a Collection Done closure records none (it is never worked out). */
+function Outstanding({ value }: { value: string | null }) {
+  return value === null ? <span className="text-ink-subtle">Not worked out</span> : <>{exactAmount(value)}</>;
+}
 
 const NOTICE = { background: "#FFFBEB", border: "1px solid #FCD9A0", color: "#92400E" } as const;
 
@@ -115,7 +127,9 @@ export function CollectionLogsList({ rows, storageReady }: { rows: ClosureRow[];
                   </td>
                   <td className={`${TD} tabular-nums`}>{istDateTime(r.closedAt)}</td>
                   <td className={TD}>{CLOSE_REASON_LABEL[r.closeReason] ?? r.closeReason}</td>
-                  <td className={`${TD} text-right tabular-nums`}>{exactAmount(r.finalOutstanding)}</td>
+                  <td className={`${TD} text-right tabular-nums`}>
+                    <Outstanding value={r.finalOutstanding} />
+                  </td>
                   <td className={TD}>
                     <Source sourceKey={r.closeSourceKey} sourceRef={r.closeSourceRef} />
                   </td>
@@ -185,7 +199,9 @@ export function CollectionLogDetail({ closure, episodes, history }: { closure: C
           </Field>
           <Field label="Reason">{CLOSE_REASON_LABEL[closure.closeReason] ?? closure.closeReason}</Field>
           <Field label="Final outstanding">
-            <span className="tabular-nums">{exactAmount(closure.finalOutstanding)}</span>
+            <span className="tabular-nums">
+              <Outstanding value={closure.finalOutstanding} />
+            </span>
           </Field>
           {closure.finalDebit !== null && (
             <Field label="Final debit">

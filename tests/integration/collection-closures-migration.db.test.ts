@@ -10,6 +10,9 @@ import * as schema from "@/db/schema";
 import { createTestDb } from "./_pglite";
 
 const SQL = readFileSync(resolve(__dirname, "../../db/migrations/0119_collection_closures.sql"), "utf8");
+// 0144 (Collection Done / Payment Done closures; reopening when a confirmed upload lists a company again) and its rollback.
+const SQL_0144 = readFileSync(resolve(__dirname, "../../db/migrations/0144_collection_done_closures.sql"), "utf8");
+const ROLLBACK_0144 = readFileSync(resolve(__dirname, "../../db/rollback/0144_collection_done_closures.rollback.sql"), "utf8");
 const BASE = {
   employees: schema.employees,
   customerMasters: schema.customerMasters,
@@ -181,9 +184,124 @@ describe("migration 0119 — constraints", () => {
   });
 });
 
-describe("db/schema.ts matches migration 0119", () => {
+describe("migration 0144 — Collection Done closures and reopening when listed again", () => {
+  // Its own database: 0119 with history already in it (as production has), then 0144.
+  let db: Awaited<ReturnType<typeof createTestDb>>["pg"];
+  let a = "";
+  let b = "";
+  let c = "";
+  let who = "";
+  const ins = (companyId: string, reason: string, outstanding: string | null, extra = "") =>
+    db.query<{ id: string }>(
+      `insert into collection_closures (company_id, close_reason, close_source_key, final_outstanding, closed_by_id${extra ? ", reopened_at, reopen_reason" : ""})
+       values ($1, $2, 'src', $3, $4${extra ? `, now(), '${extra}'` : ""}) returning id`,
+      [companyId, reason, outstanding, who],
+    );
+  const defs = async () =>
+    Object.fromEntries((await db.query<{ conname: string; def: string }>(`select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'collection_closures'::regclass and contype = 'c'`)).rows.map((r) => [r.conname, r.def]));
+  const nullable = async () => (await db.query<{ n: string }>(`select is_nullable as n from information_schema.columns where table_name = 'collection_closures' and column_name = 'final_outstanding'`)).rows[0]!.n;
+  const snapshot = async () => (await db.query(`select * from collection_closures order by id`)).rows;
+  const run = async (p: Promise<unknown>) => {
+    try {
+      await p;
+      return "ok";
+    } catch (err) {
+      return (err as { code?: string }).code ?? (err as Error).message;
+    }
+  };
+
+  beforeAll(async () => {
+    db = (await createTestDb(BASE)).pg;
+    await db.exec(SQL);
+    who = (await db.query<{ id: string }>(`insert into employees (name, email, role) values ('Mv', 'mv@example.test', 'both') returning id`)).rows[0]!.id;
+    const co = async (name: string) =>
+      (await db.query<{ id: string }>(`insert into collection_master_companies (company_name, name_key) values ($1, $2) returning id`, [name, name.toLowerCase().replace(/[^a-z0-9]/g, "")])).rows[0]!.id;
+    a = await co("Alpha Traders");
+    b = await co("Beta Works");
+    c = await co("Gamma Pvt Ltd");
+    // History written under 0119's rules: an open ₹0 episode, and a reopened one.
+    await ins(a, "outstanding_zero", "0.00");
+    await ins(b, "outstanding_zero", "0.00", "outstanding_positive");
+  });
+  afterAll(async () => {
+    await db?.close();
+  });
+
+  it("only widens constraints: no row, table or grant is added, changed or removed, and existing history stays valid and untouched", async () => {
+    const before = await snapshot();
+    await db.exec(SQL_0144);
+    expect(await snapshot()).toEqual(before);
+    const stmts = SQL_0144.replace(/--[^\n]*/g, "");
+    expect(stmts).not.toMatch(/\bINSERT\s+INTO\b|\bUPDATE\s+\S+\s+SET\b|\bDELETE\s+FROM\b|\bTRUNCATE\b|\bDROP\s+TABLE\b|\bDROP\s+COLUMN\b|\bGRANT\b|\bCREATE\s+POLICY\b|\bBEGIN\b|\bCOMMIT\b/i);
+    expect(await run(db.query(`alter table collection_closures validate constraint collection_closures_zero_check`))).toBe("ok");
+  });
+
+  it("is idempotent: applying it again changes nothing and raises nothing", async () => {
+    const before = { rows: await snapshot(), defs: await defs() };
+    await db.exec(SQL_0144);
+    expect({ rows: await snapshot(), defs: await defs() }).toEqual(before);
+  });
+
+  it("a Collection Done closure: reason collection_done, who and when, no outstanding — never a made-up figure", async () => {
+    expect(await run(ins(c, "collection_done", null))).toBe("ok");
+    const r = (await db.query<{ closed_by_id: string; closed_at: Date; final_outstanding: string | null }>(`select closed_by_id, closed_at, final_outstanding from collection_closures where company_id = $1 and reopened_at is null`, [c])).rows[0]!;
+    expect(r).toMatchObject({ closed_by_id: who, final_outstanding: null });
+    expect(r.closed_at).toBeInstanceOf(Date);
+    expect(await run(ins(b, "collection_done", "0.00"))).toBe("23514"); // a person's decision records no outstanding
+    expect(await run(ins(b, "collection_done", "125000.00"))).toBe("23514");
+  });
+
+  it("a ₹0 closure still records exactly zero, and an unknown reason is still refused", async () => {
+    expect(await run(ins(b, "outstanding_zero", null))).toBe("23514");
+    expect(await run(ins(b, "outstanding_zero", "0.01"))).toBe("23514");
+    expect(await run(ins(b, "manual", null))).toBe("23514");
+    expect(await run(ins(b, "", null))).toBe("23514");
+  });
+
+  it("still ONE open episode per company, whatever the reason: a done company can't also get a ₹0 episode, or a second done one", async () => {
+    expect(await run(ins(c, "outstanding_zero", "0.00"))).toBe("23505");
+    expect(await run(ins(c, "collection_done", null))).toBe("23505");
+    expect(await run(ins(a, "collection_done", null))).toBe("23505"); // Alpha's open ₹0 episode holds the slot
+  });
+
+  it("reopening may say 'listed again in a confirmed upload'; outstanding_positive stays valid; anything else is refused", async () => {
+    const id = (await db.query<{ id: string }>(`select id from collection_closures where company_id = $1 and reopened_at is null`, [c])).rows[0]!.id;
+    expect(await run(db.query(`update collection_closures set reopened_at = now(), reopen_reason = 'other' where id = $1`, [id]))).toBe("23514");
+    expect(await run(db.query(`update collection_closures set reopened_at = now(), reopen_reason = 'listed_in_upload', reopen_source_ref = 'snap-9', reopened_by_id = $2 where id = $1`, [id, who]))).toBe("ok");
+    expect(await run(ins(c, "outstanding_zero", "0.00"))).toBe("ok"); // the slot is free again; the old episode stays as history
+    expect((await db.query(`select 1 from collection_closures where company_id = $1`, [c])).rows).toHaveLength(2);
+  });
+
+  it("the rollback refuses — changing nothing — while a Collection Done or 'listed again' episode exists", async () => {
+    const before = { rows: await snapshot(), defs: await defs() };
+    expect(await run(db.exec(ROLLBACK_0144))).toMatch(/0144 rollback refused|23001|P0001/);
+    expect({ rows: await snapshot(), defs: await defs() }).toEqual(before);
+    expect(await nullable()).toBe("YES");
+  });
+
+  it("with none, the rollback restores exactly 0119's rules, and 0144 can be applied again", async () => {
+    const fresh = (await createTestDb(BASE)).pg;
+    try {
+      await fresh.exec(SQL);
+      const at0119 = Object.fromEntries((await fresh.query<{ conname: string; def: string }>(`select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'collection_closures'::regclass and contype = 'c'`)).rows.map((r) => [r.conname, r.def]));
+      await fresh.exec(SQL_0144);
+      await fresh.exec(ROLLBACK_0144);
+      const after = Object.fromEntries((await fresh.query<{ conname: string; def: string }>(`select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'collection_closures'::regclass and contype = 'c'`)).rows.map((r) => [r.conname, r.def]));
+      expect(after).toEqual(at0119);
+      expect((await fresh.query<{ n: string }>(`select is_nullable as n from information_schema.columns where table_name = 'collection_closures' and column_name = 'final_outstanding'`)).rows[0]!.n).toBe("NO");
+      await fresh.exec(SQL_0144);
+    } finally {
+      await fresh.close();
+    }
+  });
+});
+
+describe("db/schema.ts matches migrations 0119 + 0144", () => {
   it("same columns, constraints and indexes as the schema the app compiles against", async () => {
     const fromSchema = await createTestDb({ ...BASE, collectionClosures: schema.collectionClosures });
+    const migrated = await createTestDb(BASE);
+    await migrated.pg.exec(SQL);
+    await migrated.pg.exec(SQL_0144);
     const describeDb = async (db: typeof pg) => ({
       columns: (await db.query(
         `select column_name, data_type, is_nullable, column_default, numeric_precision, numeric_scale from information_schema.columns where table_name = 'collection_closures' order by column_name`,
@@ -192,7 +310,7 @@ describe("db/schema.ts matches migration 0119", () => {
       indexes: (await db.query<{ indexname: string; indexdef: string }>(`select indexname, indexdef from pg_indexes where tablename = 'collection_closures' order by indexname`)).rows,
     });
     try {
-      const a = await describeDb(pg);
+      const a = await describeDb(migrated.pg);
       const b = await describeDb(fromSchema.pg);
       expect(b.columns).toEqual(a.columns);
       // Drizzle and hand-written SQL name primary and foreign keys differently; the CHECK and UNIQUE names must match.
@@ -209,8 +327,13 @@ describe("db/schema.ts matches migration 0119", () => {
         rows.filter((r) => !r.indexname.endsWith("_pkey")).map((r) => ({ name: r.indexname, def: r.indexdef.replace(/\s+/g, " ").replace(/"/g, "").replace(/ USING btree/g, "") }));
       expect(norm(b.indexes)).toEqual(norm(a.indexes));
       expect(norm(a.indexes).find((i) => i.name === "collection_closures_one_open_uq")?.def).toMatch(/UNIQUE INDEX .* \(company_id\) WHERE \(reopened_at IS NULL\)/);
+      // The constraint definitions themselves match too (names alone would hide a different rule).
+      const defs = async (db: typeof pg) =>
+        (await db.query<{ conname: string; def: string }>(`select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'collection_closures'::regclass and contype = 'c' order by conname`)).rows;
+      expect(await defs(fromSchema.pg)).toEqual(await defs(migrated.pg));
     } finally {
       await fromSchema.pg.close();
+      await migrated.pg.close();
     }
   });
 });

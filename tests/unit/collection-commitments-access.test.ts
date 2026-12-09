@@ -244,6 +244,9 @@ vi.mock("@/lib/queries/collection-review", () => ({
 }));
 vi.mock("@/components/collections/collection-tracker", () => ({ CollectionTracker: () => null }));
 vi.mock("@/components/collections/commitments-table", () => ({ CommitmentsTable: () => null }));
+// The Commitments page renders its table through CommitmentsWorkspace (company popup + Payment Done); stubbed by name
+// here so the page's props can be read without loading the client components and their server actions.
+vi.mock("@/components/collections/commitments-workspace", () => ({ CommitmentsWorkspace: function CommitmentsWorkspace() { return null; } }));
 
 function findProps(node: ReactNode, name: string): Record<string, unknown> | null {
   if (!isValidElement(node)) return null;
@@ -273,8 +276,8 @@ describe("commitments page", () => {
     expect(h.listCommitments).not.toHaveBeenCalled();
     otherAdmin();
     h.caps.add("collection.commitments.page");
-    const props = findProps(await Page(), "CommitmentsTable")!;
-    expect(props).toMatchObject({ showCommitments: false, showEscalations: false, rows: [] });
+    const props = findProps(await Page(), "CommitmentsWorkspace")!;
+    expect(props).toMatchObject({ showCommitments: false, rows: [] });
     expect(h.listCommitments).not.toHaveBeenCalled();
   });
 
@@ -287,12 +290,11 @@ describe("commitments page", () => {
     const tree = await Page();
     expect(h.listCommitments).toHaveBeenCalledWith({ employeeId: "emp-granted", capability: "collection.commitments.view" });
     // The page adds each company's Tracker comments (none in this fixture).
-    expect(findProps(tree, "CommitmentsTable")).toEqual({
+    // Escalations stay off and Close is never offered: CommitmentsWorkspace fixes showEscalations / canClose to false.
+    expect(findProps(tree, "CommitmentsWorkspace")).toMatchObject({
       rows: rows.map((r) => ({ ...r, comments: [], due: [], confirmation: null, confirmedAmount: null, outstanding: null, escalation: null })),
       today: expect.any(String),
       showCommitments: true,
-      showEscalations: false,
-      canClose: false,
       // A commitments-only viewer is told what an empty page means for them.
       emptyMessage: "No commitments recorded yet. Record one from a party's popup in the Collection Tracker.",
     });

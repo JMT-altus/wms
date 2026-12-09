@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MarksInput, markStateOf, marksMessage, type CompanyMarks } from "@/lib/collections/marks";
+import { CompleteInput, MarksInput, markStateOf, marksMessage, type CompanyMarks } from "@/lib/collections/marks";
 import { buildRows, filterRows, sortRows, type PartyRow } from "@/lib/collections/derive";
 import type { CollectionParty } from "@/lib/collections/source";
 
@@ -100,7 +100,20 @@ describe("the action's input and messages", () => {
   it("says what happened, counting skipped companies", () => {
     expect(marksMessage("priority", true, 1, 0)).toBe("Marked 1 company as priority.");
     expect(marksMessage("priority", false, 3, 0)).toBe("Removed priority from 3 companies.");
-    expect(marksMessage("done", true, 2, 1)).toBe("Marked 2 companies as collection done. 1 skipped (already in that state, or not in your scope).");
+    // Collection Done / Payment Done moves companies to Collection Logs, and says so.
+    expect(marksMessage("done", true, 2, 1)).toBe("Moved 2 companies to Collection Logs. 1 skipped (already in Collection Logs, or not in your scope).");
+    expect(marksMessage("done", true, 1, 0)).toBe("Moved 1 company to Collection Logs.");
     expect(marksMessage("done", false, 1, 0)).toBe("Undid collection done for 1 company.");
+  });
+
+  it("Collection Done's input: company ids and where it was done (Tracker or Commitments), nothing else", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect(CompleteInput.safeParse({ companyIds: [id], origin: "tracker" }).success).toBe(true);
+    expect(CompleteInput.safeParse({ companyIds: [id], origin: "commitments" }).success).toBe(true);
+    expect(CompleteInput.safeParse({ companyIds: [id], origin: "logs" }).success).toBe(false);
+    expect(CompleteInput.safeParse({ companyIds: [], origin: "tracker" }).success).toBe(false);
+    expect(CompleteInput.safeParse({ companyIds: ["x"], origin: "tracker" }).success).toBe(false);
+    expect(CompleteInput.safeParse({ companyIds: [id], origin: "tracker", actorId: "e" }).success).toBe(false);
+    expect(CompleteInput.safeParse({ companyIds: [id] }).success).toBe(false);
   });
 });

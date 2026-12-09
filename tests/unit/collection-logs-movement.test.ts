@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { lineBalance, paiseText, planClosures, type UploadedLine } from "@/lib/collections/balances/closures";
+import { COLLECTION_DONE_SOURCE, closureLabel, lineBalance, paiseText, planClosures, type UploadedLine } from "@/lib/collections/balances/closures";
 import { buildBalancePlan, parseMoney } from "@/lib/collections/balances/plan";
 
 // Which companies a confirmed upload moves between the Collection Tracker and Collection Logs. Pure rule.
@@ -49,6 +49,65 @@ describe("planClosures — the examples table", () => {
   it("decides a repeated company once, by its first line", () => {
     const p = planClosures([line("x", 0, 0), line("x", 0, 0)], new Set());
     expect(p.close).toHaveLength(1);
+  });
+});
+
+describe("planClosures — a logged company returns to the Tracker only on a non-zero Debit or Credit, however it got to Logs", () => {
+  // inLogs* = in Collection Logs now: an open episode from the ₹0 rule, Collection Done or Payment Done — the plan
+  // doesn't need to know which: every open episode is treated alike.
+  const open = new Set(["inLogsZero", "inLogsDash", "inLogsBlank", "inLogsCredit", "inLogsDebit", "inLogsNegative", "inLogsAbsent"]);
+  const plan = planClosures(
+    [
+      line("inLogsZero", 0, 0), // "0" / "0.00" → stays in Logs
+      line("inLogsDash", 0, 0), // "-" / "–" (the importer reads a dash as 0) → stays in Logs
+      line("inLogsBlank", null, 0), // a blank beside a zero → stays in Logs
+      line("inLogsCredit", 0, 500000), // Credit 5000 → back to the Tracker
+      line("inLogsDebit", 250000, 0), // Debit 2500 → back to the Tracker
+      line("inLogsNegative", -1000, 0), // a negative is a balance → back to the Tracker
+      line("tracker0", 0, 0), // in the Tracker, ₹0 / ₹0 → Logs (the ₹0 rule)
+      line("trackerBal", 100, 0), // in the Tracker with a balance → stays
+      line("unknown", 0.5, 0), // not whole paise (the plan never makes one) → nothing
+      // inLogsAbsent is not in the file
+    ],
+    open,
+  );
+  it("1 + 2: a non-zero Debit or a non-zero Credit (a negative included) returns it", () => {
+    expect(plan.reopen.map((l) => l.companyId)).toEqual(["inLogsCredit", "inLogsDebit", "inLogsNegative"]);
+  });
+  it("3 + 4: both zero — '0', '0.00', dashes or blanks — keeps it in Logs, with no second episode", () => {
+    for (const id of ["inLogsZero", "inLogsDash", "inLogsBlank"]) {
+      expect(plan.reopen.map((l) => l.companyId)).not.toContain(id);
+      expect(plan.close.map((l) => l.companyId)).not.toContain(id);
+    }
+    expect(plan.close.map((l) => l.companyId)).toEqual(["tracker0"]); // only the Tracker company at ₹0 moves to Logs
+    expect(plan.unchanged).toBe(4); // inLogsZero, inLogsDash, inLogsBlank, trackerBal
+    expect(plan.unknown).toBe(1);
+  });
+  it("5: a logged company absent from the file stays in Logs; nothing outside the file is looked at", () => {
+    expect([...plan.reopen, ...plan.close].map((l) => l.companyId)).not.toContain("inLogsAbsent");
+    expect(planClosures([], open)).toEqual({ close: [], reopen: [], unchanged: 0, unknown: 0 });
+  });
+  it("no Logs → Tracker → Logs: a company at ₹0 in every upload stays where it is, upload after upload", () => {
+    let inLogs = new Set(["x"]);
+    for (let upload = 0; upload < 3; upload++) {
+      const p = planClosures([line("x", 0, 0)], inLogs);
+      expect([p.reopen.length, p.close.length, p.unchanged]).toEqual([0, 0, 1]);
+      inLogs = new Set([...inLogs].filter((id) => !p.reopen.some((l) => l.companyId === id)));
+    }
+    expect(inLogs.has("x")).toBe(true);
+  });
+  it("a reopened company is never closed again by the same upload", () => {
+    const p = planClosures([line("x", 100, 0), line("x", 0, 0)], new Set(["x"]));
+    expect([p.reopen.length, p.close.length]).toEqual([1, 0]);
+  });
+});
+
+describe("why a company is in Collection Logs, in a word", () => {
+  it("Payment done (Commitments), Collection done (Tracker), or ₹0 balance (upload)", () => {
+    expect(closureLabel("collection_done", COLLECTION_DONE_SOURCE.commitments)).toBe("Payment done");
+    expect(closureLabel("collection_done", COLLECTION_DONE_SOURCE.tracker)).toBe("Collection done");
+    expect(closureLabel("outstanding_zero", "tracker-balances-upload")).toBe("₹0 balance");
+    expect(closureLabel("outstanding_zero", "tracker-balances-backfill")).toBe("₹0 balance");
   });
 });
 

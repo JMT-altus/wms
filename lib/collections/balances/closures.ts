@@ -12,6 +12,10 @@
  *   - A figure that isn't whole paise → nothing moves (guard in depth: the
  *     plan never produces one).
  *
+ * The open closure may come from the ₹0 rule, Collection Done or Payment Done
+ * (migration 0144): all are treated alike, so a logged company the upload lists
+ * at ₹0 / ₹0 (dashes included) stays in Logs, and one it leaves out stays too.
+ *
  * Zero follows the importer's own rules: amounts are whole paise, so 0, 0.00
  * and -0.00 are zero; a lone dash is read as 0 by the importer; a blank cell
  * is zero on that side, exactly as the plan sums it, so a row naming the
@@ -53,7 +57,8 @@ export interface ClosurePlan {
  * What the upload's lines change. `openCompanyIds` = companies currently in
  * Collection Logs (an open closure). A company id appearing more than once is
  * decided once, by its first line — the plan never writes two lines for one
- * company, so this is only a guard.
+ * company, so this is only a guard. A company is either reopened or closed,
+ * never both, so a reopened company is not moved straight back to Logs.
  */
 export function planClosures(lines: readonly UploadedLine[], openCompanyIds: ReadonlySet<string>): ClosurePlan {
   const plan: ClosurePlan = { close: [], reopen: [], unchanged: 0, unknown: 0 };
@@ -69,6 +74,22 @@ export function planClosures(lines: readonly UploadedLine[], openCompanyIds: Rea
     else plan.unchanged++;
   }
   return plan;
+}
+
+/** Where Collection Done was used: the Collection Tracker (Collection Done) or the Commitments page (Payment Done). */
+export const COMPLETION_ORIGINS = ["tracker", "commitments"] as const;
+export type CompletionOrigin = (typeof COMPLETION_ORIGINS)[number];
+
+/** The close_source_key a Collection Done closure records (migration 0144), by where it was done. */
+export const COLLECTION_DONE_SOURCE: Record<CompletionOrigin, string> = {
+  tracker: "collection-tracker-done",
+  commitments: "collection-commitments-payment-done",
+};
+
+/** A short word for why a company is in Collection Logs: "Payment done", "Collection done" or "₹0 balance". */
+export function closureLabel(closeReason: string, closeSourceKey: string): string {
+  if (closeReason === "collection_done") return closeSourceKey === COLLECTION_DONE_SOURCE.commitments ? "Payment done" : "Collection done";
+  return "₹0 balance";
 }
 
 /** Exact numeric(16,2) text from paise, for the closure's final figures. */
