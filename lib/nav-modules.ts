@@ -124,7 +124,7 @@ export const MODULES: ModuleDef[] = [
       { href: "/attendance", label: "Attendance", icon: "CalendarCheck", notMatch: ["/attendance/dashboard", "/attendance/leave"] },
       { href: "/attendance/leave", label: "Apply for Leave", icon: "CalendarOff", notMatch: ["/attendance/leave/approvals"] },
       { href: "/attendance/leave/approvals", label: "Leave Approvals", icon: "CalendarCheck", requires: "leave.approvals.view" },
-      { href: "/attendance/dashboard", label: "Att Report", icon: "CalendarRange", adminOnly: true },
+      // The admin Attendance Report (/attendance/dashboard) moved to HR and Salary at the same URL.
       // DCC — the daily KPI checklist. Sibling routes listed in notMatch so the
       // board pill doesn't stay lit on Team and Ranking, same pattern as Tasks.
       { href: "/dcc", label: "DCC", icon: "Gauge", notMatch: ["/dcc/dashboard", "/dcc/ranking"] },
@@ -290,13 +290,18 @@ export const MODULES: ModuleDef[] = [
     // The Salary Slip Template editor (/salary-slip/template, its save action and PDF preview) moved here from
     // Employees at the same URL: the longest matching prefix wins over Employees' "/salary-slip", which keeps the
     // employee's own slips. The editor also needs the existing `salary.slip.template` permission.
-    routes: ["/hr", "/salary/policy", "/salary", "/salary-slip/template"],
+    // The admin Attendance Report (/attendance/dashboard and its Excel / PDF exports) moved here from Employees at
+    // the same URLs, the same way: the longest prefix wins over Employees' "/attendance", which keeps the employee's
+    // own Attendance page, leave and approvals. It stays admin-only, as it always was.
+    routes: ["/hr", "/salary/policy", "/salary", "/salary-slip/template", "/attendance/dashboard", "/attendance/export.xlsx", "/attendance/export.pdf"],
     accent: { from: "#D946EF", to: "#A21CAF", ink: "#86198F" },
     items: [
       { href: "/hr/policies", label: "Policies", icon: "ScrollText" },
       { href: "/hr/help-desk", label: "HR Help Desk", icon: "MessageSquare" },
       { href: "/hr/attendance-import", label: "Attendance Import", icon: "CalendarDays" },
       { href: "/hr/attendance-correction", label: "Attendance Correction", icon: "CalendarCheck" },
+      // Moved from Employees ("Att Report"). Admin-only as before; the page, its actions and exports also need the HR and Salary module.
+      { href: "/attendance/dashboard", label: "Attendance Report", icon: "CalendarRange", adminOnly: true },
       // Shown only with the Salary section permission; the pages and actions check it again (with the module).
       // notMatch: "/salary-slip/template" starts with "/salary" but is its own item below.
       { href: "/salary", label: "Salary", icon: "IndianRupee", requires: "hr.salary.access", notMatch: ["/salary/policy", "/salary-slip"] },

@@ -19,11 +19,12 @@ const DARK_CHROME_PREFIXES = [
  * (The whole Employees module now uses it — see LIGHT_CHROME_MODULES — so these
  * stay listed only as the original, explicit entries.)
  */
-const LIGHT_CHROME_PREFIXES = ["/salary", "/my-salary", "/salary-slip/template"]; // the template editor kept its look when it moved to HR and Salary
+// The template editor and the Attendance Report kept their look when they moved to HR and Salary.
+const LIGHT_CHROME_PREFIXES = ["/salary", "/my-salary", "/salary-slip/template", "/attendance/dashboard"];
 
 /**
  * Whole modules that use the approved WMS white-and-blue shell besides WMS
- * itself: Employees (Attendance, Leave, Att Report, DCC, Salary, My Salary,
+ * itself: Employees (Attendance, Leave, DCC, Salary, My Salary,
  * Reimbursements…). Every other module keeps its navy rail.
  */
 const LIGHT_CHROME_MODULES = new Set(["wms", "employees"]);

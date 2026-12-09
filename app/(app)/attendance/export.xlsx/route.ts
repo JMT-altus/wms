@@ -46,7 +46,8 @@ export async function GET(request: Request): Promise<Response> {
     return new Response("Forbidden", { status: 403 });
   }
   // Route handlers skip layouts, so the module guard has to run here too.
-  if (!(await canAccessModule("employees"))) {
+  // The Attendance Report's module (moved from Employees to HR and Salary); admin as before, checked above.
+  if (!(await canAccessModule("hr"))) {
     return new Response("Forbidden", { status: 403 });
   }
 

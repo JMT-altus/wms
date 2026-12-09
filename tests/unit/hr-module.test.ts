@@ -17,7 +17,7 @@ const read = (p: string) => readFileSync(root(p), "utf8");
 describe("the HR module", () => {
   const hr = MODULES.find((m) => m.id === "hr")!;
 
-  it("is registered once, last, as HR and Salary, with Policies, HR Help Desk, Attendance Import, Attendance Correction, Salary, then the Post-Appointment, During Employment, Appraisal Letters and Exit groups", () => {
+  it("is registered once, last, as HR and Salary, with Policies, HR Help Desk, Attendance Import, Attendance Correction, Attendance Report, Salary, then the Post-Appointment, During Employment, Appraisal Letters and Exit groups", () => {
     expect(MODULE_IDS.filter((id) => id === "hr")).toHaveLength(1);
     expect(MODULES[MODULES.length - 1]!.id).toBe("hr");
     expect(hr.label).toBe("HR and Salary");
@@ -26,6 +26,7 @@ describe("the HR module", () => {
       ["HR Help Desk", "/hr/help-desk"],
       ["Attendance Import", "/hr/attendance-import"],
       ["Attendance Correction", "/hr/attendance-correction"],
+      ["Attendance Report", "/attendance/dashboard"],
       ["Salary", "/salary"],
       ["Salary Slip Template", "/salary-slip/template"],
       ["Post-Appointment", "/hr/post-appointment"],
@@ -49,10 +50,10 @@ describe("the HR module", () => {
   it("owns /hr/*, the old /salary/policy URL, the whole Salary section and the Salary Slip Template editor at their same URLs; My Salary and Salary Slip stay in Employees", () => {
     expect(moduleIdForPath("/hr/policies")).toBe("hr");
     expect(moduleIdForPath("/salary/policy")).toBe("hr");
-    for (const p of ["/salary", "/salary/import", "/salary/employee", "/salary/employee/abc", "/salary/payslip/abc", "/salary/export.xlsx", "/salary-slip/template", "/salary-slip/template/preview"]) {
+    for (const p of ["/salary", "/salary/import", "/salary/employee", "/salary/employee/abc", "/salary/payslip/abc", "/salary/export.xlsx", "/salary-slip/template", "/salary-slip/template/preview", "/attendance/dashboard", "/attendance/export.xlsx", "/attendance/export.pdf"]) {
       expect(moduleIdForPath(p), p).toBe("hr");
     }
-    for (const p of ["/salary-slip", "/my-salary", "/my-salary/statement/abc"]) {
+    for (const p of ["/salary-slip", "/my-salary", "/my-salary/statement/abc", "/attendance", "/attendance/leave", "/attendance/leave/approvals"]) {
       expect(moduleIdForPath(p), p).toBe("employees");
       expect(moduleForPath(p).id, p).toBe("employees");
     }

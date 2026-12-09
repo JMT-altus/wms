@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { compOffCredits, employeeEvents, employees } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/current";
+import { canAccessModule } from "@/lib/auth/module-access";
 import { rateLimitOrError } from "@/lib/rate-limit";
 import {
   getEmployeeMonthStatus,
@@ -31,6 +32,16 @@ const DEFAULT_TZ = "Asia/Kolkata";
 const PATH = "/attendance/dashboard";
 
 /**
+ * The Attendance Report's own access, checked on every call: an admin, as it always was, with the HR and Salary
+ * module (the report moved there from Employees). "Forbidden" before anything is read or written.
+ */
+async function reportAdmin() {
+  const me = await requireAdmin();
+  if (!(await canAccessModule("hr"))) throw new Error("Forbidden");
+  return me;
+}
+
+/**
  * Fetch one employee's daily month status for the drill-down dialog
  * (Task A6). Admin-only. `refTodayISO` is computed server-side in the default
  * reporting tz so the current-day row uses the live clock.
@@ -40,7 +51,7 @@ export async function fetchEmployeeMonthDetail(
   year: number,
   month: number,
 ): Promise<{ ok: boolean; error?: string; data?: EmployeeMonthStatus }> {
-  await requireAdmin();
+  await reportAdmin();
   if (
     !Number.isInteger(year) ||
     year < 2000 ||
@@ -68,7 +79,7 @@ export async function fetchEmployeeMonthDetail(
 export async function fetchCompOff(
   employeeId: string,
 ): Promise<{ ok: boolean; error?: string; data?: CompOffRow[] }> {
-  await requireAdmin();
+  await reportAdmin();
   try {
     const data = await listCompOff(employeeId);
     return { ok: true, data };
@@ -105,7 +116,7 @@ export async function convertToCompOff(input: {
   employeeId: string;
   earnedDate: string;
 }): Promise<ActionResult<{ id: string }>> {
-  const me = await requireAdmin();
+  const me = await reportAdmin();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -184,7 +195,7 @@ export async function redeemCompOff(input: {
   creditId: string;
   redeemedDate: string;
 }): Promise<ActionResult> {
-  const me = await requireAdmin();
+  const me = await reportAdmin();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 
@@ -228,7 +239,7 @@ export async function redeemCompOff(input: {
 export async function deleteCompOff(input: {
   creditId: string;
 }): Promise<ActionResult> {
-  const me = await requireAdmin();
+  const me = await reportAdmin();
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
 

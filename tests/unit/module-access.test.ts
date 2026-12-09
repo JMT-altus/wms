@@ -110,7 +110,8 @@ describe("moduleIdForPath", () => {
     expect(moduleIdForPath("/tasks")).toBe("wms");
     expect(moduleIdForPath("/tasks/kanban")).toBe("wms");
     expect(moduleIdForPath("/attendance")).toBe("employees");
-    expect(moduleIdForPath("/attendance/dashboard")).toBe("employees");
+    // The admin Attendance Report moved to HR and Salary at the same URL; the employee's Attendance page stays in Employees.
+    expect(moduleIdForPath("/attendance/dashboard")).toBe("hr");
     // The Salary section moved to HR and Salary at the same URL; My Salary stays in Employees.
     expect(moduleIdForPath("/salary")).toBe("hr");
     expect(moduleIdForPath("/my-salary")).toBe("employees");

@@ -1,6 +1,7 @@
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
 import { requireAdmin } from "@/lib/auth/current";
+import { requireModuleAccess } from "@/lib/auth/module-access";
 import { getMonthDashboard } from "@/lib/queries/attendance-status";
 import { localDateString } from "@/lib/format";
 import { AttendanceDashboardTable } from "@/components/attendance/dashboard/dashboard-table";
@@ -33,6 +34,9 @@ function resolveMonth(
 
 export default async function AttendanceDashboardPage({ searchParams }: PageProps) {
   const sp = await searchParams;
+  // HR and Salary → Attendance Report (moved from Employees at the same URL). Checked here as well as in the shared
+  // layout, so an in-app link can't skip it: the HR and Salary module, then admin — the report's existing rule.
+  await requireModuleAccess("hr");
   await requireAdmin();
 
   const todayISO = localDateString(DEFAULT_TZ);
