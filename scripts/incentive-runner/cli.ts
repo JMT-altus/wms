@@ -1,14 +1,15 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import postgres from "postgres";
-import { PRODUCTION_FINGERPRINT, applyIn, assertProduction, pinned, preApply, preRollback, requireNativeSavepoints, rollbackIn, verifyApplied, verifyRolledBack, type Exec, type Expect, type Spec } from "./addonly";
+import { PRODUCTION_FINGERPRINT, applyIn, assertTarget, catalogue, dataFingerprints, pinned, preApply, preRollback, requireNativeSavepoints, rollbackIn, verifyApplied, verifyRolledBack, type Exec, type Expect, type Spec } from "./addonly";
 import { approvalProblem, readFlow, writeFlow, type Args, type Log, type Session } from "./flow";
 import { sessionOver } from "./session";
 
 /**
- * The command line of the add-only incentive runners (0140, 0141, 0142) — the only part that reads a file from disk or
- * opens a connection. The pinned files are refused unless their canonical LF bytes are exactly the pinned ones; the
- * connection is refused unless it is production's exact fingerprint on a Supabase host; the URL is never printed.
+ * The command line of the pinned runners on the shared engine (incentives 0140–0142, salary 0143, Collection 0144) —
+ * the only part that reads a file from disk or opens a connection. The pinned files are refused unless their canonical
+ * LF bytes are exactly the pinned ones; the connection is refused unless it is production's exact fingerprint on a
+ * Supabase host (and, when the runner pins one, its port) — before it is opened; the URL is never printed.
  * Each invocation runs ONE migration's step. PREPARED FOR REVIEW — never run without a separate approval.
  *
  *   preflight  READ ONLY: every precondition, and how long the data fingerprints and the catalogue take.
@@ -34,11 +35,11 @@ export function files(s: Spec) {
   const rollback = pinned(s.files.rollback, readFileSync(resolve(REPO, "db/rollback", s.files.rollback)), s.pins.rollback);
   return { migration, rollback };
 }
-function connect(): { session: Session; target: { fingerprint: string; port: string } } {
+function connect(production: Expect): { session: Session; target: { fingerprint: string; port: string } } {
   // Only the connection the operator supplies for this session — never read from .env.local or any file.
   const url = (process.env.INCENTIVE_PRODUCTION_DATABASE_URL ?? "").trim();
   if (!url) throw new Error("INCENTIVE_PRODUCTION_DATABASE_URL isn't set: supply the production connection for this session (it is never read from a file)");
-  const target = assertProduction(url);
+  const target = assertTarget(url, production);
   const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 5, onnotice: () => {} });
   // The same transaction setup the real-PostgreSQL tests use (session.ts).
   const session = sessionOver(sql);
@@ -69,7 +70,7 @@ export function main(s: Spec, production: Expect, mode: "preflight" | "apply" | 
     let c: ReturnType<typeof connect>;
     try {
       f = files(s);
-      c = connect();
+      c = connect(production);
     } catch (e) {
       console.error(`REFUSED: ${(e as Error).message}`);
       process.exitCode = 1;
@@ -79,7 +80,11 @@ export function main(s: Spec, production: Expect, mode: "preflight" | "apply" | 
     let r: { exitCode: number };
     if (mode === "preflight") r = await readFlow(c.session, "PREFLIGHT", async (x) => {
       const pre = await preApply(s, x, production);
-      return `PREFLIGHT OK: ledger ${pre.ledger.length}, last ${pre.ledger.at(-1)} · ${pre.tables.n} tables · ${s.id} absent · every dependency present`;
+      // How long the apply's before / after comparison takes (it reads both twice, holding its lock) — read only here.
+      const t0 = Date.now();
+      const fingerprinted = Object.keys(await dataFingerprints(s, x)).length;
+      await catalogue(s, x);
+      return `PREFLIGHT OK: ledger ${pre.ledger.length}, last ${pre.ledger.at(-1)} · ${pre.tables.n} tables · ${s.id} absent · every dependency present${pre.notes.map((n) => ` · ${n}`).join("")} · ${fingerprinted} tables' data fingerprints + the catalogue read in ${Date.now() - t0} ms (the apply reads them twice while holding its lock)`;
     }, log);
     else if (mode === "verify") r = await readFlow(c.session, "VERIFICATION", (x) => verifyApplied(s, x, production), log);
     else if (mode === "apply") r = await writeFlow(c.session, { id: s.id, action: "apply" }, (x) => applyStep(s, x, f.migration, production), (x) => verifyApplied(s, x, production), log);
