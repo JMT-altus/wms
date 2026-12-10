@@ -86,16 +86,18 @@ export function AttendanceCorrectionPanel({ people = [], currentMonth }: { peopl
   const [reversing, setReversing] = React.useState<WaiverRecord | null>(null);
   const [saved, setSaved] = React.useState<SavedCorrection | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
-  const [open, setOpen] = React.useState<Set<number> | null>(null);
+  // Every week of the month is open by default; this holds only the weeks the user has closed. It is cleared
+  // when the employee or the month changes, and kept when the same month reloads after an edit or a waiver.
+  const [collapsed, setCollapsed] = React.useState<ReadonlySet<number>>(() => new Set());
   const request = React.useRef(0);
 
   const options = React.useMemo(() => people.map((p) => ({ value: p.id, label: `${p.name} · ${p.email}` })), [people]);
 
-  const load = React.useCallback(async (emp: string, m: string, keepOpen: boolean) => {
+  const load = React.useCallback(async (emp: string, m: string, keepWeeks: boolean) => {
     const id = ++request.current;
-    if (!keepOpen) {
+    if (!keepWeeks) {
       setView(null);
-      setOpen(null);
+      setCollapsed(new Set());
     }
     setError(null);
     if (!emp) return;
@@ -122,17 +124,9 @@ export function AttendanceCorrectionPanel({ people = [], currentMonth }: { peopl
   }, [view]);
   const waiverByDate = React.useMemo(() => new Map((view?.waivers ?? []).filter((w) => !w.reversedAt).map((w) => [w.date, w])), [view]);
 
-  // Weeks open by default: the current week, and every week with a day needing correction.
-  const openWeeks =
-    open ??
-    new Set(
-      (report?.weeks ?? [])
-        .filter((w) => (view && w.start <= view.today && view.today <= w.end) || w.rows.some(needsCorrection))
-        .map((w) => w.index),
-    );
   const toggle = (i: number) =>
-    setOpen(() => {
-      const n = new Set(openWeeks);
+    setCollapsed((prev) => {
+      const n = new Set(prev);
       if (n.has(i)) n.delete(i);
       else n.add(i);
       return n;
@@ -319,7 +313,7 @@ export function AttendanceCorrectionPanel({ people = [], currentMonth }: { peopl
 
           <section className="grid grid-cols-[minmax(0,1fr)] gap-2" aria-label="Weeks">
             {report.weeks.map((w) => (
-              <Week key={w.index} w={w} open={openWeeks.has(w.index)} onToggle={() => toggle(w.index)} ctx={rowCtx} />
+              <Week key={w.index} w={w} open={!collapsed.has(w.index)} onToggle={() => toggle(w.index)} ctx={rowCtx} />
             ))}
           </section>
 

@@ -18,7 +18,7 @@ vi.mock("@/app/(app)/hr/attendance-correction/actions", () => ({
 }));
 
 import { AttendanceCorrectionPanel } from "@/components/hr/attendance-correction-panel";
-import { fmtDate } from "@/lib/dates";
+import { fmtDate, fmtDateRange } from "@/lib/dates";
 
 // HR attendance correction, employee-wise by month: the server actions are mocked, so these tests check the page's
 // behaviour (what it loads, shows, sends and refreshes) — the actions' own rules are covered in attendance-correction-actions.test.ts.
@@ -94,6 +94,13 @@ function fillForm() {
   fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "power_failure" } });
   fireEvent.change(screen.getByLabelText("Explanation"), { target: { value: "Power cut from 9 to 11:30, machine was off." } });
 }
+// The week headers in order, whether each is open, and the day table a header controls.
+// (A header's accessible name runs the number into the dates — "Week 11 Apr…" — so weeks are taken by position.)
+const weekButtons = () => screen.getAllByRole("button", { name: /^Week \d/ });
+const weekButton = (i: number) => weekButtons()[i - 1]!;
+const weekStates = () => weekButtons().map((b) => b.getAttribute("aria-expanded"));
+const weekRanges = () => weekButtons().map((b) => b.firstElementChild!.children[1]!.textContent);
+const weekBody = (i: number) => document.getElementById(weekButton(i).getAttribute("aria-controls")!)!;
 
 beforeEach(() => {
   m.month.mockReset().mockResolvedValue(monthView());
@@ -136,7 +143,7 @@ describe("Attendance Correction — choosing the employee and the month", () => 
 });
 
 describe("Attendance Correction — weeks and days", () => {
-  it("shows the weeks with their counts and hours, opening the week that needs correction and the current week", async () => {
+  it("shows the weeks with their counts and hours, every week open", async () => {
     await pickEmployee();
     const w1 = screen.getByRole("button", { name: /Week 1/ });
     expect(w1.textContent).toMatch(/2 present/); // 1 and 4 Apr
@@ -144,9 +151,7 @@ describe("Attendance Correction — weeks and days", () => {
     expect(w1.textContent).toMatch(/1 weekly off/);
     expect(w1.textContent).toMatch(/0 holidays/);
     expect(w1.textContent).toMatch(/1 to check/);
-    expect(w1.getAttribute("aria-expanded")).toBe("true"); // has the 2 Apr gap
-    expect(screen.getByRole("button", { name: /Week 2/ }).getAttribute("aria-expanded")).toBe("true"); // current week
-    expect(screen.getByRole("button", { name: /Week 3/ }).getAttribute("aria-expanded")).toBe("false");
+    expect(weekStates()).toEqual(["true", "true", "true", "true", "true"]); // not only the current week or the one with the 2 Apr gap
     expect(screen.getByLabelText("Week 1 work hours").textContent).toBe("17h 30m");
     // The day table has exactly the agreed columns.
     const table = screen.getAllByRole("table")[0]!;
@@ -157,10 +162,185 @@ describe("Attendance Correction — weeks and days", () => {
   it("offers Edit for past days and today, not for upcoming days", async () => {
     await pickEmployee();
     expect(screen.getByRole("button", { name: `Edit ${fmtDate("2026-04-10")}` })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Week 3/ }));
-    const w3 = screen.getAllByRole("table").at(-1)!;
+    const w3 = weekBody(3); // already open — no click needed
     expect(within(w3).queryByRole("button", { name: /^Edit/ })).toBeNull();
     expect(within(w3).getAllByText("Upcoming").length).toBe(7);
+  });
+});
+
+describe("Attendance Correction — every week open by default", () => {
+  const EMP2 = "22222222-2222-4222-8222-222222222222";
+  const two = [...people, { id: EMP2, name: "Beta Two", email: "beta@example.test" }];
+  const savedCorrection = {
+    date: "2026-04-02", employeeName: "Alpha One", in: "10:10", out: "18:30",
+    changes: review.changes, reason: review.reason, grade: { code: "P", late: false, leftEarly: false, workedMinutes: 500 },
+  };
+  // The server answers for whichever employee and month were asked: April 2026 has the days above, other months none.
+  const byRequest = (over: Record<string, unknown> = {}) =>
+    m.month.mockImplementation(async ({ employeeId, month }: { employeeId: string; month: string }) =>
+      monthView({
+        employee: employeeId === EMP2 ? { id: EMP2, name: "Beta Two", email: "beta@example.test", timezone: "Asia/Kolkata", joinDay: "2026-01-05" } : monthView().view.employee,
+        month,
+        days: month === "2026-04" ? days : [],
+        ...over,
+      }),
+    );
+  const chooseEmployee = async (name: RegExp) => {
+    fireEvent.click(screen.getByRole("button", { name: "Employee" }));
+    fireEvent.click(await screen.findByText(name));
+  };
+  const collapse = (...weeks: number[]) => weeks.forEach((i) => fireEvent.click(weekButton(i)));
+  const dayRows = () => weekButtons().reduce((n, b) => n + document.getElementById(b.getAttribute("aria-controls")!)!.querySelectorAll("tbody tr").length, 0);
+
+  it("opens every week as soon as the employee and month are chosen, with every day's row and its actions", async () => {
+    m.month.mockResolvedValue(monthView({ canWaive: true }));
+    await pickEmployee();
+    expect(weekStates()).toEqual(["true", "true", "true", "true", "true"]);
+    expect(screen.getAllByRole("table").length).toBe(5); // a day table per week (the waiver history has no table without waivers)
+    expect(dayRows()).toBe(30); // 1–30 April, each date once
+    // A week that is neither the current one nor flagged can be worked on straight away.
+    const w2 = within(weekBody(2));
+    expect(w2.getByRole("button", { name: `Edit ${fmtDate("2026-04-07")}` })).toBeTruthy();
+    expect(w2.getByRole("button", { name: `Waive ${fmtDate("2026-04-07")}` })).toBeTruthy(); // half day
+    const row = w2.getByRole("button", { name: `Edit ${fmtDate("2026-04-07")}` }).closest("tr")!;
+    expect(Array.from(row.cells, (c) => c.textContent!.trim())).toEqual([fmtDate("2026-04-07"), "Tue", "Half Day", "09:30", "13:30", "4h", "Edit Waive"]);
+    expect(within(weekBody(5)).getAllByText("Upcoming").length).toBe(4); // 27–30 April
+  });
+
+  it("opens every week again for a newly chosen employee, even after weeks were closed", async () => {
+    byRequest();
+    render(<AttendanceCorrectionPanel people={two} currentMonth="2026-04" />);
+    await chooseEmployee(/Alpha One · alpha@example\.test/);
+    await screen.findByLabelText("Month summary");
+    collapse(1, 3, 5);
+    expect(weekStates()).toEqual(["false", "true", "false", "true", "false"]);
+
+    await chooseEmployee(/Beta Two · beta@example\.test/);
+    await waitFor(() => expect(within(screen.getByLabelText("Month summary")).getByText("Beta Two")).toBeTruthy());
+    expect(m.month).toHaveBeenLastCalledWith({ employeeId: EMP2, month: "2026-04" });
+    expect(weekStates()).toEqual(["true", "true", "true", "true", "true"]);
+    expect(dayRows()).toBe(30);
+
+    collapse(2);
+    await chooseEmployee(/Alpha One · alpha@example\.test/);
+    await waitFor(() => expect(within(screen.getByLabelText("Month summary")).getByText("Alpha One")).toBeTruthy());
+    expect(weekStates()).toEqual(["true", "true", "true", "true", "true"]); // nothing remembered from before
+  });
+
+  it("opens every week of each month chosen — 4, 5 or 6 weeks, as the calendar has them", async () => {
+    byRequest();
+    render(<AttendanceCorrectionPanel people={people} currentMonth="2027-02" />);
+    await chooseEmployee(/Alpha One · alpha@example\.test/);
+    await screen.findByLabelText("Month summary");
+    // February 2027: Monday 1st to Sunday 28th — exactly four weeks.
+    expect(m.month).toHaveBeenLastCalledWith({ employeeId: EMP, month: "2027-02" });
+    expect(weekStates()).toEqual(["true", "true", "true", "true"]);
+    expect(dayRows()).toBe(28);
+    collapse(1, 4);
+
+    // March 2026: Sunday 1st (a week of its own) to Tuesday 31st — six weeks.
+    fireEvent.change(screen.getByLabelText("Month"), { target: { value: "2026-03" } });
+    await waitFor(() => expect(weekStates()).toEqual(["true", "true", "true", "true", "true", "true"]));
+    expect(m.month).toHaveBeenLastCalledWith({ employeeId: EMP, month: "2026-03" });
+    expect(weekRanges()[0]).toBe(fmtDateRange("2026-03-01", "2026-03-01"));
+    expect(dayRows()).toBe(31);
+    collapse(6);
+
+    // April 2026 with the arrow: five weeks.
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    await waitFor(() => expect(weekStates()).toEqual(["true", "true", "true", "true", "true"]));
+    expect(m.month).toHaveBeenLastCalledWith({ employeeId: EMP, month: "2026-04" });
+    expect(dayRows()).toBe(30);
+    collapse(2);
+
+    // And back with the arrow.
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    await waitFor(() => expect(weekStates()).toEqual(["true", "true", "true", "true", "true", "true"]));
+  });
+
+  it("closes and reopens a week by hand, leaving the other weeks as they are", async () => {
+    await pickEmployee();
+    collapse(2);
+    expect(weekStates()).toEqual(["true", "false", "true", "true", "true"]);
+    expect(document.getElementById("ac-week-2")).toBeNull();
+    expect(screen.queryByRole("button", { name: `Edit ${fmtDate("2026-04-07")}` })).toBeNull();
+    collapse(4);
+    expect(weekStates()).toEqual(["true", "false", "true", "false", "true"]);
+    collapse(2);
+    expect(weekStates()).toEqual(["true", "true", "true", "false", "true"]);
+    expect(screen.getByRole("button", { name: `Edit ${fmtDate("2026-04-07")}` })).toBeTruthy();
+  });
+
+  it("keeps the weeks exactly as they were through opening, cancelling and saving a correction", async () => {
+    m.save.mockResolvedValue({ ok: true, saved: savedCorrection });
+    await pickEmployee();
+    collapse(3, 5);
+    const before = ["true", "true", "false", "true", "false"];
+
+    fireEvent.click(screen.getByRole("button", { name: `Edit ${fmtDate("2026-04-09")}` }));
+    await screen.findByText("Original (stored)");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(weekStates()).toEqual(before);
+
+    fireEvent.click(screen.getByRole("button", { name: `Edit ${fmtDate("2026-04-02")}` }));
+    await screen.findByText("Original (stored)");
+    fillForm();
+    fireEvent.click(screen.getByRole("button", { name: "Review changes" }));
+    await screen.findByText("Review and confirm");
+    fireEvent.click(screen.getByLabelText(/I have checked these times/));
+    fireEvent.click(screen.getByRole("button", { name: "Save correction" }));
+    await screen.findByText(/Correction saved/);
+    await waitFor(() => expect(m.month).toHaveBeenCalledTimes(2)); // the month reloads…
+    await waitFor(() => expect(screen.queryByLabelText("Refreshing")).toBeNull());
+    expect(weekStates()).toEqual(before); // …without reopening the closed weeks or closing the open ones
+
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(weekStates()).toEqual(before);
+  });
+
+  it("keeps the weeks exactly as they were through a waiver and its reversal", async () => {
+    const waiver = { id: "99999999-9999-4999-8999-999999999999", date: "2026-04-03", reason: "Approved client visit", waivedBy: "Hr Person", waivedAt: "2026-04-04T05:00:00.000Z", reversedBy: null, reversedAt: null, reverseReason: null };
+    const waivedDays = days.map((x) => (x.logDate === "2026-04-03" ? { ...x, code: "WV", dayValue: 1 } : x));
+    m.month.mockResolvedValueOnce(monthView({ canWaive: true })).mockResolvedValue(monthView({ canWaive: true, days: waivedDays, waivers: [waiver] }));
+    m.wPreview.mockResolvedValue({
+      ok: true,
+      preview: {
+        employee: { id: EMP, name: "Alpha One", email: "alpha@example.test" },
+        date: "2026-04-03",
+        current: { code: "A", label: "Absent", dayValue: 0, late: false, leftEarly: false, lateWaived: false, inAt: null, outAt: null, workedMinutes: 0 },
+        payable: { before: 0, after: 1 },
+        removesLateMark: false,
+        removesEarlyMark: false,
+        salaryRun: null,
+      },
+    });
+    m.waive.mockResolvedValue({ ok: true, waived: { date: "2026-04-03", employeeName: "Alpha One" } });
+    m.reverse.mockResolvedValue({ ok: true, reversed: { date: "2026-04-03" } });
+    await pickEmployee();
+    collapse(2, 4);
+    const before = ["true", "false", "true", "false", "true"];
+
+    fireEvent.click(screen.getByRole("button", { name: `Waive ${fmtDate("2026-04-03")}` }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await dialog.findByText(/0 payable days/);
+    fireEvent.change(dialog.getByLabelText("Waiver reason"), { target: { value: "Approved client visit" } });
+    fireEvent.click(dialog.getByLabelText(/I confirm waiving/));
+    fireEvent.click(dialog.getByRole("button", { name: "Waive attendance" }));
+    await screen.findByText(/Attendance waived — Alpha One/);
+    await waitFor(() => expect(m.month).toHaveBeenCalledTimes(2));
+    await screen.findByRole("button", { name: `Reverse waiver ${fmtDate("2026-04-03")}` }); // the reloaded month is shown
+    expect(weekStates()).toEqual(before);
+
+    fireEvent.click(screen.getByRole("button", { name: `Reverse waiver ${fmtDate("2026-04-03")}` }));
+    const rev = within(await screen.findByRole("dialog"));
+    fireEvent.change(rev.getByLabelText("Reversal reason"), { target: { value: "Visit not approved" } });
+    fireEvent.click(rev.getByLabelText(/I confirm reversing/));
+    fireEvent.click(rev.getByRole("button", { name: "Reverse waiver" }));
+    await screen.findByText(/Waiver reversed/);
+    await waitFor(() => expect(m.month).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(screen.queryByLabelText("Refreshing")).toBeNull());
+    expect(weekStates()).toEqual(before);
   });
 });
 
