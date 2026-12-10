@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * One document ledger — /forms/documents/sales-orders, …/sales-invoices, and
- * so on for the seven voucher categories. The segment IS the `document_type`
+ * so on for the eight voucher categories. The segment IS the `document_type`
  * the query filters on, so each page shows one category and only that one.
  * Forms module access is the gate, checked by the layout and again here.
  */

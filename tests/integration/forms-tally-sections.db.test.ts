@@ -216,7 +216,8 @@ describe("importing through the real actions fills the sections", () => {
 
   it("each ledger shows only its own document type, with the right count", async () => {
     const v = await viewer();
-    const expected: Record<string, string[]> = { "sales-orders": ["SO/1", "SO/2", "SO/3"], "sales-invoices": ["INV/1", "INV/2"], "purchase-invoices": ["PI/1"], "credit-notes": ["CN/1"], "debit-notes": ["DN/1"], "customer-receipts": ["RC/1"], "vendor-payments": ["PAY/1"] };
+    // Purchase Orders are imported in tests/integration/purchase-orders.db.test.ts; here none were, and none of the others may land there.
+    const expected: Record<string, string[]> = { "sales-orders": ["SO/1", "SO/2", "SO/3"], "sales-invoices": ["INV/1", "INV/2"], "purchase-orders": [], "purchase-invoices": ["PI/1"], "credit-notes": ["CN/1"], "debit-notes": ["DN/1"], "customer-receipts": ["RC/1"], "vendor-payments": ["PAY/1"] };
     for (const type of TALLY_DOCUMENT_TYPES) {
       const page = await ledger.listDocuments(v, type, readListParams({}, ledger.DOCUMENT_SORTS, { sort: "documentNo", dir: "asc" }));
       expect(page.storageReady).toBe(true);

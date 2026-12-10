@@ -18,7 +18,7 @@ const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const exists = (p: string) => existsSync(resolve(ROOT, p));
 
 describe("every Tally category has a Forms section", () => {
-  it("the seven document types are the category keys themselves, so a ledger filters on exactly what the import stored", () => {
+  it("the eight document types are the category keys themselves, so a ledger filters on exactly what the import stored", () => {
     const documentCategories = TALLY_CATEGORY_KEYS.filter((k) => TALLY_CATEGORIES[k].kind === "document");
     expect([...TALLY_DOCUMENT_TYPES].sort()).toEqual([...documentCategories].sort());
     for (const t of TALLY_DOCUMENT_TYPES) {
@@ -96,7 +96,7 @@ describe("the Forms rail", () => {
     expect(all.some((h) => h.includes("/collection"))).toBe(false);
     expect(navFor(true, true).filter((i) => i.groupLabel).map((i) => i.groupLabel)).toEqual(["Client KYC", "Tally"]);
     const labels = navFor(true, true).map((i) => i.label);
-    expect(labels).toEqual(expect.arrayContaining(["Overview", "Tally Data Import", "Sales Orders", "Sales Invoices", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]));
+    expect(labels).toEqual(expect.arrayContaining(["Overview", "Tally Data Import", "Sales Orders", "Sales Invoices", "Purchase Orders", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]));
   });
 
   it("hides Tally Data Import from anyone its screen wouldn't let in, moving the group heading to the next row; the server gates it regardless", () => {

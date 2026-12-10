@@ -2,7 +2,7 @@ import type { SoFieldType, SoRequirement } from "./sales-order-catalogue";
 import { BASE_CATALOGUE, importFields, type SoCatalogue } from "./sales-order-config";
 
 /**
- * The ten Tally import categories and the WMS fields each one understands.
+ * The eleven Tally import categories and the WMS fields each one understands.
  * Pure data: shared by the browser preview and the server's re-check.
  *
  * Tally exports have no fixed column names, so each field lists the headings it
@@ -15,6 +15,7 @@ export const TALLY_CATEGORY_KEYS = [
   "vendor-master",
   "sales-orders",
   "sales-invoices",
+  "purchase-orders",
   "purchase-invoices",
   "credit-notes",
   "debit-notes",
@@ -87,6 +88,32 @@ const PARTY_MASTER: readonly TallyField[] = [
 const voucherFields = (extra: readonly TallyField[]): readonly TallyField[] => [DOC_NO, DOC_DATE, PARTY(), TOTAL, GSTIN, TAXABLE, TAX, ...extra, NARRATION];
 
 /**
+ * Purchase Orders: the orders this company places with its vendors. Same register layout as the other vouchers (one
+ * row per order, or one row per item line with the order's columns repeated), but their own fields and headings, so
+ * nothing here changes what the other categories suggest. The number is the company's own voucher number (Tally
+ * numbers POs itself, so it identifies the order without the vendor, as for Sales Orders); a supplier's quotation or
+ * order reference is kept apart from it. Headings are TallyPrime's Purchase Order columns plus the usual register
+ * ones. An order is not a bill: it lands in its own ledger and is never read as a purchase invoice or a payment.
+ */
+const PURCHASE_ORDER_FIELDS: readonly TallyField[] = [
+  f("documentNo", "Purchase order number", "text", ["voucher no", "voucher no.", "vch no", "vch no.", "voucher number", "po no", "po no.", "po number", "purchase order no", "purchase order no.", "purchase order number", "order no", "order no.", "order number", "document no", "doc no", "doc no."], true),
+  f("documentDate", "Order date", "date", ["date", "voucher date", "vch date", "order date", "po date", "purchase order date", "document date"], true),
+  f("partyName", "Vendor (supplier)", "text", ["party name", "party", "particulars", "party ledger name", "ledger name", "ledger", "party's name", "party a/c name", "supplier", "supplier name", "vendor", "vendor name", "name of party"], true),
+  f("amount", "Order value", "amount", ["amount", "total", "total amount", "order value", "order amount", "po value", "po amount", "gross total", "gross amount", "value", "voucher amount", "net amount", "grand total", "ledger amount", "credit", "debit"], true),
+  f("gstin", "Vendor GSTIN", "text", [...GSTIN.synonyms, "supplier gstin", "vendor gstin"]),
+  f("taxableValue", "Taxable value", "amount", ["taxable value", "taxable amount", "taxable", "assessable value", "basic value", "purchase value"]),
+  TAX,
+  f("adjustmentType", "Voucher type", "text", ["voucher type", "voucher type name", "vch type", "vch. type"]),
+  f("referenceNo", "Order / supplier reference", "text", ["order no(s)", "order no(s).", "reference no.", "reference no", "ref no", "ref. no.", "reference", "supplier ref", "supplier reference", "supplier ref no", "quotation no", "quotation no.", "other references"]),
+  f("itemName", "Item", "text", [...ITEM.synonyms, "stock item name", "item description"]),
+  f("quantity", "Ordered quantity", "number", ["qty", "qty.", "quantity", "ordered qty", "ordered quantity", "order qty", "order quantity", "billed qty", "billed quantity", "actual qty", "actual quantity"]),
+  f("rate", "Rate", "amount", [...RATE.synonyms, "purchase rate"]),
+  LINE_AMOUNT,
+  f("dueDate", "Order due date", "date", ["order due on", "order due date", "due on", "due date", "item allocations - order due on", "delivery date", "expected delivery date"]),
+  f("narration", "Narration", "text", [...NARRATION.synonyms, "voucher narration"]),
+];
+
+/**
  * Sales Orders follow TallyPrime's own "Import data format" (the Accounting
  * Voucher sheet): one row per ledger line, product line or allocation, with the
  * voucher-level cells on the voucher's rows. Every field comes from the Sales
@@ -120,6 +147,7 @@ export const TALLY_CATEGORIES: Readonly<Record<TallyCategoryKey, TallyCategoryDe
   "vendor-master": { key: "vendor-master", label: "Vendor Master", kind: "party", party: "vendor", destination: "Vendor Master", fields: PARTY_MASTER },
   "sales-orders": { key: "sales-orders", label: "Sales Orders", kind: "document", party: "customer", destination: "Forms → Sales Orders", fields: SALES_ORDER_FIELDS },
   "sales-invoices": { key: "sales-invoices", label: "Sales Invoices / Tax Invoices", kind: "document", party: "customer", refersTo: "sales-orders", destination: "Tally ledger (Sales Invoices)", fields: voucherFields([ITEM, QTY, RATE, LINE_AMOUNT, DUE, REF_DOC("Sales order reference")]) },
+  "purchase-orders": { key: "purchase-orders", label: "Purchase Orders", kind: "document", party: "vendor", destination: "Tally ledger (Purchase Orders)", fields: PURCHASE_ORDER_FIELDS },
   "purchase-invoices": { key: "purchase-invoices", label: "Purchase Invoices", kind: "document", party: "vendor", destination: "Tally ledger (Purchase Invoices)", fields: voucherFields([ITEM, QTY, RATE, LINE_AMOUNT, DUE]) },
   "credit-notes": { key: "credit-notes", label: "Credit Notes", kind: "document", party: "customer", refersTo: "sales-invoices", destination: "Tally ledger (Credit Notes)", fields: voucherFields([ITEM, QTY, RATE, LINE_AMOUNT, REF_DOC("Original invoice number"), f("adjustmentType", "Adjustment type", "text", ["voucher type", "vch type", "adjustment type", "reason", "type"])]) },
   "debit-notes": { key: "debit-notes", label: "Debit Notes", kind: "document", party: "vendor", refersTo: "purchase-invoices", destination: "Tally ledger (Debit Notes)", fields: voucherFields([ITEM, QTY, RATE, LINE_AMOUNT, REF_DOC("Original invoice number"), f("adjustmentType", "Adjustment type", "text", ["voucher type", "vch type", "adjustment type", "reason", "type"])]) },

@@ -13,7 +13,7 @@ import { TALLY_CATEGORIES, type TallyCategoryKey, type TallyDocumentType } from 
  * can never surface as a sales invoice.
  */
 
-export const TALLY_DOCUMENT_TYPES = ["sales-orders", "sales-invoices", "purchase-invoices", "credit-notes", "debit-notes", "customer-receipts", "vendor-payments"] as const satisfies readonly TallyDocumentType[];
+export const TALLY_DOCUMENT_TYPES = ["sales-orders", "sales-invoices", "purchase-orders", "purchase-invoices", "credit-notes", "debit-notes", "customer-receipts", "vendor-payments"] as const satisfies readonly TallyDocumentType[];
 
 export const isDocumentType = (v: unknown): v is TallyDocumentType => typeof v === "string" && (TALLY_DOCUMENT_TYPES as readonly string[]).includes(v);
 
@@ -46,6 +46,7 @@ const doc = (type: TallyDocumentType, label: string, hint: string, amountLabel: 
 export const DOCUMENT_SECTIONS: Readonly<Record<TallyDocumentType, DocumentSectionDef>> = {
   "sales-orders": doc("sales-orders", "Sales Orders", "Orders received, from Tally", "Order value", null),
   "sales-invoices": doc("sales-invoices", "Sales Invoices", "Tax invoices raised, from Tally", "Invoice value", "Sales order"),
+  "purchase-orders": doc("purchase-orders", "Purchase Orders", "Orders placed with vendors, from Tally", "Order value", null),
   "purchase-invoices": doc("purchase-invoices", "Purchase Invoices", "Supplier bills, from Tally", "Bill value", null),
   "credit-notes": doc("credit-notes", "Credit Notes", "Issued to customers, from Tally", "Credit", "Original invoice"),
   "debit-notes": doc("debit-notes", "Debit Notes", "Raised on vendors, from Tally", "Debit", "Original invoice"),

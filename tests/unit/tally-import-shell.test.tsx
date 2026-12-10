@@ -42,9 +42,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("before a file", () => {
-  it("lists all ten categories and nothing says it's unbuilt", () => {
+  it("lists all eleven categories and nothing says it's unbuilt", () => {
     render(<TallyImportShell canImport />);
-    for (const name of ["Customer Master", "Vendor Master", "Sales Orders", "Sales Invoices", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]) {
+    for (const name of ["Customer Master", "Vendor Master", "Sales Orders", "Sales Invoices", "Purchase Orders", "Purchase Invoices", "Credit Notes", "Debit Notes", "Customer Receipts", "Vendor Payments", "Outstanding Balances"]) {
       expect(button(new RegExp(name))).toBeTruthy();
     }
     expect(document.body.textContent).not.toMatch(/not implemented/i);

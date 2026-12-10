@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { ArrowRight, Banknote, Building2, ClipboardList, Contact, FileDiff, FileMinus, FilePlus2, FileUp, Receipt, Scale, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowRight, Banknote, Building2, ClipboardList, Contact, FileDiff, FileMinus, FilePlus2, FileUp, PackagePlus, Receipt, Scale, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { requireFormsViewer } from "@/lib/auth/forms-access";
 import { getCurrentEmployee } from "@/lib/auth/current";
 import { canOpenTallyImport } from "@/lib/auth/tally-import-access";
@@ -10,7 +10,7 @@ import { SectionHead, StoragePending } from "@/components/forms/tally/ui";
 
 export const dynamic = "force-dynamic";
 
-const ICONS: Record<string, LucideIcon> = { "sales-orders": ClipboardList, "sales-invoices": Receipt, "purchase-invoices": ShoppingCart, "credit-notes": FileMinus, "debit-notes": FileDiff, "customer-receipts": Wallet, "vendor-payments": Banknote };
+const ICONS: Record<string, LucideIcon> = { "sales-orders": ClipboardList, "sales-invoices": Receipt, "purchase-orders": PackagePlus, "purchase-invoices": ShoppingCart, "credit-notes": FileMinus, "debit-notes": FileDiff, "customer-receipts": Wallet, "vendor-payments": Banknote };
 
 /**
  * Forms overview — one tile per section, with the live count of what each

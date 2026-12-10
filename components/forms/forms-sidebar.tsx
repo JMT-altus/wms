@@ -21,6 +21,7 @@ import {
   ClipboardList,
   Receipt,
   ShoppingCart,
+  PackagePlus,
   FileMinus,
   FileDiff,
   Wallet,
@@ -69,7 +70,7 @@ interface NavItem {
 
 const BASE = "/forms/client-kyc";
 
-const DOC_ICONS: Record<string, LucideIcon> = { "sales-orders": ClipboardList, "sales-invoices": Receipt, "purchase-invoices": ShoppingCart, "credit-notes": FileMinus, "debit-notes": FileDiff, "customer-receipts": Wallet, "vendor-payments": Banknote };
+const DOC_ICONS: Record<string, LucideIcon> = { "sales-orders": ClipboardList, "sales-invoices": Receipt, "purchase-orders": PackagePlus, "purchase-invoices": ShoppingCart, "credit-notes": FileMinus, "debit-notes": FileDiff, "customer-receipts": Wallet, "vendor-payments": Banknote };
 
 const NAV: ReadonlyArray<NavItem> = [
   { href: FORMS_ROUTES.overview, label: "Overview", hint: "Every Forms section and what it holds", icon: LayoutGrid, exact: true },
