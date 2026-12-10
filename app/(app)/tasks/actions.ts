@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { afterResponse } from "@/lib/after";
 import { db, tasks } from "@/lib/db";
@@ -10,6 +10,7 @@ import {
   TASK_STATUSES,
   TASK_PRIORITIES,
   APPROVAL_STATUSES,
+  PENDING_STATUSES,
   type TaskStatus,
   type TaskPriority,
   type ApprovalStatus,
@@ -68,7 +69,7 @@ import {
 } from "@/lib/tasks/set-status";
 import { addTaskComment } from "@/lib/tasks/add-comment";
 import { createTasksCore, createUnassignedTasks } from "@/lib/tasks/create-task";
-import { canQuickDump } from "@/lib/auth/quick-dump";
+import { canCompletePoolTask } from "@/lib/auth/quick-dump";
 import { archiveIfApproved } from "@/lib/tasks/auto-archive";
 
 const UUID_RE =
@@ -1006,19 +1007,18 @@ export async function createTask(input: CreateTaskInput): Promise<
 }
 
 /**
- * Quick Dump — create a batch of UNASSIGNED tasks from bare titles. Gated to
- * the allowlist (Mihir Veera / Altus Corp); the pool is theirs to triage.
- * They assign a doer later from the Tasks list (inline doer cell) or the
- * Kanban's Unassigned column.
+ * Quick Dump — create a batch of UNASSIGNED tasks from bare titles. Open to
+ * every signed-in user (the same people who can open New Task): the tasks are
+ * created in the caller's own name (creator + initiator), with Personal or
+ * Everyone visibility only, so it grants nothing New Task doesn't. A doer is
+ * assigned later from the Kanban's Unassigned column (admins see the whole
+ * pool; everyone else sees their own dumps there).
  */
 export async function quickDumpTasks(
   titles: string[],
   visibility: Visibility = "private",
 ): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
   const me = await requireUser();
-  if (!canQuickDump(me.email)) {
-    return { ok: false, error: "You don't have access to Quick Dump." };
-  }
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
   if (!Array.isArray(titles)) return { ok: false, error: "Invalid input." };
@@ -1054,8 +1054,9 @@ export interface CompletePooledInput {
 /**
  * Complete a pool task — the "New Task-like panel" that opens when you click an
  * unassigned task. Fills in client/subject/description/priority/due and,
- * optionally, assigns a doer (first assignment out of the pool). Gated to
- * admins + the quick-dump allowlist.
+ * optionally, assigns a doer (first assignment out of the pool). Admins and
+ * the super-admins may complete any task; everyone else only an unassigned
+ * task they may already edit (canCompletePoolTask: their own quick dump).
  */
 export async function completePooledTask(
   taskId: string,
@@ -1063,8 +1064,18 @@ export async function completePooledTask(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!isUuid(taskId)) return { ok: false, error: "Invalid task id." };
   const me = await requireUser();
-  if (!me.isAdmin && !canQuickDump(me.email)) {
-    return { ok: false, error: "You don't have access to complete pool tasks." };
+  // Admins and the super-admins may complete any task (canCompletePoolTask).
+  const privileged = me.isAdmin || isSuperAdmin(me.email);
+  if (!privileged) {
+    // Checked before anything else, and a missing task gets the same answer,
+    // so a stranger learns nothing about the task from this action.
+    const own = await db.query.tasks.findFirst({
+      where: eq(tasks.id, taskId),
+      columns: { doerId: true, createdById: true, initiatorId: true, status: true },
+    });
+    if (!own || !canCompletePoolTask(me, own)) {
+      return { ok: false, error: "You don't have access to complete pool tasks." };
+    }
   }
   const limited = rateLimitOrError(me.id, "write");
   if (limited) return limited;
@@ -1094,7 +1105,7 @@ export async function completePooledTask(
 
   const now = new Date();
   try {
-    await db
+    const saved = await db
       .update(tasks)
       .set({
         title,
@@ -1106,7 +1117,21 @@ export async function completePooledTask(
         doerId,
         updatedAt: now,
       })
-      .where(eq(tasks.id, taskId));
+      .where(
+        and(
+          eq(tasks.id, taskId),
+          // Everyone else's right rests on the task still being their own
+          // unassigned, pending one: re-check that in the write itself, so a
+          // doer assigned (or a status change) in the meantime isn't overwritten.
+          privileged
+            ? undefined
+            : and(isNull(tasks.doerId), inArray(tasks.status, [...PENDING_STATUSES])),
+        ),
+      )
+      .returning({ id: tasks.id });
+    if (saved.length === 0) {
+      return { ok: false, error: "This task changed in the meantime. Reload and try again." };
+    }
     await db.insert(taskEvents).values({
       taskId,
       actorId: me.id,

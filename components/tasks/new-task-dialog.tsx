@@ -23,15 +23,14 @@ interface Props {
   departments?: { id: string; name: string }[];
   /** Optional defaults — usually pre-fill initiator = current user. */
   defaultInitiatorId?: string;
-  /** Admins get the "Import" shortcut in the dialog header. */
+  /** Admins get the "Import" shortcut in the dialog header. (Quick Dump is
+   *  there for everyone who can open New Task.) */
   isAdmin?: boolean;
-  /** Allowlisted users (Mihir Veera / Altus Corp) get the "Quick Dump" shortcut. */
-  canQuickDump?: boolean;
 }
 
 const HINT_STORAGE_KEY = "vp_seen_new_task_hint";
 
-export function NewTaskDialog({ employees, clients, subjects, projectNodes, departments, defaultInitiatorId, isAdmin, canQuickDump }: Props) {
+export function NewTaskDialog({ employees, clients, subjects, projectNodes, departments, defaultInitiatorId, isAdmin }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -352,19 +351,17 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
             >
               Capture work, attach context, assign owners — all in one go.
             </Dialog.Description>
-            {/* Top-right actions — Quick Dump (allowlist) + Import (admin) + Close. */}
+            {/* Top-right actions — Quick Dump (everyone) + Import (admin) + Close. */}
             <div className="absolute top-3 right-4 flex items-center gap-2">
-              {canQuickDump && (
-                <button
-                  type="button"
-                  onClick={goQuickDump}
-                  title="Dump tasks fast, unassigned — assign them later"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3E2FB] bg-[#EEF4FF] px-3 h-8 text-[13px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD] hover:border-[#B8CCEE] active:bg-[#D6E4FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] max-md:px-2.5"
-                >
-                  <Zap size={14} strokeWidth={2.4} />
-                  <span className="max-md:hidden">Quick Dump</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={goQuickDump}
+                title="Dump tasks fast, unassigned — assign them later"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3E2FB] bg-[#EEF4FF] px-3 h-8 text-[13px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD] hover:border-[#B8CCEE] active:bg-[#D6E4FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] max-md:px-2.5"
+              >
+                <Zap size={14} strokeWidth={2.4} />
+                <span className="max-md:hidden">Quick Dump</span>
+              </button>
               {isAdmin && (
                 <button
                   type="button"
@@ -419,10 +416,8 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
       </Dialog.Portal>
     </Dialog.Root>
 
-    {/* Quick Dump popup (allowlist) — controlled; opened from the header shortcut. */}
-    {canQuickDump && (
-      <QuickDumpDialog open={quickOpen} onOpenChange={setQuickOpen} renderTrigger={false} />
-    )}
+    {/* Quick Dump popup — controlled; opened from the header shortcut. */}
+    <QuickDumpDialog open={quickOpen} onOpenChange={setQuickOpen} renderTrigger={false} />
 
     {/* Import popup (admin) — opens in place instead of navigating to a page. */}
     {isAdmin && (

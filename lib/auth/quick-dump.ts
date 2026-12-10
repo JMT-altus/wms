@@ -1,17 +1,36 @@
-/**
- * Quick-dump allowlist. Only these accounts may brain-dump *unassigned* tasks
- * into the pool (they get the "Quick Dump" button on New Task; the server
- * action enforces it too). Everyone else uses the normal New Task form, which
- * always requires a doer.
- */
-export const QUICK_DUMP_EMAILS = [
-  "jmt.altus@gmail.com", // Altus Corp
-  "mihir.jmtds@gmail.com", // Mihir Veera
-] as const;
+import { canEditTaskFields } from "@/lib/auth/task-permissions";
+import { isSuperAdmin } from "@/lib/auth/super-admin";
+import type { TaskStatus } from "@/db/enums";
 
-/** True if this signed-in email is allowed to quick-dump unassigned tasks. */
-export function canQuickDump(email: string | null | undefined): boolean {
-  if (!email) return false;
-  const normalized = email.trim().toLowerCase();
-  return (QUICK_DUMP_EMAILS as readonly string[]).includes(normalized);
+/**
+ * Quick Dump itself is open to every signed-in user who can reach New Task:
+ * it only creates ownerless tasks in the creator's own name, with Personal or
+ * Everyone visibility (see quickDumpTasks). There is no Quick Dump allowlist.
+ *
+ * May this viewer open the "Complete task" panel for this task and save it
+ * (completePooledTask)?
+ *
+ *  - Admins and the super-admins (the MD / owner accounts, who see every task
+ *    anyway): any task, as before. They were the old Quick Dump allowlist,
+ *    which held exactly the super-admin addresses.
+ *  - Everyone else: only an UNASSIGNED task they may already edit under the
+ *    normal task rules (creator / initiator while it is pending), which is
+ *    exactly a task they quick-dumped themselves. Assigning its first doer
+ *    is no wider than New Task, which lets anyone pick any doer.
+ */
+export function canCompletePoolTask(
+  viewer: { id: string; isAdmin: boolean; email: string | null | undefined },
+  task: {
+    doerId: string | null;
+    createdById: string | null;
+    initiatorId: string;
+    status: TaskStatus;
+  },
+): boolean {
+  if (viewer.isAdmin || isSuperAdmin(viewer.email)) return true;
+  if (task.doerId !== null) return false;
+  return canEditTaskFields({
+    employee: { id: viewer.id, isAdmin: viewer.isAdmin },
+    task,
+  });
 }

@@ -8,7 +8,7 @@ import { listActiveClientNames } from "@/lib/queries/clients";
 import { listActiveDepartmentNames } from "@/lib/queries/departments";
 import { parseTaskFilters } from "@/lib/task-filters";
 import { requireUser } from "@/lib/auth/current";
-import { canQuickDump } from "@/lib/auth/quick-dump";
+import { canCompletePoolTask } from "@/lib/auth/quick-dump";
 import { CompleteTaskModal } from "@/components/tasks/complete-task-modal";
 import Link from "next/link";
 import type { Route } from "next";
@@ -49,9 +49,12 @@ export default async function TasksPage({ searchParams }: PageProps) {
   const shownRows = unreadOnly ? rows.filter(isUnreadPending) : rows;
 
   // "Complete task" overlay — opened by clicking an unassigned task (?complete=<id>).
+  // Who may complete is per task (canCompletePoolTask): admins and the
+  // super-admins any task, everyone else their own unassigned one.
   const completeId = typeof sp.complete === "string" ? sp.complete : undefined;
-  const canComplete = me.isAdmin || canQuickDump(me.email);
-  const completeTask = completeId && canComplete ? await getTaskById(completeId) : null;
+  const completeCandidate = completeId ? await getTaskById(completeId) : null;
+  const completeTask =
+    completeCandidate && canCompletePoolTask(me, completeCandidate) ? completeCandidate : null;
 
   const statusLabels = Object.fromEntries(
     Object.entries(statusDisplay).map(([k, v]) => [k, v.label]),

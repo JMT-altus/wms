@@ -34,12 +34,12 @@ function splitOnKeywords(text: string, kws: string[]): { commits: string[]; rest
 }
 
 /**
- * Quick Dump — rapid capture for Mihir Veera / Altus Corp. Type a task and
+ * Quick Dump — rapid capture, for everyone who can open New Task. Type a task and
  * press Enter, or use the mic to DICTATE hands-free: speak a task, then say a
  * trigger phrase ("next task" / "new task" / "add") — or tap Add — to save it
  * and immediately start capturing the next. Live speech types into the box as
- * you talk. Tasks are saved UNASSIGNED; assign a doer later. The trigger is
- * only rendered for allowlisted users (server enforces it too).
+ * you talk. Tasks are saved UNASSIGNED; assign a doer later from the Kanban's
+ * Unassigned column (where each person sees their own dumps).
  */
 export function QuickDumpDialog({
   open: openProp,

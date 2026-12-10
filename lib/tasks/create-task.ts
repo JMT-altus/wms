@@ -166,15 +166,15 @@ export async function createTasksCore(
 }
 
 /** How far out a quick-dumped task's placeholder due date is set (7 days).
- *  It's ownerless for now — the real due is set when Mihir assigns it. */
+ *  It's ownerless for now — the real due is set when someone assigns it. */
 const QUICK_DUMP_DUE_MS = 7 * 24 * 60 * 60 * 1000;
 /** Safety cap so one paste can't spawn a runaway batch. */
 const QUICK_DUMP_MAX = 200;
 
 /**
  * Create one or more UNASSIGNED tasks (no doer) from bare titles — the
- * "quick dump" pool. Mihir Veera / Altus Corp capture tasks here fast and
- * assign a doer later. Auth (allowlist) + rate-limit live in the caller.
+ * "quick dump" pool. Anyone signed in captures tasks here fast and assigns a
+ * doer later. Auth (signed in) + rate-limit live in the caller.
  * Mirrors createTasksCore's short-id retry + created-event, minus the doer,
  * notifications and calendar sync (an ownerless task has none of those).
  */

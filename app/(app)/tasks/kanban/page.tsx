@@ -1,7 +1,7 @@
 import { DashboardHeader } from "@/components/layout/header";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { KanbanBoard } from "@/components/tasks/kanban-board";
-import { listBoardTasks, listDistinctSubjects, getTaskById } from "@/lib/queries/tasks";
+import { listBoardTasks, listDistinctSubjects, getTaskById, listOwnPoolBoardTasks } from "@/lib/queries/tasks";
 import { listBoardGoals } from "@/lib/queries/weekly-goals";
 import { TaskSearchProvider } from "@/components/tasks/task-search-context";
 import { istYmd } from "@/lib/weekly-goals/week";
@@ -12,7 +12,7 @@ import { getStatusDisplayMap } from "@/lib/queries/status-display";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { parseTaskFilters } from "@/lib/task-filters";
 import { requireUser } from "@/lib/auth/current";
-import { canQuickDump } from "@/lib/auth/quick-dump";
+import { canCompletePoolTask } from "@/lib/auth/quick-dump";
 import { CompleteTaskModal } from "@/components/tasks/complete-task-modal";
 import {
   resolveAdminColumnOrder,
@@ -39,7 +39,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
     defaultDoerId: me.isAdmin ? undefined : me.id,
   });
 
-  const [tasks, goals, statusDisplay, employees, org, subjects, clients, departments] = await Promise.all([
+  const [tasks, goals, statusDisplay, employees, org, subjects, clients, departments, ownPool] = await Promise.all([
     listBoardTasks(filters),
     // Non-admins see only their own goals — the same lock the weekly-goals
     // planner applies.
@@ -50,6 +50,10 @@ export default async function KanbanPage({ searchParams }: PageProps) {
     listDistinctSubjects(),
     listActiveClientNames(),
     listActiveDepartmentNames(),
+    // Admins' pool column comes from the board itself (they see every task);
+    // everyone else gets their own Quick Dumps, which their doer-scoped board
+    // can't contain.
+    me.isAdmin ? Promise.resolve(undefined) : listOwnPoolBoardTasks(me.id),
   ]);
   const labels = Object.fromEntries(
     Object.entries(statusDisplay).map(([k, v]) => [k, v.label]),
@@ -64,9 +68,12 @@ export default async function KanbanPage({ searchParams }: PageProps) {
     : USER_COLUMN_ORDER;
 
   // "Complete task" overlay — opened by clicking an unassigned pool card.
+  // Who may complete is per task (canCompletePoolTask): admins and the
+  // super-admins any task, everyone else their own unassigned one.
   const completeId = typeof sp.complete === "string" ? sp.complete : undefined;
-  const canComplete = me.isAdmin || canQuickDump(me.email);
-  const completeTask = completeId && canComplete ? await getTaskById(completeId) : null;
+  const completeCandidate = completeId ? await getTaskById(completeId) : null;
+  const completeTask =
+    completeCandidate && canCompletePoolTask(me, completeCandidate) ? completeCandidate : null;
 
   const employeeOptions = employees.map((e) => ({ value: e.id, label: e.name }));
   const statusOptions = TASK_STATUSES.filter((s) => !isDeprecatedStatus(s)).map((s) => ({
@@ -150,6 +157,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
               labels={labels}
               tones={tones}
               isAdmin={me.isAdmin}
+              ownPool={ownPool}
               columnOrder={columnOrder}
             />
           </div>

@@ -92,6 +92,11 @@ interface Props {
   labels: Record<TaskStatus, string>;
   tones: Record<TaskStatus, StatusColorToken>;
   isAdmin: boolean;
+  /** Non-admins only: their own open Quick Dumps (listOwnPoolBoardTasks).
+   *  Their board is self-scoped by doer, so these arrive separately; the
+   *  Unassigned column shows for them only while they have some. Admins
+   *  leave this out — their pool comes from `tasks`. */
+  ownPool?: BoardTask[];
   /** Today in IST (yyyy-mm-dd), stamped on the server. Overdue is decided
    *  against this rather than a live clock read, so the server and client
    *  renders agree and a card can't flip mid-hydration. */
@@ -103,6 +108,18 @@ interface Props {
 
 // Cards rendered per column before "Show more"; each tap reveals 10 more.
 const COL_STEP = 10;
+
+/** The search box's match over a card (`q` already trimmed + lower-cased). */
+function cardMatches(t: BoardTask, q: string): boolean {
+  return [
+    t.title,
+    t.description,
+    t.subject,
+    t.client,
+    t.doerName,
+    t.taskNo != null ? `#${t.taskNo}` : null,
+  ].some((v) => v != null && v.toLowerCase().includes(q));
+}
 
 /**
  * Per-column card order, remembered in the browser.
@@ -202,6 +219,7 @@ export function KanbanBoard({
   labels,
   tones,
   isAdmin,
+  ownPool,
   today,
   columnOrder,
 }: Props) {
@@ -275,16 +293,7 @@ export function KanbanBoard({
   const q = search?.query.trim().toLowerCase() ?? "";
   const filtered = React.useMemo(() => {
     if (!q) return items;
-    return items.filter((t) =>
-      [
-        t.title,
-        t.description,
-        t.subject,
-        t.client,
-        t.doerName,
-        t.taskNo != null ? `#${t.taskNo}` : null,
-      ].some((v) => v != null && v.toLowerCase().includes(q)),
-    );
+    return items.filter((t) => cardMatches(t, q));
   }, [items, q]);
   const visibleGoals = React.useMemo(() => {
     if (!q) return goals;
@@ -294,9 +303,13 @@ export function KanbanBoard({
       ),
     );
   }, [goals, q]);
-  // Ownerless quick-dumped tasks live in their own pinned column (admins only),
-  // never in a status lane. Employees' boards are self-scoped so never see them.
-  const unassignedTasks = filtered.filter((t) => !t.archived && t.doerId == null);
+  // Ownerless quick-dumped tasks live in their own pinned column, never in a
+  // status lane. Admins' come from the board (they see the whole pool);
+  // everyone else's board is self-scoped, so their own dumps arrive as `ownPool`.
+  const poolSource = ownPool ? ownPool.filter((t) => !q || cardMatches(t, q)) : filtered;
+  const unassignedTasks = poolSource.filter((t) => !t.archived && t.doerId == null);
+  // Admins always get the column; everyone else only while they have dumps.
+  const showPool = isAdmin || (ownPool?.length ?? 0) > 0;
 
   async function persistOrder(next: ColId[]) {
     const prev = columns;
@@ -747,9 +760,10 @@ export function KanbanBoard({
             className="kanban-scroll flex items-stretch gap-2 overflow-x-auto overflow-y-hidden rounded-xl bg-[#F4F6FA] p-1.5 pb-2.5 max-sm:snap-x max-sm:snap-mandatory"
             style={{ height: "calc(100dvh - 232px)", minHeight: 360 }}
           >
-            {/* Unassigned pool — pinned first, admins only, not reorderable and
-                not a drop target (you assign by opening the card). */}
-            {isAdmin && (
+            {/* Unassigned pool — pinned first, not reorderable and not a drop
+                target (you assign by opening the card). Admins: the whole pool;
+                everyone else: their own Quick Dumps, while they have any. */}
+            {showPool && (
               <UnassignedColumn
                 tasks={unassignedTasks}
                 labels={labels}
@@ -929,7 +943,7 @@ function KanbanColumn({
   );
 }
 
-// ── Unassigned pool column (static, admin-only) ─────────────────────────────
+// ── Unassigned pool column (static; whole pool for admins, own dumps otherwise) ─
 function UnassignedColumn({
   tasks,
   labels,

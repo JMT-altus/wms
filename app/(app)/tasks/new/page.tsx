@@ -7,7 +7,6 @@ import { listProjectNodeOptions } from "@/lib/queries/projects";
 import { listActiveDepartments } from "@/lib/queries/departments";
 import { getTaskById } from "@/lib/queries/tasks";
 import { requireUser } from "@/lib/auth/current";
-import { canQuickDump } from "@/lib/auth/quick-dump";
 import { QuickDumpDialog } from "@/components/tasks/quick-dump-dialog";
 import type { TaskPriority } from "@/db/enums";
 
@@ -69,8 +68,8 @@ export default async function NewTaskPage({ searchParams }: PageProps) {
               once it's done.
             </p>
           </div>
-          {/* Quick Dump — allowlisted users capture unassigned tasks fast. */}
-          {canQuickDump(me.email) && <QuickDumpDialog />}
+          {/* Quick Dump — anyone who can create a task captures unassigned ones fast. */}
+          <QuickDumpDialog />
         </header>
         <div
           className="bg-surface-card rounded-section border border-hairline p-6"

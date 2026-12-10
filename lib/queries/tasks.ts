@@ -573,6 +573,49 @@ export async function listBoardTasks(
 }
 
 /**
+ * A non-admin's own Unassigned pool on the Kanban board: the open, ownerless
+ * tasks they created or initiated (their Quick Dumps), newest first. The board
+ * itself is self-scoped by doer, so these never reach it any other way.
+ *
+ * Limited to what they may complete (canCompletePoolTask): still pending, and
+ * theirs. Other people's "Everyone" dumps stay out, even though they can see
+ * them, because only an admin or a super-admin may assign those.
+ */
+export async function listOwnPoolBoardTasks(employeeId: string): Promise<BoardTask[]> {
+  const rows = await db
+    .select({
+      id: tasks.id,
+      taskNo: tasks.taskNo,
+      title: tasks.title,
+      subject: tasks.subject,
+      client: tasks.client,
+      description: tasks.description,
+      status: tasks.status,
+      approvalStatus: tasks.approvalStatus,
+      priority: tasks.priority,
+      doerId: tasks.doerId,
+      dueAt: tasks.dueAt,
+      updatedAt: tasks.updatedAt,
+      archived: tasks.archived,
+      completedAt: tasks.completedAt,
+    })
+    .from(tasks)
+    .where(
+      and(
+        isNull(tasks.doerId),
+        eq(tasks.archived, false),
+        isNull(tasks.abandonedAt),
+        inArray(tasks.status, [...PENDING_STATUSES]),
+        or(eq(tasks.createdById, employeeId), eq(tasks.initiatorId, employeeId)),
+        await visibleTaskCondition(),
+      ),
+    )
+    .orderBy(desc(tasks.createdAt))
+    .limit(1000);
+  return rows.map((r) => ({ ...r, doerName: null }));
+}
+
+/**
  * A user's pending tasks (as doer) for the day-wise agenda board, soonest
  * due first. Same light shape as the Kanban board.
  */
