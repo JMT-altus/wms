@@ -54,7 +54,8 @@ export async function buildReviewRows(input: {
     const e = openByCompany.get(id);
     return {
       ...r,
-      // Only what the comments column shows — the note, when, and by whom (employee id and name).
+      // Only what the comments column shows — the note, when, and by whom (employee id and name), and its latest edit
+      // from the audit trail (the Tracker's "Edited … by …" line; nothing when never edited).
       comments: commentsOf(byParty.get(partyKey(r.companyName)) ?? []).map((h) => ({
         id: h.id,
         note: h.note,
@@ -62,6 +63,8 @@ export async function buildReviewRows(input: {
         createdById: h.createdById,
         createdByName: h.createdByName,
         reviewerEscalationId: h.reviewerEscalationId ?? null,
+        editedAt: h.editedAt ?? null,
+        editedByName: h.editedByName ?? null,
       })),
       // Only what the overdue rule reads — not invoice references or amounts.
       due: (dueByCompany.get(id) ?? []).map((t) => ({ dueDate: t.dueDate, status: t.status, outstanding: t.outstanding })),

@@ -35,6 +35,7 @@ export function CommitmentsWorkspace({
   popup,
   done,
   markableIds,
+  canEditComments = false,
 }: {
   rows: CommitmentView[];
   today: string;
@@ -46,12 +47,16 @@ export function CommitmentsWorkspace({
   done: Record<string, { label: string; at: Date; byName: string | null }> | null;
   /** Companies the caller may mark Payment Done (collection.done.set, in scope, not in Logs); empty = no button. */
   markableIds: string[];
+  /**
+   * Edit / Delete on every comment shown (the page's allotted people: collection.commitments.page with
+   * collection.commitments.view, decided on the server and checked again by the actions); false = read-only.
+   */
+  canEditComments?: boolean;
 }) {
   const [openId, setOpenId] = React.useState<string | null>(null);
   const partyById = React.useMemo(() => new Map((popup?.rows ?? []).filter((r) => r.masterId).map((r) => [r.masterId!, r])), [popup]);
   const openable = React.useMemo(() => new Set(partyById.keys()), [partyById]);
-  const markable = React.useMemo(() => new Set(markableIds), [markableIds]);
-  const { run, pending, dialog } = useMarkRunner({ origin: "commitments" });
+  const markable = React.useMemo(() => new Set(markableIds), [markableIds]);  const { run, pending, dialog } = useMarkRunner({ origin: "commitments" });
   const open = openId ? (partyById.get(openId) ?? null) : null;
 
   return (
@@ -76,6 +81,7 @@ export function CommitmentsWorkspace({
               }
             : undefined
         }
+        canEditComments={canEditComments}
       />
       {popup && (
         <PartyDetailDialog

@@ -1,9 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { collectionFollowups, employeeEvents } from "@/db/schema";
+import { collectionFollowups } from "@/db/schema";
 import { requireCollectionCapability } from "@/lib/auth/capability";
 import { rateLimitOrError } from "@/lib/rate-limit";
 import { localDateString } from "@/lib/format";
@@ -11,7 +10,7 @@ import { loadCollectionParties } from "@/lib/collections/load";
 import { collectionScopeFor } from "@/lib/collections/scope-server";
 import { partyKey } from "@/lib/collections/derive";
 import { DeleteCommentInput, EditCommentInput, FollowUpInput, followUpDateError } from "@/lib/collections/validate";
-import { COMMENT_DELETED_EVENT, COMMENT_EDITED_EVENT } from "@/lib/queries/collection-followups";
+import { deleteCommentSoft, editCommentNote, type CommentWriteOutcome } from "@/lib/queries/collection-comment-write";
 import { CONFIRMATION_UNAVAILABLE, ConfirmationInput, ConfirmedAmountInput, EscalationInput, confirmationAvailable, parseConfirmedAmount } from "@/lib/collections/review";
 import { escalateCompany, isMissingColumn, recordConfirmation, recordConfirmedAmount } from "@/lib/queries/collection-review";
 import { assignCoordinatorLabel, isMissingTable } from "@/lib/queries/collection-master";
@@ -97,33 +96,15 @@ export async function editFollowUpComment(input: unknown): Promise<ActionResult>
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   const { id, expectedNote, note } = parsed.data;
 
-  type Outcome = { ok: true; changed: boolean } | { ok: false; error: string };
-  let outcome: Outcome;
+  let outcome: CommentWriteOutcome;
   try {
-    outcome = await db.transaction(async (tx): Promise<Outcome> => {
-      const [row] = await tx
-        .select({ note: collectionFollowups.note, createdById: collectionFollowups.createdById, partyName: collectionFollowups.partyName })
-        .from(collectionFollowups)
-        .where(eq(collectionFollowups.id, id))
-        .for("update");
-      if (!row) return { ok: false, error: "That comment no longer exists, so nothing was changed." };
-      if (row.createdById !== me.employeeId) return { ok: false, error: "You can only edit your own comments." };
-      if (!row.note) return { ok: false, error: "This entry has no comment to edit." };
-      if (await isCommentDeleted(tx, id)) return { ok: false, error: "That comment has been deleted, so it can't be edited." };
-      if (row.note === note) return { ok: true, changed: false };
-      if (row.note !== expectedNote) {
-        return { ok: false, error: "This comment was changed by someone else after you opened it. Nothing was saved — reload to see the latest text." };
-      }
-      await tx.update(collectionFollowups).set({ note }).where(eq(collectionFollowups.id, id));
-      await tx.insert(employeeEvents).values({
-        employeeId: me.employeeId,
-        actorId: me.employeeId,
-        eventType: COMMENT_EDITED_EVENT,
-        fromValue: { followupId: id, partyName: row.partyName, note: row.note },
-        toValue: { followupId: id, note },
-        note: `Collection comment edited (${row.partyName})`,
-      });
-      return { ok: true, changed: true };
+    // The shared write path (lib/queries/collection-comment-write.ts) with the Tracker's rule: your own comments only.
+    outcome = await editCommentNote({
+      id,
+      expectedNote,
+      note,
+      actorId: me.employeeId,
+      rule: (row) => (row.createdById !== me.employeeId ? "You can only edit your own comments." : null),
     });
   } catch {
     // Never echo a database message (it can name tables, constraints or connection details).
@@ -138,16 +119,6 @@ export async function editFollowUpComment(input: unknown): Promise<ActionResult>
     revalidatePath("/collection/dashboard");
   }
   return { ok: true };
-}
-
-/** Whether a deletion of this follow-up's comment is already recorded (read inside the caller's transaction). */
-async function isCommentDeleted(tx: Pick<typeof db, "select">, followupId: string): Promise<boolean> {
-  const [hit] = await tx
-    .select({ id: employeeEvents.id })
-    .from(employeeEvents)
-    .where(and(eq(employeeEvents.eventType, COMMENT_DELETED_EVENT), sql`${employeeEvents.toValue}->>'followupId' = ${followupId}`))
-    .limit(1);
-  return !!hit;
 }
 
 /**
@@ -174,45 +145,19 @@ export async function deleteFollowUpComment(input: unknown): Promise<ActionResul
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   const { id, partyName, expectedNote } = parsed.data;
 
-  type Outcome = { ok: true; changed: boolean } | { ok: false; error: string };
-  let outcome: Outcome;
+  let outcome: CommentWriteOutcome;
   try {
-    outcome = await db.transaction(async (tx): Promise<Outcome> => {
-      const [row] = await tx
-        .select({
-          note: collectionFollowups.note,
-          createdById: collectionFollowups.createdById,
-          partyName: collectionFollowups.partyName,
-          nextFollowupDate: collectionFollowups.nextFollowupDate,
-          createdAt: collectionFollowups.createdAt,
-        })
-        .from(collectionFollowups)
-        .where(eq(collectionFollowups.id, id))
-        .for("update");
-      if (!row) return { ok: false, error: "That comment no longer exists, so nothing was deleted." };
-      if (partyKey(row.partyName) !== partyKey(partyName)) return { ok: false, error: "That comment doesn't belong to this company, so nothing was deleted." };
-      if (row.createdById !== me.employeeId) return { ok: false, error: "You can only delete your own comments." };
-      if (!row.note) return { ok: false, error: "This entry has no comment to delete." };
-      if (await isCommentDeleted(tx, id)) return { ok: true, changed: false };
-      if (row.note !== expectedNote) {
-        return { ok: false, error: "This comment was changed after you opened it. Nothing was deleted — reload to see the latest text." };
-      }
-      await tx.insert(employeeEvents).values({
-        employeeId: me.employeeId,
-        actorId: me.employeeId,
-        eventType: COMMENT_DELETED_EVENT,
-        fromValue: {
-          followupId: id,
-          partyName: row.partyName,
-          note: row.note,
-          nextFollowupDate: row.nextFollowupDate,
-          createdById: row.createdById,
-          createdAt: row.createdAt.toISOString(),
-        },
-        toValue: { followupId: id, deleted: true },
-        note: `Collection comment deleted (${row.partyName})`,
-      });
-      return { ok: true, changed: true };
+    // The shared write path with the Tracker's rule: the company it was shown under, and your own comments only.
+    outcome = await deleteCommentSoft({
+      id,
+      expectedNote,
+      actorId: me.employeeId,
+      rule: (row) =>
+        partyKey(row.partyName) !== partyKey(partyName)
+          ? "That comment doesn't belong to this company, so nothing was deleted."
+          : row.createdById !== me.employeeId
+            ? "You can only delete your own comments."
+            : null,
     });
   } catch {
     // Never echo a database message (it can name tables, constraints or connection details).

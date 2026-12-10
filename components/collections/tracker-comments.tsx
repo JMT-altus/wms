@@ -7,6 +7,7 @@ import { CommentAudit, CommentList, type CommentEntry } from "@/components/colle
 import { deleteFollowUpComment, editFollowUpComment } from "@/app/(collection-module)/collection/actions";
 import { fireToast } from "@/lib/toast";
 import { TRACKER_COMMENT_LIMIT, commentHistory } from "@/lib/collections/derive";
+import { commentAuthor, commentDate, commentTime } from "@/lib/collections/comment-audit";
 
 /**
  * The Collection Tracker's Comments cell for one company: only its latest
@@ -101,14 +102,44 @@ export function TrackerComments({
   );
 }
 
+type CommentResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * The server actions a page's Edit / Delete call. The Tracker uses its own (your own comments only) when none are
+ * passed; the Commitments page passes its own (any comment on that page). Either way the server checks everything.
+ */
+export interface CommentActions {
+  edit: (input: { id: string; expectedNote: string; note: string }) => Promise<CommentResult>;
+  remove: (input: { id: string; partyName: string; expectedNote: string }) => Promise<CommentResult>;
+}
+
+/** The buttons' accessible names: "your comment" in the Tracker; the author's name where any comment may be changed. */
+const whose = (entry: CommentEntry, actions: CommentActions | undefined): string =>
+  actions ? `comment by ${commentAuthor(entry).name}` : "your comment";
+
 /**
  * Edit one of your own comments: Edit → a text box with Save / Cancel. Save is
  * disabled while empty, unchanged or already saving (one request at a time);
  * the server re-validates, checks the author, refuses a concurrent change, and
  * records the edit in the audit trail. A failure keeps the box open with the
  * text, so nothing typed is lost.
+ *
+ * Also used by the Commitments page's Comments column, which passes `actions`
+ * (its own server actions: ANY comment on that page, for Commitments page access)
+ * and `savedMessage` (a success toast after a save). The Tracker passes neither,
+ * so its behaviour — your own comments, its own actions, no toast — is as before.
  */
-function EditComment({ entry, companyName }: { entry: CommentEntry; companyName: string }) {
+export function EditComment({
+  entry,
+  companyName,
+  savedMessage,
+  actions,
+}: {
+  entry: CommentEntry;
+  companyName: string;
+  savedMessage?: string;
+  actions?: CommentActions;
+}) {
   const router = useRouter();
   const original = entry.note ?? "";
   const [editing, setEditing] = React.useState(false);
@@ -127,10 +158,12 @@ function EditComment({ entry, companyName }: { entry: CommentEntry; companyName:
     setBusy(true);
     setError(null);
     try {
-      const res = await editFollowUpComment({ id: entry.id, expectedNote: original, note: trimmed });
+      // The action is chosen when Save is clicked (the Tracker's own unless the page passed its own).
+      const res = await (actions?.edit ?? editFollowUpComment)({ id: entry.id, expectedNote: original, note: trimmed });
       if (!res.ok) setError(res.error);
       else {
         setEditing(false);
+        if (savedMessage) fireToast({ message: savedMessage, type: "success" });
         router.refresh();
       }
     } catch {
@@ -147,7 +180,7 @@ function EditComment({ entry, companyName }: { entry: CommentEntry; companyName:
         <button
           type="button"
           className="text-[11.5px] font-bold text-[#0B4FB8] underline-offset-2 hover:underline"
-          aria-label={`Edit your comment for ${companyName}`}
+          aria-label={`Edit ${whose(entry, actions)} for ${companyName}`}
           onClick={() => {
             setText(original);
             setError(null);
@@ -156,7 +189,7 @@ function EditComment({ entry, companyName }: { entry: CommentEntry; companyName:
         >
           Edit
         </button>
-        <DeleteComment entry={entry} companyName={companyName} />
+        <DeleteComment entry={entry} companyName={companyName} actions={actions} />
       </span>
     );
   }
@@ -210,8 +243,11 @@ function EditComment({ entry, companyName }: { entry: CommentEntry; companyName:
  * refreshes the list (and its "Latest of N" count) from the server. The server
  * checks the author, the company and the permissions again, and the deletion is
  * soft: the comment and its history stay in the records.
+ *
+ * With `actions` (the Commitments page: any comment there) the dialog also says
+ * who wrote the comment and when, since it may be someone else's.
  */
-function DeleteComment({ entry, companyName }: { entry: CommentEntry; companyName: string }) {
+function DeleteComment({ entry, companyName, actions }: { entry: CommentEntry; companyName: string; actions?: CommentActions }) {
   const router = useRouter();
   const [confirming, setConfirming] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -224,7 +260,8 @@ function DeleteComment({ entry, companyName }: { entry: CommentEntry; companyNam
     setBusy(true);
     setError(null);
     try {
-      const res = await deleteFollowUpComment({ id: entry.id, partyName: companyName, expectedNote: entry.note ?? "" });
+      // Chosen when Delete is confirmed (the Tracker's own unless the page passed its own).
+      const res = await (actions?.remove ?? deleteFollowUpComment)({ id: entry.id, partyName: companyName, expectedNote: entry.note ?? "" });
       if (!res.ok) setError(res.error);
       else {
         setConfirming(false);
@@ -244,7 +281,7 @@ function DeleteComment({ entry, companyName }: { entry: CommentEntry; companyNam
       <button
         type="button"
         className="text-[11.5px] font-bold text-[#B42318] underline-offset-2 hover:underline"
-        aria-label={`Delete your comment for ${companyName}`}
+        aria-label={`Delete ${whose(entry, actions)} for ${companyName}`}
         aria-haspopup="dialog"
         onClick={() => {
           setError(null);
@@ -284,6 +321,11 @@ function DeleteComment({ entry, companyName }: { entry: CommentEntry; companyNam
         }
       >
         <p className="text-[14px] text-ink-strong">Are you sure you want to delete this comment? This action may not be reversible.</p>
+        {actions && (
+          <p className="mt-2 text-[12px] text-ink-subtle" data-delete-comment-author>
+            User: <span className="font-semibold text-ink-soft">{commentAuthor(entry).name}</span> · Date &amp; Time: {commentDate(entry.createdAt)}, {commentTime(entry.createdAt)}
+          </p>
+        )}
         <p className="mt-2 whitespace-pre-wrap rounded-lg bg-[#F8FAFD] px-3 py-2 text-[13px] text-ink-soft">{entry.note}</p>
         {error && (
           <p role="alert" className="mt-2 text-[13px] font-semibold text-[#B42318]">

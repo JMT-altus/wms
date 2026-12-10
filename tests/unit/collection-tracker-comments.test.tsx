@@ -156,7 +156,9 @@ describe("Tracker Comments column", () => {
     const src = readFileSync(resolve(__dirname, "../../components/collections/tracker-comments.tsx"), "utf8");
     expect(src).not.toMatch(/fetch\(|server-only|\bdb\b/);
     expect([...src.matchAll(/import \{([^}]*)\} from "@\/app\/\(collection-module\)\/collection\/actions"/g)].map((m) => m[1]!.trim())).toEqual(["deleteFollowUpComment, editFollowUpComment"]);
-    expect(src.match(/await \w+\(/g)).toEqual(["await editFollowUpComment(", "await deleteFollowUpComment("]);
+    // The Tracker's own two actions — or, only when a page passes its own (the Commitments page: any comment on that
+    // page, checked by its own actions on the server), those instead. Nothing else is called.
+    expect(src.match(/await [^;]*?\(\{/g)).toEqual(["await (actions?.edit ?? editFollowUpComment)({", "await (actions?.remove ?? deleteFollowUpComment)({"]);
     const page = readFileSync(resolve(__dirname, "../../app/(collection-module)/collection/tracker/page.tsx"), "utf8");
     expect(page).toMatch(/collection\.view/); // still gated on the server before any row (or comment) is loaded
   });

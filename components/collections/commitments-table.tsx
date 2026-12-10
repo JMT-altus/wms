@@ -10,8 +10,9 @@ import { partyOverdue, type OverdueInput } from "@/lib/collections/overdue";
 import { OverdueBadge, overdueRowStyle, useBusinessToday } from "@/components/collections/overdue-display";
 import { confirmationLabel, type ConfirmationValue } from "@/lib/collections/review";
 import { commentDate, commentTime } from "@/lib/collections/comment-audit";
-import { addEscalationComment, closeEscalation } from "@/app/(collection-module)/collection/commitments/actions";
+import { addEscalationComment, closeEscalation, deleteCommitmentComment, editCommitmentComment } from "@/app/(collection-module)/collection/commitments/actions";
 import { fmtDateTime } from "@/lib/dates";
+import { EditComment, type CommentActions } from "@/components/collections/tracker-comments";
 
 /**
  * One company on the commitments and escalations page: a recorded commitment, an open
@@ -63,6 +64,17 @@ export interface CommitmentPayment {
   /** How a paid row looks: the Tracker's Collection done row style, passed in so this shared table imports no marks code. */
   doneStyle: React.CSSProperties;
 }
+
+/**
+ * Edit / Delete on EVERY comment of the Commitments page — the Collection Tracker's own controls (EditComment, which
+ * carries DeleteComment), calling the Commitments page's actions (editCommitmentComment / deleteCommitmentComment),
+ * which check collection.commitments.page + collection.commitments.view, the comment's company and the text again on
+ * the server. The company sent is the row's own, so a comment can only be changed under the company it is shown with.
+ */
+const commitmentCommentActions = (companyId: string): CommentActions => ({
+  edit: (i) => editCommitmentComment({ ...i, companyId }),
+  remove: (i) => deleteCommitmentComment({ id: i.id, companyId, expectedNote: i.expectedNote }),
+});
 
 const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(15,23,42,0.05)" } as const;
 const SELECT = "h-8 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong";
@@ -246,6 +258,7 @@ export function CommitmentsTable({
   onOpenCompany,
   openableCompanyIds,
   payment,
+  canEditComments = false,
 }: {
   rows: CommitmentView[];
   today: string;
@@ -262,6 +275,8 @@ export function CommitmentsTable({
   openableCompanyIds?: ReadonlySet<string>;
   /** Payment Done (the Commitments page only); absent = no button and no payment status, as before. */
   payment?: CommitmentPayment;
+  /** Edit / Delete on every comment (the Commitments page, for its allotted people); absent = read-only comments, as before. */
+  canEditComments?: boolean;
 }) {
   // Same business date and midnight rollover as the Tracker.
   const today = useBusinessToday(initialToday);
@@ -415,7 +430,15 @@ export function CommitmentsTable({
                       {r.confirmedAmount && <span className="block text-[12px] tabular-nums text-ink-subtle">Amount: {formatInrExact(r.confirmedAmount)}</span>}
                     </td>
                     <td className="px-3 py-2 text-ink-soft">
-                      <CommentList comments={r.comments} label={`Comments for ${r.companyName}, newest first`} />
+                      <CommentList
+                        comments={r.comments}
+                        label={`Comments for ${r.companyName}, newest first`}
+                        actionsFor={
+                          canEditComments
+                            ? (c) => (c.note ? <EditComment entry={c} companyName={r.companyName} savedMessage="Comment updated." actions={commitmentCommentActions(r.companyId)} /> : null)
+                            : undefined
+                        }
+                      />
                     </td>
                     {showEscalations && (
                     <td className="px-3 py-2 text-[12.5px]">

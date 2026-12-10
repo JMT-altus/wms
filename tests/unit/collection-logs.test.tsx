@@ -409,6 +409,20 @@ describe("closures are written in exactly one place (lib/queries/collection-clos
         // writing a closure beside one. Neither reads or writes closures in app code.
         "db/migrations/0125_collection_company_marks.sql",
         "tests/integration/collection-marks.db.test.ts",
+        // 0144's pinned production runner (migration tooling on the shared engine, never app code: it writes no
+        // closure — its safeguard probes are always rolled back) and its tests.
+        "scripts/collection-0144/apply.ts",
+        "scripts/collection-0144/core.ts",
+        "scripts/collection-0144/preflight.ts",
+        "scripts/collection-0144/rollback.ts",
+        "scripts/collection-0144/verify.ts",
+        "tests/integration/collection-0144-runner.db.test.ts",
+        "tests/unit/collection-0144-runner.test.ts",
+        // Edit / Delete on the Commitments page's comments: the UI test mocks the page's open-closure read, and the
+        // database test proves Payment Done's closure is untouched by comment edits and deletes. Neither writes closures
+        // outside the real Payment Done action.
+        "tests/unit/collection-commitments-comment-actions.test.tsx",
+        "tests/integration/collection-commitments-comment-actions.db.test.ts",
       ].sort(),
     );
   });

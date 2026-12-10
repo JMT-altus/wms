@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { FollowUpEntry } from "@/lib/collections/derive";
 import { commentAuthor, commentDate, commentTime } from "@/lib/collections/comment-audit";
 
@@ -117,23 +118,39 @@ export function CommentAudit({
  * author, user id, date and time (IST). The same rendering in the Tracker's
  * Comments column, the commitment popup and the commitments page.
  * Shows "—" when there are none.
+ *
+ * `actionsFor` (the Commitments page only) returns the controls to show under a
+ * comment — the Tracker's own Edit / Delete — or nothing. A comment without
+ * controls renders exactly as before; one with them is laid out as in the
+ * Tracker's cell (the comment, then its controls, then the separator). While a comment is being
+ * edited the list drops its height limit, so the text box is never cut off.
  */
 export function CommentList({
   comments,
   className = "max-h-[120px] max-w-[340px]",
   label = "Comments, newest first",
+  actionsFor,
 }: {
   comments: CommentEntry[];
   className?: string;
   label?: string;
+  actionsFor?: (entry: CommentEntry) => ReactNode;
 }) {
   const notes = comments.filter((h) => h.note);
   if (notes.length === 0) return <span className="text-ink-subtle">—</span>;
   return (
-    <span className={`block overflow-y-auto pr-1 ${className}`} aria-label={label}>
-      {notes.map((h) => (
-        <CommentAudit key={h.id} entry={h} />
-      ))}
+    <span className={`block overflow-y-auto pr-1 ${className}${actionsFor ? " has-[textarea]:max-h-none" : ""}`} aria-label={label}>
+      {notes.map((h) => {
+        const actions = actionsFor?.(h);
+        if (!actions) return <CommentAudit key={h.id} entry={h} />;
+        return (
+          // The separator moves below the controls, so they read as part of their own comment.
+          <span key={h.id} className="block border-b border-hairline pb-1 last:border-b-0 [&>[data-comment-audit]]:border-b-0" data-comment-actions="true">
+            <CommentAudit entry={h} />
+            {actions}
+          </span>
+        );
+      })}
     </span>
   );
 }

@@ -127,6 +127,11 @@ const ACTIONS: [string, string, () => Promise<unknown>][] = [
   ["getCompanyCommitment", "collection.commitments.view", () => commitments.getCompanyCommitment(CO)],
   ["saveCompanyCommitment", "collection.commitments.edit", () => commitments.saveCompanyCommitment({ companyId: CO, amount: "5000", committedDate: "2026-11-05" })],
   ["closeEscalation", "collection.escalation.close", () => commitments.closeEscalation({ escalationId: CO })],
+  // Edit / Delete any comment on the Commitments page: page access AND the commitments it lists, each required.
+  ["editCommitmentComment (page access)", "collection.commitments.page", () => commitments.editCommitmentComment({ id: CO, companyId: CO, expectedNote: "a", note: "b" })],
+  ["editCommitmentComment (commitments)", "collection.commitments.view", () => commitments.editCommitmentComment({ id: CO, companyId: CO, expectedNote: "a", note: "b" })],
+  ["deleteCommitmentComment (page access)", "collection.commitments.page", () => commitments.deleteCommitmentComment({ id: CO, companyId: CO, expectedNote: "a" })],
+  ["deleteCommitmentComment (commitments)", "collection.commitments.view", () => commitments.deleteCommitmentComment({ id: CO, companyId: CO, expectedNote: "a" })],
   ["setCompanyMarks (priority)", "collection.priority.set", () => marks.setCompanyMarks({ companyIds: [CO], kind: "priority", active: true })],
   ["setCompanyMarks (remove priority)", "collection.priority.set", () => marks.setCompanyMarks({ companyIds: [CO], kind: "priority", active: false })],
   ["setCompanyMarks (done)", "collection.done.set", () => marks.setCompanyMarks({ companyIds: [CO], kind: "done", active: true })],

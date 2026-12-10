@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { collectionEscalations, collectionFollowups, collectionMasterCompanies, employeeEvents } from "@/db/schema";
+import { collectionCommitments, collectionEscalations, collectionFollowups, collectionMasterCompanies, employeeEvents } from "@/db/schema";
 import { getCollectionCapability, requireCollectionCapability } from "@/lib/auth/capability";
 import { rateLimitOrError } from "@/lib/rate-limit";
-import { CommitmentInput, ReviewerCommentInput } from "@/lib/collections/validate";
+import { CommitmentCommentDeleteInput, CommitmentCommentEditInput, CommitmentInput, ReviewerCommentInput } from "@/lib/collections/validate";
+import { deleteCommentSoft, editCommentNote, type CommentRule, type CommentWriteOutcome } from "@/lib/queries/collection-comment-write";
+import { partyKey } from "@/lib/collections/derive";
 import { getCommitment, listCommitments, recordCommitment, type Commitment, type CommitmentEntry } from "@/lib/queries/collection-commitments";
 import { isMissingTable } from "@/lib/queries/collection-master";
 import { CloseEscalationInput } from "@/lib/collections/review";
@@ -187,4 +189,111 @@ export async function addEscalationComment(raw: unknown): Promise<Result<{ dupli
   revalidatePath("/collection/commitments");
   revalidatePath("/collection/dashboard");
   return { ok: true, duplicate: outcome.duplicate };
+}
+
+// ── Edit / Delete ANY comment on the Commitments page ─────────────────────────
+//
+// The Commitments page is opened only by the people explicitly allotted to it, so they may edit and delete every
+// comment it shows — not only their own (the Collection Tracker keeps its own-comments-only rule). Both actions need
+// collection.commitments.page AND collection.commitments.view — the page and the commitments it lists, which are
+// where the comments appear; both are sensitive (an explicit grant only, never implied by admin or super-admin
+// status) — checked from the signed session BEFORE anything is read or written.
+//
+// The comment must belong to the company it was shown under (`companyId`), and that company must have a recorded
+// commitment (so is on the Commitments page): no other comment can be changed through these actions. Everything
+// else is the Tracker's comment system, unchanged (lib/queries/collection-comment-write.ts): the same storage, lock,
+// concurrent-change and deleted-comment checks, the same soft deletion, and the same audit events — recording the
+// person who edited or deleted it (shown as "Edited … by …"), the original author and time, and that it was done
+// from the Commitments page. The comment's author and its date and time are never changed.
+
+const COMMITMENT_COMMENT_VIA = { via: "collection-commitments" } as const;
+
+/** The rule for the Commitments page: the comment belongs to `companyId`, and that company has a recorded commitment. */
+const onCommitmentsPage =
+  (companyId: string, refusal: string): CommentRule =>
+  async (row, tx) => {
+    const [company] = await tx
+      .select({ name: collectionMasterCompanies.companyName })
+      .from(collectionMasterCompanies)
+      .where(
+        and(
+          eq(collectionMasterCompanies.id, companyId),
+          sql`exists (select 1 from ${collectionCommitments} where ${collectionCommitments.companyId} = ${collectionMasterCompanies.id})`,
+        ),
+      )
+      .limit(1);
+    // The page shows a company's comments by the Tracker's own name match (partyKey), so the same match decides here.
+    return company && partyKey(company.name) === partyKey(row.partyName) ? null : refusal;
+  };
+
+async function commitmentCommentEditor() {
+  const proof = await requireCollectionCapability("collection.commitments.page");
+  await requireCollectionCapability("collection.commitments.view");
+  return proof;
+}
+
+/** Edit the text of any comment shown on the Commitments page. */
+export async function editCommitmentComment(raw: unknown): Promise<Result<object>> {
+  const me = await commitmentCommentEditor();
+  const limited = rateLimitOrError(me.employeeId, "write");
+  if (limited) return limited;
+  const p = CommitmentCommentEditInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Check the comment." };
+  const { id, companyId, expectedNote, note } = p.data;
+
+  let outcome: CommentWriteOutcome;
+  try {
+    outcome = await editCommentNote({
+      id,
+      expectedNote,
+      note,
+      actorId: me.employeeId,
+      rule: onCommitmentsPage(companyId, "That comment isn't on the Commitments page for this company, so nothing was changed."),
+      audit: COMMITMENT_COMMENT_VIA,
+    });
+  } catch (err) {
+    if (isMissingTable(err)) return { ok: false, error: "Comment or commitment storage isn't set up yet, so nothing was changed." };
+    // Never echo a database message.
+    console.error("[collection-commitments] comment edit failed");
+    return { ok: false, error: "The comment could not be saved, so nothing was changed. Please try again." };
+  }
+  if (!outcome.ok) return outcome;
+  if (outcome.changed) revalidateCommentScreens();
+  return { ok: true };
+}
+
+/** Delete (soft) any comment shown on the Commitments page, after the person confirmed it. */
+export async function deleteCommitmentComment(raw: unknown): Promise<Result<object>> {
+  const me = await commitmentCommentEditor();
+  const limited = rateLimitOrError(me.employeeId, "write");
+  if (limited) return limited;
+  const p = CommitmentCommentDeleteInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Choose a comment." };
+  const { id, companyId, expectedNote } = p.data;
+
+  let outcome: CommentWriteOutcome;
+  try {
+    outcome = await deleteCommentSoft({
+      id,
+      expectedNote,
+      actorId: me.employeeId,
+      rule: onCommitmentsPage(companyId, "That comment isn't on the Commitments page for this company, so nothing was deleted."),
+      audit: COMMITMENT_COMMENT_VIA,
+    });
+  } catch (err) {
+    if (isMissingTable(err)) return { ok: false, error: "Comment or commitment storage isn't set up yet, so nothing was deleted." };
+    console.error("[collection-commitments] comment delete failed");
+    return { ok: false, error: "The comment could not be deleted, so nothing was changed. Please try again." };
+  }
+  if (!outcome.ok) return outcome;
+  if (outcome.changed) revalidateCommentScreens();
+  return { ok: true };
+}
+
+/** Every screen that shows Collection comments — the same list the Tracker's comment actions refresh. */
+function revalidateCommentScreens() {
+  revalidatePath("/collection/tracker");
+  revalidatePath("/collection/commitments");
+  revalidatePath("/collection/escalations");
+  revalidatePath("/collection/dashboard");
 }

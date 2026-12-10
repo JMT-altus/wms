@@ -42,6 +42,11 @@ import { localDateString } from "@/lib/format";
  * again. A company in Collection Logs (Payment Done, Collection Done or a ₹0
  * upload) stays listed with its commitment, no longer pending: "Payment done"
  * (or why it is in Logs), who and when — read from its open closure episode.
+ *
+ * Comments → Edit and Delete on EVERY comment shown, for the people allotted to this page (page access plus
+ * collection.commitments.view, both explicit grants only): the Tracker's controls, calling this page's actions
+ * (editCommitmentComment / deleteCommitmentComment), which check both again and that the comment is one this page
+ * shows. The Collection Tracker keeps its own rule (your own comments only).
  */
 export const dynamic = "force-dynamic";
 
@@ -110,6 +115,9 @@ export default async function CollectionCommitmentsPage() {
         popup={popup}
         done={done}
         markableIds={markableIds}
+        // Edit / Delete on every comment for the page's allotted people: page access (checked above) and the commitments
+        // (viewer). The actions check both again from the signed session.
+        canEditComments={viewer !== null}
       />
     </PageShell>
   );

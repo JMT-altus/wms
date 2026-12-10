@@ -52,6 +52,30 @@ export const DeleteCommentInput = z
   })
   .strict();
 
+/**
+ * An edit of any comment on the Commitments page: the Tracker's edit fields plus
+ * the company the comment is shown under — the server refuses unless the stored
+ * comment belongs to that company and the company is on the Commitments page.
+ * The editor is never part of the input.
+ */
+export const CommitmentCommentEditInput = z
+  .object({
+    id: EditCommentInput.shape.id,
+    companyId: z.string().uuid("Choose a company."),
+    expectedNote: EditCommentInput.shape.expectedNote,
+    note: EditCommentInput.shape.note,
+  })
+  .strict();
+
+/** A deletion of any comment on the Commitments page (see CommitmentCommentEditInput); the deleter is never part of the input. */
+export const CommitmentCommentDeleteInput = z
+  .object({
+    id: DeleteCommentInput.shape.id,
+    companyId: z.string().uuid("Choose a company."),
+    expectedNote: DeleteCommentInput.shape.expectedNote,
+  })
+  .strict();
+
 /** A follow-up date can't be in the past: it is when you will next chase. */
 export function followUpDateError(dateIso: string | null | undefined, todayIso: string): string | null {
   if (!dateIso) return null;

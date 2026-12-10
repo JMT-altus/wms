@@ -991,7 +991,7 @@ export const PERMISSION_FIELDS = [
     // the popup keys.
     key: "collection.commitments.page",
     label: "Collection — Commitments Page Access",
-    hint: "Open the Commitments page from the Collection sidebar (all companies' recorded commitments; seeing them also needs Commitment Section: View). Separate from the company popup's Commitment section: holding one never gives the other. Escalations have their own page, opened with Review escalations.",
+    hint: "Open the Commitments page from the Collection sidebar (all companies' recorded commitments; seeing them also needs Commitment Section: View). With both, the holder can also edit and delete ANY comment shown on that page (not only their own). Separate from the company popup's Commitment section: holding one never gives the other. Escalations have their own page, opened with Review escalations.",
     defaultAllowed: false,
     group: "Collections",
     sensitive: true,

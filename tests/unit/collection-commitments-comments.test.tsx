@@ -217,10 +217,12 @@ describe("commitments page (collection.commitments.view)", () => {
       ["Beta Corp", ["Disputed invoice 114"]],
       ["Gamma Ltd", []],
     ]);
-    // Only note, time, author (id and name) and whether it is a reviewer's reply to an escalation (the violet label —
-    // the same flag every Tracker user sees on that comment) travel — not the party name or other fields.
-    expect(Object.keys(rows[0]!.comments[0]!).sort()).toEqual(["createdAt", "createdById", "createdByName", "id", "note", "reviewerEscalationId"]);
+    // Only note, time, author (id and name), whether it is a reviewer's reply to an escalation (the violet label —
+    // the same flag every Tracker user sees on that comment) and its latest edit (the Tracker's "Edited … by …" line,
+    // which every Tracker user sees too) travel — not the party name or other fields.
+    expect(Object.keys(rows[0]!.comments[0]!).sort()).toEqual(["createdAt", "createdById", "createdByName", "editedAt", "editedByName", "id", "note", "reviewerEscalationId"]);
     expect(rows[0]!.comments[0]!.reviewerEscalationId).toBeNull();
+    expect(rows[0]!.comments[0]).toMatchObject({ editedAt: null, editedByName: null });
     expect(rows[0]!.comments[0]).toMatchObject({ createdById: "emp-asha", createdByName: "Asha" });
   });
 
