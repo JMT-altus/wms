@@ -1,5 +1,10 @@
 {
   "regions": ["bom1"],
+  "git": {
+    "deploymentEnabled": {
+      "mobile-app": false
+    }
+  },
   "crons": [
     { "path": "/api/cron/digest",                 "schedule": "30 4 * * *" },
     { "path": "/api/cron/auto-archive",           "schedule": "0 1 * * *" },
