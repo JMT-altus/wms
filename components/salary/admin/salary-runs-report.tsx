@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { AlertTriangle, ChevronDown, ChevronUp, FileText, ListChecks, Receipt, Search } from "lucide-react";
 import { fireToast } from "@/lib/toast";
-import { setDisbursed } from "@/app/(app)/salary/actions";
+import { setDisbursed, setDisbursedMany } from "@/app/(app)/salary/actions";
 import type { SalaryRunRow } from "@/lib/queries/salary";
 import type { StaleCheck } from "@/lib/salary/stale";
 import { days, inr2, inrPaise, paymentStatusOf, signedPaise } from "@/lib/salary/money";
@@ -27,15 +27,19 @@ import {
 import { TONE } from "@/components/attendance/overview/theme";
 import { BLUE, BLUE_LINE, BLUE_SOFT, BLUE_TEXT, BORDER, BORDER_SOFT, BTN_SM, CONTROL, FAINT, HEAD_BG, INK, NAVY, SECTION_HEAD, SECTION_TITLE, SLATE, SURFACE, TH } from "@/components/salary/ui";
 import { PaymentStatusPill } from "@/components/salary/my/status-pill";
+import { confirmToast } from "@/lib/confirm";
 
 const n = (v: number) => v.toLocaleString("en-IN");
 
 /**
  * Employee by employee, entity by entity: every salary run of the month with
  * the attendance it was priced on (payable days, late deduction), its gross,
- * deductions, carried-in balance and net, its payment state and the switch
- * that records a disbursement. The groups add up to the month, and the month
- * adds up to the payroll card above — exactly the stored figures, summed.
+ * deductions, carried-in balance and net, and its payment state. The groups
+ * add up to the month, and the month adds up to the payroll card above —
+ * exactly the stored figures, summed.
+ *
+ * Disbursement: tick pending rows (the header box ticks a group's) and mark
+ * them together from the bar; a paid row has an Undo instead.
  *
  * Filters narrow by payment state (or "needs review"), by paying entity and
  * by name; the sort orders rows within each group. Nothing here recomputes a
@@ -67,6 +71,52 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
     return groupRuns(sortRuns(kept, sort), "entity").filter((g) => entity === "all" || g.key === entity);
   }, [rows, stale, status, entity, sort, query]);
   const shownCount = shown.reduce((s, g) => s + g.rows.length, 0);
+
+  const router = useRouter();
+  const [paying, startPaying] = useTransition();
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
+  const select = (ids: string[], on: boolean) =>
+    setTicked((s) => {
+      const next = new Set(s);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  // Only pending rows the filters still show are paid: nothing hidden goes along unseen.
+  const picked = shown.flatMap((g) => g.rows).filter((r) => !r.disbursed && ticked.has(r.id));
+  const pickedPaise = picked.reduce((s, r) => s + toPaise(r.netPayable), 0);
+
+  async function disbursePicked() {
+    const count = picked.length;
+    const review = picked.filter((r) => stale[r.employeeId]?.status === "stale").length;
+    const ok = await confirmToast({
+      message:
+        `Mark ${n(count)} ${count === 1 ? "salary" : "salaries"} as disbursed?` +
+        `\n\nTotal ${inrPaise(pickedPaise)} for ${monthTitle}, each recorded as paid in full.` +
+        (review > 0 ? `\n\n${n(review)} of them ${review === 1 ? "needs" : "need"} review: attendance changed after the run was generated.` : ""),
+      confirmLabel: "Mark disbursed",
+    });
+    if (!ok) return;
+    const ids = picked.map((r) => r.id);
+    startPaying(async () => {
+      const res = await setDisbursedMany(ids);
+      if (!res.ok) {
+        fireToast({ message: res.error, type: "error" });
+        return;
+      }
+      const skipped = ids.length - res.count;
+      fireToast({
+        message:
+          `${n(res.count)} ${res.count === 1 ? "salary" : "salaries"} marked disbursed.` +
+          (skipped > 0 ? ` ${n(skipped)} had already been marked and ${skipped === 1 ? "was" : "were"} left unchanged.` : ""),
+        type: "success",
+      });
+      select(ids, false);
+      router.refresh();
+    });
+  }
   const statusesPresent = new Set<RunStatusFilter>(rows.map((r) => paymentStatusOf(r)));
   if (summary.stale > 0) statusesPresent.add("stale");
 
@@ -144,7 +194,7 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
             </p>
           )}
           {shown.map((g) => (
-            <GroupBlock key={g.key} g={g} open={!closed.has(g.key)} onToggle={() => toggle(g.key)} stale={stale} />
+            <GroupBlock key={g.key} g={g} open={!closed.has(g.key)} onToggle={() => toggle(g.key)} stale={stale} ticked={ticked} onSelect={select} busy={paying} />
           ))}
         </div>
         {shownCount !== rows.length && shown.length > 0 && (
@@ -205,12 +255,43 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
                 {summary.reconciles ? "." : ` (the stored nets differ by ${signedPaise(summary.differencePaise)}${summary.imported > 0 ? ", from imported runs whose components are not itemised the same way" : ""}).`}
               </p>
               <p className="mt-1">
-                Each run&apos;s gross is its per-day rate (monthly CTC ÷ calendar days) × (payable days − late deduction days), from the attendance recorded for the month. A disbursed run keeps its figures when the month is regenerated; the switch in each row records the payment.
+                Each run&apos;s gross is its per-day rate (monthly CTC ÷ calendar days) × (payable days − late deduction days), from the attendance recorded for the month. A disbursed run keeps its figures when the month is regenerated; tick rows to record their payment.
               </p>
             </div>
           )}
         </div>
       </div>
+
+      {picked.length > 0 && (
+        <>
+          {/* Keeps the last rows of the page reachable above the floating bar. */}
+          <div className="h-16" aria-hidden />
+          <div
+            role="region"
+            aria-label="Selected salaries"
+            className="fixed bottom-4 left-1/2 z-40 flex w-[min(560px,calc(100vw-32px))] -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5"
+            style={{ border: `1px solid ${BLUE_LINE}`, boxShadow: "0 8px 28px rgba(11, 31, 68, 0.18)" }}
+          >
+            <p className="text-[13px] font-semibold tabular-nums" style={{ color: NAVY }} aria-live="polite">
+              {n(picked.length)} selected · {inrPaise(pickedPaise)}
+            </p>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setTicked(new Set())} disabled={paying} className={BTN_SM} style={{ border: `1px solid ${BORDER}`, color: NAVY }}>
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={disbursePicked}
+                disabled={paying}
+                className="inline-flex h-8 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-white hover:brightness-105 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/30"
+                style={{ background: BLUE }}
+              >
+                {paying ? "Marking…" : "Mark as disbursed"}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </section>
   );
 }
@@ -231,7 +312,9 @@ function Stat({ label, value, hint, tone }: { label: string; value: string; hint
   );
 }
 
-function GroupBlock({ g, open, onToggle, stale }: { g: RunGroup; open: boolean; onToggle: () => void; stale: Record<string, StaleCheck> }) {
+function GroupBlock({ g, open, onToggle, stale, ticked, onSelect, busy }: { g: RunGroup; open: boolean; onToggle: () => void; stale: Record<string, StaleCheck>; ticked: Set<string>; onSelect: (ids: string[], on: boolean) => void; busy: boolean }) {
+  const payable = g.rows.filter((r) => !r.disbursed).map((r) => r.id);
+  const chosen = payable.filter((id) => ticked.has(id)).length;
   const id = `runs-${g.key.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
   const pending = g.rows.length - g.paid - g.partial;
   const summary = [g.paid > 0 ? `${n(g.paid)} paid` : "", g.partial > 0 ? `${n(g.partial)} partly paid` : "", pending > 0 ? `${n(pending)} pending` : ""].filter(Boolean).join(" · ");
@@ -272,6 +355,19 @@ function GroupBlock({ g, open, onToggle, stale }: { g: RunGroup; open: boolean; 
           <table className="salary-runs-table w-full min-w-[940px] border-collapse text-[12.5px]">
             <thead>
               <tr>
+                <th className={`${TH} w-8`} scope="col">
+                  <input
+                    type="checkbox"
+                    className="size-4 cursor-pointer accent-[#0A6CFF] disabled:cursor-not-allowed"
+                    aria-label={`Select all pending in ${g.label}`}
+                    checked={payable.length > 0 && chosen === payable.length}
+                    ref={(el) => {
+                      if (el) el.indeterminate = chosen > 0 && chosen < payable.length;
+                    }}
+                    disabled={busy || payable.length === 0}
+                    onChange={(e) => onSelect(payable, e.target.checked)}
+                  />
+                </th>
                 {[
                   ["Employee", false],
                   ["Designation", false],
@@ -283,10 +379,9 @@ function GroupBlock({ g, open, onToggle, stale }: { g: RunGroup; open: boolean; 
                   ["Pending-in", true],
                   ["Net", true],
                   ["Status", false],
-                  ["Disbursed", false],
                   ["", false],
                 ].map(([h, right], i) => (
-                  <th key={i} className={`${TH} ${right ? "!text-right" : i === 10 ? "!text-center" : ""}`} scope="col">
+                  <th key={i} className={`${TH} ${right ? "!text-right" : ""}`} scope="col">
                     {h || <span className="sr-only">Documents</span>}
                   </th>
                 ))}
@@ -294,12 +389,12 @@ function GroupBlock({ g, open, onToggle, stale }: { g: RunGroup; open: boolean; 
             </thead>
             <tbody>
               {g.rows.map((r) => (
-                <RunRow key={r.id} row={r} check={stale[r.employeeId]} />
+                <RunRow key={r.id} row={r} check={stale[r.employeeId]} selected={ticked.has(r.id)} onSelect={onSelect} busy={busy} />
               ))}
             </tbody>
             <tfoot>
               <tr className="text-[12.5px] font-semibold tabular-nums" style={{ background: HEAD_BG, color: NAVY, boxShadow: `inset 0 1px 0 ${BORDER}` }}>
-                <td className="px-3 py-2" colSpan={5}>
+                <td className="px-3 py-2" colSpan={6}>
                   Group total
                 </td>
                 <td className="whitespace-nowrap px-2 py-2 text-right">{inrPaise(g.grossPaise)}</td>
@@ -308,7 +403,7 @@ function GroupBlock({ g, open, onToggle, stale }: { g: RunGroup; open: boolean; 
                 </td>
                 <td className="whitespace-nowrap px-2 py-2 text-right">{g.pendingInPaise === 0 ? "—" : signedPaise(g.pendingInPaise)}</td>
                 <td className="whitespace-nowrap px-2 py-2 text-right">{inrPaise(g.netPaise)}</td>
-                <td className="whitespace-nowrap px-3 py-2 font-medium" colSpan={3} style={{ color: SLATE }}>
+                <td className="whitespace-nowrap px-3 py-2 font-medium" colSpan={2} style={{ color: SLATE }}>
                   Paid {inrPaise(g.paidPaise)}
                 </td>
               </tr>
@@ -347,29 +442,45 @@ function StaleBadge({ check }: { check: StaleCheck | undefined }) {
   return null;
 }
 
-function RunRow({ row, check }: { row: SalaryRunRow; check?: StaleCheck }) {
+function RunRow({ row, check, selected, onSelect, busy }: { row: SalaryRunRow; check?: StaleCheck; selected: boolean; onSelect: (ids: string[], on: boolean) => void; busy: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const status = paymentStatusOf(row);
   const deductions = deductionsOf(row);
   const split = [row.pt > 0 ? `PT ${inr2(row.pt)}` : "", row.tds > 0 ? `TDS ${inr2(row.tds)}` : "", row.advances > 0 ? `Advances ${inr2(row.advances)}` : ""].filter(Boolean).join(" · ");
 
-  function toggleDisbursed() {
-    const next = !row.disbursed;
-    if (next && !window.confirm(`Mark ${row.employeeName}'s salary as disbursed?`)) return;
+  async function undoDisbursed() {
+    const ok = await confirmToast({
+      message: `Undo the disbursement for ${row.employeeName}?\n\nThe salary goes back to payment pending.`,
+      confirmLabel: "Undo disbursement",
+      danger: true,
+    });
+    if (!ok) return;
     start(async () => {
-      const res = await setDisbursed(row.id, next);
+      const res = await setDisbursed(row.id, false);
       if (!res.ok) {
         fireToast({ message: res.error });
         return;
       }
-      fireToast({ message: next ? `${row.employeeName} marked disbursed.` : `${row.employeeName} disbursement undone.` });
+      fireToast({ message: `${row.employeeName} disbursement undone.` });
       router.refresh();
     });
   }
 
   return (
-    <tr className="tabular-nums" style={{ color: NAVY }} data-payment-status={status}>
+    <tr className="tabular-nums" style={{ color: NAVY, background: selected && !row.disbursed ? BLUE_SOFT : undefined }} data-payment-status={status}>
+      <td className="w-8 px-3 py-2">
+        {!row.disbursed && (
+          <input
+            type="checkbox"
+            className="size-4 cursor-pointer accent-[#0A6CFF]"
+            aria-label={`Select ${row.employeeName}`}
+            checked={selected}
+            disabled={busy}
+            onChange={(e) => onSelect([row.id], e.target.checked)}
+          />
+        )}
+      </td>
       <td className="min-w-[108px] max-w-[170px] px-2 py-2 font-semibold leading-snug">
         {/* The name opens this employee's Employee Salary Report for this month (admin page, same access as this one). */}
         <Link href={`/salary/employee/${row.employeeId}?month=${row.month}` as Route} className="underline-offset-2 hover:text-[#0B4FB8] hover:underline" title={`Open ${row.employeeName}'s salary report`}>
@@ -411,20 +522,18 @@ function RunRow({ row, check }: { row: SalaryRunRow; check?: StaleCheck }) {
             {inrPaise(paidOf(row))} paid
           </span>
         )}
-      </td>
-      <td className="px-2 py-2 text-center">
-        <button
-          type="button"
-          onClick={toggleDisbursed}
-          disabled={pending}
-          role="switch"
-          aria-checked={row.disbursed}
-          aria-label={row.disbursed ? `Mark ${row.employeeName} not disbursed` : `Mark ${row.employeeName} disbursed`}
-          className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/25"
-          style={{ background: row.disbursed ? BLUE : "#CBD5E1" }}
-        >
-          <span className="inline-block size-4 rounded-full bg-white shadow-sm transition-transform" style={{ transform: row.disbursed ? "translateX(18px)" : "translateX(2px)" }} />
-        </button>
+        {row.disbursed && (
+          <button
+            type="button"
+            onClick={undoDisbursed}
+            disabled={pending}
+            aria-label={`Undo disbursement for ${row.employeeName}`}
+            className="ml-2 text-[11.5px] font-semibold underline underline-offset-2 hover:text-[#0B4FB8] disabled:opacity-50"
+            style={{ color: SLATE }}
+          >
+            Undo
+          </button>
+        )}
       </td>
       <td className="whitespace-nowrap px-2 py-2 text-right">
         {/* Compact icon buttons (named for screen readers, titled for the pointer) so the row fits a 1366px screen. */}

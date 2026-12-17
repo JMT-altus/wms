@@ -14,7 +14,7 @@ import { fmtDate } from "@/lib/dates";
 import { NOT_CONNECTED_MESSAGE, type TransactionSourceInfo } from "@/lib/collections/source";
 import { partyOverdue } from "@/lib/collections/overdue";
 import { OverdueBadge, overdueRowStyle, useBusinessToday } from "./overdue-display";
-import { UNASSIGNED_PERSON, filterRows, personOf, sortRows, type PartyRow, type SortKey, type TrackerFilters } from "@/lib/collections/derive";
+import { UNASSIGNED_PERSON, filterRows, isFollowUpMissed, personOf, sortRows, type PartyRow, type SortKey, type TrackerFilters } from "@/lib/collections/derive";
 import { PartyDetailDialog } from "./party-detail-dialog";
 import { TrackerComments } from "./tracker-comments";
 import { SalespersonScorecard } from "./salesperson-scorecards";
@@ -27,6 +27,9 @@ const TrackerBulkUpload = React.lazy(() => import("./tracker-bulk-upload").then(
 
 const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(15,23,42,0.05)" } as const;
 const money = (n: number | null) => (n === null ? "—" : formatInr(n));
+
+/** A missed follow-up: red, to stand apart from the yellow of a priority row, which it replaces. */
+const MISSED_ROW_STYLE: React.CSSProperties = { background: "#FEE2E2", boxShadow: "inset 3px 0 0 #B91C1C" };
 
 /**
  * One filter chip: icon · current choice · chevron, in the app's `filter-chip`
@@ -169,7 +172,7 @@ export function CollectionTracker({
   const today = useBusinessToday(initialToday);
   // The starting filter is decided before the first render, so the list never shows everyone's companies first.
   const [filters, setFilters] = React.useState<TrackerFilters>({ query: "", collectionPerson: defaultCollectionPerson ?? "", followUp: "", status: "" });
-  const [sort, setSort] = React.useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "party", dir: "asc" });
+  const [sort, setSort] = React.useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "next", dir: "asc" });
   const [openName, setOpenName] = React.useState<string | null>(null);
   const [bulkOpen, setBulkOpen] = React.useState(false);
   // Ticked companies (Collection Master ids) for the bulk bar. Only drawn for someone who may mark; cleared after a
@@ -187,7 +190,7 @@ export function CollectionTracker({
   );
   // Filter and sort the WHOLE list (every company the server sent), then show all of it: one continuous,
   // scrollable list with no pages, so search, filters and sort always cover every company.
-  const shown = React.useMemo(() => sortRows(filterRows(rows, filters, today), sort.key, sort.dir), [rows, filters, sort, today]);
+  const shown = React.useMemo(() => sortRows(filterRows(rows, filters, today), sort.key, sort.dir, today), [rows, filters, sort, today]);
   const open = rows.find((r) => r.partyName === openName) ?? null;
   const selectable = React.useMemo(() => shown.filter((r): r is PartyRow & { masterId: string } => !!r.masterId), [shown]);
   const targets: MarkTarget[] = React.useMemo(
@@ -383,8 +386,9 @@ export function CollectionTracker({
       {marker.dialog}
 
       {/* One scroll box for both directions: the list scrolls vertically inside it with the header pinned on top,
-          and narrow screens still scroll sideways. */}
-      <div className="max-h-[calc(100dvh-220px)] min-h-[320px] overflow-auto rounded-section bg-white" style={CARD} data-testid="tracker-scroll">
+          and narrow screens still scroll sideways. `relative` keeps the rows' screen-reader labels (absolutely
+          positioned) inside the box; without it they stretch the page into blank space below the footer. */}
+      <div className="relative max-h-[calc(100dvh-220px)] min-h-[320px] overflow-auto rounded-section bg-white" style={CARD} data-testid="tracker-scroll">
         <table className="w-full min-w-[1120px] border-collapse text-[13.5px]">
           <thead className="sticky top-0 z-10 shadow-[0_1px_0_#E6ECF5]" style={{ background: "#F5F7FB" }}>
             <tr>
@@ -429,15 +433,17 @@ export function CollectionTracker({
               shown.map((r) => {
                 const od = partyOverdue(r.transactions, today);
                 const state = markStateOf(r.marks);
+                const missed = isFollowUpMissed(r, today);
                 const ticked = !!r.masterId && selected.has(r.masterId);
                 return (
                 <tr
                   key={r.partyName}
                   data-overdue={od.level}
                   data-mark-state={state}
+                  data-followup-missed={missed || undefined}
                   aria-selected={canMark && r.masterId ? ticked : undefined}
                   className={`border-t border-[#EEF1F6] ${od.level !== "none" || state !== "pending" ? "" : "hover:bg-[#F7F9FD]"}`}
-                  style={markRowStyle(state) ?? overdueRowStyle(od.level)}
+                  style={missed ? MISSED_ROW_STYLE : (markRowStyle(state) ?? overdueRowStyle(od.level))}
                 >
                   {canMark && (
                     <td className="px-3 py-2">
@@ -472,7 +478,16 @@ export function CollectionTracker({
                     )}
                   </td>
                   <td className="px-3 py-2 tabular-nums">
-                    {r.nextFollowupDate ? fmtDate(r.nextFollowupDate) : <span className="text-ink-subtle">—</span>}
+                    {missed ? (
+                      <span className="inline-block rounded-md bg-[#B91C1C] px-2 py-0.5 font-bold text-white" title="Follow-up date has passed">
+                        {fmtDate(r.nextFollowupDate!)}
+                        <span className="sr-only"> (follow-up date has passed)</span>
+                      </span>
+                    ) : r.nextFollowupDate ? (
+                      fmtDate(r.nextFollowupDate)
+                    ) : (
+                      <span className="text-ink-subtle">—</span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-ink-soft">
                     <TrackerComments companyName={r.partyName} history={r.history} editorId={canWriteFollowUps ? commentEditorId : null} />

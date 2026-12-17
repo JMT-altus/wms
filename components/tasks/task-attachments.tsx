@@ -19,6 +19,7 @@ import {
   getAttachmentUrl,
   removeTaskAttachment,
 } from "@/app/(app)/tasks/attachment-actions";
+import { confirmToast } from "@/lib/confirm";
 
 const MAX_MB = 25;
 
@@ -110,8 +111,8 @@ export function TaskAttachments({
     else if (!res.ok) toast.error(res.error);
   }
 
-  function remove(a: TaskAttachment) {
-    if (!confirm(`Remove "${a.title}"?`)) return;
+  async function remove(a: TaskAttachment) {
+    if (!(await confirmToast({ message: `Remove "${a.title}"?`, confirmLabel: "Remove", danger: true }))) return;
     start(async () => {
       const res = await removeTaskAttachment(a.id);
       if (res.ok) toast.success("Removed.");

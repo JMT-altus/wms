@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./fonts/fonts.css";
 import "./globals.css";
 import { AppToaster } from "@/components/ui/sonner-toaster";
+import { ConfirmToastHost } from "@/components/ui/confirm-toast";
 import { Providers } from "@/components/providers";
 import { RegisterSW } from "@/components/pwa/register-sw";
 import { RouteProgress } from "@/components/layout/route-progress";
@@ -77,6 +78,7 @@ export default async function RootLayout({
           <Providers>{children}</Providers>
         </NuqsAdapter>
         <AppToaster />
+        <ConfirmToastHost />
         <RegisterSW />
         {/* Phase 0.3 — Vercel Speed Insights. Auto-no-ops outside Vercel
             (no env vars needed); on Vercel it records real-user Core Web

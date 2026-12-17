@@ -22,6 +22,8 @@ const grant = (...keys: ("view" | "decide" | "override")[]) => {
   };
 };
 
+const ask = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/confirm", () => ({ confirmToast: ask }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -201,16 +203,15 @@ describe("Approver settings: routing, the permission warning, and re-routing", (
   });
 
   it("offers re-routing only when something is waiting; nothing runs until the admin confirms", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    ask.mockResolvedValue(false);
     render(<ApproverSettings approvers={[]} status={ok} people={people} reassignable={2} defaultName="Default Approver" />);
     expect(screen.getByText(/2 pending requests are not routed to Default Approver/)).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Route pending to Default Approver" }));
-    expect(confirm).toHaveBeenCalled();
+    expect(ask).toHaveBeenCalled();
     expect(h.reassign).not.toHaveBeenCalled(); // declined
-    confirm.mockReturnValue(true);
+    ask.mockResolvedValue(true);
     fireEvent.click(screen.getByRole("button", { name: "Route pending to Default Approver" }));
     await waitFor(() => expect(h.reassign).toHaveBeenCalledTimes(1));
-    confirm.mockRestore();
   });
 
   it("shows no re-route control when nothing needs moving", () => {

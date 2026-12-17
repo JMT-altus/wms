@@ -13,6 +13,7 @@ import {
   setGrowthSplit,
 } from "@/app/(targets-module)/targets/actions";
 import { GhostButton, Money, PrimaryButton, RupeeInput, StatTile } from "./ui";
+import { confirmToast } from "@/lib/confirm";
 
 /**
  * The annual screen: one company number, allocated across the team.
@@ -78,8 +79,8 @@ export function AnnualSetup({
     });
   }
 
-  function redivide(employeeId: string | null) {
-    if (!confirm("Re-seed every quarter, month and week from the annual number? Values typed by hand will be replaced.")) return;
+  async function redivide(employeeId: string | null) {
+    if (!(await confirmToast({ message: "Re-seed every quarter, month and week from the annual number? Values typed by hand will be replaced.", confirmLabel: "Re-seed", danger: true }))) return;
     start(async () => {
       const res = await redivideTargets({ fyStartYear, employeeId });
       if (res.ok) toast.success("Re-divided.");

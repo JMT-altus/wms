@@ -45,6 +45,7 @@ afterEach(cleanup);
 describe("the Tracker table after the move to Collection Logs", () => {
   it("lists every company it is given in the chosen order, with no muted rows, badges or 'shown last' wording", () => {
     render(<CollectionTracker rows={rowsOf(LISTED)} connected storageReady today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: /Party name/ })); // A to Z
     expect(names()).toEqual(["Alpha Traders", "Beta Works", "Delta Co", "Eta Inc"]);
     for (const tr of screen.getAllByRole("row").slice(1)) {
       expect(tr.className).not.toMatch(/opacity-60|saturate-50/);

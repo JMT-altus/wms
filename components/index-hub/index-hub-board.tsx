@@ -24,6 +24,7 @@ import {
   deleteIndexLink,
   reorderIndexSections,
 } from "@/app/(app)/directory/actions";
+import { confirmToast } from "@/lib/confirm";
 
 interface Props {
   sections: IndexSectionView[];
@@ -147,13 +148,8 @@ function SectionCard({
     });
   }
 
-  function removeSection() {
-    if (
-      !confirm(
-        `Delete the "${section.title}" section and all ${section.links.length} button(s) inside it? This cannot be undone.`,
-      )
-    )
-      return;
+  async function removeSection() {
+    if (!(await confirmToast({ message: `Delete the "${section.title}" section and all ${section.links.length} button(s) inside it? This cannot be undone.`, confirmLabel: "Delete", danger: true }))) return;
     start(async () => {
       await deleteIndexSection({ id: section.id });
       router.refresh();
@@ -239,8 +235,8 @@ function LinkButton({ link, editing }: { link: IndexSectionView["links"][number]
   const [label, setLabel] = React.useState(link.label);
   const [url, setUrl] = React.useState(link.url);
 
-  function remove() {
-    if (!confirm(`Remove the "${link.label}" button?`)) return;
+  async function remove() {
+    if (!(await confirmToast({ message: `Remove the "${link.label}" button?`, confirmLabel: "Remove", danger: true }))) return;
     start(async () => {
       await deleteIndexLink({ id: link.id });
       router.refresh();

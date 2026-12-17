@@ -11,6 +11,7 @@ import {
   type SlotValue,
 } from "@/lib/dcc/board-model";
 import { addParticipant, removeParticipant, renameParticipant } from "@/app/(app)/dcc/actions";
+import { promptToast } from "@/lib/confirm";
 
 export interface ParticipantCardProps {
   item: BoardItem;
@@ -70,7 +71,7 @@ export function DccParticipantCard({
   }
 
   async function rename(subjectId: string, current: string) {
-    const next = window.prompt("Rename participant", current);
+    const next = await promptToast({ message: "Rename participant", defaultValue: current, confirmLabel: "Rename" });
     if (next == null || !next.trim() || next.trim() === current) return;
     const res = await renameParticipant({ subjectId, name: next.trim() });
     if (!res.ok) {

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { restoreAbandonedTask, type AbandonedTaskRow } from "@/app/(app)/tasks/lifecycle-actions";
 import { deleteTask } from "@/app/(app)/tasks/actions";
 import { fmtDate } from "@/lib/dates";
+import { confirmToast } from "@/lib/confirm";
 
 function dayLabel(iso: string): string {
   return fmtDate(iso) || "—";
@@ -41,13 +42,8 @@ export function RecycleBin({ rows }: { rows: AbandonedTaskRow[] }) {
     });
   }
 
-  function purge(row: AbandonedTaskRow) {
-    if (
-      !confirm(
-        `Permanently delete "${row.title}"?\n\nThis removes the task and its whole history and cannot be undone.`,
-      )
-    )
-      return;
+  async function purge(row: AbandonedTaskRow) {
+    if (!(await confirmToast({ message: `Permanently delete "${row.title}"?\n\nThis removes the task and its whole history and cannot be undone.`, confirmLabel: "Delete", danger: true }))) return;
     setPendingId(row.id);
     start(async () => {
       const result = await deleteTask(row.id);

@@ -19,6 +19,7 @@ import { fmtDate } from "@/lib/dates";
 import { PRIORITY_LABELS } from "@/db/enums";
 import type { TaskStatus, StatusColorToken } from "@/db/enums";
 import type { DuplicateGroup } from "@/lib/queries/duplicates";
+import { confirmToast } from "@/lib/confirm";
 
 /**
  * Admin duplicate-cleanup checklist. Each card is one duplicate set (same
@@ -55,15 +56,10 @@ export function DuplicateFinder({
     });
   }
 
-  function deleteSelected() {
+  async function deleteSelected() {
     const ids = [...selected];
     if (ids.length === 0) return;
-    if (
-      !confirm(
-        `Permanently delete ${ids.length} duplicate task${ids.length === 1 ? "" : "s"}?\n\nThis removes the tasks and their history and cannot be undone.`,
-      )
-    )
-      return;
+    if (!(await confirmToast({ message: `Permanently delete ${ids.length} duplicate task${ids.length === 1 ? "" : "s"}?\n\nThis removes the tasks and their history and cannot be undone.`, confirmLabel: "Delete", danger: true }))) return;
     startTransition(async () => {
       const res = await bulkDelete(ids);
       if (!res.ok) {

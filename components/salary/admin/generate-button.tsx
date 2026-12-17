@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Sparkles } from "lucide-react";
 import { fireToast } from "@/lib/toast";
 import { generateSalary } from "@/app/(app)/salary/actions";
+import { confirmToast } from "@/lib/confirm";
 
 /**
  * "Generate Salary for <month>": one run per employee with a CTC profile,
@@ -17,14 +18,16 @@ export function GenerateButton({ month, monthLabel, rows, hero = false }: { mont
   const router = useRouter();
   const [generating, start] = useTransition();
 
-  function onGenerate() {
+  async function onGenerate() {
     if (rows.length > 0) {
       const paid = rows.filter((r) => r.disbursed).length;
-      const ok = window.confirm(
+      const ok = await confirmToast({
+        confirmLabel: "Recalculate",
+        message:
         `Recalculate ${rows.length} existing salary ${rows.length === 1 ? "run" : "runs"} for ${monthLabel} from current attendance?` +
           (paid > 0 ? `\n\n${paid} ${paid === 1 ? "run is" : "runs are"} marked disbursed and will be left unchanged.` : "") +
           `\n\nEmployees without a run yet will get one.`,
-      );
+      });
       if (!ok) return;
     }
     start(async () => {

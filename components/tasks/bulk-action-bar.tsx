@@ -40,6 +40,7 @@ import {
   type TaskStatus,
   type TaskPriority,
 } from "@/db/enums";
+import { confirmToast } from "@/lib/confirm";
 
 type BulkResult =
   | { ok: true; updated: number; skipped: number }
@@ -314,8 +315,8 @@ export function BulkActionBar({
             <button
               type="button"
               disabled={pending}
-              onClick={() => {
-                if (confirm(`Archive ${count} task${count === 1 ? "" : "s"}?`)) {
+              onClick={async () => {
+                if (await confirmToast({ message: `Archive ${count} task${count === 1 ? "" : "s"}?`, confirmLabel: "Archive" })) {
                   run("Archived", () => bulkArchive(selectedIds));
                 }
               }}
@@ -327,12 +328,8 @@ export function BulkActionBar({
             <button
               type="button"
               disabled={pending}
-              onClick={() => {
-                if (
-                  confirm(
-                    `Permanently delete ${count} task${count === 1 ? "" : "s"}?\n\nThis removes the tasks and their history and cannot be undone.`,
-                  )
-                ) {
+              onClick={async () => {
+                if (await confirmToast({ message: `Permanently delete ${count} task${count === 1 ? "" : "s"}?\n\nThis removes the tasks and their history and cannot be undone.`, confirmLabel: "Delete", danger: true })) {
                   run("Deleted", () => bulkDelete(selectedIds));
                 }
               }}

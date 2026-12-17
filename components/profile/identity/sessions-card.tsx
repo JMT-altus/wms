@@ -9,6 +9,7 @@ import {
 import { fireToast } from "@/lib/toast";
 import { fmtDate } from "@/lib/dates";
 import { SectionHeader } from "./avatar-and-name";
+import { confirmToast } from "@/lib/confirm";
 
 export interface SessionRow {
   id: string;
@@ -65,8 +66,8 @@ export function SessionsCard({ sessions }: Props) {
     return "";
   }
 
-  function onRevoke(id: string) {
-    if (!confirm("Sign out this session?")) return;
+  async function onRevoke(id: string) {
+    if (!(await confirmToast({ message: "Sign out this session?", confirmLabel: "Sign out", danger: true }))) return;
     setRevokingId(id);
     startTransition(async () => {
       const res = await revokeSession(id);
@@ -80,13 +81,8 @@ export function SessionsCard({ sessions }: Props) {
     });
   }
 
-  function onRevokeAll() {
-    if (
-      !confirm(
-        "Sign out everywhere? You'll be redirected to the login page.",
-      )
-    )
-      return;
+  async function onRevokeAll() {
+    if (!(await confirmToast({ message: "Sign out everywhere? You'll be redirected to the login page.", confirmLabel: "Sign out everywhere", danger: true }))) return;
     startTransition(async () => {
       const res = await revokeAllSessions();
       if (!res.ok) {

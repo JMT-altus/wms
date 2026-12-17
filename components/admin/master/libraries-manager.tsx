@@ -22,6 +22,7 @@ import {
   TextInput,
   Toggle,
 } from "./drawer";
+import { confirmToast } from "@/lib/confirm";
 
 type Tab = "lists" | "slabs" | "client-master-dd";
 
@@ -168,8 +169,8 @@ function ListsTab({ lookups }: { lookups: LookupRow[] }) {
                           title="Delete"
                           danger
                           disabled={pending}
-                          onClick={() => {
-                            if (!confirm(`Delete "${it.label}"?`)) return;
+                          onClick={async () => {
+                            if (!(await confirmToast({ message: `Delete "${it.label}"?`, confirmLabel: "Delete", danger: true }))) return;
                             start(async () => {
                               const res = await deleteLookupItem(it.id);
                               res.ok ? toast.success("Option deleted") : toast.error(res.error);
@@ -339,8 +340,8 @@ function SlabsTab({ slabs, overlaps }: { slabs: SlabRow[]; overlaps: [string, st
               title="Delete"
               danger
               disabled={pending}
-              onClick={() => {
-                if (!confirm("Delete this slab?")) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: "Delete this slab?", confirmLabel: "Delete", danger: true }))) return;
                 start(async () => {
                   const res = await deleteIncentiveSlab(r.id);
                   res.ok ? toast.success("Slab deleted") : toast.error(res.error);

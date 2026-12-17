@@ -29,6 +29,7 @@ import {
   TextInput,
   Toggle,
 } from "./drawer";
+import { confirmToast } from "@/lib/confirm";
 
 /** Fields an admin can map an incoming column onto, per target. */
 const TARGET_FIELDS: Record<ImportTarget, { key: string; label: string; required?: boolean }[]> = {
@@ -546,8 +547,8 @@ function TallyTab({
                     title="Delete"
                     danger
                     disabled={pending}
-                    onClick={() => {
-                      if (!confirm(`Delete mapping for "${m.tallyGroup}"?`)) return;
+                    onClick={async () => {
+                      if (!(await confirmToast({ message: `Delete mapping for "${m.tallyGroup}"?`, confirmLabel: "Delete", danger: true }))) return;
                       start(async () => {
                         const res = await deleteTallyMapping(m.id);
                         res.ok ? toast.success("Mapping deleted") : toast.error(res.error);

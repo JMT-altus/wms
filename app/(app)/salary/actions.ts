@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { salaryRuns } from "@/db/schema";
 import { requireSalaryAccess } from "@/lib/auth/salary-access";
@@ -10,7 +10,7 @@ import { computeSalary } from "@/lib/salary/compute";
 import { assembleMonthInputs } from "@/lib/salary/generate";
 import { PolicyReadError } from "@/lib/attendance/policy-read";
 import { getRun, getRunForEmployeeMonth } from "@/lib/queries/salary";
-import { GenerateSalarySchema, RecalculateRunSchema, RunEditSchema } from "@/lib/validators/salary";
+import { BulkDisburseSchema, GenerateSalarySchema, RecalculateRunSchema, RunEditSchema } from "@/lib/validators/salary";
 import type { MonthInputRow } from "@/lib/salary/generate";
 
 export type ActionResult<T = unknown> =
@@ -220,6 +220,39 @@ export async function setDisbursed(
 
   revalidatePath(PATH);
   return { ok: true };
+}
+
+/**
+ * Mark several runs disbursed at once, each for its full net payable. One
+ * statement, so the batch is all-or-nothing. Only runs still pending are
+ * written: one already disbursed (in full or in part) keeps its recorded
+ * amount and approver. Returns how many were actually marked, which can be
+ * fewer than asked for if someone else paid some meanwhile. Admin-only.
+ */
+export async function setDisbursedMany(runIds: unknown): Promise<ActionResult<{ count: number }>> {
+  const me = await requireSalaryAccess();
+  const limited = rateLimitOrError(me.id, "write");
+  if (limited) return limited;
+
+  const parsed = BulkDisburseSchema.safeParse(runIds);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+
+  let count = 0;
+  try {
+    const written = await db
+      .update(salaryRuns)
+      .set({ disbursed: true, disbursedAmount: sql`${salaryRuns.netPayable}`, approvedById: me.id, updatedAt: new Date() })
+      .where(and(inArray(salaryRuns.id, parsed.data), eq(salaryRuns.disbursed, false)))
+      .returning({ id: salaryRuns.id });
+    count = written.length;
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: `DB: ${msg}` };
+  }
+
+  revalidatePath(PATH);
+  revalidatePath(MY_PATH);
+  return { ok: true, count };
 }
 
 /**

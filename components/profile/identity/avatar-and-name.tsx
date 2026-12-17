@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fireToast } from "@/lib/toast";
 import { AvatarGallery } from "./avatar-gallery";
+import { confirmToast } from "@/lib/confirm";
 
 interface Props {
   initialName: string;
@@ -58,7 +59,7 @@ export function AvatarAndName({ initialName, initialAvatarUrl }: Props) {
   }
 
   async function onRemove() {
-    if (!confirm("Remove your avatar?")) return;
+    if (!(await confirmToast({ message: "Remove your avatar?", confirmLabel: "Remove", danger: true }))) return;
     setUploading(true);
     try {
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });

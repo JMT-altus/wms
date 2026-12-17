@@ -12,6 +12,7 @@ import {
   setAttendance,
 } from "@/app/(app)/training/actions";
 import { EmptyState, Panel, Stars, TRAINING_ACCENT, TRAINING_ACCENT_SOFT } from "./ui";
+import { confirmToast } from "@/lib/confirm";
 
 export interface EmployeeOption {
   id: string;
@@ -217,8 +218,8 @@ function SessionCard({
               type="button"
               title="Delete"
               disabled={pending}
-              onClick={() => {
-                if (!confirm(`Delete "${session.title}"?`)) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: `Delete "${session.title}"?`, confirmLabel: "Delete", danger: true }))) return;
                 run(() => deleteSession(session.id), "Deleted");
               }}
               className="inline-flex items-center justify-center rounded-lg"

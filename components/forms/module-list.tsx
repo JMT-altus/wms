@@ -13,6 +13,7 @@ import { visibleFields, fieldPairs, type FormFieldDef } from "@/lib/forms/field-
 import type { ModuleSubmissionRow } from "@/lib/queries/modules";
 import { formatDate } from "@/lib/format";
 import { Field, FieldInput } from "./form-fields";
+import { confirmToast } from "@/lib/confirm";
 
 type Status = "pending" | "approved" | "rejected";
 
@@ -420,9 +421,9 @@ function CardMenu({ row, view, look }: { row: ModuleSubmissionRow; view: "active
       fireToast(res.ok ? { message: next ? "Archived." : "Restored.", type: "success" } : { message: res.error, type: "error" });
     });
   }
-  function remove() {
+  async function remove() {
     setOpen(false);
-    if (!confirm("Delete this submission permanently?")) return;
+    if (!(await confirmToast({ message: "Delete this submission permanently?", confirmLabel: "Delete", danger: true }))) return;
     start(async () => {
       const res = await deleteModuleSubmission({ id: row.id });
       fireToast(res.ok ? { message: "Deleted.", type: "success" } : { message: res.error, type: "error" });

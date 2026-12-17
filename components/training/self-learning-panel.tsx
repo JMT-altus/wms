@@ -12,6 +12,7 @@ import { fmtDate } from "@/lib/dates";
 import { DateField } from "@/components/ui/date-field";
 import { deleteSelfLearning, logSelfLearning } from "@/app/(app)/training/actions";
 import { EmptyState, Panel, ProgressBar, TRAINING_ACCENT, TRAINING_ACCENT_SOFT } from "./ui";
+import { confirmToast } from "@/lib/confirm";
 
 const KIND_ICON: Record<SelfLearningKind, typeof BookOpen> = {
   book: BookOpen,
@@ -304,8 +305,8 @@ export function SelfLearningPanel({
                         <button
                           type="button"
                           title="Delete"
-                          onClick={() => {
-                            if (!confirm("Delete this entry?")) return;
+                          onClick={async () => {
+                            if (!(await confirmToast({ message: "Delete this entry?", confirmLabel: "Delete", danger: true }))) return;
                             startTransition(async () => {
                               const res = await deleteSelfLearning(e.id);
                               if (res.ok) toast.success("Deleted");

@@ -35,6 +35,9 @@ export const RunEditSchema = z
   })
   .strict();
 
+/** Mark several runs disbursed, each paid in full (admin). */
+export const BulkDisburseSchema = z.array(z.string().uuid()).min(1, "Select at least one salary").max(500, "Select 500 salaries or fewer");
+
 export const GenerateSalarySchema = z
   .object({
     month: z.string().regex(/^\d{4}-\d{2}$/),

@@ -365,7 +365,7 @@ describe("Attendance Correction — the day editor", () => {
     await openEditor();
     fireEvent.change(screen.getByLabelText("Corrected check-out"), { target: { value: "18:30" } });
     fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "other" } });
-    fireEvent.change(screen.getByLabelText("Explanation"), { target: { value: "machine broke" } });
+    fireEvent.change(screen.getByLabelText("Explanation"), { target: { value: "cut" } });
     expect((screen.getByRole("button", { name: "Review changes" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/"Other" needs a fuller explanation/)).toBeTruthy();
   });

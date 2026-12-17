@@ -8,10 +8,12 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 // with the month's net payable and payment state, the breakdown, the runs
 // grouped by paying entity with filters and sorting, the history, and the
 // same Import / Export / Generate actions. Every figure is the server's sum.
-const a = vi.hoisted(() => ({ generate: vi.fn(), disburse: vi.fn(), toast: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
+const a = vi.hoisted(() => ({ generate: vi.fn(), disburse: vi.fn(), disburseMany: vi.fn(), toast: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
+const ask = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/confirm", () => ({ confirmToast: ask }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: a.push, refresh: a.refresh }) }));
 vi.mock("@/lib/toast", () => ({ fireToast: (...x: unknown[]) => a.toast(...x) }));
-vi.mock("@/app/(app)/salary/actions", () => ({ generateSalary: (...x: unknown[]) => a.generate(...x), setDisbursed: (...x: unknown[]) => a.disburse(...x) }));
+vi.mock("@/app/(app)/salary/actions", () => ({ generateSalary: (...x: unknown[]) => a.generate(...x), setDisbursed: (...x: unknown[]) => a.disburse(...x), setDisbursedMany: (...x: unknown[]) => a.disburseMany(...x) }));
 
 import { GenerateButton } from "@/components/salary/admin/generate-button";
 import { PayrollCard } from "@/components/salary/admin/payroll-card";
@@ -98,7 +100,7 @@ describe("PayrollBreakdownCard", () => {
 });
 
 describe("SalaryRunsReport (the month's runs)", () => {
-  const names = () => screen.getAllByRole("row").filter((r) => r.hasAttribute("data-payment-status")).map((r) => r.querySelector("td")?.textContent?.replace(/Needs review.*$/, "").trim());
+  const names = () => screen.getAllByRole("row").filter((r) => r.hasAttribute("data-payment-status")).map((r) => r.querySelectorAll("td")[1]?.textContent?.replace(/Needs review.*$/, "").trim());
 
   it("groups runs by paying entity with totals, every row carries its payment status, late deductions and stale rows are marked, and the month total matches the summary", () => {
     render(<SalaryRunsReport rows={rows} stale={stale} summary={summary} monthTitle="October 2026" />);
@@ -139,52 +141,79 @@ describe("SalaryRunsReport (the month's runs)", () => {
     expect(names()).toEqual(["Chitra Nair", "Asha Rao"]); // JSV HUF collapsed; Legacy Creators still by net, highest first
   });
 
-  it("the disbursed switch asks before marking paid, calls the action and refreshes; each row links to its statement and payslip", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("pending rows are ticked and marked together after a confirmation with the headcount and total", async () => {
+    ask.mockReset().mockResolvedValue(false);
+    a.disburseMany.mockResolvedValue({ ok: true, count: 1 });
+    render(<SalaryRunsReport rows={rows} summary={summary} monthTitle="October 2026" />);
+    // Paid and part-paid rows have no box to tick.
+    expect(screen.queryByRole("checkbox", { name: "Select Bala Iyer" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Select Chitra Nair" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Selected salaries" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all pending in Legacy Creators" }));
+    const bar = screen.getByRole("region", { name: "Selected salaries" });
+    expect(bar.textContent).toMatch(/1 selected · ₹9,800\.00/);
+
+    fireEvent.click(within(bar).getByRole("button", { name: "Mark as disbursed" }));
+    expect(ask.mock.calls[0]![0].message).toMatch(/Mark 1 salary as disbursed\?[\s\S]*₹9,800\.00/);
+    expect(a.disburseMany).not.toHaveBeenCalled(); // declined
+
+    ask.mockResolvedValue(true);
+    fireEvent.click(within(bar).getByRole("button", { name: "Mark as disbursed" }));
+    await vi.waitFor(() => expect(a.disburseMany).toHaveBeenCalledWith(["r1"]));
+    await vi.waitFor(() => expect(a.refresh).toHaveBeenCalled());
+  });
+
+  it("a selection the filters hide is not counted or paid", () => {
+    render(<SalaryRunsReport rows={rows} summary={summary} monthTitle="October 2026" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Asha Rao" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Chitra" } });
+    expect(screen.queryByRole("region", { name: "Selected salaries" })).toBeNull();
+  });
+
+  it("a paid row's Undo asks first; each row links to its statement and payslip", async () => {
+    ask.mockReset().mockResolvedValue(true);
     a.disburse.mockResolvedValue({ ok: true });
     render(<SalaryRunsReport rows={rows} summary={summary} monthTitle="October 2026" />);
-    fireEvent.click(screen.getByRole("switch", { name: "Mark Asha Rao disbursed" }));
-    expect(confirm).toHaveBeenCalledWith("Mark Asha Rao's salary as disbursed?");
-    await vi.waitFor(() => expect(a.disburse).toHaveBeenCalledWith("r1", true));
+    expect(screen.queryByRole("button", { name: "Undo disbursement for Asha Rao" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Undo disbursement for Bala Iyer" }));
+    await vi.waitFor(() => expect(a.disburse).toHaveBeenCalledWith("r2", false));
     await vi.waitFor(() => expect(a.refresh).toHaveBeenCalled());
     const asha = screen.getByText("Asha Rao").closest("tr")!;
     expect(within(asha).getByRole("link", { name: /Statement/ }).getAttribute("href")).toBe("/my-salary/statement/r1");
     expect(within(asha).getByRole("link", { name: /Payslip/ }).getAttribute("href")).toBe("/salary/payslip/r1");
     fireEvent.click(screen.getByRole("button", { name: /How these runs add up to ₹79,400\.00/ }));
     expect(screen.getByText(/Gross salaries ₹80,000\.00 − professional tax ₹600\.00/)).toBeTruthy();
-    confirm.mockRestore();
   });
 });
 
 describe("GenerateButton", () => {
   it("regenerating a month with existing runs asks first and says disbursed runs stay; declining writes nothing; accepting reports what was skipped", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    ask.mockReset().mockResolvedValue(false);
     render(<GenerateButton month="2026-10" monthLabel="October 2026" rows={rows} />);
     fireEvent.click(screen.getByRole("button", { name: /Generate Salary for October 2026/ }));
-    expect(confirm).toHaveBeenCalledTimes(1);
-    expect(confirm.mock.calls[0]![0]).toMatch(/Recalculate 3 existing salary runs/);
-    expect(confirm.mock.calls[0]![0]).toMatch(/2 runs are marked disbursed and will be left unchanged/);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask.mock.calls[0]![0].message).toMatch(/Recalculate 3 existing salary runs/);
+    expect(ask.mock.calls[0]![0].message).toMatch(/2 runs are marked disbursed and will be left unchanged/);
     expect(a.generate).not.toHaveBeenCalled();
 
-    confirm.mockReturnValue(true);
+    ask.mockResolvedValue(true);
     a.generate.mockResolvedValue({ ok: true, generated: 2, skippedDisbursed: 2, skippedNoProfile: 1 });
     fireEvent.click(screen.getByRole("button", { name: /Generate Salary for October 2026/ }));
     await vi.waitFor(() => expect(a.generate).toHaveBeenCalledWith({ month: "2026-10" }));
     await vi.waitFor(() => expect(a.toast).toHaveBeenCalled());
     expect((a.toast.mock.calls[0]![0] as { message: string }).message).toBe("Generated 2 salary runs for October 2026. 2 disbursed runs left unchanged. 1 without a CTC profile skipped.");
     expect(a.refresh).toHaveBeenCalled();
-    confirm.mockRestore();
   });
 
   it("an empty month generates without a prompt; a failure is shown as a toast", async () => {
-    const confirm = vi.spyOn(window, "confirm");
+    ask.mockReset();
     a.generate.mockResolvedValue({ ok: false, error: "Policy unreadable" });
     render(<GenerateButton month="2026-11" monthLabel="November 2026" rows={[]} hero />);
     fireEvent.click(screen.getByRole("button", { name: /Generate Salary for November 2026/ }));
-    expect(confirm).not.toHaveBeenCalled();
+    expect(ask).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(a.toast).toHaveBeenCalledWith({ message: "Policy unreadable" }));
     expect(a.refresh).not.toHaveBeenCalled();
-    confirm.mockRestore();
   });
 });
 

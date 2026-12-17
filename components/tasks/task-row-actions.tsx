@@ -36,6 +36,7 @@ import {
   canApprove,
   canReassign,
 } from "@/lib/auth/task-permissions";
+import { confirmToast } from "@/lib/confirm";
 
 interface Props {
   row: TaskListRow;
@@ -164,13 +165,8 @@ export function TaskRowActions({ row, employees, me }: Props) {
     });
   }
 
-  function handleDelete() {
-    if (
-      !confirm(
-        `Permanently delete "${row.title}"?\n\nThis removes the task and its history and cannot be undone. Use Archive or Cancel instead if you just want to hide it.`,
-      )
-    )
-      return;
+  async function handleDelete() {
+    if (!(await confirmToast({ message: `Permanently delete "${row.title}"?\n\nThis removes the task and its history and cannot be undone. Use Archive or Cancel instead if you just want to hide it.`, confirmLabel: "Delete", danger: true }))) return;
     startTransition(async () => {
       const res = await deleteTask(row.id);
       if (!res.ok) {

@@ -6,6 +6,7 @@ import { requestDataExport } from "@/app/(app)/profile/actions";
 import { fireToast } from "@/lib/toast";
 import { fmtDateTime } from "@/lib/dates";
 import { SectionHeader } from "./avatar-and-name";
+import { confirmToast } from "@/lib/confirm";
 
 export interface DataExportRow {
   id: string;
@@ -27,13 +28,8 @@ export function DataExportCard({ recent }: Props) {
   const [busy, startTransition] = useTransition();
   const [optimistic, setOptimistic] = useState<DataExportRow[]>([]);
 
-  function onRequest() {
-    if (
-      !confirm(
-        "Request a copy of all your data (tasks, comments, audit, preferences)? You'll get an email with a download link within a few minutes.",
-      )
-    )
-      return;
+  async function onRequest() {
+    if (!(await confirmToast({ message: "Request a copy of all your data (tasks, comments, audit, preferences)? You'll get an email with a download link within a few minutes.", confirmLabel: "Request" }))) return;
 
     const placeholder: DataExportRow = {
       id: `temp-${Date.now()}`,

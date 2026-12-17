@@ -216,3 +216,25 @@ describe("the statement page", () => {
     await expect(open(run.id)).rejects.toThrow("Forbidden");
   });
 });
+
+describe("marking several runs disbursed", () => {
+  it("is refused to a non-admin; pays only the pending runs, in full, and leaves a part-paid one as recorded", async () => {
+    await pg.query(`insert into salary_profiles (employee_id, annual_ctc, tds_monthly, pt_exempt) values ($1, 240000, 0, false)`, [ids.b]);
+    await actions.generateSalary({ month: MONTH });
+    const alpha = (await q.listRunsForEmployee(ids.a))[0]!;
+    const beta = (await q.listRunsForEmployee(ids.b))[0]!;
+    expect(await actions.setDisbursed(alpha.id, true, 100)).toEqual({ ok: true });
+
+    as("a");
+    await expect(actions.setDisbursedMany([beta.id])).rejects.toThrow("Forbidden");
+    expect((await runOf("b"))!.disbursed).toBe(false);
+
+    as("admin");
+    expect(await actions.setDisbursedMany([])).toMatchObject({ ok: false });
+    expect(await actions.setDisbursedMany([alpha.id, beta.id])).toEqual({ ok: true, count: 1 });
+    const paid = await runOf("b");
+    expect(paid!.disbursed).toBe(true);
+    expect(paid!.disbursed_amount).toBe(paid!.net_payable);
+    expect(Number((await runOf("a"))!.disbursed_amount)).toBe(100);
+  });
+});

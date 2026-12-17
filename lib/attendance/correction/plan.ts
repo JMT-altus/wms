@@ -36,9 +36,9 @@ export const ADMIN_REASON_CODES = PUNCH_REASONS;
 export const reasonLabel = (code: string): string =>
   CORRECTION_REASONS.find((r) => r.code === code)?.label ?? PUNCH_REASON_LABELS[code as PunchReason] ?? code;
 
-/** A meaningful explanation: more is asked for "Other", where the reason itself says nothing. */
-export const EXPLANATION_MIN = 10;
-export const EXPLANATION_MIN_OTHER = 25;
+/** The shortest explanation accepted; "Other" has its own setting and message. */
+export const EXPLANATION_MIN = 5;
+export const EXPLANATION_MIN_OTHER = 5;
 export const EXPLANATION_MAX = 500;
 
 export function explanationError(reason: string, explanation: string): string | null {

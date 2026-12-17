@@ -211,7 +211,7 @@ describe("routes and actions", () => {
   });
 
   it("every Salary action checks Salary access first, and no admin-only check is left in the section", () => {
-    for (const [file, count] of [["app/(app)/salary/actions.ts", 4], ["app/(app)/salary/import/actions.ts", 3]] as const) {
+    for (const [file, count] of [["app/(app)/salary/actions.ts", 5], ["app/(app)/salary/import/actions.ts", 3]] as const) {
       const src = read(file);
       expect(src.match(/= await requireSalaryAccess\(\);/g), file).toHaveLength(count);
       expect(src, file).not.toMatch(/requireAdmin/);

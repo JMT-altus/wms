@@ -161,14 +161,20 @@ export function filterRows(rows: PartyRow[], f: TrackerFilters, todayIso: string
 
 export type SortKey = "party" | "debit" | "credit" | "person" | "next";
 
+/** A follow-up dated before today was missed. Today's is still due, and a done company needs none. */
+export function isFollowUpMissed(r: PartyRow, todayIso: string): boolean {
+  return markStateOf(r.marks) !== "done" && !!r.nextFollowupDate && r.nextFollowupDate < todayIso;
+}
+
 /**
- * Three groups first — priority companies on top, pending in the middle,
- * collection-done at the bottom (markStateOf: done beats priority) — and the
- * chosen column within each group, in either direction. Ordinary sorting can
- * therefore never push a priority row below a pending one, or lift a done row.
+ * Groups first — priority companies on top, then missed follow-ups, the other
+ * pending ones, and collection-done at the bottom (markStateOf: done beats
+ * priority) — and the chosen column within each group, in either direction.
+ * Ordinary sorting can therefore never push a priority or missed row down a
+ * group, or lift a done row. Without `todayIso` there is no missed group.
  * Nulls sort last in both directions, so a blank never leads its group.
  */
-export function sortRows(rows: PartyRow[], key: SortKey, dir: "asc" | "desc"): PartyRow[] {
+export function sortRows(rows: PartyRow[], key: SortKey, dir: "asc" | "desc", todayIso?: string): PartyRow[] {
   const sign = dir === "asc" ? 1 : -1;
   const val = (r: PartyRow): string | number | null =>
     key === "party"
@@ -180,8 +186,13 @@ export function sortRows(rows: PartyRow[], key: SortKey, dir: "asc" | "desc"): P
           : key === "person"
             ? (personOf(r)?.toLowerCase() ?? null)
             : r.nextFollowupDate;
+  // A missed follow-up lifts a pending company half a step: under priority, over the rest.
+  const rank = (r: PartyRow) => {
+    const state = markStateOf(r.marks);
+    return STATE_RANK[state] - (state === "pending" && todayIso && isFollowUpMissed(r, todayIso) ? 0.5 : 0);
+  };
   return [...rows].sort((a, b) => {
-    const group = STATE_RANK[markStateOf(a.marks)] - STATE_RANK[markStateOf(b.marks)];
+    const group = rank(a) - rank(b);
     if (group !== 0) return group;
     const x = val(a);
     const y = val(b);

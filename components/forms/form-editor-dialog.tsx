@@ -6,6 +6,7 @@ import { Pencil, Plus, Trash2, ArrowUp, ArrowDown, RotateCcw } from "lucide-reac
 import { fireToast } from "@/lib/toast";
 import { saveFormConfig, resetFormConfig } from "@/app/(app)/forms/actions";
 import { FIELD_TYPE_LABELS, OPTION_FIELD_TYPES, type FormFieldDef, type FormFieldType } from "@/lib/forms/field-types";
+import { confirmToast } from "@/lib/confirm";
 
 const TYPES = Object.keys(FIELD_TYPE_LABELS) as FormFieldType[];
 
@@ -71,8 +72,8 @@ export function FormEditorDialog({
       setOpen(false);
     });
   }
-  function reset() {
-    if (!confirm("Reset this form to its built-in default? Your customisations will be removed.")) return;
+  async function reset() {
+    if (!(await confirmToast({ message: "Reset this form to its built-in default? Your customisations will be removed.", confirmLabel: "Reset", danger: true }))) return;
     start(async () => {
       const res = await resetFormConfig({ formKey });
       if (!res.ok) { setError(res.error); return; }

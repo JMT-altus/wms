@@ -11,6 +11,8 @@ const a = vi.hoisted(() => ({
   lookup: vi.fn(),
   detail: vi.fn(),
 }));
+const ask = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/confirm", () => ({ confirmToast: ask }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/toast", () => ({ fireToast: vi.fn() }));
 vi.mock("@/app/(app)/attendance/actions", () => ({
@@ -91,12 +93,12 @@ describe("admin day editor", () => {
   });
 
   it("removal asks for confirmation and carries the reason, explanation and snapshot", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    ask.mockResolvedValue(false);
     await openRow();
     fireEvent.change(screen.getByLabelText("Explanation"), { target: { value: "Duplicate punch from a test device." } });
     fireEvent.click(await screen.findByRole("button", { name: /Delete/ }));
     expect(a.del).not.toHaveBeenCalled(); // declined
-    confirm.mockReturnValue(true);
+    ask.mockResolvedValue(true);
     fireEvent.click(screen.getByRole("button", { name: /Delete/ }));
     await waitFor(() => expect(a.del).toHaveBeenCalledTimes(1));
     expect(a.del).toHaveBeenCalledWith({
@@ -107,7 +109,6 @@ describe("admin day editor", () => {
       explanation: "Duplicate punch from a test device.",
       snapshot: { in: IN_ISO, out: null },
     });
-    confirm.mockRestore();
   });
 
   it("shows the server's refusal (e.g. your own attendance) and offers no save", async () => {

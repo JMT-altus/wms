@@ -10,6 +10,7 @@ import type { TaskStatus } from "@/db/enums";
 import { STATUS_LABELS_FALLBACK } from "@/lib/format";
 import { editComment, deleteComment } from "@/app/(app)/tasks/actions";
 import { fireToast } from "@/lib/toast";
+import { confirmToast } from "@/lib/confirm";
 
 const COMMENT_EDIT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -231,9 +232,8 @@ function Body({
  * Inline comment body with author edit/delete affordances (Phase 3.2).
  * Pencil + trash appear on hover when the caller is the author within the
  * 15-minute edit window, or an admin (gate computed in the parent). Edit
- * swaps the static body for a textarea + Save / Cancel. Delete pops a
- * single-step `confirm()` — minor friction is preferable to a Radix dialog
- * for a 1-action confirmation.
+ * swaps the static body for a textarea + Save / Cancel. Delete asks once
+ * through `confirmToast`.
  */
 function CommentBody({
   eventId,
@@ -275,8 +275,8 @@ function CommentBody({
     });
   }
 
-  function remove() {
-    if (!confirm("Delete this comment? This can't be undone.")) return;
+  async function remove() {
+    if (!(await confirmToast({ message: "Delete this comment? This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     start(async () => {
       const res = await deleteComment(eventId);
       if (!res.ok) {

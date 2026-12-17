@@ -36,11 +36,12 @@ afterEach(cleanup);
 describe("Collection Tracker without pagination", () => {
   it("lists all 60 companies at once, once each, with no Previous / Next or page count", () => {
     render(<CollectionTracker rows={rows} connected storageReady today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: /Party name/ })); // A to Z
     const listed = names();
     expect(listed).toHaveLength(N);
     expect(new Set(listed).size).toBe(N); // no duplicates
-    expect(listed[0]).toBe("Company 01");
-    expect(listed[N - 1]).toBe("Company 60"); // the final company is in the list, reachable by scrolling
+    expect(listed[0]).toBe("Company 60"); // its follow-up was missed, so it leads
+    expect(listed[N - 1]).toBe("Company 59"); // the final company is in the list, reachable by scrolling
     expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
     expect(screen.queryByText(/Page \d+ of \d+/)).toBeNull();
@@ -51,6 +52,7 @@ describe("Collection Tracker without pagination", () => {
     render(<CollectionTracker rows={rows} connected storageReady today={TODAY} />);
     const box = screen.getByTestId("tracker-scroll");
     expect(box.className).toMatch(/overflow-auto/);
+    expect(box.className).toMatch(/\brelative\b/); // or hidden row labels stretch the page below the footer
     expect(box.className).toMatch(/max-h-/);
     expect(box.querySelector("table")!.className).toMatch(/min-w-\[1120px\]/);
     expect(box.querySelector("thead")!.className).toMatch(/sticky top-0/);
@@ -66,12 +68,13 @@ describe("Collection Tracker without pagination", () => {
 
   it("the Collection Person and follow-up filters, and sorting, cover every company", () => {
     render(<CollectionTracker rows={rows} connected storageReady today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: /Party name/ })); // A to Z
     fireEvent.change(screen.getByLabelText("Collection person"), { target: { value: "MANGESH" } });
     expect(names()).toHaveLength(30);
-    expect(names().at(-1)).toBe("Company 60");
+    expect(names()[0]).toBe("Company 60"); // the missed follow-up leads
     fireEvent.change(screen.getByLabelText("Collection person"), { target: { value: "" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Follow-up" }), { target: { value: "due" } });
-    expect(names()).toEqual(["Company 60"]); // the one overdue follow-up, at the very end of the list
+    expect(names()).toEqual(["Company 60"]); // the one overdue follow-up
     fireEvent.change(screen.getByRole("combobox", { name: "Follow-up" }), { target: { value: "none" } });
     expect(names()).toHaveLength(N - 1);
     fireEvent.change(screen.getByRole("combobox", { name: "Follow-up" }), { target: { value: "" } });
@@ -79,5 +82,24 @@ describe("Collection Tracker without pagination", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Debit/ })); // descending: the largest debit, from the very end, comes first
     expect(names()[0]).toBe("Company 60");
     expect(names()).toHaveLength(N);
+  });
+});
+
+describe("missed follow-ups", () => {
+  const dated = (party: string, date: string) => ({ ...followUps[0]!, id: party, partyName: party, nextFollowupDate: date });
+  // 03 was due longest ago, then 02; 01 is due today and 04 tomorrow.
+  const some = buildRows(parties.slice(0, 5), [dated("Company 01", TODAY), dated("Company 02", "2026-11-02"), dated("Company 03", "2026-10-15"), dated("Company 04", "2026-11-04")]);
+
+  it("are listed oldest first by default and marked; today's, a later one and a blank are not", () => {
+    render(<CollectionTracker rows={some} connected storageReady today={TODAY} />);
+    expect(names()).toEqual(["Company 03", "Company 02", "Company 01", "Company 04", "Company 05"]);
+    expect(screen.getAllByRole("row").slice(1).map((tr) => tr.hasAttribute("data-followup-missed"))).toEqual([true, true, false, false, false]);
+  });
+
+  it("come after priority companies and before the rest, and collection-done stays at the bottom", () => {
+    const set = { setAt: new Date("2026-11-01T06:00:00Z"), setByName: "Asha" };
+    const marked = some.map((r) => (r.partyName === "Company 05" ? { ...r, marks: { priority: set, done: null } } : r.partyName === "Company 03" ? { ...r, marks: { priority: null, done: set } } : r));
+    render(<CollectionTracker rows={marked} connected storageReady today={TODAY} />);
+    expect(names()).toEqual(["Company 05", "Company 02", "Company 01", "Company 04", "Company 03"]);
   });
 });

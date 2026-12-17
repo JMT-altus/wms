@@ -42,12 +42,12 @@ describe("reasons and explanation", () => {
     expect(reasonLabel("biometric_unavailable")).toBe("Biometric machine unavailable");
   });
 
-  it("requires a meaningful explanation for every reason, and a fuller one for Other", () => {
+  it("requires a meaningful explanation for every reason, and says so for Other", () => {
     expect(explanationError("power_failure", "")).toMatch(/required/);
     expect(explanationError("power_failure", "   ")).toMatch(/required/);
-    expect(explanationError("power_failure", "power")).toMatch(/meaningful/);
+    expect(explanationError("power_failure", "cut")).toMatch(/meaningful/);
     expect(explanationError("power_failure", "Power cut in the morning")).toBeNull();
-    expect(explanationError("other", "Machine broke down")).toMatch(/Other.*fuller explanation/);
+    expect(explanationError("other", "cut")).toMatch(/Other.*fuller explanation/);
     expect(explanationError("other", "Machine broke and was replaced the same day")).toBeNull();
     expect(explanationError("missed_punch", "x".repeat(501))).toMatch(/under 500/);
   });
@@ -117,6 +117,6 @@ describe("planCorrection", () => {
     expect(planCorrection(base({ reason: "" }))).toEqual({ ok: false, error: "Choose a reason." });
     expect(planCorrection(base({ reason: "holiday" }))).toEqual({ ok: false, error: "Choose a reason." });
     expect(planCorrection(base({ explanation: "" }))).toMatchObject({ ok: false, error: expect.stringMatching(/required/) });
-    expect(planCorrection(base({ reason: "other", explanation: "short note" }))).toMatchObject({ ok: false });
+    expect(planCorrection(base({ reason: "other", explanation: "cut" }))).toMatchObject({ ok: false });
   });
 });

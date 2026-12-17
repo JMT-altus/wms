@@ -16,6 +16,7 @@ import {
   clearFieldSubject,
   setFieldPermission,
 } from "@/app/(masters)/master-setup/actions";
+import { confirmToast } from "@/lib/confirm";
 
 type SubjectType = "everyone" | "department" | "employee";
 
@@ -204,8 +205,8 @@ export function FieldAccessManager({
             <button
               type="button"
               disabled={pending}
-              onClick={() => {
-                if (!confirm("Clear every override for this subject?")) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: "Clear every override for this subject?", confirmLabel: "Clear", danger: true }))) return;
                 start(async () => {
                   const res = await clearFieldSubject(
                     subjectType as "department" | "employee",

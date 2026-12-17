@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { recordReceipt, editSale, deleteSale } from "@/app/(app)/incentive/actions";
 import { DateField } from "@/components/ui/date-field";
+import { confirmToast } from "@/lib/confirm";
 
 const CATS = ["A", "B", "C", "N", "I", "R", "V"] as const;
 const field = "rounded-lg px-3 py-2 text-[14px] w-full";
@@ -42,7 +43,7 @@ export function DealActions({ deal }: { deal: { invoiceId: string; outstandingPa
       {!editing ? (
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setEditing(true)} className="rounded-lg px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Edit deal</button>
-          <button type="button" disabled={pending} onClick={() => { if (confirm("Delete this deal? Removes the order, invoice and receipts.")) start(async () => { const r = await deleteSale({ invoiceId: deal.invoiceId }); if (r.ok) router.push("/incentive/sales" as Route); else setMsg({ ok: false, text: r.error ?? "Failed." }); }); }} className="rounded-lg px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#b91c1c" }}>Delete</button>
+          <button type="button" disabled={pending} onClick={async () => { if (await confirmToast({ message: "Delete this deal? Removes the order, invoice and receipts.", confirmLabel: "Delete", danger: true })) start(async () => { const r = await deleteSale({ invoiceId: deal.invoiceId }); if (r.ok) router.push("/incentive/sales" as Route); else setMsg({ ok: false, text: r.error ?? "Failed." }); }); }} className="rounded-lg px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#b91c1c" }}>Delete</button>
           {msg && <span className="text-[12.5px] font-semibold" style={{ color: msg.ok ? "#15803d" : "#b91c1c" }}>{msg.text}</span>}
         </div>
       ) : (

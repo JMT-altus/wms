@@ -36,6 +36,7 @@ import {
 } from "@/components/admin/edit-employee-dialog";
 import { ResetPasswordDialog } from "@/components/admin/reset-password-dialog";
 import type { DepartmentOption } from "@/components/admin/department-multi-select";
+import { promptToast } from "@/lib/confirm";
 
 type Role = "doer" | "initiator" | "both";
 
@@ -156,11 +157,13 @@ export function EmployeeRowActions({
         });
       } catch {
         // Clipboard write blocked (no permissions / insecure context).
-        // Fall back to a window.prompt so admin can still grab the link.
-        window.prompt(
-          `Copy this invite link for ${employee.name} (expires in 1 hour):`,
-          res.link,
-        );
+        // Fall back to showing the link so admin can still grab it.
+        void promptToast({
+          message: `Copy this invite link for ${employee.name} (expires in 1 hour):`,
+          defaultValue: res.link,
+          confirmLabel: "Done",
+          readOnly: true,
+        });
       }
     });
   }

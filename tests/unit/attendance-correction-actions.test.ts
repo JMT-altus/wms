@@ -328,7 +328,7 @@ describe("saveCorrection: validation (nothing is written)", () => {
     ["a bad time format", { inTime: "9.30" }, /HH:mm/],
     ["no times at all", { inTime: "", outTime: "" }, /Enter an IN time/],
     ["a missing explanation", { explanation: "" }, /required/],
-    ["a too-short explanation for Other", { reason: "other", explanation: "machine broke" }, /Other/],
+    ["a too-short explanation for Other", { reason: "other", explanation: "cut" }, /Other/],
     ["no reason", { reason: "" }, /reason/i],
   ])("rejects %s", async (_n, over, msg) => {
     h.selects = [[employee()], []];

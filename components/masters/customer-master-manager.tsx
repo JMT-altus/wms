@@ -44,6 +44,7 @@ import {
   matchesStatusFilter,
   statusLabel,
 } from "@/lib/masters/dormancy";
+import { confirmToast } from "@/lib/confirm";
 
 const ACCENT = MASTERS_GRADIENT;
 const FORM_ID = "masters-customer-form";
@@ -286,8 +287,8 @@ export function CustomerMasterManager({
     });
   }
 
-  function remove(row: CustomerRow) {
-    if (!confirm(`Delete "${row.name}"? This can't be undone.`)) return;
+  async function remove(row: CustomerRow) {
+    if (!(await confirmToast({ message: `Delete "${row.name}"? This can't be undone.`, confirmLabel: "Delete", danger: true }))) return;
     start(async () => {
       const res = await deleteMasterCustomer(row.id);
       if (res.ok) toast.success("Customer deleted.");

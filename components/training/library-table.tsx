@@ -29,6 +29,7 @@ import {
   setWatched,
 } from "@/app/(app)/training/actions";
 import { Tag, TRAINING_ACCENT, TRAINING_ACCENT_SOFT } from "./ui";
+import { confirmToast } from "@/lib/confirm";
 
 const KIND_ICON: Record<TrainingMaterialKind, typeof Film> = {
   video_link: Film,
@@ -300,8 +301,8 @@ export function LibraryTable({
                             title="Delete"
                             danger
                             disabled={pending}
-                            onClick={() => {
-                              if (!confirm(`Delete "${r.title}"? This cannot be undone.`)) return;
+                            onClick={async () => {
+                              if (!(await confirmToast({ message: `Delete "${r.title}"? This cannot be undone.`, confirmLabel: "Delete", danger: true }))) return;
                               run(() => deleteMaterial(r.id), "Deleted");
                             }}
                           >

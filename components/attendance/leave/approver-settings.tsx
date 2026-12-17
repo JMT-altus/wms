@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { fireToast } from "@/lib/toast";
 import type { DefaultApproverStatus, LeaveApproverRow } from "@/lib/queries/leave";
 import { reassignPendingLeave, setLeaveApprover } from "@/app/(app)/attendance/leave/actions";
+import { confirmToast } from "@/lib/confirm";
 
 /**
  * Admin only: who may decide leave and who new requests go to. The page renders
@@ -170,8 +171,8 @@ export function ApproverSettings({
           <button
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (window.confirm(`Route ${reassignable} pending leave request${reassignable === 1 ? "" : "s"} to ${defaultName}?`)) reassign();
+            onClick={async () => {
+              if (await confirmToast({ message: `Route ${reassignable} pending leave request${reassignable === 1 ? "" : "s"} to ${defaultName}?`, confirmLabel: "Route" })) reassign();
             }}
             className="rounded-md px-3.5 py-2 text-[13px] font-semibold text-ink-strong disabled:opacity-50"
             style={{ border: "1px solid var(--color-hairline)" }}

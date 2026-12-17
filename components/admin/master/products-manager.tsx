@@ -28,6 +28,7 @@ import {
   TextInput,
   Toggle,
 } from "./drawer";
+import { confirmToast } from "@/lib/confirm";
 
 type Tab = "categories" | "products" | "skus";
 
@@ -159,8 +160,8 @@ export function CategoriesTab({
               title="Delete"
               danger
               disabled={pending}
-              onClick={() => {
-                if (!confirm(`Delete "${r.name}"? Products in it are kept but lose their category.`)) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: `Delete "${r.name}"? Products in it are kept but lose their category.`, confirmLabel: "Delete", danger: true }))) return;
                 start(async () => {
                   const res = await deleteCategory(r.id);
                   res.ok ? toast.success("Category deleted") : toast.error(res.error);
@@ -330,8 +331,8 @@ function ProductsTab({
               title="Delete"
               danger
               disabled={pending}
-              onClick={() => {
-                if (!confirm(`Delete "${r.name}" and its ${r.skuCount} SKU(s)?`)) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: `Delete "${r.name}" and its ${r.skuCount} SKU(s)?`, confirmLabel: "Delete", danger: true }))) return;
                 start(async () => {
                   const res = await deleteProduct(r.id);
                   res.ok ? toast.success("Product deleted") : toast.error(res.error);
@@ -503,8 +504,8 @@ export function SkusTab({ skus, products }: { skus: SkuRow[]; products: ProductR
               title="Delete"
               danger
               disabled={pending}
-              onClick={() => {
-                if (!confirm(`Delete SKU "${r.skuCode}"?`)) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: `Delete SKU "${r.skuCode}"?`, confirmLabel: "Delete", danger: true }))) return;
                 start(async () => {
                   const res = await deleteSku(r.id);
                   res.ok ? toast.success("SKU deleted") : toast.error(res.error);

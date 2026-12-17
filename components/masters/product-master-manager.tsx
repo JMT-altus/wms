@@ -29,6 +29,7 @@ import { ACTIVE_STATUS } from "@/lib/forms/client-bulk-columns";
 import { MasterGrid, type GridCol } from "@/components/admin/master/master-grid";
 import { ViewSwitch, type MasterView } from "@/components/admin/master/view-switch";
 import { MASTERS_ACCENT, MASTERS_ACCENT_SOFT } from "./theme";
+import { confirmToast } from "@/lib/confirm";
 
 const ACCENT = MASTERS_GRADIENT;
 /** The Save button lives in the dialog footer, outside the form — see SaveButton. */
@@ -132,8 +133,8 @@ export function ProductMasterManager({ products }: { products: ProductRow[] }) {
     },
   ];
 
-  function remove(row: ProductRow) {
-    if (!confirm(`Delete "${row.name}"? This can't be undone.`)) return;
+  async function remove(row: ProductRow) {
+    if (!(await confirmToast({ message: `Delete "${row.name}"? This can't be undone.`, confirmLabel: "Delete", danger: true }))) return;
     start(async () => {
       const res = await deleteMasterProduct(row.id);
       if (res.ok) toast.success("Product deleted.");

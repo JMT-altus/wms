@@ -42,6 +42,7 @@ import {
   StatTile,
   Variance,
 } from "./ui";
+import { confirmToast } from "@/lib/confirm";
 
 export interface CustomerOption {
   id: string;
@@ -115,9 +116,9 @@ export function ForecastGrid({
     (r) => r.estimatedPaise !== null && !(r.estimatedNotes ?? "").trim(),
   ).length;
 
-  function remove(row: ForecastGridRow) {
+  async function remove(row: ForecastGridRow) {
     const who = row.isNewBusiness ? "the New business row" : `"${row.customerName}"`;
-    if (!confirm(`Remove ${who} from ${periodLabel}?`)) return;
+    if (!(await confirmToast({ message: `Remove ${who} from ${periodLabel}?`, confirmLabel: "Remove", danger: true }))) return;
     start(async () => {
       const res = await deleteForecastLine(row.id);
       if (res.ok) toast.success("Row removed.");
@@ -133,8 +134,8 @@ export function ForecastGrid({
     });
   }
 
-  function redivide() {
-    if (!confirm(`Split every row in ${periodLabel} down into the level below? Rows already edited by hand are kept.`)) return;
+  async function redivide() {
+    if (!(await confirmToast({ message: `Split every row in ${periodLabel} down into the level below? Rows already edited by hand are kept.`, confirmLabel: "Split" }))) return;
     start(async () => {
       const res = await redivideForecast({
         fyStartYear,

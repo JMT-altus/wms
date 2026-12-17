@@ -91,6 +91,7 @@ describe("an all-scope viewer linked to a Sales Coordinator label", () => {
   it("keeps All collection persons and every other coordinator: all → everyone (once each); another person → theirs; back → own", async () => {
     await page();
     expect(options()).toEqual(["All collection persons", "Gauri (you)", "Savita", "Unassigned"]);
+    fireEvent.click(screen.getByRole("button", { name: /Party name/ })); // A to Z
     fireEvent.change(person(), { target: { value: "" } });
     expect(names()).toEqual(["Alpha", "Beta", "Delta", "Gamma"]);
     expect(new Set(names()).size).toBe(4);

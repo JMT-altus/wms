@@ -39,6 +39,7 @@ import type {
   DayRow,
   EmployeeMonthStatus,
 } from "@/lib/queries/attendance-status";
+import { confirmToast } from "@/lib/confirm";
 
 /** "YYYY-MM-DD" → "Sat, 06/11/26" (read from the digits, no tz drift). */
 function dayLabel(row: DayRow): string {
@@ -360,7 +361,7 @@ function EditRow({
       return;
     }
     const label = kind === "in" ? "check-in" : "check-out";
-    if (!window.confirm(`Remove the ${label} for ${fmtDate(day.logDate)}? The removal and your explanation are kept in the audit history.`)) return;
+    if (!(await confirmToast({ message: `Remove the ${label} for ${fmtDate(day.logDate)}? The removal and your explanation are kept in the audit history.`, confirmLabel: "Remove", danger: true }))) return;
     await run(
       () => adminDeletePunch({ employeeId, logDate: day.logDate, kind, reason, explanation, snapshot }),
       kind === "in" ? "Check-in removed." : "Check-out removed.",

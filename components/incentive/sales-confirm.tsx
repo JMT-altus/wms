@@ -6,6 +6,7 @@ import { confirmSale, deleteSale } from "@/app/(app)/incentive/actions";
 import { formatInrCompactPaise } from "@/lib/format";
 import { fmtDate } from "@/lib/dates";
 import type { PendingSale } from "@/lib/queries/incentives";
+import { confirmToast } from "@/lib/confirm";
 
 export function SalesConfirmQueue({ sales }: { sales: PendingSale[] }) {
   const router = useRouter();
@@ -25,7 +26,7 @@ export function SalesConfirmQueue({ sales }: { sales: PendingSale[] }) {
           </div>
           <div className="shrink-0 flex items-center gap-2">
             <button type="button" disabled={pending} onClick={() => start(async () => { const r = await confirmSale({ orderId: s.orderId }); if (r.ok) router.refresh(); })} className="rounded-lg px-3.5 py-2 text-white text-[13px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #22b563, #15803d)" }}>Confirm</button>
-            {s.invoiceId && <button type="button" disabled={pending} onClick={() => { if (confirm("Reject and delete this logged sale?")) start(async () => { const r = await deleteSale({ invoiceId: s.invoiceId! }); if (r.ok) router.refresh(); }); }} className="rounded-lg px-3.5 py-2 text-[13px] font-bold disabled:opacity-60" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Reject</button>}
+            {s.invoiceId && <button type="button" disabled={pending} onClick={async () => { if (await confirmToast({ message: "Reject and delete this logged sale?", confirmLabel: "Reject", danger: true })) start(async () => { const r = await deleteSale({ invoiceId: s.invoiceId! }); if (r.ok) router.refresh(); }); }} className="rounded-lg px-3.5 py-2 text-[13px] font-bold disabled:opacity-60" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Reject</button>}
           </div>
         </div>
       ))}

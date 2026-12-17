@@ -27,6 +27,7 @@ import {
   TextInput,
   Toggle,
 } from "./drawer";
+import { confirmToast } from "@/lib/confirm";
 
 const CLASS_TONE: Record<VolumeClass, string> = { A: "green", B: "amber", C: "slate" };
 const SENSITIVITY_TONE: Record<CustomerSensitivity, string> = {
@@ -173,8 +174,8 @@ export function CustomersManager({
               title="Delete"
               danger
               disabled={pending}
-              onClick={() => {
-                if (!confirm(`Delete "${r.name}"?`)) return;
+              onClick={async () => {
+                if (!(await confirmToast({ message: `Delete "${r.name}"?`, confirmLabel: "Delete", danger: true }))) return;
                 start(async () => {
                   const res = await deleteCustomer(r.id);
                   res.ok ? toast.success("Customer deleted") : toast.error(res.error);
