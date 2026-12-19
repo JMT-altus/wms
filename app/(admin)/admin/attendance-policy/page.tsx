@@ -3,10 +3,10 @@ import type { Route } from "next";
 import { requireAdmin } from "@/lib/auth/current";
 import { localDateString } from "@/lib/format";
 import { fmtDate } from "@/lib/dates";
-import { POLICY_DEFS, getPolicyDef, resolvePolicy } from "@/lib/attendance/policy";
+import { POLICY_DEFS, describeValue, getPolicyDef, resolvePolicy } from "@/lib/attendance/policy";
 import { computeWorkingDays } from "@/lib/attendance/payroll-rules";
 import { listPolicyChanges, listPolicyHistory, loadMonthHolidays } from "@/lib/queries/attendance-policy";
-import { PolicyRow, describeValue } from "@/components/admin/attendance-policy-editor";
+import { PolicyRow } from "@/components/admin/attendance-policy-editor";
 
 export const dynamic = "force-dynamic";
 

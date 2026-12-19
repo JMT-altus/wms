@@ -29,6 +29,21 @@ export type PolicyDef =
 
 export type PolicyValue = number | boolean | string | number[] | null;
 
+/** Short weekday names, indexed like Date#getDay (0 = Sunday). */
+export const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+/**
+ * A setting's value as people read it: "Sun, Sat", "Yes", "None". Lives here
+ * rather than in the client editor so the server-rendered change history can
+ * call it too: a server component cannot call a function from a "use client" file.
+ */
+export function describeValue(def: PolicyDef, v: PolicyValue): string {
+  if (v === null) return "None";
+  if (def.kind === "weekdays") return (v as number[]).map((d) => WEEKDAY_NAMES[d]).join(", ") || "None";
+  if (def.kind === "boolean") return v ? "Yes" : "No";
+  return String(v);
+}
+
 export const POLICY_DEFS = [
   // ── Working days ────────────────────────────────────────────────────────
   {

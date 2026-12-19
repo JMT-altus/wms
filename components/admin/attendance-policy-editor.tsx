@@ -3,19 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { fireToast } from "@/lib/toast";
-import type { PolicyDef, PolicyValue } from "@/lib/attendance/policy";
+import { describeValue, WEEKDAY_NAMES, type PolicyDef, type PolicyValue } from "@/lib/attendance/policy";
 import { saveAttendancePolicy } from "@/app/(admin)/admin/attendance-policy/actions";
 import { DateField } from "@/components/ui/date-field";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FIELD = "rounded-md border border-[#CBD5E1] px-3 py-2 text-[14px]";
-
-export function describeValue(def: PolicyDef, v: PolicyValue): string {
-  if (v === null) return "None";
-  if (def.kind === "weekdays") return (v as number[]).map((d) => DAYS[d]).join(", ") || "None";
-  if (def.kind === "boolean") return v ? "Yes" : "No";
-  return String(v);
-}
 
 /** One setting: its current value, whether it is confirmed, and a change form. */
 export function PolicyRow({
@@ -152,7 +144,7 @@ function ValueInput({
     const set = new Set(value as number[]);
     return (
       <div className="flex gap-1.5 flex-wrap">
-        {DAYS.map((d, i) => (
+        {WEEKDAY_NAMES.map((d, i) => (
           <button
             key={d}
             type="button"
