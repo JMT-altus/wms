@@ -7,7 +7,7 @@ export interface PunchDetail {
   at: Date;
   note: string | null;
   /** How the person was verified at punch time (0054). */
-  verifyMethod: "biometric" | "gps_only" | "none";
+  verifyMethod: "biometric" | "gps_only" | "none" | "device";
   /** Metres from the office anchor, when a geofence was active. */
   distanceM: number | null;
 }
@@ -23,7 +23,7 @@ interface RawPunch {
   kind: "in" | "out";
   loggedAt: Date;
   note: string | null;
-  verifyMethod: "biometric" | "gps_only" | "none";
+  verifyMethod: "biometric" | "gps_only" | "none" | "device";
   distanceM: number | null;
 }
 

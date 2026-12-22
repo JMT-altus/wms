@@ -1450,7 +1450,7 @@ export const attendanceLogs = pgTable(
     accuracyM: real("accuracy_m"),
     distanceM: real("distance_m"),
     verifyMethod: text("verify_method")
-      .$type<"biometric" | "gps_only" | "none">()
+      .$type<"biometric" | "gps_only" | "none" | "device">()
       .notNull()
       .default("none"),
     credentialId: text("credential_id"),
@@ -1459,7 +1459,7 @@ export const attendanceLogs = pgTable(
     mobileDeviceId: uuid("mobile_device_id"),
     // Attendance Phase A (0058) — who recorded the punch and why. `admin`
     // punches carry a `recordedById`; `reason` is one of PUNCH_REASONS.
-    source: text("source").$type<"self" | "admin">().notNull().default("self"),
+    source: text("source").$type<"self" | "admin" | "device">().notNull().default("self"),
     reason: text("reason"),
     recordedById: uuid("recorded_by_id").references(() => employees.id, {
       onDelete: "set null",
@@ -5165,3 +5165,47 @@ export const collectionCompanyMarks = pgTable(
 );
 
 export type CollectionCompanyMark = typeof collectionCompanyMarks.$inferSelect;
+
+/** 0145 — biometric attendance machines allowed to push punches. */
+export const biometricDevices = pgTable("biometric_devices", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  serialNumber: text("serial_number").notNull().unique("biometric_devices_serial_unique"),
+  name: text("name").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** 0145 — which employee a User ID (PIN) on a machine belongs to. */
+export const biometricPins = pgTable(
+  "biometric_pins",
+  {
+    deviceId: uuid("device_id").notNull().references(() => biometricDevices.id, { onDelete: "cascade" }),
+    pin: text("pin").notNull(),
+    employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.deviceId, t.pin] })],
+);
+
+/** 0145 — every punch received, matched to a person or not. */
+export const biometricPunchEvents = pgTable(
+  "biometric_punch_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    deviceId: uuid("device_id").notNull().references(() => biometricDevices.id, { onDelete: "cascade" }),
+    pin: text("pin").notNull(),
+    punchedAt: timestamp("punched_at", { withTimezone: true }).notNull(),
+    deviceStatus: text("device_status"),
+    deviceVerify: text("device_verify"),
+    employeeId: uuid("employee_id").references(() => employees.id, { onDelete: "set null" }),
+    outcome: text("outcome")
+      .$type<"recorded" | "unmatched_pin" | "inactive_employee" | "duplicate_tap" | "not_needed">()
+      .notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("biometric_punch_events_once").on(t.deviceId, t.pin, t.punchedAt),
+    index("biometric_punch_events_received_idx").on(t.receivedAt),
+  ],
+);

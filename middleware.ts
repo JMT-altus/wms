@@ -27,6 +27,9 @@ const PUBLIC_API = [
   // inside the route (lib/auth/mobile.ts) — there's no session cookie, so the
   // cookie-based auth middleware must skip them or it 307s the app to /login.
   "/api/mobile/",
+  // The attendance machine (ADMS push) can't log in; the route checks its
+  // registered serial number (app/iclock/[...path]/route.ts).
+  "/iclock/",
 ];
 
 // PWA assets — must be reachable without auth so the browser can install
