@@ -17,13 +17,13 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { CancelButton } from "@/components/admin/master/drawer";
+import { CancelButton, Toggle } from "@/components/admin/master/drawer";
 import { CenterDialog } from "@/components/ui/center-dialog";
 import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
 import { SheetCell, useDismiss } from "./sheet-cell";
 import {
+  CLIENT_BULK_COLUMNS,
   COLUMN_BY_KEY,
-  STANDARD_COLUMN_KEYS,
   groupedColumns,
   isBlankRow,
   orderColumns,
@@ -60,8 +60,11 @@ import {
  * it. The rules themselves are in lib/forms/client-import-plan.ts, which the
  * server runs again on every row.
  *
- * The sheet is columns-on-demand (lib/forms/client-bulk-columns.ts), shows
- * 100 rows a page, and takes up to 5,000 rows.
+ * The sheet is the template: all 52 of its columns, in its order, empty ones
+ * included, with Company frozen on the left while scrolling sideways. "Show
+ * only columns with data" narrows the view to the columns some row fills (a
+ * view only: nothing is dropped). A column can still be removed, and added
+ * back from Columns. It shows 100 rows a page and takes up to 5,000 rows.
  */
 
 /** Rows the sheet opens with — enough to paste into without pressing Add row. */
@@ -70,6 +73,10 @@ const INITIAL_ROWS = 12;
 const PAGE_SIZE = 100;
 /** A batch is also cut short of the server's 1 MB request limit. */
 const MAX_BATCH_CHARS = 700_000;
+/** Every template column, in the template's order (lib/forms/client-bulk-columns.ts). */
+const TEMPLATE_COLUMN_KEYS: readonly string[] = CLIENT_BULK_COLUMNS.map((c) => c.key);
+/** The row-number column's width: Company is frozen just right of it. */
+const ROW_NO_WIDTH = 52;
 
 interface GridState {
   columns: string[];
@@ -89,7 +96,7 @@ const nextNos = (rowNos: readonly number[], n: number): number[] => {
 };
 
 const initialState = (): GridState => ({
-  columns: [...STANDARD_COLUMN_KEYS],
+  columns: [...TEMPLATE_COLUMN_KEYS],
   rows: blankRows(INITIAL_ROWS),
   rowNos: nextNos([], INITIAL_ROWS),
 });
@@ -181,6 +188,18 @@ function BulkImportSheet({
   const columns = React.useMemo(
     () => state.columns.map((k) => COLUMN_BY_KEY.get(k)!).filter(Boolean),
     [state.columns],
+  );
+  /** "Show only columns with data": off by default. A view, never a removal. */
+  const [onlyFilled, setOnlyFilled] = React.useState(false);
+  const filledKeys = React.useMemo(() => {
+    const out = new Set<string>();
+    for (const row of state.rows) for (const [k, v] of Object.entries(row)) if (v?.trim()) out.add(k);
+    return out;
+  }, [state.rows]);
+  /** The columns on screen: Company always, the rest unless the switch hides an empty one. */
+  const shown = React.useMemo(
+    () => (onlyFilled ? columns.filter((c) => c.required || filledKeys.has(c.key)) : columns),
+    [columns, onlyFilled, filledKeys],
   );
 
   const pages = Math.max(1, Math.ceil(state.rows.length / PAGE_SIZE));
@@ -417,7 +436,7 @@ function BulkImportSheet({
         if (r >= rows.length) return;
         const row = { ...rows[r] };
         line.forEach((value, dc) => {
-          const column = prev.columns[active.c + dc];
+          const column = shown[active.c + dc]?.key;
           if (column) row[column] = value.trim();
         });
         rows[r] = row;
@@ -480,14 +499,11 @@ function BulkImportSheet({
         return;
       }
 
-      // The template carries all 52 columns; the sheet shows the standard
-      // ones plus every column the file fills on some row.
-      const filled = new Set<string>();
-      for (const { row } of mapped.rows) for (const k of Object.keys(row)) filled.add(k);
-      const nextColumns = orderColumns([...new Set([...STANDARD_COLUMN_KEYS, ...filled])]);
+      // All 52 template columns, in order, empty ones included — a column the
+      // file leaves blank on every row is still part of the template.
       const rowNos = mapped.rows.map((r) => r.rowNo);
       commit({
-        columns: nextColumns,
+        columns: [...TEMPLATE_COLUMN_KEYS],
         rows: [...mapped.rows.map((r) => r.row), ...blankRows(3)],
         rowNos: [...rowNos, ...nextNos(rowNos, 3)],
       });
@@ -502,7 +518,7 @@ function BulkImportSheet({
 
   /* ── Preview ───────────────────────────────────────────────────────────── */
 
-  /** Every filled row, with its number. Only the columns on screen are sent. */
+  /** Every filled row, with its number: the sheet's columns (a removed column's values go with it). */
   function filledRows(): { rowNo: number; row: SheetRow }[] {
     const out: { rowNo: number; row: SheetRow }[] = [];
     state.rows.forEach((row, r) => {
@@ -700,6 +716,7 @@ function BulkImportSheet({
               Add row
             </ToolbarButton>
             <AddColumnMenu shown={state.columns} onAdd={addColumn} onAddMany={addColumns} />
+            <Toggle checked={onlyFilled} onChange={setOnlyFilled} label="Show only columns with data" />
 
             <span aria-hidden style={{ width: 1, height: 22, background: "var(--color-hairline)" }} />
 
@@ -799,23 +816,24 @@ function BulkImportSheet({
                   <th
                     className="sticky top-0 left-0 z-30 px-2 py-2.5"
                     style={{
-                      width: 52,
-                      minWidth: 52,
+                      width: ROW_NO_WIDTH,
+                      minWidth: ROW_NO_WIDTH,
                       background: "var(--color-surface-soft)",
                       borderRight: "1px solid var(--color-hairline)",
                       borderBottom: "1px solid var(--color-hairline)",
                     }}
                   />
-                  {columns.map((column) => (
+                  {shown.map((column) => (
                     <th
                       key={column.key}
-                      className="sticky top-0 z-20 px-3 py-2.5 text-left align-middle"
+                      className={`sticky top-0 ${column.key === "name" ? "z-30" : "z-20"} px-3 py-2.5 text-left align-middle`}
                       style={{
                         width: column.width,
                         minWidth: column.width,
                         background: "var(--color-surface-soft)",
                         borderRight: "1px solid var(--color-hairline)",
                         borderBottom: "1px solid var(--color-hairline)",
+                        ...(column.key === "name" ? FROZEN_COMPANY : null),
                       }}
                     >
                       <div className="flex items-center gap-1.5">
@@ -872,7 +890,7 @@ function BulkImportSheet({
                           {state.rowNos[r] ?? r + 1}
                         </button>
                       </td>
-                      {columns.map((column, c) => {
+                      {shown.map((column, c) => {
                         const p = problems.get(column.key);
                         return (
                           <SheetCell
@@ -882,6 +900,7 @@ function BulkImportSheet({
                             error={p?.blocking ? p.message : null}
                             warning={p && !p.blocking ? p.message : null}
                             rowFlagged={blocked}
+                            tdStyle={column.key === "name" ? frozenCompanyCell(p, blocked) : undefined}
                             options={options}
                             onChange={(v) => setCell(r, column.key, v)}
                             onFocus={() => setActive({ r, c })}
@@ -946,6 +965,25 @@ function BulkImportSheet({
       )}
     </CenterDialog>
   );
+}
+
+/** Company stays in view while the sheet scrolls sideways, just right of the row numbers. */
+const FROZEN_COMPANY: React.CSSProperties = {
+  position: "sticky",
+  left: ROW_NO_WIDTH,
+  boxShadow: "1px 0 0 var(--color-hairline-strong)",
+};
+
+/** The frozen Company cell: opaque, so the columns scrolling under it don't show through, with the cell's own tint. */
+function frozenCompanyCell(p: CellProblem | undefined, rowBlocked: boolean): React.CSSProperties {
+  const tint = p?.blocking
+    ? "color-mix(in srgb, var(--color-red) 11%, var(--color-surface-card))"
+    : p
+      ? "color-mix(in srgb, var(--color-amber) 16%, var(--color-surface-card))"
+      : rowBlocked
+        ? "color-mix(in srgb, var(--color-red) 5%, var(--color-surface-card))"
+        : "var(--color-surface-card)";
+  return { ...FROZEN_COMPANY, zIndex: 5, background: tint };
 }
 
 /** How many rows Import will save: new ones, plus already-saved ones when filling. */
