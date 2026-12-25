@@ -760,6 +760,7 @@ export function DataTable<T extends { id: string }>({
   onToggleActive,
   fullscreen = false,
   exportable = true,
+  onRowsView,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -875,6 +876,13 @@ export function DataTable<T extends { id: string }>({
    * it without being changed.
    */
   exportable?: boolean;
+  /**
+   * Told the rows the search, filters and sort leave standing — every page of
+   * them, in order — whenever that set changes. Opt-in: the Customer Master
+   * uses it to download exactly what is on screen and to walk to the next
+   * customer. Omitted, nothing changes.
+   */
+  onRowsView?: (rows: T[]) => void;
 }) {
   const [q, setQ] = React.useState("");
   /**
@@ -1017,6 +1025,17 @@ export function DataTable<T extends { id: string }>({
     const sort = sorts?.find((s) => s.value === sortValue);
     return sort ? [...kept].sort(sort.compare) : kept;
   }, [rows, q, active, filters, visibleColumns, cellValue, sorts, sortValue, colSort]);
+
+  // Report the rows in view only when they really changed: `filtered` is a new
+  // array on most renders, and a caller that stores it would otherwise loop.
+  const reportedRows = React.useRef<T[] | null>(null);
+  React.useEffect(() => {
+    if (!onRowsView) return;
+    const last = reportedRows.current;
+    if (last && last.length === filtered.length && last.every((r, i) => r === filtered[i])) return;
+    reportedRows.current = filtered;
+    onRowsView(filtered);
+  }, [filtered, onRowsView]);
 
   // Any filter change can shrink the list below the current page — snap back so
   // the user never lands on a blank page 4 of 2.

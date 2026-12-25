@@ -70,7 +70,9 @@ describe("the downloaded template, filled in and uploaded", () => {
     expect(upload.mapped.rows.map((r) => r.rowNo)).toEqual([2, 3]);
     const full = upload.mapped.rows[0]!.row;
     expect(Object.keys(full).sort()).toEqual(CLIENT_BULK_COLUMNS.map((c) => c.key).sort());
-    expect(Number(full.creditDays)).toBe(30);
+    // The template keeps Excel's General format, so the cell shows — and the
+    // upload reads — "30", not "30." or "30.00".
+    expect(full.creditDays).toBe("30");
     expect(full.contactEmail).toBe("ravi@example.test");
     expect(upload.mapped.rows[1]!.row).toEqual({ name: "Only A Name Co" });
   });

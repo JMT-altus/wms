@@ -31,7 +31,8 @@
  * import would drop.
  *
  * Server-side only (exceljs is a Node dependency), reached through
- * /forms/client-kyc/client-template.xlsx.
+ * /forms/client-kyc/client-template.xlsx — and, filled with customers, through
+ * /forms/client-kyc/clients-data.xlsx ("Download data in template format").
  */
 
 import ExcelJS from "exceljs";
@@ -40,7 +41,9 @@ import {
   optionsFor,
   type ClientBulkColumn,
   type ClientBulkOptions,
+  type SheetRow,
 } from "./client-bulk-columns";
+import { IMPORT_MAX_ROWS } from "./client-import-plan";
 
 /** The data sheet, and the one an upload reads — it must be the first sheet. */
 export const TEMPLATE_SHEET_NAME = "Clients";
@@ -48,8 +51,15 @@ export const TEMPLATE_SHEET_NAME = "Clients";
 /** The visible guide to every column: its section, whether it is required, and what it takes. */
 export const COLUMN_GUIDE_SHEET_NAME = "Columns";
 
-/** Rows the dropdowns cover. Matches the import's own 500-row ceiling. */
-const TEMPLATE_ROWS = 500;
+/** Customer rows the dropdowns cover (rows 2 to 5001). Matches the import's own ceiling. */
+export const TEMPLATE_ROWS = IMPORT_MAX_ROWS;
+
+/**
+ * Range validations — one per column, over all of its rows — are not in
+ * exceljs's typings, though every worksheet carries them. One range rather
+ * than 5,000 single cells keeps the file small and quick to open.
+ */
+type RangeValidations = { add(range: string, validation: ExcelJS.DataValidation): void };
 
 const HEADER_FILL: ExcelJS.Fill = {
   type: "pattern",
@@ -112,10 +122,12 @@ function columnGuide(column: ClientBulkColumn): string {
           : column.format === "email"
             ? "An email address."
             : column.key === "gstin"
-              ? "15 letters and digits."
+              ? "15 characters, like 24AAAAA0000A1Z5. Leave blank if the customer has none (Consumer or Unregistered)."
               : column.key === "panNo"
                 ? "5 letters, 4 digits, 1 letter."
-                : column.maxLength
+                : column.key === "addressPinCode"
+                  ? "6 digits (any postcode when Address Country is not India)."
+                  : column.maxLength
                   ? `Text, up to ${column.maxLength} characters.`
                   : "Text.";
   return column.hint ? `${column.hint}. ${rule}` : rule;
@@ -131,8 +143,17 @@ function columnGuide(column: ClientBulkColumn): string {
  * one that carried ten of the fifty-odd columns hid the rest. Blank columns
  * cost nothing — an upload adds only the columns your file actually fills.
  */
-export async function buildClientTemplateWorkbook(options: ClientBulkOptions): Promise<Buffer> {
+export async function buildClientTemplateWorkbook(
+  options: ClientBulkOptions,
+  /**
+   * Customers to fill in under the headings — "Download data in template
+   * format". Omitted, the template is blank: it has no sample rows.
+   */
+  rows: readonly SheetRow[] = [],
+): Promise<Buffer> {
   const columns = [...CLIENT_BULK_COLUMNS];
+  // The dropdowns reach the last customer row, and never stop short of 5,000.
+  const lastRow = Math.max(TEMPLATE_ROWS, rows.length) + 1;
 
   const wb = new ExcelJS.Workbook();
   wb.creator = "JMT WMS";
@@ -155,8 +176,25 @@ export async function buildClientTemplateWorkbook(options: ClientBulkOptions): P
   columns.forEach((column, i) => {
     const col = ws.getColumn(i + 1);
     col.width = excelWidth(column);
-    if (column.kind === "number") col.numFmt = "#,##0.##";
+    // Numbers keep Excel's General format: an upload reads the text a cell
+    // shows, and a format like "#,##0" would show — and import — 1500.5 as
+    // 1,501.
     if (column.required) header.getCell(i + 1).fill = REQUIRED_FILL;
+  });
+
+  /* The customers, for a data download. Numbers go in as numbers. */
+  rows.forEach((row) => {
+    ws.addRow(
+      columns.map((c) => {
+        const v = (row[c.key] ?? "").trim();
+        if (!v) return null;
+        if (c.kind === "number") {
+          const n = Number(v.replace(/,/g, ""));
+          return Number.isFinite(n) ? n : v;
+        }
+        return v;
+      }),
+    );
   });
 
   /*
@@ -168,6 +206,7 @@ export async function buildClientTemplateWorkbook(options: ClientBulkOptions): P
    * dropping the dropdown rather than by erroring.
    */
   const lists = wb.addWorksheet("_Lookups", { state: "hidden" });
+  const validations = (ws as unknown as { dataValidations: RangeValidations }).dataValidations;
   let listColumn = 0;
 
   columns.forEach((column, i) => {
@@ -183,20 +222,19 @@ export async function buildClientTemplateWorkbook(options: ClientBulkOptions): P
     const ref = `_Lookups!$${letter}$2:$${letter}$${values.length + 1}`;
     const strict = rejectsOthers(column);
 
-    for (let row = 2; row <= TEMPLATE_ROWS + 1; row++) {
-      ws.getCell(row, i + 1).dataValidation = {
-        type: "list",
-        allowBlank: true,
-        formulae: [ref],
-        // A suggestion list stays silent, which is what leaves the cell open
-        // to a value of your own — and to the comma-separated answer a
-        // multi-value column needs.
-        showErrorMessage: strict,
-        errorStyle: "stop",
-        errorTitle: `${column.label} is a fixed list`,
-        error: `Pick ${column.label} from the dropdown. Anything else cannot be imported.`,
-      };
-    }
+    const target = columnLetter(i + 1);
+    validations.add(`${target}2:${target}${lastRow}`, {
+      type: "list",
+      allowBlank: true,
+      formulae: [ref],
+      // A suggestion list stays silent, which is what leaves the cell open
+      // to a value of your own — and to the comma-separated answer a
+      // multi-value column needs.
+      showErrorMessage: strict,
+      errorStyle: "stop",
+      errorTitle: `${column.label} is a fixed list`,
+      error: `Pick ${column.label} from the dropdown. Anything else is left blank on import.`,
+    });
   });
 
   lists.getRow(1).font = { bold: true };
@@ -208,12 +246,14 @@ export async function buildClientTemplateWorkbook(options: ClientBulkOptions): P
   const strictColumns = columns.filter((c) => rejectsOthers(c)).map((c) => c.label);
 
   [
-    "Client Master — bulk import template",
+    "Customer Master — bulk import template",
     "",
-    "One row per client. Company is the only column that must be filled in; everything else can be left blank and added later.",
+    "One row per customer. Company is the only column that must be filled in; everything else can be left blank and added later.",
     `Every column the import accepts is in this file — ${columns.length} of them. Required columns are marked * (Company); all the others are optional.`,
     `The ${COLUMN_GUIDE_SHEET_NAME} sheet lists each one: its section, whether it is required, and what it takes.`,
-    "There are no sample rows: every row you fill in is imported as a client.",
+    rows.length > 0
+      ? `This file holds ${rows.length} customer${rows.length === 1 ? "" : "s"} downloaded from the Customer Master, in the import's own format.`
+      : "There are no sample rows: every row you fill in is imported as a client.",
     "",
     "Dropdowns",
     "  Cells with a dropdown arrow are filled from the live masters — this file was generated with today's lists.",
@@ -236,14 +276,20 @@ export async function buildClientTemplateWorkbook(options: ClientBulkOptions): P
     "  Contact Type blank = Other Contact.   Address Type blank = Billing Address.",
     "  Test Certificate Needed and TCS Applicable blank = No.   Export blank = Domestic.",
     "",
-    "Rules",
-    "  Do not rename, reorder or delete the headings — the upload matches your file on them.",
-    "  Client Code and Created are not in this file. The system fills both when the row is imported.",
-    `  Up to ${TEMPLATE_ROWS} rows per upload.`,
-    "  A company already in the Client Master is reported and skipped, never overwritten.",
+    "GSTIN",
+    "  Leave GSTIN blank for a customer who has none, and set GST Registration Type to Consumer or Unregistered.",
+    "  A GSTIN that another customer also has does not stop the row: it is imported and flagged Duplicate GSTIN.",
     "",
-    "When you are done, open Client Master → Bulk Import → Upload file and choose this workbook.",
-    "Your rows land in the sheet, where anything that needs fixing is flagged before it is saved.",
+    "Rules",
+    `  Do not rename, reorder or delete the headings — a file whose ${columns.length} headings are not exactly these, in this order, is refused.`,
+    "  Client Code and Created are not in this file. The system fills both when the row is imported.",
+    `  Up to ${TEMPLATE_ROWS.toLocaleString("en-IN")} rows per upload. They are saved in batches of about 200.`,
+    "  A value that is not valid (a GSTIN, PAN, email or pin code in the wrong shape, or a name not on a fixed list) is left blank; the row is still imported, and the report lists the value.",
+    "  A company already in the Customer Master is matched by name (case, spaces and punctuation ignored) and never created twice. On the preview you choose: Skip it, or Fill blank fields only — a field that has a value is never overwritten.",
+    "  A company that exists as a KYC draft or in the Recycle Bin is skipped.",
+    "",
+    "When you are done, open Customer Master → Bulk Import → Upload file and choose this workbook.",
+    "Click Preview import to see what will happen. Nothing is saved until you click Import; the report afterwards downloads as Excel.",
   ]
     .filter((line) => line !== "")
     .forEach((line, i) => {

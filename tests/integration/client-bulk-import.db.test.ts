@@ -324,3 +324,60 @@ describe("permissions, checked on the server", () => {
     expect((await counts()).customers).toBe(0);
   });
 });
+
+describe("Download data in template format", () => {
+  const post = async (body: unknown) => {
+    const route = await import("@/app/(forms-module)/forms/client-kyc/clients-data.xlsx/route");
+    return route.POST(
+      new Request("http://test.invalid/forms/client-kyc/clients-data.xlsx", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
+  };
+
+  it("downloads the customers asked for, in the template's 52 columns, and the file imports back changing nothing", async () => {
+    await importRows([FULL, { name: "Made Up Bare Co" }]);
+    await pg.query(`insert into customer_masters (name, code, kyc_stage) values ('Made Up Draft Co', '00930', 'draft')`);
+    const ids = await all<{ id: string; name: string }>(`select id, name from customer_masters order by name asc`);
+    // The order the screen showed: Bare, Draft, Full. The draft is not a Customer Master record, so it is left out.
+    const res = await post({ ids: ids.map((r) => r.id) });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="customer-master-data-\d{4}-\d{2}-\d{2}\.xlsx"$/);
+
+    const XLSX = await import("xlsx");
+    const { readWorkbook, templateRows } = await import("@/lib/forms/client-import-file");
+    const file = readWorkbook(XLSX, await res.arrayBuffer());
+    if ("error" in file) throw new Error(file.error);
+    const mapped = templateRows(file);
+    if (!mapped.ok) throw new Error(mapped.problems.join("; "));
+    expect(mapped.rows.map((r) => [r.rowNo, r.row.name])).toEqual([[2, "Made Up Bare Co"], [3, FULL.name]]);
+    expect(mapped.rows[1]!.row).toMatchObject({
+      gstin: "24AAAAA0000A1Z5", salesRep: "Made Up Rep", products: "Made Up Flat Bar", creditDays: "30", creditLimit: "500000",
+      contactType: "Purchase Contact", contactFirstName: "Ravi", contactDesignation: "Purchase Manager", contactDepartment: "Purchase",
+      addressType: "Billing Address", addressStreet: "1 Test Road", addressCity: "Surat", addressPinCode: "395001",
+      bankAccountNo: "000111222333", tcsApplicable: "No", testCertificateNeeded: "Yes", focusedView: "Yes", isActive: "Active",
+    });
+
+    // Uploaded again, every row is already saved: Fill blank fields only finds nothing to fill.
+    const before = await counts();
+    const out = await importRows(mapped.rows.map((r) => r.row), "fill");
+    expect(out.map((o) => o.status)).toEqual(["skipped", "skipped"]);
+    expect(out[1]!.reason).toContain("no blank field to fill");
+    expect(await counts()).toEqual(before);
+  });
+
+  it("checks sign-in and Forms access on the server, and refuses a bad body", async () => {
+    const id = (await one<{ id: string }>(`insert into customer_masters (name, code) values ('Made Up Quiet Co', '00931') returning id`)).id;
+    h.forms = false;
+    expect((await post({ ids: [id] })).status).toBe(403);
+    h.forms = true;
+    h.me = null;
+    expect((await post({ ids: [id] })).status).toBe(401);
+    h.me = me;
+    expect((await post({ ids: [] })).status).toBe(400);
+    expect((await post({ ids: ["not-a-uuid"] })).status).toBe(400);
+    expect((await post("{not json")).status).toBe(400);
+  });
+});

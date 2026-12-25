@@ -14,8 +14,9 @@ import { buildClientTemplateWorkbook } from "@/lib/forms/client-template-workboo
  * Every column the import reads, always (see buildClientTemplateWorkbook).
  * It used to take the Bulk Import sheet's current columns as `cols`, so the
  * default download carried only the ten standard ones; any `cols` an old link
- * still sends is ignored. This is the blank template only — exporting the
- * clients already on record is the separate Excel / PDF / CSV export.
+ * still sends is ignored. This is the blank template only — the customers on
+ * screen, in this same layout, come from the sibling clients-data.xlsx route
+ * ("Download data in template format").
  *
  * The guard is explicit even though `(forms-module)/forms/layout.tsx` already
  * calls `requireModuleAccess`: a route handler is not wrapped by the layout, so

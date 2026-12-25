@@ -37,6 +37,7 @@ import {
 } from "@/components/admin/master/data-table";
 import { CodeCell, StatusCell } from "@/components/masters/row-menu";
 import { ClientBulkImport } from "./client-bulk-import";
+import { ClientTemplateMenu } from "./client-template-menu";
 import type { ClientBulkOptions } from "@/lib/forms/client-bulk-columns";
 import { FileSpreadsheet, FileText, MoonStar, Sunrise } from "lucide-react";
 import { ClientMasterGrid } from "./client-master-grid";
@@ -363,6 +364,13 @@ export function ClientMasterTable({
    * neither is the "real" one.
    */
   const [view, setView] = React.useState<"table" | "grid">("table");
+  /**
+   * The rows the table shows after its search and filters, every page — what
+   * "Download data in template format" exports. The table reports them; this
+   * screen's own filtering lives inside DataTable.
+   */
+  const [viewRows, setViewRows] = React.useState<ClientMasterRow[]>(clients);
+  const viewIds = React.useMemo(() => viewRows.map((r) => r.id), [viewRows]);
   const router = useRouter();
   /** Keeps the Set Dormant button disabled while its write is in flight. */
   const [pending, start] = React.useTransition();
@@ -1065,9 +1073,11 @@ export function ClientMasterTable({
         headerActions={
           <>
             {viewSwitch}
+            <ClientTemplateMenu ids={viewIds} />
             <ClientBulkImport options={bulkOptions} />
           </>
         }
+        onRowsView={setViewRows}
         emptyTitle="No clients yet."
         emptySub="Onboard one with New client, or bring your existing list in with Bulk Import."
       />
