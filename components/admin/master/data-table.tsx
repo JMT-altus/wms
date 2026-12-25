@@ -51,6 +51,13 @@ export interface Column<T> {
    * up width until someone asks for it.
    */
   defaultHidden?: boolean;
+  /**
+   * Extra style for this column's cell in one row — the Customer Master
+   * shades a field that is missing. Opt-in; omitted, cells look as before.
+   */
+  cellStyle?: (row: T) => React.CSSProperties | undefined;
+  /** A tooltip for this column's cell in one row. */
+  cellTitle?: (row: T) => string | undefined;
 }
 
 export interface FilterDef<T> {
@@ -761,6 +768,9 @@ export function DataTable<T extends { id: string }>({
   fullscreen = false,
   exportable = true,
   onRowsView,
+  filterValues,
+  onFilterValuesChange,
+  aboveTable,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -883,6 +893,17 @@ export function DataTable<T extends { id: string }>({
    * customer. Omitted, nothing changes.
    */
   onRowsView?: (rows: T[]) => void;
+  /**
+   * The filter chips' values, held by the caller — for a screen whose own
+   * controls (the Customer Master's summary cards) set filters too. Opt-in:
+   * omitted, the table keeps them itself, seeded from each `defaultValue`.
+   * When given, the caller seeds the defaults.
+   */
+  filterValues?: Record<string, string>;
+  /** Told every change to the filter chips, whether or not `filterValues` is given. */
+  onFilterValuesChange?: (values: Record<string, string>) => void;
+  /** Shown between the toolbar and the table — the Customer Master's summary cards. Opt-in. */
+  aboveTable?: React.ReactNode;
 }) {
   const [q, setQ] = React.useState("");
   /**
@@ -890,11 +911,17 @@ export function DataTable<T extends { id: string }>({
    * caller declared — lazily, so the seed is read on the first render and
    * never re-imposed afterwards (see FilterDef.defaultValue).
    */
-  const [active, setActive] = React.useState<Record<string, string>>(() => {
+  const [ownActive, setOwnActive] = React.useState<Record<string, string>>(() => {
     const seed: Record<string, string> = {};
     for (const f of filters ?? []) if (f.defaultValue) seed[f.key] = f.defaultValue;
     return seed;
   });
+  const active = filterValues ?? ownActive;
+  const setActive = (update: (prev: Record<string, string>) => Record<string, string>) => {
+    const next = update(active);
+    if (!filterValues) setOwnActive(next);
+    onFilterValuesChange?.(next);
+  };
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(25);
   const [sortValue, setSortValue] = React.useState(sorts?.[0]?.value ?? "");
@@ -1515,6 +1542,8 @@ export function DataTable<T extends { id: string }>({
         </div>
       )}
 
+      {aboveTable}
+
       {selectionBar}
 
       {/* Table.
@@ -1717,7 +1746,8 @@ export function DataTable<T extends { id: string }>({
                     <td
                       key={c.key}
                       className={`text-ink-soft ${title ? "px-3 py-1" : "px-4 py-3"}`}
-                      style={{ fontSize: title ? 12.5 : 14, textAlign: c.align ?? "left" }}
+                      style={{ fontSize: title ? 12.5 : 14, textAlign: c.align ?? "left", ...c.cellStyle?.(row) }}
+                      title={c.cellTitle?.(row)}
                     >
                       {c.render ? c.render(row) : cellValue(row, c) || <Dash />}
                     </td>

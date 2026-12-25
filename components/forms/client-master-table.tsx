@@ -41,9 +41,12 @@ import { ClientTemplateMenu } from "./client-template-menu";
 import { DuplicateBadges, DuplicateDialog } from "./client-duplicate-dialog";
 import {
   findDuplicateGroups,
+  isFlagged,
   type DuplicateKind,
   type DuplicateReview,
 } from "@/lib/masters/customer-duplicates";
+import { MISSING_FIELDS, MISSING_LABEL, missingFields, type MissingKey } from "@/lib/masters/customer-missing";
+import { ClientMasterCards, type ClientCardKey } from "./client-master-cards";
 import type { ClientBulkOptions } from "@/lib/forms/client-bulk-columns";
 import { FileSpreadsheet, FileText, MoonStar, Sunrise } from "lucide-react";
 import { ClientMasterGrid } from "./client-master-grid";
@@ -76,6 +79,40 @@ function tradeOf(r: ClientMasterRow): "Export" | "Domestic" {
 
 function hasGstin(r: ClientMasterRow): boolean {
   return Boolean(r.gstin && r.gstin.trim());
+}
+
+/** The primary contact's name, first and last. */
+function contactNameOf(r: ClientMasterRow): string | null {
+  return [r.contactFirstName, r.contactLastName].map((p) => p?.trim()).filter(Boolean).join(" ") || null;
+}
+
+/** The primary address's street: its first line, then any further lines. */
+function streetOf(r: ClientMasterRow): string | null {
+  return [r.addressStreet, r.addressMoreLines].map((p) => p?.trim()).filter(Boolean).join(", ") || null;
+}
+
+/** "N missing", with the fields in its tooltip — or a quiet "Complete". */
+function MissingCell({ missing }: { missing: readonly MissingKey[] }) {
+  if (missing.length === 0) {
+    return (
+      <span className="text-ink-muted" style={{ fontSize: 12 }}>
+        Complete
+      </span>
+    );
+  }
+  return (
+    <span
+      className="inline-flex items-center rounded-pill px-2 h-[20px] text-[11px] font-bold whitespace-nowrap border"
+      style={{
+        background: "var(--color-amber-bg)",
+        color: "var(--color-amber-deep)",
+        borderColor: "color-mix(in srgb, var(--color-amber) 45%, transparent)",
+      }}
+      title={`Missing: ${missing.map((k) => MISSING_LABEL[k]).join(", ")}`}
+    >
+      {missing.length} missing
+    </span>
+  );
 }
 
 function formatDate(iso: string): string {
@@ -335,6 +372,36 @@ function fromEditValues(v: EditValues) {
   };
 }
 
+/** The column each tracked field shows in, for shading it when it is missing. */
+const MISSING_BY_COLUMN: Record<string, MissingKey> = {
+  gstin: "gstin",
+  panNo: "panNo",
+  gstRegistrationType: "gstRegistrationType",
+  state: "state",
+  creditDays: "creditDays",
+  salesRepName: "salesRep",
+  contactName: "contactName",
+  contactNo: "contactNo",
+  contactEmail: "contactEmail",
+  addressStreet: "addressStreet",
+  addressCity: "addressCity",
+  addressPinCode: "addressPinCode",
+};
+
+const MISSING_CELL: React.CSSProperties = {
+  background: "var(--color-amber-bg)",
+  boxShadow: "inset 3px 0 0 var(--color-amber)",
+};
+
+/** What each summary card filters the table to; Total clears both filters. */
+const CARD_FILTERS: Record<ClientCardKey, { missing: string; duplicate: string }> = {
+  total: { missing: "", duplicate: "" },
+  dupGstin: { missing: "", duplicate: "gstin" },
+  dupName: { missing: "", duplicate: "name" },
+  missingGstin: { missing: "gstin", duplicate: "" },
+  incomplete: { missing: "any", duplicate: "" },
+};
+
 /** A stable empty list, so the default prop does not change on every render. */
 const NO_REVIEWS: DuplicateReview[] = [];
 
@@ -403,6 +470,35 @@ export function ClientMasterTable({
     });
   }, [marked, duplicateReviews, undone]);
   const duplicates = React.useMemo(() => findDuplicateGroups(clients, reviews), [clients, reviews]);
+  /** The tracked fields each customer is missing — from the rows as they are now. */
+  const missingById = React.useMemo(() => new Map(clients.map((c) => [c.id, missingFields(c)])), [clients]);
+  /**
+   * The filter chips, held here so the summary cards can set them too. Status
+   * starts on its default (not dormant), as the table itself would seed it.
+   */
+  const [filterValues, setFilterValues] = React.useState<Record<string, string>>({
+    status: STATUS_FILTER_DEFAULT,
+  });
+  /** Every customer at the chosen Status, whatever the search and other filters say. */
+  const cardCounts = React.useMemo(() => {
+    const status = filterValues.status;
+    const inStatus = status ? clients.filter((r) => matchesStatusFilter(r, status)) : clients;
+    const counts: Record<ClientCardKey, number> = { total: inStatus.length, dupGstin: 0, dupName: 0, missingGstin: 0, incomplete: 0 };
+    for (const r of inStatus) {
+      const flags = duplicates.byId.get(r.id);
+      if (isFlagged(flags, "gstin")) counts.dupGstin++;
+      if (isFlagged(flags, "name")) counts.dupName++;
+      const missing = missingById.get(r.id) ?? [];
+      if (missing.includes("gstin")) counts.missingGstin++;
+      if (missing.length > 0) counts.incomplete++;
+    }
+    return counts;
+  }, [clients, filterValues.status, duplicates, missingById]);
+  const activeCard = (Object.keys(CARD_FILTERS) as ClientCardKey[]).find(
+    (k) =>
+      CARD_FILTERS[k].missing === (filterValues.missing ?? "") &&
+      CARD_FILTERS[k].duplicate === (filterValues.duplicate ?? ""),
+  ) ?? null;
   /** The group open in the side-by-side comparison, by kind and key. */
   const [comparing, setComparing] = React.useState<{ kind: DuplicateKind; key: string } | null>(null);
   const compareGroup = comparing
@@ -630,7 +726,7 @@ export function ClientMasterTable({
     value: (r) => (pick(r) ? "Yes" : "No"),
   });
 
-  const columns: Column<ClientMasterRow>[] = [
+  const baseColumns: Column<ClientMasterRow>[] = [
     /* ── Record identity ─────────────────────────────────────────────────── */
     {
       key: "name",
@@ -653,6 +749,15 @@ export function ClientMasterTable({
       width: 110,
       render: (r) => (r.code ? <CodeCell>{r.code}</CodeCell> : <Dash />),
       value: (r) => r.code ?? "",
+    },
+    {
+      // Of the twelve tracked fields (lib/masters/customer-missing.ts). The
+      // cells themselves are shaded in whichever of their columns is on.
+      key: "missing",
+      header: "Missing",
+      width: 110,
+      render: (r) => <MissingCell missing={missingById.get(r.id) ?? []} />,
+      value: (r) => (missingById.get(r.id) ?? []).length,
     },
 
     /* ── 1. Identity ─────────────────────────────────────────────────────── */
@@ -799,6 +904,13 @@ export function ClientMasterTable({
     text("website", "Website", 160, (r) => r.website),
     yesNo("tcsApplicable", "TCS Applicable", 150, (r) => r.tcsApplicable),
 
+    /* ── Primary contact and address ─────────────────────────────────────── */
+    text("contactName", "Contact Name", 170, contactNameOf),
+    text("contactNo", "Contact No", 140, (r) => r.contactNo),
+    text("contactEmail", "Contact Email", 200, (r) => r.contactEmail),
+    text("addressStreet", "Street Address", 220, streetOf),
+    text("addressCity", "City", 130, (r) => r.addressCity),
+    text("addressPinCode", "Pin Code", 110, (r) => r.addressPinCode),
 
     /* ── 5. Commercial & Credit ──────────────────────────────────────────── */
     picker("paymentTerms", "Payment Terms", 175, bulkOptions.paymentTerms, (r) => r.paymentTerms),
@@ -921,6 +1033,18 @@ export function ClientMasterTable({
     },
   ];
 
+  /** A tracked field that is missing is shaded, in whichever column shows it. */
+  const columns: Column<ClientMasterRow>[] = baseColumns.map((c) => {
+    const key = MISSING_BY_COLUMN[c.key];
+    if (!key) return c;
+    const missing = (r: ClientMasterRow) => missingById.get(r.id)?.includes(key) ?? false;
+    return {
+      ...c,
+      cellStyle: (r) => (missing(r) ? MISSING_CELL : undefined),
+      cellTitle: (r) => (missing(r) ? `${MISSING_LABEL[key]} is missing` : undefined),
+    };
+  });
+
   const filters: FilterDef<ClientMasterRow>[] = [
     {
       key: "focusedView",
@@ -988,6 +1112,34 @@ export function ClientMasterTable({
         { value: "without", label: "Without GSTIN" },
       ],
       matches: (r, v) => (v === "with" ? hasGstin(r) : !hasGstin(r)),
+    },
+    {
+      key: "missing",
+      label: "Missing field",
+      options: [
+        { value: "any", label: "Any (incomplete)" },
+        ...MISSING_FIELDS.map((f) => ({ value: f.key, label: f.label })),
+      ],
+      matches: (r, v) => {
+        const missing = missingById.get(r.id) ?? [];
+        return v === "any" ? missing.length > 0 : missing.includes(v as MissingKey);
+      },
+    },
+    {
+      key: "duplicate",
+      label: "Duplicate",
+      options: [
+        { value: "any", label: "Any duplicate" },
+        { value: "gstin", label: "Duplicate GSTIN" },
+        { value: "name", label: "Possible duplicate" },
+        { value: "reviewed", label: "Marked not a duplicate" },
+      ],
+      matches: (r, v) => {
+        const flags = duplicates.byId.get(r.id);
+        if (v === "gstin" || v === "name") return isFlagged(flags, v);
+        if (v === "reviewed") return Boolean(flags?.gstin?.review || flags?.name?.review);
+        return isFlagged(flags);
+      },
     },
   ];
 
@@ -1128,6 +1280,16 @@ export function ClientMasterTable({
           </>
         }
         onRowsView={setViewRows}
+        filterValues={filterValues}
+        onFilterValuesChange={setFilterValues}
+        aboveTable={
+          <ClientMasterCards
+            counts={cardCounts}
+            active={activeCard}
+            accent={KYC_ACCENT}
+            onPick={(k) => setFilterValues((v) => ({ ...v, ...CARD_FILTERS[k] }))}
+          />
+        }
         emptyTitle="No clients yet."
         emptySub="Onboard one with New client, or bring your existing list in with Bulk Import."
       />

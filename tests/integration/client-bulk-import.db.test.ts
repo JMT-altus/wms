@@ -381,3 +381,29 @@ describe("Download data in template format", () => {
     expect((await post("{not json")).status).toBe(400);
   });
 });
+
+describe("the Customer Master rows: primary contact and address", () => {
+  it("takes the contact marked primary (else the oldest) and the oldest address; none gives blanks", async () => {
+    const id = (await one<{ id: string }>(`insert into customer_masters (name, code) values ('Made Up Rows Co', '00940') returning id`)).id;
+    const bare = (await one<{ id: string }>(`insert into customer_masters (name, code) values ('Made Up Bare Rows Co', '00941') returning id`)).id;
+    await pg.query(`insert into customer_masters (name, code, kyc_stage) values ('Made Up Draft Rows Co', '00942', 'draft')`);
+    await pg.query(
+      `insert into customer_contacts (customer_master_id, first_name, contact_no, is_primary, created_at) values
+        ($1, 'Older', '9000000001', false, '2026-01-01'), ($1, 'Primary', '9000000002', true, '2026-06-01'), ($1, 'Newest', '9000000003', false, '2026-09-01')`,
+      [id],
+    );
+    await pg.query(
+      `insert into customer_addresses (customer_master_id, address_type, line1, line2, city, pin_code, created_at) values
+        ($1, 'delivery', 'Newer Road', null, 'Vapi', '396191', '2026-06-01'), ($1, 'billing', '1 First Road', 'Unit 4', 'Surat', '395001', '2026-01-01')`,
+      [id],
+    );
+    const { listClientMasterRows } = await import("@/lib/queries/client-kyc");
+    const list = await listClientMasterRows();
+    expect(list.map((r) => r.name)).toEqual(["Made Up Bare Rows Co", "Made Up Rows Co"]);
+    expect(list[1]).toMatchObject({
+      contactFirstName: "Primary", contactNo: "9000000002",
+      addressStreet: "1 First Road", addressMoreLines: "Unit 4", addressCity: "Surat", addressPinCode: "395001",
+    });
+    expect(list[0]).toMatchObject({ id: bare, contactId: null, contactFirstName: null, addressId: null, addressCity: null });
+  });
+});

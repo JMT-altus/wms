@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   customerAddresses,
@@ -169,6 +169,27 @@ export interface ClientMasterRow {
   reference: string | null;
   otherReferences: string | null;
   notes: string | null;
+  /*
+   * The primary contact: the one marked primary, else the oldest. Null
+   * fields when the customer has no contact. Every other contact stays in
+   * the Client Contact Master.
+   */
+  contactId: string | null;
+  contactFirstName: string | null;
+  contactLastName: string | null;
+  contactNo: string | null;
+  contactEmail: string | null;
+  /*
+   * The primary address: the oldest. `addressStreet` is its first line —
+   * what the import and these screens write; `addressMoreLines` is lines 2
+   * to 4, shown but only changed in the Client Address Book.
+   */
+  addressId: string | null;
+  addressStreet: string | null;
+  addressMoreLines: string | null;
+  addressCity: string | null;
+  addressPinCode: string | null;
+  addressCountry: string | null;
 }
 
 /**
@@ -181,112 +202,163 @@ export interface ClientMasterRow {
  * always shown in full in the row detail. A field the form collects and the
  * master then quietly drops is a field nobody can find again.
  *
- * Carries NO contact, address or bank data — not even a summary. Each of
- * those sections has a master of its own (Client Contact Master, Client
- * Address Book, Client Bank Master) and that is where it belongs; repeating a
- * primary here would be a second copy to keep in step and a second place to
- * correct it. City goes with them — it is part of an address, not of the
- * client — and dropping all of it takes seven correlated subqueries per row
- * with it.
+ * Carries the PRIMARY contact and address — read from their own tables
+ * every time, never copied — so a missing phone number or pin code shows on
+ * the Customer Master and can be filled in there. Every other contact and
+ * address, and all bank data, stays in its own master (Client Contact
+ * Master, Client Address Book, Client Bank Master). Two DISTINCT ON reads,
+ * not a subquery per row.
  *
  * Product Types are the exception: a many-to-many with no master screen of
  * its own, reading as labels rather than records, like the Tags beside it.
  */
 export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
-  const rows = await db
-    .select({
-      id: customerMasters.id,
-      name: customerMasters.name,
-      code: customerMasters.code,
-      grade: customerMasters.volumeClass,
-      customerTypes: customerMasters.customerTypes,
-      industryTypes: customerMasters.industryTypes,
-      tags: customerMasters.tags,
-      salesRepId: customerMasters.salesRepId,
-      salesRepName: employees.name,
-      gstin: customerMasters.gstin,
-      exportClient: customerMasters.exportClient,
-      creditLimit: customerMasters.creditLimit,
-      isActive: customerMasters.isActive,
-      focusedView: customerMasters.focusedView,
-      dormantAt: customerMasters.dormantAt,
-      createdAt: customerMasters.createdAt,
-      panNo: customerMasters.panNo,
-      gstRegistrationType: customerMasters.gstRegistrationType,
-      msmeUdyamNo: customerMasters.msmeUdyamNo,
-      tinNumber: customerMasters.tinNumber,
-      website: customerMasters.website,
-      testCertificateNeeded: customerMasters.testCertificateNeeded,
-      tcsApplicable: customerMasters.tcsApplicable,
-      state: customerMasters.state,
-      creditDays: customerMasters.creditPeriodDays,
-      paymentTerms: customerMasters.paymentTerms,
-      freightCharges: customerMasters.freightCharges,
-      transporter: customerMasters.transporter,
-      quantityDeviation: customerMasters.quantityDeviation,
-      iecNumber: customerMasters.iecNumber,
-      currency: customerMasters.currency,
-      country: customerMasters.country,
-      reference: customerMasters.referenceBy,
-      otherReferences: customerMasters.otherReferences,
-      notes: customerMasters.notes,
-      // Product Types are a many-to-many, but they read like the Customer
-      // Type and Tag chips beside them — a short list of labels, not a set of
-      // records with their own screen. Aggregated in the query rather than
-      // fetched per row, so this stays one round trip.
-      products: sql<string[]>`coalesce((
-        select array_agg(p.name order by p.name)
-        from customer_product_map m
-        join products p on p.id = m.product_id
-        where m.customer_id = ${customerMasters.id}
-      ), '{}')`,
-    })
-    .from(customerMasters)
-    .leftJoin(employees, eq(employees.id, customerMasters.salesRepId))
-    // 0096 — the Client Master is the list of real clients. Drafts have their
-    // own section and recycled records their own bin; showing either here is
-    // what made half-finished records look onboarded in the first place.
-    .where(eq(customerMasters.kycStage, "complete"))
-    .orderBy(asc(customerMasters.name));
+  const [rows, contacts, addresses] = await Promise.all([
+    db
+      .select({
+        id: customerMasters.id,
+        name: customerMasters.name,
+        code: customerMasters.code,
+        grade: customerMasters.volumeClass,
+        customerTypes: customerMasters.customerTypes,
+        industryTypes: customerMasters.industryTypes,
+        tags: customerMasters.tags,
+        salesRepId: customerMasters.salesRepId,
+        salesRepName: employees.name,
+        gstin: customerMasters.gstin,
+        exportClient: customerMasters.exportClient,
+        creditLimit: customerMasters.creditLimit,
+        isActive: customerMasters.isActive,
+        focusedView: customerMasters.focusedView,
+        dormantAt: customerMasters.dormantAt,
+        createdAt: customerMasters.createdAt,
+        panNo: customerMasters.panNo,
+        gstRegistrationType: customerMasters.gstRegistrationType,
+        msmeUdyamNo: customerMasters.msmeUdyamNo,
+        tinNumber: customerMasters.tinNumber,
+        website: customerMasters.website,
+        testCertificateNeeded: customerMasters.testCertificateNeeded,
+        tcsApplicable: customerMasters.tcsApplicable,
+        state: customerMasters.state,
+        creditDays: customerMasters.creditPeriodDays,
+        paymentTerms: customerMasters.paymentTerms,
+        freightCharges: customerMasters.freightCharges,
+        transporter: customerMasters.transporter,
+        quantityDeviation: customerMasters.quantityDeviation,
+        iecNumber: customerMasters.iecNumber,
+        currency: customerMasters.currency,
+        country: customerMasters.country,
+        reference: customerMasters.referenceBy,
+        otherReferences: customerMasters.otherReferences,
+        notes: customerMasters.notes,
+        // Product Types are a many-to-many, but they read like the Customer
+        // Type and Tag chips beside them — a short list of labels, not a set of
+        // records with their own screen. Aggregated in the query rather than
+        // fetched per row, so this stays one round trip.
+        products: sql<string[]>`coalesce((
+          select array_agg(p.name order by p.name)
+          from customer_product_map m
+          join products p on p.id = m.product_id
+          where m.customer_id = ${customerMasters.id}
+        ), '{}')`,
+      })
+      .from(customerMasters)
+      .leftJoin(employees, eq(employees.id, customerMasters.salesRepId))
+      // 0096 — the Client Master is the list of real clients. Drafts have their
+      // own section and recycled records their own bin; showing either here is
+      // what made half-finished records look onboarded in the first place.
+      .where(eq(customerMasters.kycStage, "complete"))
+      .orderBy(asc(customerMasters.name)),
+    db
+      .selectDistinctOn([customerContacts.customerMasterId], {
+        customerMasterId: customerContacts.customerMasterId,
+        id: customerContacts.id,
+        firstName: customerContacts.firstName,
+        lastName: customerContacts.lastName,
+        contactNo: customerContacts.contactNo,
+        email: customerContacts.email,
+      })
+      .from(customerContacts)
+      .orderBy(
+        customerContacts.customerMasterId,
+        desc(customerContacts.isPrimary),
+        asc(customerContacts.createdAt),
+        asc(customerContacts.sortOrder),
+      ),
+    db
+      .selectDistinctOn([customerAddresses.customerMasterId], {
+        customerMasterId: customerAddresses.customerMasterId,
+        id: customerAddresses.id,
+        line1: customerAddresses.line1,
+        line2: customerAddresses.line2,
+        line3: customerAddresses.line3,
+        line4: customerAddresses.line4,
+        city: customerAddresses.city,
+        pinCode: customerAddresses.pinCode,
+        country: customerAddresses.country,
+      })
+      .from(customerAddresses)
+      .orderBy(customerAddresses.customerMasterId, asc(customerAddresses.createdAt), asc(customerAddresses.sortOrder)),
+  ]);
+  const contactBy = new Map(contacts.map((c) => [c.customerMasterId, c]));
+  const addressBy = new Map(addresses.map((a) => [a.customerMasterId, a]));
 
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    code: r.code,
-    grade: r.grade ?? null,
-    customerTypes: r.customerTypes ?? [],
-    industryTypes: r.industryTypes ?? [],
-    tags: r.tags ?? [],
-    salesRepId: r.salesRepId,
-    salesRepName: r.salesRepName ?? null,
-    gstin: r.gstin,
-    exportClient: r.exportClient,
-    creditLimit: r.creditLimit,
-    isActive: r.isActive,
-    focusedView: r.focusedView,
-    dormantAt: r.dormantAt ? r.dormantAt.toISOString() : null,
-    createdAt: r.createdAt.toISOString(),
-    products: r.products ?? [],
-    panNo: r.panNo,
-    gstRegistrationType: r.gstRegistrationType,
-    msmeUdyamNo: r.msmeUdyamNo,
-    tinNumber: r.tinNumber,
-    website: r.website,
-    testCertificateNeeded: r.testCertificateNeeded,
-    tcsApplicable: r.tcsApplicable,
-    state: r.state,
-    creditDays: r.creditDays,
-    paymentTerms: r.paymentTerms,
-    freightCharges: r.freightCharges,
-    transporter: r.transporter,
-    quantityDeviation: r.quantityDeviation,
-    iecNumber: r.iecNumber,
-    currency: r.currency,
-    country: r.country,
-    reference: r.reference,
-    otherReferences: r.otherReferences,
-    notes: r.notes,
-  }));
+  return rows.map((r) => {
+    const contact = contactBy.get(r.id);
+    const address = addressBy.get(r.id);
+    const more = address
+      ? [address.line2, address.line3, address.line4].map((l) => l?.trim()).filter(Boolean).join(", ")
+      : "";
+    return {
+      id: r.id,
+      name: r.name,
+      code: r.code,
+      grade: r.grade ?? null,
+      customerTypes: r.customerTypes ?? [],
+      industryTypes: r.industryTypes ?? [],
+      tags: r.tags ?? [],
+      salesRepId: r.salesRepId,
+      salesRepName: r.salesRepName ?? null,
+      gstin: r.gstin,
+      exportClient: r.exportClient,
+      creditLimit: r.creditLimit,
+      isActive: r.isActive,
+      focusedView: r.focusedView,
+      dormantAt: r.dormantAt ? r.dormantAt.toISOString() : null,
+      createdAt: r.createdAt.toISOString(),
+      products: r.products ?? [],
+      panNo: r.panNo,
+      gstRegistrationType: r.gstRegistrationType,
+      msmeUdyamNo: r.msmeUdyamNo,
+      tinNumber: r.tinNumber,
+      website: r.website,
+      testCertificateNeeded: r.testCertificateNeeded,
+      tcsApplicable: r.tcsApplicable,
+      state: r.state,
+      creditDays: r.creditDays,
+      paymentTerms: r.paymentTerms,
+      freightCharges: r.freightCharges,
+      transporter: r.transporter,
+      quantityDeviation: r.quantityDeviation,
+      iecNumber: r.iecNumber,
+      currency: r.currency,
+      country: r.country,
+      reference: r.reference,
+      otherReferences: r.otherReferences,
+      notes: r.notes,
+      contactId: contact?.id ?? null,
+      contactFirstName: contact?.firstName ?? null,
+      contactLastName: contact?.lastName ?? null,
+      contactNo: contact?.contactNo ?? null,
+      contactEmail: contact?.email ?? null,
+      addressId: address?.id ?? null,
+      addressStreet: address?.line1 ?? null,
+      addressMoreLines: more || null,
+      addressCity: address?.city ?? null,
+      addressPinCode: address?.pinCode ?? null,
+      addressCountry: address?.country ?? null,
+    };
+  });
 }
 
 /* ── Client Address Book ─────────────────────────────────────────────────── */
