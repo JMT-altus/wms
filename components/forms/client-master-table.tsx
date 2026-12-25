@@ -38,6 +38,12 @@ import {
 import { CodeCell, StatusCell } from "@/components/masters/row-menu";
 import { ClientBulkImport } from "./client-bulk-import";
 import { ClientTemplateMenu } from "./client-template-menu";
+import { DuplicateBadges, DuplicateDialog } from "./client-duplicate-dialog";
+import {
+  findDuplicateGroups,
+  type DuplicateKind,
+  type DuplicateReview,
+} from "@/lib/masters/customer-duplicates";
 import type { ClientBulkOptions } from "@/lib/forms/client-bulk-columns";
 import { FileSpreadsheet, FileText, MoonStar, Sunrise } from "lucide-react";
 import { ClientMasterGrid } from "./client-master-grid";
@@ -329,12 +335,16 @@ function fromEditValues(v: EditValues) {
   };
 }
 
+/** A stable empty list, so the default prop does not change on every render. */
+const NO_REVIEWS: DuplicateReview[] = [];
+
 export function ClientMasterTable({
   clients,
   salesPeople,
   bulkOptions,
   title = "Client Master",
   csvName = "client-master",
+  duplicateReviews = NO_REVIEWS,
 }: {
   clients: ClientMasterRow[];
   /** Fills the edit dialog's Sales Co-ordinator picker. */
@@ -353,6 +363,11 @@ export function ClientMasterTable({
   title?: string;
   /** Names the CSV that screen downloads. */
   csvName?: string;
+  /**
+   * The open "Not a duplicate" marks (migration 0145; empty before it). The
+   * duplicate badges themselves are worked out here, from the rows.
+   */
+  duplicateReviews?: DuplicateReview[];
 }) {
   const [editing, setEditing] = React.useState<ClientMasterRow | null>(null);
   /**
@@ -371,6 +386,32 @@ export function ClientMasterTable({
    */
   const [viewRows, setViewRows] = React.useState<ClientMasterRow[]>(clients);
   const viewIds = React.useMemo(() => viewRows.map((r) => r.id), [viewRows]);
+
+  /**
+   * Duplicate flags, from the rows as they are now — so a corrected GSTIN or
+   * name clears its badge as soon as the row comes back — and the marks made
+   * on this screen, kept here so they show without a reload.
+   */
+  const [marked, setMarked] = React.useState<DuplicateReview[]>([]);
+  const [undone, setUndone] = React.useState<ReadonlySet<string>>(() => new Set());
+  const reviews = React.useMemo(() => {
+    const seen = new Set<string>();
+    return [...marked, ...duplicateReviews].filter((r) => {
+      if (seen.has(r.id) || undone.has(r.id)) return false;
+      seen.add(r.id);
+      return true;
+    });
+  }, [marked, duplicateReviews, undone]);
+  const duplicates = React.useMemo(() => findDuplicateGroups(clients, reviews), [clients, reviews]);
+  /** The group open in the side-by-side comparison, by kind and key. */
+  const [comparing, setComparing] = React.useState<{ kind: DuplicateKind; key: string } | null>(null);
+  const compareGroup = comparing
+    ? duplicates.groups.find((g) => g.kind === comparing.kind && g.key === comparing.key) ?? null
+    : null;
+  const byId = React.useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients]);
+  // A group that stopped matching (a GSTIN or name was corrected) closes its
+  // comparison, so it cannot pop open again later by itself.
+  if (comparing && !compareGroup && !editing) setComparing(null);
   const router = useRouter();
   /** Keeps the Set Dormant button disabled while its write is in flight. */
   const [pending, start] = React.useTransition();
@@ -595,7 +636,16 @@ export function ClientMasterTable({
       key: "name",
       header: "Company",
       width: 220,
-      render: (r) => <strong className="text-ink-strong">{r.name}</strong>,
+      render: (r) => (
+        <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <strong className="text-ink-strong">{r.name}</strong>
+          <DuplicateBadges
+            flags={duplicates.byId.get(r.id)}
+            onOpen={(g) => setComparing({ kind: g.kind, key: g.key })}
+          />
+        </span>
+      ),
+      value: (r) => r.name,
     },
     {
       key: "code",
@@ -1081,6 +1131,19 @@ export function ClientMasterTable({
         emptyTitle="No clients yet."
         emptySub="Onboard one with New client, or bring your existing list in with Bulk Import."
       />
+
+      {/* Hidden, not closed, while one of its customers is being edited: it
+          comes back with the corrected values, or goes once they no longer match. */}
+      {compareGroup && !editing && (
+        <DuplicateDialog
+          group={compareGroup}
+          rows={compareGroup.memberIds.map((id) => byId.get(id)).filter((r): r is ClientMasterRow => Boolean(r))}
+          onEdit={(row) => setEditing(row)}
+          onMarked={(review) => setMarked((all) => [review, ...all])}
+          onUndone={(id) => setUndone((all) => new Set(all).add(id))}
+          onClose={() => setComparing(null)}
+        />
+      )}
 
       {editing && (
         <RecordEditDialog

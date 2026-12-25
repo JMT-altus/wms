@@ -2,12 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   customerAddresses,
   customerBankAccounts,
   customerContacts,
+  customerDuplicateReviews,
   customerMasters,
   customerProductMap,
   departments,
@@ -55,6 +56,7 @@ import {
 import { runClientImportBatch } from "@/lib/forms/client-import-run";
 import { customer0145 } from "@/lib/masters/customer-0145";
 import { companyKey, gstinKey } from "@/lib/masters/customer-keys";
+import { duplicateKey, MAX_GROUP_KEY, type DuplicateReview } from "@/lib/masters/customer-duplicates";
 import { isPlausibleGstin } from "@/lib/masters/gstin";
 import { lookupGstin, type GstinDetails } from "@/lib/gst";
 import type { LookupListKey } from "@/db/enums";
@@ -1359,5 +1361,105 @@ export async function previewClientImport(input: unknown): Promise<PreviewClient
     return { ok: true, matches, owners };
   } catch (err) {
     return { ok: false, error: dbError(err, "client") };
+  }
+}
+
+/* ── Duplicate flags: "Not a duplicate", and its undo ───────────────────────── */
+
+const NOT_DUPLICATE_NEEDS_0145 =
+  "“Not a duplicate” is not switched on yet: migration 0145 has not been run on this database.";
+
+const MarkNotDuplicateInput = z.object({
+  kind: z.enum(["gstin", "name"]),
+  memberIds: z
+    .array(z.string().uuid())
+    .min(2, "Pick at least two customers.")
+    .max(500, "A group of more than 500 customers cannot be marked at once."),
+});
+
+export type DuplicateReviewResult = { ok: true; review: DuplicateReview } | { ok: false; error: string };
+
+/**
+ * "Not a duplicate": these customers share a GSTIN, or a name, and are
+ * nevertheless different customers. Saves who said so and when; changes no
+ * customer. The badge clears for exactly these customers — another customer
+ * joining the group brings it back.
+ *
+ * The group is checked again here, from the saved records: the screen may be
+ * out of date, and a review that names customers who no longer match would
+ * hide a flag nobody looked at.
+ */
+export async function markNotDuplicate(input: unknown): Promise<DuplicateReviewResult> {
+  const g = await guard();
+  if ("error" in g) return g.error;
+
+  const parsed = MarkNotDuplicateInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: zodError(parsed.error) };
+  const { kind } = parsed.data;
+  const memberIds = [...new Set(parsed.data.memberIds)];
+  if (memberIds.length < 2) return { ok: false, error: "Pick at least two customers." };
+
+  try {
+    if (!(await customer0145()).reviews) return { ok: false, error: NOT_DUPLICATE_NEEDS_0145 };
+
+    const rows = await db
+      .select({ id: customerMasters.id, name: customerMasters.name, gstin: customerMasters.gstin, stage: customerMasters.kycStage })
+      .from(customerMasters)
+      .where(inArray(customerMasters.id, memberIds));
+    if (rows.length !== memberIds.length || rows.some((r) => r.stage !== "complete")) {
+      return { ok: false, error: "Some of these customers are no longer in the Customer Master. Refresh the page." };
+    }
+    const keys = new Set(rows.map((r) => duplicateKey(kind, r)));
+    const [key] = [...keys];
+    if (keys.size !== 1 || !key) {
+      return {
+        ok: false,
+        error: `These customers no longer share ${kind === "gstin" ? "a GSTIN" : "a name"}. Refresh the page.`,
+      };
+    }
+    if (key.length > MAX_GROUP_KEY) return { ok: false, error: "That name is too long to mark." };
+
+    const [saved] = await db
+      .insert(customerDuplicateReviews)
+      .values({ kind, groupKey: key, memberIds, markedById: g.me.id })
+      .returning({ id: customerDuplicateReviews.id, markedAt: customerDuplicateReviews.markedAt });
+    revalidateKyc();
+    return {
+      ok: true,
+      review: {
+        id: saved!.id,
+        kind,
+        groupKey: key,
+        memberIds,
+        markedByName: g.me.name,
+        markedAt: saved!.markedAt.toISOString(),
+      },
+    };
+  } catch (err) {
+    return { ok: false, error: dbError(err, "review") };
+  }
+}
+
+/**
+ * Undo a "Not a duplicate": the group is flagged again. The review is kept,
+ * with who undid it and when — nothing is deleted.
+ */
+export async function undoNotDuplicate(reviewId: unknown): Promise<Result> {
+  const g = await guard();
+  if ("error" in g) return g.error;
+  if (!isUuid(reviewId)) return { ok: false, error: "That review was not found." };
+
+  try {
+    if (!(await customer0145()).reviews) return { ok: false, error: NOT_DUPLICATE_NEEDS_0145 };
+    const done = await db
+      .update(customerDuplicateReviews)
+      .set({ undoneAt: new Date(), undoneById: g.me.id })
+      .where(and(eq(customerDuplicateReviews.id, reviewId), isNull(customerDuplicateReviews.undoneAt)))
+      .returning({ id: customerDuplicateReviews.id });
+    if (done.length === 0) return { ok: false, error: "That was already undone. Refresh the page." };
+    revalidateKyc();
+    return { ok: true, id: reviewId };
+  } catch (err) {
+    return { ok: false, error: dbError(err, "review") };
   }
 }

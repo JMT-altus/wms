@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/auth/current";
 import { requireModuleAccess } from "@/lib/auth/module-access";
 import { listClientMasterRows } from "@/lib/queries/client-kyc";
 import { listClientBulkOptions } from "@/lib/queries/client-bulk-options";
+import { listDuplicateReviews } from "@/lib/queries/customer-duplicate-reviews";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { allWithDbRetry } from "@/lib/db/retry";
 import { ClientMasterTable } from "@/components/forms/client-master-table";
@@ -19,15 +20,23 @@ export const dynamic = "force-dynamic";
 export default async function CustomerMasterPage() {
   await requireModuleAccess("forms");
   await requireAdmin();
-  const [clients, salesPeople, bulk] = await allWithDbRetry([
+  const [clients, salesPeople, bulk, duplicateReviews] = await allWithDbRetry([
     ["customer master", listClientMasterRows],
     ["sales people", listEmployeeOptions],
     ["bulk import options", listClientBulkOptions],
+    ["duplicate reviews", listDuplicateReviews],
   ] as const);
 
   return (
     <div data-wide-page>
-      <ClientMasterTable clients={clients} salesPeople={salesPeople} bulkOptions={bulk.options} title="Customer Master" csvName="customer-master" />
+      <ClientMasterTable
+        clients={clients}
+        salesPeople={salesPeople}
+        bulkOptions={bulk.options}
+        duplicateReviews={duplicateReviews}
+        title="Customer Master"
+        csvName="customer-master"
+      />
     </div>
   );
 }

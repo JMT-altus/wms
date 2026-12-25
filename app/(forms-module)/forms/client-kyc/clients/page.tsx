@@ -1,5 +1,6 @@
 import { listClientMasterRows } from "@/lib/queries/client-kyc";
 import { listClientBulkOptions } from "@/lib/queries/client-bulk-options";
+import { listDuplicateReviews } from "@/lib/queries/customer-duplicate-reviews";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { allWithDbRetry } from "@/lib/db/retry";
 import { ClientMasterTable } from "@/components/forms/client-master-table";
@@ -18,10 +19,11 @@ export default async function ClientMasterPage() {
   //
   // The bulk options are the lists behind Bulk Import's dropdown cells, from
   // the one loader the .xlsx template and the import itself also read.
-  const [clients, salesPeople, bulk] = await allWithDbRetry([
+  const [clients, salesPeople, bulk, duplicateReviews] = await allWithDbRetry([
     ["client master", listClientMasterRows],
     ["sales people", listEmployeeOptions],
     ["bulk import options", listClientBulkOptions],
+    ["duplicate reviews", listDuplicateReviews],
   ] as const);
 
   return (
@@ -29,6 +31,7 @@ export default async function ClientMasterPage() {
       clients={clients}
       salesPeople={salesPeople}
       bulkOptions={bulk.options}
+      duplicateReviews={duplicateReviews}
     />
   );
 }

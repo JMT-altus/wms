@@ -34,6 +34,7 @@ vi.mock("@/lib/db/retry", () => ({ allWithDbRetry: async (jobs: [string, () => P
 vi.mock("@/lib/queries/client-kyc", () => ({ listClientMasterRows: async () => (h.reads.push("customers"), [{ id: "c1" }]) }));
 vi.mock("@/lib/queries/client-bulk-options", () => ({ listClientBulkOptions: async () => ({ options: { marker: "bulk" } }) }));
 vi.mock("@/lib/queries/employees", () => ({ listEmployeeOptions: async () => [{ id: "e1", name: "Sales One" }] }));
+vi.mock("@/lib/queries/customer-duplicate-reviews", () => ({ listDuplicateReviews: async () => [{ id: "r1", marker: "reviews" }] }));
 vi.mock("@/components/forms/client-master-table", () => ({
   ClientMasterTable: (p: Record<string, unknown>) => {
     h.table = p;
@@ -110,7 +111,7 @@ describe("Customer Master", () => {
   it("opens in Admin & Master Setup with the same table, data and export name", async () => {
     render(await MasterCustomers());
     expect(screen.getByTestId("customer-table").textContent).toBe("Customer Master");
-    expect(h.table).toMatchObject({ title: "Customer Master", csvName: "customer-master", clients: [{ id: "c1" }], salesPeople: [{ id: "e1" }], bulkOptions: { marker: "bulk" } });
+    expect(h.table).toMatchObject({ title: "Customer Master", csvName: "customer-master", clients: [{ id: "c1" }], salesPeople: [{ id: "e1" }], bulkOptions: { marker: "bulk" }, duplicateReviews: [{ id: "r1" }] });
   });
 
   it("keeps its gate: the Forms module and admin, before any query", async () => {
