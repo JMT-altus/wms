@@ -4472,6 +4472,13 @@ export const customerMasters = pgTable(
     createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    // 0145 adds `updated_by_id` (uuid → employees, ON DELETE SET NULL): who
+    // last edited this customer from the Client Master or the bulk import;
+    // `updatedAt` says when. It is deliberately NOT declared here. Drizzle
+    // names every declared column in each INSERT and in each `select()` without
+    // fields, so declaring it would break every customer insert and read on a
+    // database 0145 has not reached yet. It is read and written only through
+    // lib/masters/customer-0145.ts, which first checks that the column exists.
   },
   (t) => [
     index("customer_masters_rep_idx").on(t.salesRepId),
@@ -4482,6 +4489,43 @@ export const customerMasters = pgTable(
     // Every list on top of this table now asks "and not dormant", so the
     // stage index alone stops covering the common read.
     index("customer_masters_dormant_idx").on(t.dormantAt),
+    // 0145 — an ORDINARY index on the cleaned-up GSTIN, for the "already
+    // belongs to" warning. Never unique: two customers may share a GSTIN.
+    index("customer_masters_gstin_norm_idx")
+      .on(sql`upper(regexp_replace(${t.gstin}, '\\s+', '', 'g'))`)
+      .where(sql`${t.gstin} IS NOT NULL AND btrim(${t.gstin}) <> ''`),
+  ],
+);
+
+/**
+ * 0145 — "Not a duplicate" marks on a group of Customer Master records.
+ *
+ * `kind` says which flag was dismissed: `gstin` (two or more customers share a
+ * GSTIN) or `name` (a possible duplicate by name). `groupKey` is the cleaned-up
+ * GSTIN or name they share, and `memberIds` the customers in the group when it
+ * was marked. The mark holds only while every current member is one of those —
+ * a customer who joins the group later flags it again
+ * (lib/masters/customer-duplicates.ts).
+ *
+ * Undo stamps `undoneAt` / `undoneById` rather than deleting, so who decided
+ * what, and when, stays on record.
+ */
+export const customerDuplicateReviews = pgTable(
+  "customer_duplicate_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").$type<"gstin" | "name">().notNull(),
+    groupKey: text("group_key").notNull(),
+    memberIds: uuid("member_ids").array().notNull(),
+    markedById: uuid("marked_by_id").references(() => employees.id, { onDelete: "set null" }),
+    markedAt: timestamp("marked_at", { withTimezone: true }).notNull().defaultNow(),
+    undoneById: uuid("undone_by_id").references(() => employees.id, { onDelete: "set null" }),
+    undoneAt: timestamp("undone_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("customer_duplicate_reviews_open_idx")
+      .on(t.kind, t.groupKey)
+      .where(sql`${t.undoneAt} IS NULL`),
   ],
 );
 

@@ -107,9 +107,10 @@ describe("pins, files and the sequence", () => {
     const withCommit = Buffer.from(`${LF("migrations", S44.files.migration)}\nCOMMIT;\n`, "utf8");
     expect(() => R.pinned(S44.files.migration, withCommit, R.sha256(R.canonicalBytes(withCommit)))).toThrow(/must not contain its own transaction control/);
   });
-  it("the sequence: 0143 → 0144, the last file; production 156 → 157 ledger rows (exactly the repository's files before it), 175 → 175 tables, PostgreSQL 17.6, port 6543", () => {
+  it("the sequence: 0143 → 0144, followed only by 0145 (Customer Master); production 156 → 157 ledger rows (exactly the repository's files before it), 175 → 175 tables, PostgreSQL 17.6, port 6543", () => {
     expect(S44.predecessor).toBe("0143_salary_slip_templates.sql");
-    expect(FILES.at(-1)).toBe(S44.files.migration);
+    // 0145 (Customer Master import and duplicate flags) needs nothing from 0144 and is applied by hand, as one file.
+    expect(FILES.filter((f) => f > S44.files.migration)).toEqual(["0145_customer_import_duplicates.sql"]);
     expect(FILES[FILES.indexOf(S44.predecessor) + 1]).toBe(S44.files.migration);
     expect(c44.PRODUCTION).toEqual({ ledger: { before: 156, after: 157, names: R.ledgerNames(BEFORE_0144) }, tables: { before: 175, after: 175 }, role: true, serverVersionNum: 170006, port: "6543" });
     expect(BEFORE_0144).toHaveLength(156);
