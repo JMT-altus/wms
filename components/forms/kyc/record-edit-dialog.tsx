@@ -282,6 +282,9 @@ export function RecordEditDialog({
   initial,
   onSave,
   onClose,
+  onSaveAndNext,
+  check,
+  note,
 }: {
   title: string;
   fields: EditField[];
@@ -289,6 +292,18 @@ export function RecordEditDialog({
   /** Returns the server's answer so the dialog can stay open on failure. */
   onSave: (values: EditValues) => Promise<{ ok: true } | { ok: false; error: string }>;
   onClose: () => void;
+  /**
+   * Opt-in "Save and next": saves like Save, then leaves the dialog open for
+   * the caller to move it to the next record (it re-keys the dialog).
+   */
+  onSaveAndNext?: (values: EditValues) => Promise<{ ok: true } | { ok: false; error: string }>;
+  /**
+   * Opt-in, per field, as the values stand: an error (red, and Save waits for
+   * it to be fixed) or a warning (amber, saving still allowed).
+   */
+  check?: (values: EditValues) => { errors?: Record<string, string | null>; warnings?: Record<string, string | null> };
+  /** A line beside the buttons — who last changed the record, say. */
+  note?: React.ReactNode;
 }) {
   const [values, setValues] = React.useState<EditValues>(initial);
   const [saving, setSaving] = React.useState(false);
@@ -309,14 +324,21 @@ export function RecordEditDialog({
   }, [onClose, saving]);
 
   const set = (k: string, v: string | boolean) => setValues((p) => ({ ...p, [k]: v }));
+  const checked = check?.(values);
 
-  function submit() {
+  function submit(next = false) {
+    const blocking = Object.values(checked?.errors ?? {}).find(Boolean);
+    if (blocking) {
+      toast.error(blocking);
+      return;
+    }
+    const send = next && onSaveAndNext ? onSaveAndNext : onSave;
     setSaving(true);
-    void onSave(values)
+    void send(values)
       .then((res) => {
         if (res.ok) {
           toast.success("Saved.");
-          onClose();
+          if (!next) onClose();
         } else {
           // Stays open on failure — closing would throw away the edit along
           // with the error that explains why it didn't take.
@@ -477,6 +499,15 @@ export function RecordEditDialog({
                       style={{ borderColor: "var(--color-hairline-strong)" }}
                     />
                   )}
+                  {checked?.errors?.[f.key] ? (
+                    <span className="mt-1 font-semibold" style={{ fontSize: 11.5, color: "var(--color-red-deep)" }}>
+                      {checked.errors[f.key]}
+                    </span>
+                  ) : checked?.warnings?.[f.key] ? (
+                    <span className="mt-1 font-semibold" style={{ fontSize: 11.5, color: "var(--color-amber-deep)" }}>
+                      {checked.warnings[f.key]}
+                    </span>
+                  ) : null}
                 </label>
               );
             })}
@@ -484,9 +515,14 @@ export function RecordEditDialog({
         </div>
 
         <div
-          className="flex justify-end gap-2 px-6 py-4"
+          className="flex items-center justify-end gap-2 px-6 py-4"
           style={{ borderTop: "1px solid var(--color-hairline)" }}
         >
+          {note && (
+            <span className="mr-auto text-ink-muted" style={{ fontSize: 12 }}>
+              {note}
+            </span>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -495,9 +531,21 @@ export function RecordEditDialog({
           >
             Cancel
           </button>
+          {onSaveAndNext && (
+            <button
+              type="button"
+              onClick={() => submit(true)}
+              disabled={saving}
+              title="Save, then open the next customer in this list"
+              className="rounded-chip px-4 h-10 text-[14px] font-bold border disabled:opacity-60"
+              style={{ borderColor: KYC_ACCENT, color: KYC_ACCENT }}
+            >
+              Save and next
+            </button>
+          )}
           <button
             type="button"
-            onClick={submit}
+            onClick={() => submit()}
             disabled={saving}
             className="rounded-chip px-5 h-10 text-[14px] font-bold text-white disabled:opacity-60"
             style={{ background: KYC_ACCENT }}

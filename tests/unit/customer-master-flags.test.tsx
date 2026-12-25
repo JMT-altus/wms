@@ -7,9 +7,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 // Actions are MOCKED; nothing touches a database.
 const h = vi.hoisted(() => ({ mark: vi.fn(), undo: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/master-setup/customer-master" }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 vi.mock("@/app/(forms-module)/forms/client-kyc/actions", () => ({
-  reactivateClients: vi.fn(), setClientsDormant: vi.fn(), updateClientMasterRecord: vi.fn(), updateClientProducts: vi.fn(), bulkImportClients: vi.fn(),
+  reactivateClients: vi.fn(), setClientsDormant: vi.fn(), saveClientChanges: vi.fn(), updateClientProducts: vi.fn(), bulkImportClients: vi.fn(),
   previewClientImport: vi.fn(), markNotDuplicate: h.mark, undoNotDuplicate: h.undo,
 }));
 vi.mock("@/app/(masters-module)/masters/actions", () => ({ deleteMasterCustomer: vi.fn() }));
@@ -37,6 +37,7 @@ const base: ClientMasterRow = {
   paymentTerms: null, freightCharges: null, transporter: null, quantityDeviation: null, iecNumber: null, currency: null, country: null, otherReferences: null,
   notes: null, reference: null, contactId: null, contactFirstName: null, contactLastName: null, contactNo: null, contactEmail: null,
   addressId: null, addressStreet: null, addressMoreLines: null, addressCity: null, addressPinCode: null, addressCountry: null,
+  updatedAt: "2026-11-01T00:00:00.000Z", updatedByName: null,
 };
 const complete: Partial<ClientMasterRow> = {
   panNo: "AAAAA0000A", gstRegistrationType: "Regular", state: "Gujarat", creditDays: 0, contactFirstName: "Ravi", contactNo: "9000000000",

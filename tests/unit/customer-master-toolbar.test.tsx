@@ -8,9 +8,9 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 // scrolling strip with no scrollbar that hid Status and GSTIN. Both now wrap inside their own row instead. jsdom has no
 // layout, so this pins the structure that makes that so; the widths themselves were measured in a browser.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/master-setup/customer-master" }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 vi.mock("@/app/(forms-module)/forms/client-kyc/actions", () => ({
-  reactivateClients: vi.fn(), setClientsDormant: vi.fn(), updateClientMasterRecord: vi.fn(), updateClientProducts: vi.fn(), bulkImportClients: vi.fn(),
+  reactivateClients: vi.fn(), setClientsDormant: vi.fn(), saveClientChanges: vi.fn(), updateClientProducts: vi.fn(), bulkImportClients: vi.fn(),
 }));
 vi.mock("@/app/(masters-module)/masters/actions", () => ({ deleteMasterCustomer: vi.fn() }));
 

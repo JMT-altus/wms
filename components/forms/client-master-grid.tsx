@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import type { ClientMasterRow } from "@/lib/queries/client-kyc";
 import type { EmployeeOption } from "@/lib/queries/employees";
 import {
@@ -10,12 +9,10 @@ import {
   splitMulti,
   type ClientBulkOptions,
 } from "@/lib/forms/client-bulk-columns";
-import {
-  updateClientMasterRecord,
-  updateClientProducts,
-} from "@/app/(forms-module)/forms/client-kyc/actions";
+import { updateClientProducts } from "@/app/(forms-module)/forms/client-kyc/actions";
 import { MasterGrid, type GridCol } from "@/components/admin/master/master-grid";
 import type { SaveResult } from "@/components/admin/master/inline-edit";
+import type { EditValues } from "./kyc/record-edit-dialog";
 import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
 
 /**
@@ -30,9 +27,26 @@ import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
  * sheet and the .xlsx template read, so the sheet that creates clients and the
  * sheet that edits them cannot drift apart.
  *
- * Contacts, addresses and bank accounts are absent. Each writes a child table
- * `updateClientMasterRecord` does not touch, and each has a master of its own.
+ * The customer's PRIMARY contact and address are here too (marked primary,
+ * else the oldest; the oldest address). Every other contact and address, and
+ * all bank accounts, stay in their own masters.
+ *
+ * A row saves only the cells that changed, through the Customer Master's own
+ * save (`saveClientChanges`): a field someone else changed meanwhile is
+ * refused, not overwritten.
  */
+
+/** The primary contact and address, as grid columns. */
+const CONTACT_ADDRESS_COLUMNS: GridCol<ClientMasterRow>[] = [
+  { key: "contactFirstName", label: "Contact First Name", width: 160, kind: "text", maxLength: 80, get: (r) => r.contactFirstName ?? "" },
+  { key: "contactLastName", label: "Contact Last Name", width: 160, kind: "text", maxLength: 80, get: (r) => r.contactLastName ?? "" },
+  { key: "contactNo", label: "Contact No", width: 140, kind: "text", maxLength: 40, get: (r) => r.contactNo ?? "" },
+  { key: "contactEmail", label: "Contact Email", width: 200, kind: "text", maxLength: 200, get: (r) => r.contactEmail ?? "" },
+  { key: "addressStreet", label: "Street Address", width: 220, kind: "text", maxLength: 200, get: (r) => r.addressStreet ?? "" },
+  { key: "addressCity", label: "City", width: 140, kind: "text", maxLength: 120, get: (r) => r.addressCity ?? "" },
+  { key: "addressPinCode", label: "Pin Code", width: 110, kind: "text", maxLength: 20, get: (r) => r.addressPinCode ?? "" },
+];
+const RECORD_KEYS = new Set(["focusedView", "isActive"]);
 
 export type ClientGridCells = Record<string, string>;
 type Cells = ClientGridCells;
@@ -82,7 +96,39 @@ export function clientGridCells(r: ClientMasterRow): Cells {
     country: r.country ?? "",
     focusedView: yesNo(r.focusedView),
     isActive: r.isActive ? "Active" : "Inactive",
+    contactFirstName: r.contactFirstName ?? "",
+    contactLastName: r.contactLastName ?? "",
+    contactNo: r.contactNo ?? "",
+    contactEmail: r.contactEmail ?? "",
+    addressStreet: r.addressStreet ?? "",
+    addressCity: r.addressCity ?? "",
+    addressPinCode: r.addressPinCode ?? "",
   };
+}
+
+/**
+ * The cells of a sheet row that differ from the saved row, as the Customer
+ * Master's save takes them. Client Number and Product Types are not among
+ * them: one is never edited, the other has its own action.
+ */
+export function clientGridChanges(
+  row: ClientMasterRow,
+  cells: Cells,
+  salesIdByName: Map<string, string>,
+): { ok: true; changes: EditValues } | { ok: false; error: string } {
+  const before = clientGridCells(row);
+  const changes: EditValues = {};
+  for (const [k, v] of Object.entries(cells)) {
+    if (k === "code" || k === "products" || (before[k] ?? "") === v) continue;
+    if (k === "salesRep") {
+      const id = v.trim() ? salesIdByName.get(v.trim()) : "";
+      if (id === undefined) return { ok: false, error: `${v} is not on the sales roster.` };
+      changes.salesRepId = id;
+    } else {
+      changes[k] = v;
+    }
+  }
+  return { ok: true, changes };
 }
 
 /**
@@ -136,6 +182,7 @@ export function ClientMasterGrid({
   salesPeople,
   options,
   toolbar,
+  saveChanges,
 }: {
   clients: ClientMasterRow[];
   salesPeople: EmployeeOption[];
@@ -143,9 +190,9 @@ export function ClientMasterGrid({
   options: ClientBulkOptions;
   /** The view switch, rendered in the sheet's header bar. */
   toolbar?: React.ReactNode;
+  /** The Customer Master's save: these changed fields of this customer. */
+  saveChanges: (row: ClientMasterRow, changes: EditValues) => Promise<SaveResult>;
 }) {
-  const router = useRouter();
-
   const salesIdByName = React.useMemo(
     () => new Map(salesPeople.map((e) => [e.name, e.id])),
     [salesPeople],
@@ -156,6 +203,18 @@ export function ClientMasterGrid({
     // column the bulk loader can't fill for this screen. Same names the
     // dialog's picker offers.
     const bag: ClientBulkOptions = { ...options, salesPeople: salesPeople.map((e) => e.name) };
+    const own = CLIENT_GRID_COLUMNS.filter((c) => c.key !== "name").map(
+      (c): GridCol<ClientMasterRow> => ({
+        key: c.key,
+        label: c.label,
+        width: c.width,
+        kind: c.kind,
+        freeText: c.freeText,
+        maxLength: c.maxLength,
+        options: c.optionKey ? optionsFor(c, bag) : undefined,
+        get: (r) => clientGridCells(r)[c.key] ?? "",
+      }),
+    );
 
     return [
       // Company leads and stays pinned: a sheet this wide is unusable if
@@ -181,48 +240,40 @@ export function ClientMasterGrid({
         mono: true,
         get: (r) => clientGridCells(r).code ?? "",
       },
-      ...CLIENT_GRID_COLUMNS.filter((c) => c.key !== "name").map(
-        (c): GridCol<ClientMasterRow> => ({
-          key: c.key,
-          label: c.label,
-          width: c.width,
-          kind: c.kind,
-          freeText: c.freeText,
-          maxLength: c.maxLength,
-          options: c.optionKey ? optionsFor(c, bag) : undefined,
-          get: (r) => clientGridCells(r)[c.key] ?? "",
-        }),
-      ),
+      ...own.filter((c) => !RECORD_KEYS.has(c.key)),
+      ...CONTACT_ADDRESS_COLUMNS,
+      ...own.filter((c) => RECORD_KEYS.has(c.key)),
     ];
   }, [options, salesPeople]);
 
   /**
-   * Write one row.
+   * Write one row: the cells that changed, and only those.
    *
    * Two actions, because Product Types are `customer_product_map` rows rather
    * than a column on the client — and only when they actually changed, so a
    * credit-limit edit stays one write. They are independent, not one
-   * transaction, so the row is reported saved only when both come back clean
-   * and `router.refresh()` puts whichever half did land back on screen. The
-   * sheet never claims more than the server took.
+   * transaction, so the row is reported saved only when both come back clean.
+   * The sheet never claims more than the server took. The sheet refreshes
+   * the page itself after a clean save.
    */
   const save = React.useCallback(
     async (row: ClientMasterRow, cells: Cells): Promise<SaveResult> => {
+      const diff = clientGridChanges(row, cells, salesIdByName);
+      if (!diff.ok) return diff;
       const nextProducts = splitMulti(cells.products ?? "");
       const productsChanged =
         nextProducts.length !== row.products.length ||
         nextProducts.some((p, i) => p !== row.products[i]);
 
       const results = await Promise.all([
-        updateClientMasterRecord(row.id, clientGridPayload(cells, salesIdByName)),
+        ...(Object.keys(diff.changes).length > 0 ? [saveChanges(row, diff.changes)] : []),
         ...(productsChanged ? [updateClientProducts(row.id, nextProducts)] : []),
       ]);
       const bad = results.find((r) => !r.ok);
       if (bad && !bad.ok) return { ok: false, error: bad.error };
-      router.refresh();
       return { ok: true };
     },
-    [router, salesIdByName],
+    [saveChanges, salesIdByName],
   );
 
   return (
@@ -237,6 +288,7 @@ export function ClientMasterGrid({
       toolbar={toolbar}
       save={save}
       noun="clients"
+      pageSize={100}
     />
   );
 }

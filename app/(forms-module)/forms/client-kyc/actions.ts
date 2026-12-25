@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   customerAddresses,
@@ -14,6 +14,7 @@ import {
   departments,
   designations,
   documents,
+  employees,
   documentEvents,
   lookupItems,
   products,
@@ -54,7 +55,18 @@ import {
   type RowOutcome,
 } from "@/lib/forms/client-import-plan";
 import { runClientImportBatch } from "@/lib/forms/client-import-run";
-import { customer0145 } from "@/lib/masters/customer-0145";
+import { customer0145, customerMasterEditor } from "@/lib/masters/customer-0145";
+import {
+  EDIT_FIELD,
+  canonical,
+  checkValue,
+  sameValue,
+  showValue,
+  type CustomerEditField,
+  type EditValue,
+} from "@/lib/masters/customer-edit";
+import { listClientMasterRows, type ClientMasterRow } from "@/lib/queries/client-kyc";
+import { fmtDateTime } from "@/lib/dates";
 import { companyKey, gstinKey } from "@/lib/masters/customer-keys";
 import { duplicateKey, MAX_GROUP_KEY, type DuplicateReview } from "@/lib/masters/customer-duplicates";
 import { isPlausibleGstin } from "@/lib/masters/gstin";
@@ -1462,4 +1474,244 @@ export async function undoNotDuplicate(reviewId: unknown): Promise<Result> {
   } catch (err) {
     return { ok: false, error: dbError(err, "review") };
   }
+}
+
+/* ── Save only what changed ──────────────────────────────────────────────── */
+
+const EditScalar = z.union([z.string().max(4000), z.boolean(), z.number(), z.null()]);
+const SaveClientChangesInput = z.object({
+  id: z.string().uuid("Invalid id."),
+  /** The fields that changed, as the screen holds them. */
+  changes: z.record(z.string(), EditScalar),
+  /** The value each of those fields had when the screen loaded it. */
+  base: z.record(z.string(), EditScalar).default({}),
+});
+
+export type SaveClientChangesResult =
+  | { ok: true; row: ClientMasterRow | null; saved: string[]; warnings: string[] }
+  | { ok: false; error: string; field?: string; conflict?: boolean; row?: ClientMasterRow | null };
+
+/** Thrown inside the transaction so nothing of a refused save is kept. */
+class GoneError extends Error {}
+class FieldError extends Error {
+  constructor(
+    readonly field: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+class EditConflict extends Error {
+  constructor(
+    readonly fields: { label: string; now: EditValue }[],
+    readonly by: string | null,
+    readonly at: Date,
+  ) {
+    super("conflict");
+  }
+}
+
+/** Where each customer field lives on customer_masters, where the names differ. */
+const CUSTOMER_COLUMN: Record<string, keyof typeof customerMasters.$inferInsert> = {
+  reference: "referenceBy",
+  grade: "volumeClass",
+  creditDays: "creditPeriodDays",
+};
+const CONTACT_COLUMN = {
+  contactFirstName: "firstName",
+  contactLastName: "lastName",
+  contactNo: "contactNo",
+  contactEmail: "email",
+} as const;
+const ADDRESS_COLUMN = { addressStreet: "line1", addressCity: "city", addressPinCode: "pinCode" } as const;
+
+async function freshClientRow(id: string): Promise<ClientMasterRow | null> {
+  return (await listClientMasterRows({ ids: [id] }))[0] ?? null;
+}
+
+/**
+ * Save the fields of one customer that changed — and only those.
+ *
+ * Every Customer Master screen saves through this: a Table cell, the Edit
+ * dialog, a Grid row. Each sends the fields it changed and the value each had
+ * when it loaded them (`base`). The customer, its primary contact and its
+ * primary address are locked and read again here, and a field someone else
+ * changed meanwhile is refused with who and when, rather than overwritten —
+ * nothing of that save is kept, and the fresh row comes back so the screen
+ * can show it. Everything else on the record is left exactly as it is.
+ *
+ * Any field but Company can be saved blank; a format is checked only when a
+ * value is entered (lib/masters/customer-edit.ts). A GSTIN another customer
+ * has is saved, with a warning naming them. Contact and address fields write
+ * the primary contact (marked primary, else the oldest) and the primary
+ * address (the oldest), creating one when the customer has none. Records who
+ * saved it once migration 0145 is in.
+ */
+export async function saveClientChanges(input: unknown): Promise<SaveClientChangesResult> {
+  const g = await guard();
+  if ("error" in g) return g.error;
+
+  const parsed = SaveClientChangesInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: zodError(parsed.error) };
+  const { id, changes, base } = parsed.data;
+
+  const fields: CustomerEditField[] = [];
+  for (const key of Object.keys(changes)) {
+    const field = EDIT_FIELD.get(key);
+    if (!field) return { ok: false, error: `${key} cannot be edited here.` };
+    fields.push(field);
+  }
+  const wanted = new Map(fields.map((f) => [f.key, canonical(f, changes[f.key])]));
+  // Every check that needs nothing saved: all but the pin code, whose rule
+  // depends on the address's country.
+  for (const f of fields) {
+    if (f.format === "pin") continue;
+    const err = checkValue(f, wanted.get(f.key)!);
+    if (err) return { ok: false, error: err, field: f.key };
+  }
+
+  let saved: string[] = [];
+  let limit: { before: string | null; after: number | null } | null = null;
+  try {
+    const has = await customer0145();
+    await db.transaction(async (tx) => {
+      const [c] = await tx
+        .select()
+        .from(customerMasters)
+        .where(and(eq(customerMasters.id, id), eq(customerMasters.kycStage, "complete")))
+        .for("update");
+      if (!c) throw new GoneError();
+      const [contact] = await tx
+        .select()
+        .from(customerContacts)
+        .where(eq(customerContacts.customerMasterId, id))
+        .orderBy(desc(customerContacts.isPrimary), asc(customerContacts.createdAt), asc(customerContacts.sortOrder))
+        .limit(1)
+        .for("update");
+      const [address] = await tx
+        .select()
+        .from(customerAddresses)
+        .where(eq(customerAddresses.customerMasterId, id))
+        .orderBy(asc(customerAddresses.createdAt), asc(customerAddresses.sortOrder))
+        .limit(1)
+        .for("update");
+
+      const rawNow = (f: CustomerEditField): unknown => {
+        if (f.target === "contact") return contact?.[CONTACT_COLUMN[f.key as keyof typeof CONTACT_COLUMN]] ?? null;
+        if (f.target === "address") return address?.[ADDRESS_COLUMN[f.key as keyof typeof ADDRESS_COLUMN]] ?? null;
+        return (c as Record<string, unknown>)[CUSTOMER_COLUMN[f.key] ?? f.key] ?? null;
+      };
+      const now = (f: CustomerEditField) => canonical(f, rawNow(f) as never);
+
+      for (const f of fields) {
+        if (f.format !== "pin") continue;
+        const err = checkValue(f, wanted.get(f.key)!, { addressCountry: address?.country ?? null });
+        if (err) throw new FieldError(f.key, err);
+      }
+
+      // Someone else changed a field this save changes, since it was loaded.
+      const conflicts = fields
+        .filter((f) => f.key in base)
+        .map((f) => ({ f, current: now(f) }))
+        .filter(({ f, current }) => !sameValue(current, canonical(f, base[f.key])) && !sameValue(current, wanted.get(f.key)!));
+      if (conflicts.length > 0) {
+        let by: string | null = null;
+        if (has.updatedBy) {
+          const [e] = await tx
+            .select({ name: employees.name })
+            .from(customerMasterEditor)
+            .innerJoin(employees, eq(employees.id, customerMasterEditor.updatedById))
+            .where(eq(customerMasterEditor.id, id));
+          by = e?.name ?? null;
+        }
+        throw new EditConflict(
+          conflicts.map(({ f, current }) => ({ label: f.label, now: current })),
+          by,
+          c.updatedAt,
+        );
+      }
+
+      const changed = fields.filter((f) => !sameValue(now(f), wanted.get(f.key)!));
+      if (changed.length === 0) return;
+      saved = changed.map((f) => f.label);
+      const value = (f: CustomerEditField) => wanted.get(f.key)!;
+
+      const patch: Record<string, unknown> = {};
+      for (const f of changed.filter((x) => x.target === "customer")) {
+        const v = value(f);
+        patch[CUSTOMER_COLUMN[f.key] ?? f.key] = f.kind === "money" && v !== null ? String(v) : v;
+      }
+
+      const contactSet: Record<string, unknown> = {};
+      for (const f of changed.filter((x) => x.target === "contact")) {
+        contactSet[CONTACT_COLUMN[f.key as keyof typeof CONTACT_COLUMN]] = value(f);
+      }
+      if (Object.keys(contactSet).length > 0) {
+        if (contact) {
+          await tx.update(customerContacts).set(contactSet).where(eq(customerContacts.id, contact.id));
+        } else if (Object.values(contactSet).some((v) => v !== null)) {
+          await tx.insert(customerContacts).values({ customerMasterId: id, contactType: "other", isPrimary: true, sortOrder: 0, ...contactSet });
+        }
+      }
+
+      const addressSet: Record<string, unknown> = {};
+      for (const f of changed.filter((x) => x.target === "address")) {
+        addressSet[ADDRESS_COLUMN[f.key as keyof typeof ADDRESS_COLUMN]] = value(f);
+      }
+      if (Object.keys(addressSet).length > 0) {
+        if (address) {
+          await tx.update(customerAddresses).set(addressSet).where(eq(customerAddresses.id, address.id));
+        } else if (Object.values(addressSet).some((v) => v !== null)) {
+          await tx.insert(customerAddresses).values({ customerMasterId: id, addressType: "billing", sortOrder: 0, ...addressSet });
+        }
+        // customer_masters.city is the billing address's city, copied.
+        if ("city" in addressSet && (!address || address.addressType === "billing")) patch.city = addressSet.city;
+      }
+
+      patch.updatedAt = new Date();
+      await tx.update(customerMasters).set(patch).where(eq(customerMasters.id, id));
+      if (has.updatedBy) {
+        await tx.update(customerMasterEditor).set({ updatedById: g.me.id }).where(eq(customerMasterEditor.id, id));
+      }
+      if (changed.some((f) => f.key === "creditLimit")) {
+        limit = { before: c.creditLimit, after: value(EDIT_FIELD.get("creditLimit")!) as number | null };
+      }
+    });
+  } catch (err) {
+    if (err instanceof GoneError) return { ok: false, error: "That client is no longer in the Client Master." };
+    if (err instanceof FieldError) return { ok: false, error: err.message, field: err.field };
+    if (err instanceof EditConflict) {
+      const what = err.fields.map((x) => `${x.label} (now ${showValue(x.now)})`).join(", ");
+      return {
+        ok: false,
+        conflict: true,
+        row: await freshClientRow(id).catch(() => null),
+        error: `${err.by ?? "Someone else"} changed ${what} at ${fmtDateTime(err.at)}, while you were editing. Your change was not saved and the row now shows theirs; edit it again to replace it.`,
+      };
+    }
+    return { ok: false, error: dbError(err, "client") };
+  }
+
+  const audit = limit as { before: string | null; after: number | null } | null;
+  if (audit) await recordCreditLimitChange(id, audit.before, audit.after, g.me.id);
+  if (saved.length > 0) revalidateKyc();
+
+  // A GSTIN another customer has is allowed — and said.
+  const warnings: string[] = [];
+  const gstin = wanted.get("gstin");
+  if (saved.includes("GSTIN") && typeof gstin === "string") {
+    const others = await db
+      .select({ name: customerMasters.name, code: customerMasters.code })
+      .from(customerMasters)
+      .where(
+        and(
+          ne(customerMasters.id, id),
+          eq(customerMasters.kycStage, "complete"),
+          sql`upper(regexp_replace(${customerMasters.gstin}, '\\s+', '', 'g')) = ${gstin}`,
+        ),
+      );
+    for (const o of others) warnings.push(`GSTIN ${gstin} is also on ${o.name}${o.code ? ` (${o.code})` : ""}.`);
+  }
+
+  return { ok: true, row: await freshClientRow(id), saved, warnings };
 }

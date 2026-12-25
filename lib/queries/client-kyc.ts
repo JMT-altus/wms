@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   customerAddresses,
@@ -21,6 +21,7 @@ import {
   type ClientContactType,
 } from "@/db/enums";
 import { missingKycFields } from "@/lib/masters/kyc-completeness";
+import { customer0145, customerMasterEditor } from "@/lib/masters/customer-0145";
 import {
   KYC_LISTS,
   resolveKycList,
@@ -190,6 +191,10 @@ export interface ClientMasterRow {
   addressCity: string | null;
   addressPinCode: string | null;
   addressCountry: string | null;
+  /** When the record last changed (ISO) — the version an edit is checked against. */
+  updatedAt: string;
+  /** Who made that change, once migration 0145 records it; null before, or for an old change. */
+  updatedByName: string | null;
 }
 
 /**
@@ -212,8 +217,14 @@ export interface ClientMasterRow {
  * Product Types are the exception: a many-to-many with no master screen of
  * its own, reading as labels rather than records, like the Tags beside it.
  */
-export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
-  const [rows, contacts, addresses] = await Promise.all([
+export async function listClientMasterRows(
+  /** Only these customers — a fresh copy of one row after it is saved. Omitted: every customer. */
+  only?: { ids: string[] },
+): Promise<ClientMasterRow[]> {
+  const ids = only?.ids;
+  if (ids && ids.length === 0) return [];
+  const has = await customer0145();
+  const [rows, contacts, addresses, editors] = await Promise.all([
     db
       .select({
         id: customerMasters.id,
@@ -232,6 +243,7 @@ export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
         focusedView: customerMasters.focusedView,
         dormantAt: customerMasters.dormantAt,
         createdAt: customerMasters.createdAt,
+        updatedAt: customerMasters.updatedAt,
         panNo: customerMasters.panNo,
         gstRegistrationType: customerMasters.gstRegistrationType,
         msmeUdyamNo: customerMasters.msmeUdyamNo,
@@ -267,7 +279,11 @@ export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
       // 0096 — the Client Master is the list of real clients. Drafts have their
       // own section and recycled records their own bin; showing either here is
       // what made half-finished records look onboarded in the first place.
-      .where(eq(customerMasters.kycStage, "complete"))
+      .where(
+        ids
+          ? and(eq(customerMasters.kycStage, "complete"), inArray(customerMasters.id, ids))
+          : eq(customerMasters.kycStage, "complete"),
+      )
       .orderBy(asc(customerMasters.name)),
     db
       .selectDistinctOn([customerContacts.customerMasterId], {
@@ -279,6 +295,7 @@ export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
         email: customerContacts.email,
       })
       .from(customerContacts)
+      .where(ids ? inArray(customerContacts.customerMasterId, ids) : undefined)
       .orderBy(
         customerContacts.customerMasterId,
         desc(customerContacts.isPrimary),
@@ -298,8 +315,19 @@ export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
         country: customerAddresses.country,
       })
       .from(customerAddresses)
+      .where(ids ? inArray(customerAddresses.customerMasterId, ids) : undefined)
       .orderBy(customerAddresses.customerMasterId, asc(customerAddresses.createdAt), asc(customerAddresses.sortOrder)),
+    // 0145's last editor. Its own narrow read, and only once the column
+    // exists: declaring it on customerMasters would break every insert first.
+    has.updatedBy
+      ? db
+          .select({ id: customerMasterEditor.id, name: employees.name })
+          .from(customerMasterEditor)
+          .innerJoin(employees, eq(employees.id, customerMasterEditor.updatedById))
+          .where(ids ? inArray(customerMasterEditor.id, ids) : undefined)
+      : Promise.resolve([] as { id: string; name: string }[]),
   ]);
+  const editorBy = new Map(editors.map((e) => [e.id, e.name]));
   const contactBy = new Map(contacts.map((c) => [c.customerMasterId, c]));
   const addressBy = new Map(addresses.map((a) => [a.customerMasterId, a]));
 
@@ -357,6 +385,8 @@ export async function listClientMasterRows(): Promise<ClientMasterRow[]> {
       addressCity: address?.city ?? null,
       addressPinCode: address?.pinCode ?? null,
       addressCountry: address?.country ?? null,
+      updatedAt: r.updatedAt.toISOString(),
+      updatedByName: editorBy.get(r.id) ?? null,
     };
   });
 }

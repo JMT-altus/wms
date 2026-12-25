@@ -114,6 +114,7 @@ export function MasterGrid<T extends { id: string }>({
   noun = "records",
   searchable = true,
   columnPicker = false,
+  pageSize,
 }: {
   rows: T[];
   columns: GridCol<T>[];
@@ -156,6 +157,13 @@ export function MasterGrid<T extends { id: string }>({
    * Frozen columns stay: they are how a row is named.
    */
   columnPicker?: boolean;
+  /**
+   * Draw this many rows at a time, with Previous / Next under the sheet.
+   * Opt-in, for a register of thousands — every row drawn is a few dozen
+   * live cells. Omitted, every row is drawn, as before. Searches still look
+   * at every row.
+   */
+  pageSize?: number;
 }) {
   const router = useRouter();
   const [primaryQuery, setPrimaryQuery] = React.useState("");
@@ -273,6 +281,13 @@ export function MasterGrid<T extends { id: string }>({
       return Object.values(cells).some((v) => v.toLowerCase().includes(q));
     });
   }, [allRows, primaryQuery, query, scope, cellsOf, primary]);
+
+  const [page, setPage] = React.useState(0);
+  const pageCount = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+  // A search that leaves fewer pages snaps back, during render (no stale paint).
+  if (page > pageCount - 1) setPage(pageCount - 1);
+  const offset = pageSize ? Math.min(page, pageCount - 1) * pageSize : 0;
+  const pageRows = pageSize ? rows.slice(offset, offset + pageSize) : rows;
 
   function writeRow(row: T, next: Cells) {
     const id = row.id;
@@ -646,7 +661,8 @@ export function MasterGrid<T extends { id: string }>({
                 </td>
               </tr>
             )}
-            {rows.map((row, rowIndex) => {
+            {pageRows.map((row, i) => {
+              const rowIndex = offset + i;
               const cells = cellsFor(row);
               const state = status[row.id] ?? "clean";
               return (
@@ -736,6 +752,33 @@ export function MasterGrid<T extends { id: string }>({
           </tbody>
         </table>
       </div>
+      {pageSize && rows.length > pageSize && (
+        <footer
+          className="flex items-center justify-end gap-2 px-4 py-2.5"
+          style={{ borderTop: "1px solid var(--color-hairline)", fontSize: 12.5 }}
+        >
+          <span className="text-ink-subtle mr-1">
+            {(offset + 1).toLocaleString("en-IN")}–{(offset + pageRows.length).toLocaleString("en-IN")} of{" "}
+            {rows.length.toLocaleString("en-IN")}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={offset === 0}
+            className="rounded-chip px-3 h-8 bg-surface-soft border border-hairline font-semibold text-ink-soft disabled:opacity-40"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+            disabled={offset + pageSize >= rows.length}
+            className="rounded-chip px-3 h-8 bg-surface-soft border border-hairline font-semibold text-ink-soft disabled:opacity-40"
+          >
+            Next
+          </button>
+        </footer>
+      )}
     </section>
   );
 }

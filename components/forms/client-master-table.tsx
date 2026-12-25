@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { ClientMasterRow } from "@/lib/queries/client-kyc";
 import { formatInr } from "@/lib/format";
-import { fmtDate } from "@/lib/dates";
+import { fmtDate, fmtDateTime } from "@/lib/dates";
 import { deleteMasterCustomer } from "@/app/(masters-module)/masters/actions";
 import {
   reactivateClients,
+  saveClientChanges,
   setClientsDormant,
-  updateClientMasterRecord,
   updateClientProducts,
 } from "@/app/(forms-module)/forms/client-kyc/actions";
+import { EDIT_FIELD, canonical, checkValue } from "@/lib/masters/customer-edit";
+import { gstinKey } from "@/lib/masters/customer-keys";
 import {
   STATUS_FILTER_DEFAULT,
   STATUS_FILTER_OPTIONS,
@@ -55,6 +57,7 @@ import {
   InlineMulti,
   InlineNumber,
   InlineSelect,
+  InlineText,
   type SaveResult,
 } from "@/components/admin/master/inline-edit";
 import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/fields";
@@ -137,11 +140,6 @@ function distinctFrom(rows: ClientMasterRow[], pick: (r: ClientMasterRow) => str
  * genuinely new option is still added in the library screen that owns it.
  */
 const listToText = (v: string[]) => v.join(", ");
-const textToList = (v: string) =>
-  v
-    .split(",")
-    .map((x) => x.trim())
-    .filter(Boolean);
 
 /**
  * The dialog's field list, in the same order as the table's columns.
@@ -222,6 +220,15 @@ function editFields(salesPeople: EmployeeOption[], o: ClientBulkOptions, tags: s
       placeholder: "Required",
     },
     { key: "tcsApplicable", label: "TCS Applicable", type: "checkbox", span: 2, placeholder: "Applies" },
+
+    /* The primary contact and address — every other one stays in its own master */
+    { key: "contactFirstName", label: "Contact First Name", span: 2, maxLength: 80 },
+    { key: "contactLastName", label: "Contact Last Name", span: 2, maxLength: 80 },
+    { key: "contactNo", label: "Contact No", span: 2, maxLength: 40, inputMode: "tel" },
+    { key: "contactEmail", label: "Contact Email", span: 2, maxLength: 200, inputMode: "email" },
+    { key: "addressStreet", label: "Street Address", span: 4, maxLength: 200 },
+    { key: "addressCity", label: "City", span: 2, maxLength: 120 },
+    { key: "addressPinCode", label: "Pin Code", span: 2, maxLength: 20, inputMode: "numeric" },
 
     /* Commercial & Credit */
     {
@@ -351,26 +358,38 @@ function toEditValues(r: ClientMasterRow): EditValues {
     country: r.country ?? "",
     isActive: r.isActive,
     focusedView: r.focusedView,
+    contactFirstName: r.contactFirstName ?? "",
+    contactLastName: r.contactLastName ?? "",
+    contactNo: r.contactNo ?? "",
+    contactEmail: r.contactEmail ?? "",
+    addressStreet: r.addressStreet ?? "",
+    addressCity: r.addressCity ?? "",
+    addressPinCode: r.addressPinCode ?? "",
   };
 }
 
-/** Back to the shape `ClientMasterEditSchema` parses. */
-function fromEditValues(v: EditValues) {
-  const str = (k: string) => String(v[k] ?? "");
-  return {
-    ...v,
-    customerTypes: textToList(str("customerTypes")),
-    industryTypes: textToList(str("industryTypes")),
-    tags: textToList(str("tags")),
-    // Blank means "no grade", which the schema takes as null rather than a
-    // value outside its enum.
-    grade: str("grade") === "" ? null : str("grade"),
-    // "10,00,000" is how a lakh figure gets typed; Number() would make that
-    // NaN and trip the validator over formatting alone.
-    creditLimit: str("creditLimit").replace(/,/g, ""),
-    creditDays: str("creditDays").replace(/,/g, ""),
-  };
+/** The fields whose value differs from where the edit started — all a save sends. */
+function changedValues(values: EditValues, from: EditValues): EditValues {
+  const out: EditValues = {};
+  for (const [k, v] of Object.entries(values)) if (v !== from[k]) out[k] = v;
+  return out;
 }
+
+/**
+ * The Contact Name cell is one box over two fields. A name ending in the
+ * saved last name changes the first name only; anything else becomes the
+ * first name, with the last name cleared.
+ */
+function contactNameChanges(r: ClientMasterRow, next: string | null): EditValues {
+  const typed = (next ?? "").trim();
+  const last = (r.contactLastName ?? "").trim();
+  if (last && typed.endsWith(` ${last}`)) return { contactFirstName: typed.slice(0, -last.length - 1).trim() };
+  if (last && typed === last) return { contactFirstName: "" };
+  return { contactFirstName: typed, contactLastName: "" };
+}
+
+/** What a save answered, for a cell or the dialog. */
+type Saved = { ok: true; row: ClientMasterRow | null } | { ok: false; error: string; conflict?: boolean; row?: ClientMasterRow | null };
 
 /** The column each tracked field shows in, for shading it when it is missing. */
 const MISSING_BY_COLUMN: Record<string, MissingKey> = {
@@ -406,7 +425,7 @@ const CARD_FILTERS: Record<ClientCardKey, { missing: string; duplicate: string }
 const NO_REVIEWS: DuplicateReview[] = [];
 
 export function ClientMasterTable({
-  clients,
+  clients: serverClients,
   salesPeople,
   bulkOptions,
   title = "Client Master",
@@ -436,7 +455,34 @@ export function ClientMasterTable({
    */
   duplicateReviews?: DuplicateReview[];
 }) {
+  /**
+   * Rows saved on this screen, as the server returned them — shown at once,
+   * without a reload. A row from the server replaces its saved copy once it
+   * is at least as new (its updatedAt), so another person's later change, or
+   * a refresh, still wins.
+   */
+  const [savedRows, setSavedRows] = React.useState<ReadonlyMap<string, ClientMasterRow>>(() => new Map());
+  const clients = React.useMemo(
+    () =>
+      savedRows.size === 0
+        ? serverClients
+        : serverClients.map((c) => {
+            const mine = savedRows.get(c.id);
+            return mine && mine.updatedAt > c.updatedAt ? mine : c;
+          }),
+    [serverClients, savedRows],
+  );
   const [editing, setEditing] = React.useState<ClientMasterRow | null>(null);
+  /**
+   * The edit dialog's version of the customer: the row as it was opened, or
+   * as the server returned it after a refused save — the base the dialog's
+   * next save is checked against. The values it shows stay the person's.
+   */
+  const [editBase, setEditBase] = React.useState<ClientMasterRow | null>(null);
+  const openEditor = (row: ClientMasterRow | null) => {
+    setEditing(row);
+    setEditBase(row);
+  };
   /**
    * Table or Grid.
    *
@@ -532,7 +578,7 @@ export function ClientMasterTable({
    * Set a client's Product Types.
    *
    * Its own action, not `patch`: products are `customer_product_map` rows,
-   * not a column on the client, and `updateClientMasterRecord` writes the
+   * not a column on the client, and `saveClientChanges` writes the
    * client row only.
    */
   const saveProducts = React.useCallback(
@@ -546,25 +592,73 @@ export function ClientMasterTable({
   );
 
   /**
-   * Save one field of one row, from a cell that was edited in place.
+   * Save some fields of one customer — the ones that changed, and only those.
    *
-   * Sends the whole client each time, rebuilt from the row with the one
-   * change applied — `updateClientMasterRecord` takes a complete record, and
-   * a partial write path built just for these cells would be a second way to
-   * update a client that could drift from the dialog's. The row is what the
-   * server last told us, so nothing else on it moves.
+   * It used to send the whole customer as this screen last loaded it, so a
+   * cell edit quietly put back every other field someone had changed since.
+   * Now each field goes with the value it had when loaded (its base): the
+   * server refuses one that someone else changed meanwhile, naming who, and
+   * the row comes back fresh either way.
+   *
+   * One save per customer at a time, in order: two quick edits of one row
+   * queue. A field's base is what the person was looking at — the row the
+   * edit started from — unless this screen's own earlier save wrote that
+   * field since, in which case it is what that save wrote. So a second quick
+   * edit is not refused over the first, yet another person's change in
+   * between is still caught, never quietly overwritten.
    */
+  const ownWrites = React.useRef(new Map<string, { at: string; values: EditValues }>());
+  const queues = React.useRef(new Map<string, Promise<unknown>>());
+  const keepRow = React.useCallback((row: ClientMasterRow) => {
+    setSavedRows((m) => new Map(m).set(row.id, row));
+  }, []);
+  const saveRow = React.useCallback(
+    (row: ClientMasterRow, values: EditValues, baseFrom?: ClientMasterRow): Promise<Saved> => {
+      const run = async (): Promise<Saved> => {
+        const from = baseFrom ?? row;
+        const seen = toEditValues(from);
+        const mine = ownWrites.current.get(row.id);
+        const ownNewer = mine !== undefined && mine.at > from.updatedAt;
+        const base = Object.fromEntries(
+          Object.keys(values).map((k) => [
+            k,
+            ownNewer && k in mine.values ? (mine.values[k] ?? null) : (seen[k] ?? null),
+          ]),
+        );
+        const res = await saveClientChanges({ id: row.id, changes: values, base });
+        if (res.row) {
+          keepRow(res.row);
+          const fresh = toEditValues(res.row);
+          // Still ours: an earlier write nobody has changed since, and this one.
+          const kept = Object.fromEntries(
+            Object.entries(mine?.values ?? {}).filter(([k, v]) => fresh[k] === v),
+          );
+          const wrote = res.ok ? Object.fromEntries(Object.keys(values).map((k) => [k, fresh[k] ?? ""])) : {};
+          ownWrites.current.set(row.id, { at: res.row.updatedAt, values: { ...kept, ...wrote } });
+        }
+        if (!res.ok) return { ok: false, error: res.error, conflict: res.conflict, row: res.row };
+        for (const w of res.warnings) toast.warning(w);
+        return { ok: true, row: res.row };
+      };
+      const before = queues.current.get(row.id) ?? Promise.resolve();
+      const next = before.then(run, run);
+      queues.current.set(row.id, next.catch(() => undefined));
+      return next;
+    },
+    [keepRow],
+  );
+
+  /** Save from a cell edited in place. */
   const patch = React.useCallback(
     async (row: ClientMasterRow, changes: EditValues): Promise<SaveResult> => {
-      const res = await updateClientMasterRecord(
-        row.id,
-        fromEditValues({ ...toEditValues(row), ...changes }),
-      );
-      if (!res.ok) return { ok: false, error: res.error };
-      router.refresh();
-      return { ok: true };
+      try {
+        const res = await saveRow(row, changes);
+        return res.ok ? { ok: true } : { ok: false, error: res.error };
+      } catch {
+        return { ok: false, error: "Couldn't reach the server. Try again in a moment." };
+      }
     },
-    [router],
+    [saveRow],
   );
 
   /**
@@ -638,10 +732,10 @@ export function ClientMasterTable({
    * city from Addresses, Commercial & Credit, then Export Details, with the
    * record's own Status and Created last since neither is a KYC field.
    *
-   * Contacts, addresses and bank accounts are not here at all. Each has a
-   * master of its own, which onboarding fills at the same time, and that is
-   * the one place to read or correct them. City goes with them: it is part of
-   * an address, not of the client.
+   * Of contacts and addresses only the primary ones are here (the contact
+   * marked primary, else the oldest; the oldest address), as hidden columns
+   * that can be typed into. Every other contact and address, and all bank
+   * accounts, stay in their own masters.
    *
    * `defaultHidden` keeps the table readable while still carrying every
    * field — hidden ones stay searchable, tick on from the Columns menu, join
@@ -658,6 +752,31 @@ export function ClientMasterTable({
     width,
     defaultHidden: true,
     render: (r) => pick(r) || <Dash />,
+    value: (r) => pick(r) ?? "",
+  });
+
+  /** Like `text`, but typed into where it sits; saves only this field. */
+  const textEdit = (
+    key: string,
+    header: string,
+    width: number,
+    pick: (r: ClientMasterRow) => string | null,
+    maxLength: number,
+    changes: (r: ClientMasterRow, next: string | null) => EditValues = (_r, next) => ({ [key]: next ?? "" }),
+  ): Column<ClientMasterRow> => ({
+    key,
+    header,
+    width,
+    defaultHidden: true,
+    render: (r) => (
+      <InlineText
+        value={pick(r)}
+        field={header}
+        rowLabel={r.name}
+        maxLength={maxLength}
+        onSave={(next) => patch(r, changes(r, next))}
+      />
+    ),
     value: (r) => pick(r) ?? "",
   });
 
@@ -764,15 +883,18 @@ export function ClientMasterTable({
     {
       key: "gstin",
       header: "GSTIN",
-      width: 150,
-      render: (r) =>
-        hasGstin(r) ? (
-          <span style={{ fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: 12.5 }}>
-            {r.gstin}
-          </span>
-        ) : (
-          <Dash />
-        ),
+      width: 170,
+      // Typed in place. A wrong shape is refused with the reason; a GSTIN
+      // another customer has is saved, with a warning naming them.
+      render: (r) => (
+        <InlineText
+          value={r.gstin}
+          field="GSTIN"
+          rowLabel={r.name}
+          maxLength={20}
+          onSave={(next) => patch(r, { gstin: next ?? "" })}
+        />
+      ),
       value: (r) => r.gstin ?? "",
     },
     text("reference", "Reference", 150, (r) => r.reference),
@@ -895,7 +1017,7 @@ export function ClientMasterTable({
     },
 
     /* ── 2. Registration & Tax ───────────────────────────────────────────── */
-    text("panNo", "PAN / IT No", 130, (r) => r.panNo),
+    textEdit("panNo", "PAN / IT No", 130, (r) => r.panNo, 20),
     text("msmeUdyamNo", "MSME / Udyam No", 160, (r) => r.msmeUdyamNo),
     picker("gstRegistrationType", "GST Registration Type", 185, bulkOptions.gstRegistrationTypes, (r) => r.gstRegistrationType),
     picker("state", "State", 160, bulkOptions.states, (r) => r.state),
@@ -905,12 +1027,14 @@ export function ClientMasterTable({
     yesNo("tcsApplicable", "TCS Applicable", 150, (r) => r.tcsApplicable),
 
     /* ── Primary contact and address ─────────────────────────────────────── */
-    text("contactName", "Contact Name", 170, contactNameOf),
-    text("contactNo", "Contact No", 140, (r) => r.contactNo),
-    text("contactEmail", "Contact Email", 200, (r) => r.contactEmail),
-    text("addressStreet", "Street Address", 220, streetOf),
-    text("addressCity", "City", 130, (r) => r.addressCity),
-    text("addressPinCode", "Pin Code", 110, (r) => r.addressPinCode),
+    textEdit("contactName", "Contact Name", 170, contactNameOf, 161, contactNameChanges),
+    textEdit("contactNo", "Contact No", 140, (r) => r.contactNo, 40),
+    textEdit("contactEmail", "Contact Email", 200, (r) => r.contactEmail, 200),
+    // The first line, which is what is edited here; further lines are shown
+    // in search and the row detail, and changed in the Client Address Book.
+    { ...textEdit("addressStreet", "Street Address", 220, (r) => r.addressStreet, 200), value: (r) => streetOf(r) ?? "" },
+    textEdit("addressCity", "City", 130, (r) => r.addressCity, 120),
+    textEdit("addressPinCode", "Pin Code", 110, (r) => r.addressPinCode, 20),
 
     /* ── 5. Commercial & Credit ──────────────────────────────────────────── */
     picker("paymentTerms", "Payment Terms", 175, bulkOptions.paymentTerms, (r) => r.paymentTerms),
@@ -1150,6 +1274,60 @@ export function ClientMasterTable({
     { value: "oldest", label: "Oldest First", compare: (a, b) => a.createdAt.localeCompare(b.createdAt) },
   ];
 
+  /**
+   * The Edit dialog's save: the fields changed since it opened, checked
+   * against its base. Save and next then opens the customer after this one
+   * in the list as it stood before the save — the save may move this one out
+   * of the current filter.
+   */
+  async function saveFromDialog(values: EditValues, next = false): Promise<SaveResult> {
+    if (!editing) return { ok: true };
+    const changes = changedValues(values, toEditValues(editing));
+    const at = viewRows.findIndex((r) => r.id === editing.id);
+    const following = next && at >= 0 ? (viewRows[at + 1] ?? null) : null;
+    if (Object.keys(changes).length > 0) {
+      const res = await saveRow(editing, changes, editBase ?? editing);
+      if (!res.ok) {
+        if (res.conflict && res.row) setEditBase(res.row);
+        return { ok: false, error: res.error };
+      }
+    }
+    if (next) {
+      if (following) {
+        openEditor(byId.get(following.id) ?? following);
+      } else {
+        toast.success("That was the last customer in this list.");
+        openEditor(null);
+      }
+    }
+    return { ok: true };
+  }
+
+  /**
+   * As the dialog is typed in: a format problem in a field that was changed
+   * (blank is always fine, except Company), and a GSTIN another customer
+   * already has — a warning, saving is still allowed.
+   */
+  function checkDialog(values: EditValues) {
+    if (!editing) return {};
+    const opened = toEditValues(editing);
+    const errors: Record<string, string | null> = {};
+    for (const [k, v] of Object.entries(values)) {
+      if (k !== "name" && v === opened[k]) continue;
+      const field = EDIT_FIELD.get(k);
+      if (field) errors[k] = checkValue(field, canonical(field, v), { addressCountry: editing.addressCountry });
+    }
+    const warnings: Record<string, string | null> = {};
+    const key = gstinKey(String(values.gstin ?? ""));
+    if (key) {
+      const others = clients.filter((c) => c.id !== editing.id && gstinKey(c.gstin) === key);
+      if (others.length > 0) {
+        warnings.gstin = `Also on ${others.map((o) => (o.code ? `${o.name} (${o.code})` : o.name)).join(", ")}. You can still save.`;
+      }
+    }
+    return { errors, warnings };
+  }
+
   const viewSwitch = <ViewSwitch view={view} onChange={setView} accent={KYC_ACCENT} />;
 
   if (view === "grid") {
@@ -1159,6 +1337,10 @@ export function ClientMasterTable({
         salesPeople={salesPeople}
         options={bulkOptions}
         toolbar={viewSwitch}
+        saveChanges={async (row, values) => {
+          const res = await saveRow(row, values);
+          return res.ok ? { ok: true } : { ok: false, error: res.error };
+        }}
       />
     );
   }
@@ -1240,23 +1422,16 @@ export function ClientMasterTable({
         // /masters/customers — a different screen over the same table,
         // showing a different subset of it — so fixing a KYC field meant
         // leaving the Client Master to find a form that did not have it.
-        onEdit={(row) => setEditing(row)}
+        onEdit={(row) => openEditor(row)}
         // Deactivating is a one-field edit, so it reuses the same action the
         // dialog saves through rather than a second write path that could
         // drift from it. Only this table offers it — contacts, addresses and
         // bank accounts carry no active flag.
         onToggleActive={(row) =>
-          void updateClientMasterRecord(row.id, {
-            ...fromEditValues(toEditValues(row)),
-            isActive: !row.isActive,
-          })
+          void saveRow(row, { isActive: !row.isActive })
             .then((res) => {
-              if (res.ok) {
-                toast.success(`${row.name} ${row.isActive ? "deactivated" : "activated"}.`);
-                router.refresh();
-              } else {
-                toast.error(res.error);
-              }
+              if (res.ok) toast.success(`${row.name} ${row.isActive ? "deactivated" : "activated"}.`);
+              else toast.error(res.error);
             })
             .catch(() => toast.error("Couldn't reach the server. Try again in a moment."))
         }
@@ -1300,7 +1475,7 @@ export function ClientMasterTable({
         <DuplicateDialog
           group={compareGroup}
           rows={compareGroup.memberIds.map((id) => byId.get(id)).filter((r): r is ClientMasterRow => Boolean(r))}
-          onEdit={(row) => setEditing(row)}
+          onEdit={(row) => openEditor(row)}
           onMarked={(review) => setMarked((all) => [review, ...all])}
           onUndone={(id) => setUndone((all) => new Set(all).add(id))}
           onClose={() => setComparing(null)}
@@ -1309,14 +1484,22 @@ export function ClientMasterTable({
 
       {editing && (
         <RecordEditDialog
+          // Re-keyed by customer, so Save and next opens the next one fresh.
+          key={editing.id}
           title={`Edit ${editing.name}`}
           fields={editFields(salesPeople, bulkOptions, tagSuggestions)}
           initial={toEditValues(editing)}
-          onSave={(values) => updateClientMasterRecord(editing.id, fromEditValues(values))}
-          onClose={() => {
-            setEditing(null);
-            router.refresh();
-          }}
+          onSave={(values) => saveFromDialog(values)}
+          onSaveAndNext={(values) => saveFromDialog(values, true)}
+          check={checkDialog}
+          note={
+            editBase
+              ? editBase.updatedByName
+                ? `Last edited by ${editBase.updatedByName}, ${fmtDateTime(editBase.updatedAt)}`
+                : `Last changed ${fmtDateTime(editBase.updatedAt)}`
+              : undefined
+          }
+          onClose={() => openEditor(null)}
         />
       )}
     </>
