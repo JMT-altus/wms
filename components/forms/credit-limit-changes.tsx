@@ -6,7 +6,6 @@ import { formatInr } from "@/lib/format";
 import { fmtDateTime } from "@/lib/dates";
 import type { CreditLimitChange } from "@/lib/masters/credit-limit";
 import type { ClientMasterRow } from "@/lib/queries/client-kyc";
-import type { EmployeeOption } from "@/lib/queries/employees";
 import { ViewSwitch, type MasterView } from "@/components/admin/master/view-switch";
 import { CreditLimitGrid, lastChangeByClient } from "./credit-limit-grid";
 import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
@@ -56,14 +55,12 @@ export function CreditLimitChanges({
   changes,
   totals,
   clients,
-  salesPeople,
   paymentTerms,
 }: {
   changes: CreditLimitChange[];
   totals: { up: number; down: number };
   /** The register the Grid view edits. */
   clients: ClientMasterRow[];
-  salesPeople: EmployeeOption[];
   paymentTerms: string[];
 }) {
   const [filter, setFilter] = React.useState<Filter>("all");
@@ -153,7 +150,6 @@ export function CreditLimitChanges({
         // Unfiltered: the grid's Last Change column is the client's own last
         // move, not "its last move that matched the chip up there".
         changes={changes}
-        salesPeople={salesPeople}
         paymentTerms={paymentTerms}
         toolbar={viewSwitch}
         leading={chips}

@@ -1,20 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { ArrowDownRight, ArrowUpRight, CircleSlash, Sparkles } from "lucide-react";
 import { formatInr } from "@/lib/format";
 import type { CreditLimitChange } from "@/lib/masters/credit-limit";
 import type { ClientMasterRow } from "@/lib/queries/client-kyc";
-import type { EmployeeOption } from "@/lib/queries/employees";
-import { updateClientMasterRecord } from "@/app/(forms-module)/forms/client-kyc/actions";
 import { MasterGrid, type GridCol } from "@/components/admin/master/master-grid";
 import type { SaveResult } from "@/components/admin/master/inline-edit";
-import {
-  clientGridCells,
-  clientGridPayload,
-  type ClientGridCells,
-} from "./client-master-grid";
+import { clientGridCells, type ClientGridCells } from "./client-master-grid";
+import type { EditValues } from "./kyc/record-edit-dialog";
+import { useCustomerSave } from "./use-customer-save";
 import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
 
 /**
@@ -26,8 +21,8 @@ import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
  * client, the credit terms as cells, edit down the column.
  *
  * The two feed each other. Every edit made here writes through
- * `updateClientMasterRecord`, which logs the change, so a review pass done in
- * this grid shows up as rows in the history the moment it is done.
+ * `saveClientChanges`, which logs a credit limit change, so a review pass done
+ * in this grid shows up as rows in the history the moment it is done.
  *
  * Only the credit terms are offered — limit, days, payment terms, and the
  * grade a limit is usually argued from. The rest of a client is the Client
@@ -79,7 +74,6 @@ function difference(c: CreditLimitChange): string {
 export function CreditLimitGrid({
   clients,
   changes,
-  salesPeople,
   paymentTerms,
   toolbar,
   leading,
@@ -95,8 +89,6 @@ export function CreditLimitGrid({
    * right beside the cell making it.
    */
   changes: CreditLimitChange[];
-  /** Only to rebuild the full client payload — no picker shows them here. */
-  salesPeople: EmployeeOption[];
   /** The admin-managed Payment Terms list, as the KYC form offers it. */
   paymentTerms: string[];
   /** The view switch, rendered in the sheet's header bar. */
@@ -106,14 +98,9 @@ export function CreditLimitGrid({
   /** What the sheet says when a chip has filtered every client out. */
   emptyTitle?: string;
 }) {
-  const router = useRouter();
+  const saveChanges = useCustomerSave(clientGridCells);
 
   const lastChange = React.useMemo(() => lastChangeByClient(changes), [changes]);
-
-  const salesIdByName = React.useMemo(
-    () => new Map(salesPeople.map((e) => [e.name, e.id])),
-    [salesPeople],
-  );
 
   const columns = React.useMemo<GridCol<ClientMasterRow>[]>(
     () => [
@@ -275,24 +262,28 @@ export function CreditLimitGrid({
   );
 
   /**
-   * Write one row.
+   * Write one row: the credit cells that changed, and only those.
    *
-   * The whole client each time, rebuilt from the row with only the credit
-   * cells overridden — `updateClientMasterRecord` takes a complete record, and
-   * a narrower write path built just for this screen would be a second way to
-   * update a client that could quietly stop matching the others.
+   * It used to send the whole client, rebuilt from the row as this sheet last
+   * loaded it, so a credit edit quietly put back every other field someone
+   * had changed since. Now it goes through the same save as the Customer
+   * Master: each changed cell with the value the person saw, and a cell
+   * someone else changed meanwhile is refused with who and when. The sheet
+   * refreshes the page itself after a clean save.
    */
   const save = React.useCallback(
     async (row: ClientMasterRow, cells: ClientGridCells): Promise<SaveResult> => {
-      const full: ClientGridCells = { ...clientGridCells(row) };
-      for (const k of CREDIT_KEYS) full[k] = cells[k] ?? "";
-
-      const res = await updateClientMasterRecord(row.id, clientGridPayload(full, salesIdByName));
-      if (!res.ok) return { ok: false, error: res.error };
-      router.refresh();
-      return { ok: true };
+      const before = clientGridCells(row);
+      const changes: EditValues = {};
+      for (const k of CREDIT_KEYS) {
+        const v = cells[k] ?? "";
+        if (v !== (before[k] ?? "")) changes[k] = v;
+      }
+      if (Object.keys(changes).length === 0) return { ok: true };
+      const res = await saveChanges(row, changes);
+      return res.ok ? { ok: true } : { ok: false, error: res.error };
     },
-    [router, salesIdByName],
+    [saveChanges],
   );
 
   return (

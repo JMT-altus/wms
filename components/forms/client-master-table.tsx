@@ -9,7 +9,6 @@ import { fmtDate, fmtDateTime } from "@/lib/dates";
 import { deleteMasterCustomer } from "@/app/(masters-module)/masters/actions";
 import {
   reactivateClients,
-  saveClientChanges,
   setClientsDormant,
   updateClientProducts,
 } from "@/app/(forms-module)/forms/client-kyc/actions";
@@ -52,6 +51,7 @@ import { ClientMasterCards, type ClientCardKey } from "./client-master-cards";
 import type { ClientBulkOptions } from "@/lib/forms/client-bulk-columns";
 import { FileSpreadsheet, FileText, MoonStar, Sunrise } from "lucide-react";
 import { ClientMasterGrid } from "./client-master-grid";
+import { useCustomerSave } from "./use-customer-save";
 import { ViewSwitch } from "@/components/admin/master/view-switch";
 import {
   InlineMulti,
@@ -388,9 +388,6 @@ function contactNameChanges(r: ClientMasterRow, next: string | null): EditValues
   return { contactFirstName: typed, contactLastName: "" };
 }
 
-/** What a save answered, for a cell or the dialog. */
-type Saved = { ok: true; row: ClientMasterRow | null } | { ok: false; error: string; conflict?: boolean; row?: ClientMasterRow | null };
-
 /** The column each tracked field shows in, for shading it when it is missing. */
 const MISSING_BY_COLUMN: Record<string, MissingKey> = {
   gstin: "gstin",
@@ -592,61 +589,14 @@ export function ClientMasterTable({
   );
 
   /**
-   * Save some fields of one customer — the ones that changed, and only those.
-   *
-   * It used to send the whole customer as this screen last loaded it, so a
-   * cell edit quietly put back every other field someone had changed since.
-   * Now each field goes with the value it had when loaded (its base): the
-   * server refuses one that someone else changed meanwhile, naming who, and
-   * the row comes back fresh either way.
-   *
-   * One save per customer at a time, in order: two quick edits of one row
-   * queue. A field's base is what the person was looking at — the row the
-   * edit started from — unless this screen's own earlier save wrote that
-   * field since, in which case it is what that save wrote. So a second quick
-   * edit is not refused over the first, yet another person's change in
-   * between is still caught, never quietly overwritten.
+   * Save some fields of one customer — the ones that changed, and only those,
+   * queued per customer and checked against what the person saw (see
+   * useCustomerSave). The fresh row the server sends back shows at once.
    */
-  const ownWrites = React.useRef(new Map<string, { at: string; values: EditValues }>());
-  const queues = React.useRef(new Map<string, Promise<unknown>>());
   const keepRow = React.useCallback((row: ClientMasterRow) => {
     setSavedRows((m) => new Map(m).set(row.id, row));
   }, []);
-  const saveRow = React.useCallback(
-    (row: ClientMasterRow, values: EditValues, baseFrom?: ClientMasterRow): Promise<Saved> => {
-      const run = async (): Promise<Saved> => {
-        const from = baseFrom ?? row;
-        const seen = toEditValues(from);
-        const mine = ownWrites.current.get(row.id);
-        const ownNewer = mine !== undefined && mine.at > from.updatedAt;
-        const base = Object.fromEntries(
-          Object.keys(values).map((k) => [
-            k,
-            ownNewer && k in mine.values ? (mine.values[k] ?? null) : (seen[k] ?? null),
-          ]),
-        );
-        const res = await saveClientChanges({ id: row.id, changes: values, base });
-        if (res.row) {
-          keepRow(res.row);
-          const fresh = toEditValues(res.row);
-          // Still ours: an earlier write nobody has changed since, and this one.
-          const kept = Object.fromEntries(
-            Object.entries(mine?.values ?? {}).filter(([k, v]) => fresh[k] === v),
-          );
-          const wrote = res.ok ? Object.fromEntries(Object.keys(values).map((k) => [k, fresh[k] ?? ""])) : {};
-          ownWrites.current.set(row.id, { at: res.row.updatedAt, values: { ...kept, ...wrote } });
-        }
-        if (!res.ok) return { ok: false, error: res.error, conflict: res.conflict, row: res.row };
-        for (const w of res.warnings) toast.warning(w);
-        return { ok: true, row: res.row };
-      };
-      const before = queues.current.get(row.id) ?? Promise.resolve();
-      const next = before.then(run, run);
-      queues.current.set(row.id, next.catch(() => undefined));
-      return next;
-    },
-    [keepRow],
-  );
+  const saveRow = useCustomerSave(toEditValues, keepRow);
 
   /** Save from a cell edited in place. */
   const patch = React.useCallback(

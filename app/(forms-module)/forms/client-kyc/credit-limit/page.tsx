@@ -1,5 +1,4 @@
 import { listClientMasterRows, listKycDropdownOptions } from "@/lib/queries/client-kyc";
-import { listEmployeeOptions } from "@/lib/queries/employees";
 import { creditLimitTotals, listCreditLimitChanges } from "@/lib/masters/credit-limit";
 import { allWithDbRetry } from "@/lib/db/retry";
 import { CreditLimitChanges } from "@/components/forms/credit-limit-changes";
@@ -23,13 +22,10 @@ import { CreditLimitChanges } from "@/components/forms/credit-limit-changes";
 export const dynamic = "force-dynamic";
 
 export default async function CreditLimitPage() {
-  const [changes, totals, clients, salesPeople, dropdowns] = await allWithDbRetry([
+  const [changes, totals, clients, dropdowns] = await allWithDbRetry([
     ["credit limit history", () => listCreditLimitChanges()],
     ["credit limit totals", creditLimitTotals],
     ["client master", listClientMasterRows],
-    // Not shown as a picker — the grid rebuilds the whole client on save and
-    // needs the roster to resolve the Sales Co-ordinator it isn't editing.
-    ["sales people", listEmployeeOptions],
     ["kyc dropdowns", listKycDropdownOptions],
   ] as const);
 
@@ -38,7 +34,6 @@ export default async function CreditLimitPage() {
       changes={changes}
       totals={totals}
       clients={clients}
-      salesPeople={salesPeople}
       paymentTerms={dropdowns.kyc_payment_terms}
     />
   );
