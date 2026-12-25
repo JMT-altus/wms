@@ -37,10 +37,16 @@ export function SheetCell({
   onFocus,
   registerRef,
   tdStyle,
+  warning,
 }: {
   column: ClientBulkColumn;
   value: string;
   error: string | null;
+  /**
+   * A problem that does not stop the row: the value will be left blank and
+   * reported. Shown amber, not red. Ignored when `error` is set.
+   */
+  warning?: string | null;
   rowFlagged: boolean;
   /** The Client KYC option bag. Omit when passing `optionList` instead. */
   options?: ClientBulkOptions;
@@ -77,13 +83,15 @@ export function SheetCell({
 }) {
   const tone = error
     ? "color-mix(in srgb, var(--color-red) 11%, transparent)"
-    : rowFlagged
+    : warning
+      ? "color-mix(in srgb, var(--color-amber) 16%, transparent)"
+      : rowFlagged
       ? "color-mix(in srgb, var(--color-red) 5%, transparent)"
       : undefined;
 
   return (
     <td
-      title={error ?? undefined}
+      title={error ?? warning ?? undefined}
       style={{
         width: column.width,
         minWidth: column.width,

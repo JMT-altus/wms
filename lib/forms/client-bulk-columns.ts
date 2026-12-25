@@ -46,6 +46,7 @@ import {
   type ClientAddressType,
   type ClientContactType,
 } from "@/db/enums";
+import { isPlausibleGstin } from "@/lib/masters/gstin";
 
 /** Which option list feeds a `select` / `multi` cell. */
 export type OptionKey =
@@ -969,6 +970,8 @@ export function validateCell(
   column: ClientBulkColumn,
   raw: string,
   options: ClientBulkOptions,
+  /** The whole row, for a rule that depends on another cell (Pin Code on Country). */
+  row?: SheetRow,
 ): string | null {
   const value = raw.trim();
 
@@ -1012,12 +1015,24 @@ export function validateCell(
     return `${column.label} does not look like an email address.`;
   }
 
-  if (column.key === "gstin" && !/^[0-9A-Z]{15}$/i.test(value)) {
-    return "A GSTIN is 15 characters — letters and digits.";
+  // The full GSTIN shape (state code, PAN, entity number, Z, check
+  // character), not just "15 characters". Spaces and case don't count against
+  // it: the import takes them out before saving.
+  if (column.key === "gstin" && !isPlausibleGstin(value.replace(/\s+/g, ""))) {
+    return "A GSTIN is 15 characters, like 24AAAAA0000A1Z5: state code, PAN, entity number, Z, check character.";
   }
 
-  if (column.key === "panNo" && !/^[A-Z]{5}[0-9]{4}[A-Z]$/i.test(value)) {
+  if (column.key === "panNo" && !/^[A-Z]{5}[0-9]{4}[A-Z]$/i.test(value.replace(/\s+/g, ""))) {
     return "A PAN is 5 letters, 4 digits, 1 letter.";
+  }
+
+  // An Indian pin code is 6 digits. A foreign postcode is not, so the rule
+  // only holds when the address's Country is blank or India.
+  if (column.key === "addressPinCode") {
+    const country = norm(row?.addressCountry ?? "");
+    if ((country === "" || country === "india") && !/^[0-9]{6}$/.test(value.replace(/\s+/g, ""))) {
+      return "A pin code is 6 digits.";
+    }
   }
 
   return null;

@@ -30,7 +30,14 @@ import {
   ClientMasterEditSchema,
 } from "@/lib/validators/client-kyc";
 import { nextCustomerCodes } from "@/app/(masters-module)/masters/actions";
-import { CLIENT_ADDRESS_TYPES, CLIENT_CONTACT_TYPES } from "@/db/enums";
+import {
+  kycAddressRows,
+  kycBankRows,
+  kycColumnValues,
+  kycContactRows,
+  kycProductRows,
+  type KycValues,
+} from "@/lib/forms/client-kyc-rows";
 import {
   listClientBulkOptions,
   type ClientBulkRosters,
@@ -39,12 +46,15 @@ import { missingKycFields } from "@/lib/masters/kyc-completeness";
 import { setCustomerDormancy, type DormancyResult } from "@/lib/masters/dormancy-store";
 import { recordCreditLimitChange } from "@/lib/masters/credit-limit";
 import {
-  COLUMN_BY_KEY,
-  isBlankRow,
-  validateCell,
-  type SheetRow,
-} from "@/lib/forms/client-bulk-columns";
-import { rowToKycInput } from "@/lib/forms/client-bulk-row";
+  IMPORT_MAX_ROWS,
+  IMPORT_SERVER_MAX_ROWS,
+  type ExistingMatch,
+  type GstinOwner,
+  type RowOutcome,
+} from "@/lib/forms/client-import-plan";
+import { runClientImportBatch } from "@/lib/forms/client-import-run";
+import { customer0145 } from "@/lib/masters/customer-0145";
+import { companyKey, gstinKey } from "@/lib/masters/customer-keys";
 import { isPlausibleGstin } from "@/lib/masters/gstin";
 import { lookupGstin, type GstinDetails } from "@/lib/gst";
 import type { LookupListKey } from "@/db/enums";
@@ -103,66 +113,8 @@ function revalidateKyc(): void {
 
 /* ── Save the whole form ─────────────────────────────────────────────────── */
 
-/** The parsed KYC payload, shared by the save and autosave paths. */
-type KycValues = z.infer<typeof ClientKycSchema>;
 /** The transaction handle `db.transaction` hands its callback. */
 type KycTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-/**
- * Every `customer_masters` column the form owns.
- *
- * `code` and `createdById` are deliberately absent: they are set once, when
- * the row is first created, and must survive every later write. Re-issuing a
- * code on update would renumber a client mid-onboarding, and rewriting the
- * creator would hand authorship to whoever happened to finish the draft.
- */
-function kycColumnValues(v: KycValues, creditLimit: string | null) {
-  // `customer_masters.city` is the denormalised one the Client Master and
-  // Draft lists show. The KYC form has no City box of its own — cities belong
-  // to addresses — so it was left null on every record the form created and
-  // that column read as permanently empty. The billing address is the
-  // client's own location, which is what the column has always meant.
-  const billingCity =
-    v.addresses.find((a) => a.addressType === "billing" && a.city)?.city ?? null;
-
-  return {
-        name: v.name,
-        city: billingCity,
-        salesRepId: v.salesRepId,
-        // The form's "Grade" is this column under another name — see the
-        // schema comment on ClientKycSchema.grade.
-        volumeClass: v.grade,
-        exportClient: v.exportClient,
-        referenceBy: v.reference,
-        // Both columns are NOT NULL booleans; the form sends the Yes/No
-        // strings it shows. Only an explicit "Yes" is true - "No" and an
-        // unanswered box are the same false, which is what NOT NULL forces
-        // and what the bulk-upload workbook already assumes for TCS.
-        testCertificateNeeded: v.testCertificateNeeded === "Yes",
-        tcsApplicable: v.tcsApplicable === "Yes",
-        customerTypes: v.customerTypes,
-        industryTypes: v.industryTypes,
-        tags: v.tags,
-        gstin: v.gstin,
-        state: v.state,
-        website: v.website,
-        gstRegistrationType: v.gstRegistrationType,
-        panNo: v.panNo,
-        tinNumber: v.tinNumber,
-        msmeUdyamNo: v.msmeUdyamNo,
-        iecNumber: v.iecNumber,
-        currency: v.currency,
-        country: v.country,
-        creditLimit,
-        creditPeriodDays: v.creditDays,
-        paymentTerms: v.paymentTerms,
-        freightCharges: v.freightCharges,
-        transporter: v.transporter,
-        quantityDeviation: v.quantityDeviation,
-        otherReferences: v.otherReferences,
-        notes: v.notes,
-      };
-}
 
 /**
  * Replace a record's contacts, addresses, bank accounts and product links.
@@ -171,6 +123,9 @@ function kycColumnValues(v: KycValues, creditLimit: string | null) {
  * every write and its rows carry no stable identity, so a diff has nothing to
  * match on — and only a full replace can express "this contact was removed".
  * Safe to call on a brand-new row, where the deletes simply match nothing.
+ *
+ * The rows themselves come from lib/forms/client-kyc-rows.ts, which the bulk
+ * import builds its rows with too.
  */
 async function replaceKycChildren(tx: KycTx, id: string, v: KycValues): Promise<void> {
   await tx.delete(customerContacts).where(eq(customerContacts.customerMasterId, id));
@@ -178,100 +133,17 @@ async function replaceKycChildren(tx: KycTx, id: string, v: KycValues): Promise<
   await tx.delete(customerBankAccounts).where(eq(customerBankAccounts.customerMasterId, id));
   await tx.delete(customerProductMap).where(eq(customerProductMap.customerId, id));
 
-      if (v.contacts.length > 0) {
-        // Store grouped the way the form shows them - Purchase, then
-        // Accounts, then Other - regardless of the order the blocks were
-        // added in. `sortOrder` is what every reader sorts by, so this is
-        // what makes the primary below land on the first Purchase contact
-        // rather than on whichever block the user happened to fill first.
-        const ordered = v.contacts
-          .map((c, i) => ({ c, i }))
-          .sort(
-            (a, b) =>
-              CLIENT_CONTACT_TYPES.indexOf(a.c.contactType) -
-                CLIENT_CONTACT_TYPES.indexOf(b.c.contactType) || a.i - b.i,
-          )
-          .map(({ c }) => c);
+  const contacts = kycContactRows(id, v);
+  if (contacts.length > 0) await tx.insert(customerContacts).values(contacts);
 
-        await tx.insert(customerContacts).values(
-          ordered.map((c, i) => ({
-            customerMasterId: id,
-            contactType: c.contactType,
-            firstName: c.firstName,
-            lastName: c.lastName,
-            contactNo: c.contactNo,
-            email: c.email,
-            designationId: c.designationId,
-            departmentId: c.departmentId,
-            notes: c.notes,
-            isPrimary: i === 0,
-            sortOrder: i,
-          })),
-        );
-      }
+  const addresses = kycAddressRows(id, v);
+  if (addresses.length > 0) await tx.insert(customerAddresses).values(addresses);
 
-      if (v.addresses.length > 0) {
-        // Same grouping rule as the contacts above: stored Billing, then
-        // Delivery, then Invoice Mailing, whatever order the blocks were
-        // added in. Readers sort on `sort_order`, so this is what makes
-        // "the client's address" resolve to the billing one.
-        const orderedAddresses = v.addresses
-          .map((a, i) => ({ a, i }))
-          .sort(
-            (x, y) =>
-              CLIENT_ADDRESS_TYPES.indexOf(x.a.addressType) -
-                CLIENT_ADDRESS_TYPES.indexOf(y.a.addressType) || x.i - y.i,
-          )
-          .map(({ a }) => a);
+  const banks = kycBankRows(id, v);
+  if (banks.length > 0) await tx.insert(customerBankAccounts).values(banks);
 
-        await tx.insert(customerAddresses).values(
-          orderedAddresses.map((a, i) => ({
-            customerMasterId: id,
-            addressType: a.addressType,
-            line1: a.line1,
-            line2: a.line2,
-            line3: a.line3,
-            line4: a.line4,
-            city: a.city,
-            state: a.state,
-            country: a.country,
-            pinCode: a.pinCode,
-            email: a.email,
-            sortOrder: i,
-          })),
-        );
-      }
-
-      if (v.bankAccounts.length > 0) {
-        // Only one row may carry isPrimary — if the client sent more than
-        // one (shouldn't happen given the UI, but don't trust it), keep the
-        // first marked one and drop the rest to plain.
-        let primaryTaken = false;
-        await tx.insert(customerBankAccounts).values(
-          v.bankAccounts.map((b, i) => {
-            const isPrimary = b.isPrimary && !primaryTaken;
-            if (isPrimary) primaryTaken = true;
-            return {
-              customerMasterId: id,
-              accountName: b.accountName,
-              bankName: b.bankName,
-              accountNo: b.accountNo,
-              ifscSwift: b.ifscSwift,
-              branch: b.branch,
-              accountType: b.accountType,
-              isPrimary,
-              sortOrder: i,
-            };
-          }),
-        );
-      }
-
-      if (v.productIds.length > 0) {
-        await tx.insert(customerProductMap).values(
-          v.productIds.map((productId) => ({ customerId: id, productId })),
-        );
-      }
-
+  const productLinks = kycProductRows(id, v);
+  if (productLinks.length > 0) await tx.insert(customerProductMap).values(productLinks);
 }
 
 export async function saveClientKyc(
@@ -1375,163 +1247,117 @@ export async function verifyGstin(
 
 /* ── Bulk import from the Client Master sheet ────────────────────────────── */
 
-/** One row the import could not take, by its number in the sheet. */
-export interface BulkImportRowError {
-  /** 1-based, matching the row number shown in the sheet. */
-  row: number;
-  message: string;
-}
-
 export type BulkImportClientsResult =
   | { ok: false; error: string }
   | {
       ok: true;
-      /** Rows that became a Client Master record. */
-      created: number;
-      rowErrors: BulkImportRowError[];
+      /** One per row sent: imported, updated, skipped or failed, with why. */
+      outcomes: RowOutcome[];
     };
 
-/** The sheet sends at most this many rows in one go. */
-const BULK_IMPORT_MAX_ROWS = 500;
-
-const keyOf = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const BulkImportInput = z.object({
+  /** What to do with a company that is already in the Customer Master. */
+  mode: z.enum(["skip", "fill"]),
+  rows: z
+    .array(
+      z.object({
+        /** The row's number in the file or sheet, so the report can name it. */
+        rowNo: z.number().int().min(1).max(1_000_000),
+        values: z.record(z.string(), z.string().max(4000)),
+      }),
+    )
+    .min(1, "Nothing to import.")
+    .max(IMPORT_SERVER_MAX_ROWS, `Send at most ${IMPORT_SERVER_MAX_ROWS} rows at a time.`),
+});
 
 /**
- * Create many clients from the Client Master bulk-import sheet.
+ * Import one batch of rows from Bulk Import (the sheet sends a 5,000-row file
+ * as batches of about 200, one call each).
  *
- * Rows land in the Client Master, not in Drafts.
+ * Rows land in the Client Master, not in Drafts: a list of companies with
+ * nothing but names and GST numbers is a perfectly ordinary thing to import,
+ * and judging it by `missingKycFields` would send the lot to Drafts. A client
+ * onboarded one at a time still goes through the form and is judged by it.
  *
- * That is a deliberate departure from `saveClientKyc`, which sends anything
- * short of `missingKycFields` to Drafts. The sheet can now carry a contact
- * and a billing address, so the rule could be run — but it still is not, and
- * on purpose: a hundred-row list of companies with nothing but names and GST
- * numbers is a perfectly ordinary thing to import, and judging it would send
- * the lot to Drafts and leave the Client Master empty, which is the opposite
- * of what importing into it means. Fill the contact and address blocks and
- * the record is complete anyway; leave them blank and you get the client you
- * asked for. A client onboarded one at a time still goes through the form and
- * still gets judged by it.
- *
- * A row with a real problem (no name, a salesperson nobody is called, a
- * company already on record) is skipped and returned by row number. The good
- * rows still import: a hundred-row paste with two typos in it should cost two
- * corrections, not the whole paste.
- *
- * One transaction for the whole batch. A half-written import is worse than a
- * failed one — you cannot tell which half by looking.
+ * Only Company is required. An invalid value is left blank and reported; a
+ * repeated GSTIN imports and is flagged; a company that already exists is
+ * skipped, or has its blank fields filled — never overwritten, and never
+ * created twice. lib/forms/client-import-run.ts has the details.
  */
 export async function bulkImportClients(input: unknown): Promise<BulkImportClientsResult> {
   const g = await guard();
   if ("error" in g) return g.error;
 
-  const raw = (input as { rows?: unknown })?.rows;
-  if (!Array.isArray(raw)) return { ok: false, error: "Nothing to import." };
-  if (raw.length > BULK_IMPORT_MAX_ROWS) {
-    return {
-      ok: false,
-      error: `That is ${raw.length} rows — import up to ${BULK_IMPORT_MAX_ROWS} at a time.`,
-    };
-  }
-
-  // Keep each row's sheet number: every message below is only useful if it
-  // names the row the user is looking at, not its position after filtering.
-  const numbered = raw
-    .map((r, i) => ({ row: i + 1, values: (r ?? {}) as SheetRow }))
-    .filter((r) => typeof r.values === "object" && !isBlankRow(r.values));
-  if (numbered.length === 0) return { ok: false, error: "Every row is blank." };
-
-  const ctx = await listClientBulkOptions();
-  const rowErrors: BulkImportRowError[] = [];
-
-  /* Cell rules first — the same ones the sheet flags with, re-run here. */
-  const cellChecked = numbered.filter(({ row, values }) => {
-    for (const [key, value] of Object.entries(values)) {
-      const column = COLUMN_BY_KEY.get(key);
-      if (!column) continue;
-      const problem = validateCell(column, value ?? "", ctx.options);
-      if (problem) {
-        rowErrors.push({ row, message: problem });
-        return false;
-      }
-    }
-    if (!(values.name ?? "").trim()) {
-      rowErrors.push({ row, message: "Company is required." });
-      return false;
-    }
-    return true;
-  });
-
-  /*
-   * Duplicates — against the batch itself and against what is already saved.
-   *
-   * Every complete name, not a filtered `in (...)`: the match ignores case
-   * AND punctuation (`keyOf`), which SQL cannot express against an index, so
-   * a narrowed query would miss exactly the near-duplicates this is for —
-   * "ABC Engineering Pvt. Ltd." against "ABC Engineering Pvt Ltd". One text
-   * column across the master is a cheap read next to the import itself.
-   */
-  const existing = await db
-    .select({ name: customerMasters.name })
-    .from(customerMasters)
-    .where(eq(customerMasters.kycStage, "complete"));
-  const taken = new Set(existing.map((r) => keyOf(r.name)));
-  const seen = new Set<string>();
-
-  const parsed: { row: number; values: KycValues; flags: SheetRow }[] = [];
-  for (const { row, values } of cellChecked) {
-    const name = (values.name ?? "").trim();
-    const k = keyOf(name);
-    if (taken.has(k)) {
-      rowErrors.push({ row, message: `${name} is already in the Client Master.` });
-      continue;
-    }
-    if (seen.has(k)) {
-      rowErrors.push({ row, message: `${name} appears more than once in this sheet.` });
-      continue;
-    }
-
-    const result = ClientKycSchema.safeParse(rowToKycInput(values, ctx));
-    if (!result.success) {
-      rowErrors.push({ row, message: zodError(result.error) });
-      continue;
-    }
-    seen.add(k);
-    parsed.push({ row, values: result.data, flags: values });
-  }
-
-  if (parsed.length === 0) return { ok: true, created: 0, rowErrors };
+  const parsed = BulkImportInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: zodError(parsed.error) };
 
   try {
-    const codes = await nextCustomerCodes(parsed.length);
-    await db.transaction(async (tx) => {
-      for (let i = 0; i < parsed.length; i++) {
-        const { values: v, flags } = parsed[i]!;
-
-        const [inserted] = await tx
-          .insert(customerMasters)
-          .values({
-            ...kycColumnValues(v, v.creditLimit === null ? null : String(v.creditLimit)),
-            code: codes[i],
-            kycStage: "complete",
-            // The record's own two flags, which the form does not collect but
-            // the Client Master shows and this sheet therefore offers. Both
-            // columns are NOT NULL, so a blank cell has to mean something:
-            // Focused View off, and Active — the state a brand-new client is
-            // in unless the sheet explicitly says otherwise.
-            focusedView: keyOf(flags.focusedView ?? "") === "yes",
-            isActive: keyOf(flags.isActive ?? "") !== "inactive",
-            createdById: g.me.id,
-          })
-          .returning({ id: customerMasters.id });
-
-        await replaceKycChildren(tx, inserted!.id, v);
-      }
+    const ctx = await listClientBulkOptions();
+    const has = await customer0145();
+    const outcomes = await runClientImportBatch({
+      meId: g.me.id,
+      mode: parsed.data.mode,
+      rows: parsed.data.rows,
+      ctx,
+      stampEditor: has.updatedBy,
     });
+    if (outcomes.some((o) => o.status === "imported" || o.status === "updated")) revalidateKyc();
+    return { ok: true, outcomes };
   } catch (err) {
     return { ok: false, error: dbError(err, "client") };
   }
-
-  revalidateKyc();
-  return { ok: true, created: parsed.length, rowErrors };
 }
 
+const PreviewInput = z.object({
+  names: z.array(z.string().max(400)).max(IMPORT_MAX_ROWS),
+  gstins: z.array(z.string().max(40)).max(IMPORT_MAX_ROWS),
+});
+
+export type PreviewClientImportResult =
+  | { ok: false; error: string }
+  | { ok: true; matches: ExistingMatch[]; owners: GstinOwner[] };
+
+/**
+ * The preview's one question to the server: which of these company names and
+ * GSTINs are already saved, and as what. Reads only — nothing is saved until
+ * Import is clicked.
+ *
+ * Every record is read (complete, draft and recycled) and matched here with
+ * `companyKey` — the same match the import itself makes — and only the
+ * matches go back.
+ */
+export async function previewClientImport(input: unknown): Promise<PreviewClientImportResult> {
+  const g = await guard();
+  if ("error" in g) return g.error;
+
+  const parsed = PreviewInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: zodError(parsed.error) };
+
+  const names = new Set(parsed.data.names.map(companyKey).filter(Boolean));
+  const gstins = new Set(
+    parsed.data.gstins.map(gstinKey).filter((k): k is string => Boolean(k)),
+  );
+
+  try {
+    const rows = await db
+      .select({
+        id: customerMasters.id,
+        name: customerMasters.name,
+        stage: customerMasters.kycStage,
+        gstin: customerMasters.gstin,
+      })
+      .from(customerMasters);
+
+    const matches: ExistingMatch[] = [];
+    const owners: GstinOwner[] = [];
+    for (const r of rows) {
+      const key = companyKey(r.name);
+      if (names.has(key)) matches.push({ key, id: r.id, name: r.name, stage: r.stage });
+      const gk = gstinKey(r.gstin);
+      if (gk && gstins.has(gk)) owners.push({ gstin: gk, id: r.id, name: r.name });
+    }
+    return { ok: true, matches, owners };
+  } catch (err) {
+    return { ok: false, error: dbError(err, "client") };
+  }
+}
