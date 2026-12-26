@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 // The Vendor Master's screens in jsdom: the Bulk Import sheet draws only what is in view, and the view-only screen at
 // /forms/vendor-master offers nothing that changes a vendor. Made-up vendors only; the server actions are stubs.
@@ -97,4 +97,39 @@ describe("Vendor Master, view-only (/forms/vendor-master)", () => {
     expect(card("Possible duplicate")).toContain("2");
     expect(card("GSTIN pending")).toContain("2");
   });
+});
+
+describe("Vendor Master Columns menu: Select all columns", () => {
+  const columnsButton = () => screen.getByRole("button", { name: /^Columns/ });
+  const selectAll = () => screen.getByRole("checkbox", { name: "Select all columns" });
+
+  for (const readOnly of [true, false]) {
+    it(`ticks every column, then unticks back to the default columns (${readOnly ? "view-only" : "admin"} screen)`, () => {
+      render(<VendorMasterScreen rows={[vendor()]} gstTypes={["Regular"]} paymentTerms={[]} readOnly={readOnly} />);
+      const start = columnsButton().textContent!.match(/(\d+)\/(\d+)/);
+      expect(start).not.toBeNull(); // opens with some columns hidden
+      const total = Number(start![2]);
+      fireEvent.click(columnsButton());
+      expect(selectAll().getAttribute("aria-checked")).toBe("mixed");
+      expect(screen.queryByRole("button", { name: "Reset to default columns" })).toBeNull(); // already the defaults
+      expect(screen.queryByRole("button", { name: "Show all columns" })).toBeNull();
+
+      fireEvent.click(selectAll());
+      expect(selectAll().getAttribute("aria-checked")).toBe("true");
+      expect(columnsButton().textContent).not.toMatch(/\d+\/\d+/); // no count: all shown
+      expect(screen.getAllByRole("columnheader").length).toBeGreaterThanOrEqual(total);
+      for (const heading of ["Account No", "IFSC", "Imported on", "Last edited by", "Used by documents"]) {
+        expect(screen.getAllByRole("columnheader").some((th) => th.textContent?.includes(heading))).toBe(true);
+      }
+
+      fireEvent.click(selectAll()); // untick: back to the defaults
+      expect(columnsButton().textContent).toContain(`${start![1]}/${total}`);
+      expect(selectAll().getAttribute("aria-checked")).toBe("mixed");
+
+      fireEvent.click(screen.getByRole("button", { name: "IFSC" })); // one more column
+      expect(columnsButton().textContent).toContain(`${Number(start![1]) + 1}/${total}`);
+      fireEvent.click(screen.getByRole("button", { name: "Reset to default columns" }));
+      expect(columnsButton().textContent).toContain(`${start![1]}/${total}`);
+    });
+  }
 });

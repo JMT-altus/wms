@@ -124,4 +124,34 @@ describe("the Customer Master's Columns menu", () => {
     const missing = BEFORE.filter((label) => !listed.includes(label));
     expect(missing).toEqual([]);
   });
+
+  it("Select all columns ticks every column, unticking goes back to the default columns, and Reset to default columns undoes a change", () => {
+    const row = {
+      id: "00000000-0000-4000-8000-000000000001", name: "Made Up Alpha Co", code: "C-001", grade: null, customerTypes: [], industryTypes: [], tags: [],
+      products: [], salesRepId: null, salesRepName: null, gstin: null, exportClient: null, creditLimit: null, isActive: true, focusedView: false,
+      dormantAt: null, createdAt: "2026-11-01T00:00:00.000Z", updatedAt: "2026-11-01T00:00:00.000Z", updatedByName: null,
+    } as unknown as ClientMasterRow;
+    render(<ClientMasterTable clients={[row]} salesPeople={[]} bulkOptions={options} title="Customer Master" csvName="customer-master" />);
+    const columnsButton = () => screen.getByRole("button", { name: /^Columns/ });
+    const selectAll = () => screen.getByRole("checkbox", { name: "Select all columns" });
+    const start = columnsButton().textContent!.match(/(\d+)\/(\d+)/);
+    expect(start).not.toBeNull(); // opens with some columns hidden
+    fireEvent.click(columnsButton());
+    expect(selectAll().getAttribute("aria-checked")).toBe("mixed");
+    expect(screen.queryByRole("button", { name: "Show all columns" })).toBeNull(); // the old link that only went back to the defaults
+    expect(screen.queryByRole("button", { name: "Reset to default columns" })).toBeNull(); // already the defaults
+
+    fireEvent.click(selectAll());
+    expect(selectAll().getAttribute("aria-checked")).toBe("true");
+    expect(columnsButton().textContent).not.toMatch(/\d+\/\d+/); // no count: all shown
+    expect(screen.getAllByRole("columnheader").some((th) => th.textContent?.includes("Reference"))).toBe(true);
+
+    fireEvent.click(selectAll()); // untick: back to the defaults
+    expect(columnsButton().textContent).toContain(`${start![1]}/${start![2]}`);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reference" })); // one more column
+    expect(columnsButton().textContent).toContain(`${Number(start![1]) + 1}/${start![2]}`);
+    fireEvent.click(screen.getByRole("button", { name: "Reset to default columns" }));
+    expect(columnsButton().textContent).toContain(`${start![1]}/${start![2]}`);
+  });
 });

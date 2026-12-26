@@ -413,6 +413,7 @@ export function VendorMasterScreen({
         searchPlaceholder="Search vendor, code, GSTIN, contact…"
         csvName="vendor-master"
         exportLabel="Export"
+        selectAllColumns
         extraActions={
           <Link href={FORMS_ROUTES.tallyImport} className="shrink-0 inline-flex items-center gap-1 rounded-pill px-2 h-8 text-[11.5px] font-semibold text-ink-soft bg-surface-card border border-hairline whitespace-nowrap hover:border-hairline-strong hover:text-ink-strong">
             Tally Data Import

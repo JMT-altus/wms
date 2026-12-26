@@ -1387,6 +1387,7 @@ export function ClientMasterTable({
         // the ticks, so a selection never holds rows picked under another one.
         selectAllMatching="customers"
         clearSelectionOnFilterChange
+        selectAllColumns
         rowDetail
         // Sits beside Export / View details / Edit in the selection bar.
         // Parking a customer is a bulk job — you notice a dozen dead accounts

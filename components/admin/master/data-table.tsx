@@ -583,6 +583,9 @@ function ColumnPicker<T>({
   hidden,
   onToggle,
   onReset,
+  onShowAll,
+  atDefault = true,
+  hasDefaults = false,
   height,
   accent,
 }: {
@@ -590,12 +593,22 @@ function ColumnPicker<T>({
   hidden: ReadonlySet<string>;
   onToggle: (key: string) => void;
   onReset: () => void;
+  /** Present when the table opted into "Select all columns": show every column. */
+  onShowAll?: () => void;
+  /** The hidden columns are exactly the table's default ones. */
+  atDefault?: boolean;
+  /** The table hides some columns by default. */
+  hasDefaults?: boolean;
   height: string;
   accent: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const shownCount = columns.length - hidden.size;
+  const allShown = hidden.size === 0;
+  // Unticking "Select all columns" goes back to the default columns; with no
+  // default-hidden columns there is nothing to go back to.
+  const selectAllDisabled = allShown && !hasDefaults;
 
   React.useEffect(() => {
     if (!open) return;
@@ -637,6 +650,32 @@ function ColumnPicker<T>({
           className="absolute z-30 mt-1.5 rounded-section bg-surface-card border border-hairline py-1.5"
           style={{ minWidth: 210, boxShadow: "0 12px 28px -12px rgba(15,23,42,0.25)" }}
         >
+          {onShowAll && (
+            <div className="pb-1 mb-1" style={{ borderBottom: "1px solid var(--color-hairline)" }}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={allShown ? "true" : "mixed"}
+                disabled={selectAllDisabled}
+                onClick={() => (allShown ? onReset() : onShowAll())}
+                title={allShown ? (hasDefaults ? "Untick to go back to the default columns" : "All columns are shown") : `Show all ${columns.length} columns`}
+                className="w-full flex items-center gap-2.5 px-3 py-1.5 text-left text-[13px] font-semibold text-ink-strong hover:bg-surface-soft disabled:opacity-45 disabled:hover:bg-transparent"
+              >
+                <span
+                  aria-hidden
+                  className="grid place-items-center rounded-[5px] shrink-0"
+                  style={{ width: 16, height: 16, background: accent, border: `1.5px solid ${accent}` }}
+                >
+                  {allShown ? (
+                    <Check size={11} strokeWidth={3.2} className="text-white" />
+                  ) : (
+                    <span className="block rounded-full bg-white" style={{ width: 8, height: 2 }} />
+                  )}
+                </span>
+                <span className="truncate">Select all columns</span>
+              </button>
+            </div>
+          )}
           <div className="max-h-[320px] overflow-y-auto">
             {columns.map((c) => {
               const shown = !hidden.has(c.key);
@@ -667,14 +706,14 @@ function ColumnPicker<T>({
               );
             })}
           </div>
-          {hidden.size > 0 && (
+          {(onShowAll ? hasDefaults && !atDefault : hidden.size > 0) && (
             <div className="mt-1 pt-1.5 px-3" style={{ borderTop: "1px solid var(--color-hairline)" }}>
               <button
                 type="button"
                 onClick={onReset}
                 className="text-[12.5px] font-semibold underline underline-offset-2 text-ink-subtle hover:text-ink-strong"
               >
-                Show all columns
+                {onShowAll ? "Reset to default columns" : "Show all columns"}
               </button>
             </div>
           )}
@@ -776,6 +815,7 @@ export function DataTable<T extends { id: string }>({
   aboveTable,
   selectAllMatching,
   clearSelectionOnFilterChange = false,
+  selectAllColumns = false,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -804,6 +844,13 @@ export function DataTable<T extends { id: string }>({
    * never holds rows picked under a different filter. Opt-in.
    */
   clearSelectionOnFilterChange?: boolean;
+  /**
+   * Put a "Select all columns" box at the top of the Columns menu: ticking it
+   * shows every column, unticking it goes back to the table's default columns,
+   * and the menu's bottom link reads "Reset to default columns". Opt-in:
+   * omitted, the menu is as it always was.
+   */
+  selectAllColumns?: boolean;
   /** Per-row trailing controls (edit / delete). */
   actions?: (row: T) => React.ReactNode;
   emptyTitle?: string;
@@ -1266,6 +1313,9 @@ export function DataTable<T extends { id: string }>({
         })
       }
       onReset={() => setHidden(defaultHidden)}
+      onShowAll={selectAllColumns ? () => setHidden(new Set()) : undefined}
+      atDefault={hidden.size === defaultHidden.size && [...hidden].every((k) => defaultHidden.has(k))}
+      hasDefaults={defaultHidden.size > 0}
       height={rowH}
       accent={accent}
     />
