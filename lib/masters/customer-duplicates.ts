@@ -77,11 +77,13 @@ export function coveringReview(
 export function findDuplicateGroups(
   rows: readonly { id: string; name: string; gstin: string | null }[],
   reviews: readonly DuplicateReview[] = [],
+  /** How a row's key of each kind is read. The Vendor Master passes its own; omitted, the Customer Master's. */
+  keyOf: (kind: DuplicateKind, row: { name: string; gstin: string | null }) => string | null = duplicateKey,
 ): DuplicateScan {
   const buckets: Record<DuplicateKind, Map<string, string[]>> = { gstin: new Map(), name: new Map() };
   for (const row of rows) {
     for (const kind of ["gstin", "name"] as const) {
-      const key = duplicateKey(kind, row);
+      const key = keyOf(kind, row);
       if (!key) continue;
       const ids = buckets[kind].get(key);
       if (ids) ids.push(row.id);

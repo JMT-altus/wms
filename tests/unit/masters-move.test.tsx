@@ -12,6 +12,8 @@ const h = vi.hoisted(() => ({
   forms: true,
   reads: [] as string[],
   table: null as null | Record<string, unknown>,
+  /** Whether migration 0146 (the full Vendor Master) is applied. */
+  v0146: false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/master-setup/vendor-master" }));
@@ -51,6 +53,18 @@ vi.mock("@/lib/queries/tally-ledger", () => {
   };
 });
 
+// The full Vendor Master (once migration 0146 is applied) is tested in tests/unit/vendor-screens.test.tsx and
+// tests/integration/vendor-master.db.test.ts; here only which screen each address shows, and to whom.
+vi.mock("@/lib/vendors/vendor-0146", () => ({ vendor0146: async () => h.v0146, NEEDS_0146: "Needs migration 0146." }));
+vi.mock("@/components/vendors/vendor-loaders", () => ({
+  Needs0146Note: () => <p>The new Vendor Master starts once migration 0146 is applied.</p>,
+  loadVendorMaster: async ({ readOnly }: { readOnly: boolean }) => (h.reads.push(`full vendor master, readOnly ${readOnly}`), <div data-testid="full-vendor-master" />),
+  loadVendorDetailsPage: async ({ id, readOnly }: { id: string; readOnly: boolean }) => {
+    h.reads.push(`full vendor details, readOnly ${readOnly}`);
+    return id === "11111111-1111-4111-8111-111111111111" ? { name: "Vendor One", code: "V00001", body: <div data-testid="full-vendor-details" /> } : null;
+  },
+}));
+
 import MasterCustomers from "@/app/(masters)/master-setup/customer-master/page";
 import MasterVendors from "@/app/(masters)/master-setup/vendor-master/page";
 import MasterVendor from "@/app/(masters)/master-setup/vendor-master/[id]/page";
@@ -79,6 +93,7 @@ beforeEach(() => {
   h.forms = true;
   h.reads = [];
   h.table = null;
+  h.v0146 = false;
 });
 afterEach(cleanup);
 
@@ -164,6 +179,45 @@ describe("Vendor Master", () => {
   });
 
   it("without the Forms module nobody sees vendors, at either address", async () => {
+    h.forms = false;
+    for (const p of [() => MasterVendors({ searchParams: sp() }), () => FormsVendors({ searchParams: sp() }), () => MasterVendor({ params: Promise.resolve({ id: ID }) }), () => FormsVendor({ params: Promise.resolve({ id: ID }) })]) {
+      expect(await redirectOf(p)).toContain("denied=forms");
+    }
+    expect(h.reads).toEqual([]);
+  });
+
+  it("before migration 0146, Admin & Master Setup shows the list it always had, with a note", async () => {
+    render(await MasterVendors({ searchParams: sp() }));
+    expect(screen.getByText(/starts once migration 0146 is applied/)).toBeTruthy();
+    expect(screen.queryByTestId("full-vendor-master")).toBeNull();
+    expect(h.reads).toEqual(["vendors"]);
+  });
+
+  it("once migration 0146 is in: the full screen for admins, the view-only one at the Forms address, the same gates", async () => {
+    h.v0146 = true;
+    render(await MasterVendors({ searchParams: sp() }));
+    expect(screen.getByTestId("full-vendor-master")).toBeTruthy();
+    expect(screen.queryByText(/starts once migration 0146 is applied/)).toBeNull();
+    cleanup();
+    render(await MasterVendor({ params: Promise.resolve({ id: ID }) }));
+    expect(screen.getByRole("heading", { name: "Vendor One" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Vendor Master/ }).getAttribute("href")).toBe("/master-setup/vendor-master");
+    expect(await redirectOf(() => MasterVendor({ params: Promise.resolve({ id: "nope" }) }))).toMatch(/404/);
+    expect(await redirectOf(() => FormsVendors({ searchParams: sp({ q: "acme" }) }))).toContain("/master-setup/vendor-master?q=acme");
+    expect(h.reads).toEqual(["full vendor master, readOnly false", "full vendor details, readOnly false", "full vendor details, readOnly false"]);
+
+    h.reads = [];
+    cleanup();
+    h.me = { id: "staff-1", isAdmin: false, isActive: true };
+    render(await FormsVendors({ searchParams: sp() }));
+    expect(screen.getByTestId("full-vendor-master")).toBeTruthy();
+    cleanup();
+    render(await FormsVendor({ params: Promise.resolve({ id: ID }) }));
+    expect(screen.getByRole("link", { name: /Vendor Master/ }).getAttribute("href")).toBe("/forms/vendor-master");
+    expect(h.reads).toEqual(["full vendor master, readOnly true", "full vendor details, readOnly true"]);
+    await expect(MasterVendors({ searchParams: sp() })).rejects.toThrow("Forbidden");
+
+    h.reads = [];
     h.forms = false;
     for (const p of [() => MasterVendors({ searchParams: sp() }), () => FormsVendors({ searchParams: sp() }), () => MasterVendor({ params: Promise.resolve({ id: ID }) }), () => FormsVendor({ params: Promise.resolve({ id: ID }) })]) {
       expect(await redirectOf(p)).toContain("denied=forms");

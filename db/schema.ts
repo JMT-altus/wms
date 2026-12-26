@@ -2361,6 +2361,130 @@ export const vendorMasters = pgTable(
   },
   (t) => [uniqueIndex("vendor_masters_name_key_uq").on(t.nameKey), index("vendor_masters_gstin_idx").on(t.gstin).where(sql`${t.gstin} IS NOT NULL`)],
 );
+// 0146 adds more vendor columns (tally_guid, other_gstin, gst_registration_type, tin_no, mailing_name, alias, notes,
+// website, msme_no, payment_terms, tally_data, as_imported, updated_by_id, vendor_import_batch_id). They are NOT
+// declared above: Drizzle names every declared column in each INSERT and SELECT, so declaring them would break Tally
+// Data Import and the Vendor Master page on a database that does not have 0146 yet. The 0146-aware code reaches them
+// through `vendorMasterFull` (lib/vendors/vendor-0146-probe.ts), only once the probe says 0146 is in.
+
+/**
+ * 0146 — one Vendor Master bulk import (Admin & Master Setup → Vendor Master → Bulk Import). Kept apart from
+ * `tally_import_batches`, so Tally Data Import's own history is untouched. `mode`: 'skip' (a vendor already saved is
+ * left alone) or 'fill' (its blank fields are filled; nothing saved is overwritten).
+ */
+export const vendorImportBatches = pgTable("vendor_import_batches", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  fileName: text("file_name").notNull(),
+  mode: text("mode").$type<"skip" | "fill">().notNull().default("skip"),
+  totalRows: integer("total_rows").notNull().default(0),
+  createdRows: integer("created_rows").notNull().default(0),
+  filledRows: integer("filled_rows").notNull().default(0),
+  skippedRows: integer("skipped_rows").notNull().default(0),
+  createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+});
+
+/** 0146 — a vendor's contact people. The primary one (marked primary, else the first) is the one the list shows. */
+export const vendorContacts = pgTable(
+  "vendor_contacts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vendorMasterId: uuid("vendor_master_id").notNull().references(() => vendorMasters.id, { onDelete: "cascade" }),
+    name: text("name"),
+    mobile: text("mobile"),
+    phone: text("phone"),
+    fax: text("fax"),
+    email: text("email"),
+    emailCc: text("email_cc"),
+    designation: text("designation"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("vendor_contacts_vendor_idx").on(t.vendorMasterId)],
+);
+
+/** 0146 — a vendor's addresses. State is the vendor's own field, not an address's. */
+export const vendorAddresses = pgTable(
+  "vendor_addresses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vendorMasterId: uuid("vendor_master_id").notNull().references(() => vendorMasters.id, { onDelete: "cascade" }),
+    label: text("label"),
+    line1: text("line1"),
+    line2: text("line2"),
+    line3: text("line3"),
+    line4: text("line4"),
+    line5: text("line5"),
+    city: text("city"),
+    pinCode: text("pin_code"),
+    country: text("country"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("vendor_addresses_vendor_idx").on(t.vendorMasterId)],
+);
+
+/** 0146 — a vendor's bank accounts. Every change is written to `vendor_bank_account_events`. */
+export const vendorBankAccounts = pgTable(
+  "vendor_bank_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vendorMasterId: uuid("vendor_master_id").notNull().references(() => vendorMasters.id, { onDelete: "cascade" }),
+    accountName: text("account_name"),
+    bankName: text("bank_name"),
+    accountNo: text("account_no"),
+    ifsc: text("ifsc"),
+    branch: text("branch"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("vendor_bank_accounts_vendor_idx").on(t.vendorMasterId)],
+);
+
+/**
+ * 0146 — every change to a vendor's bank accounts: who, when, the old value and the new one. Append-only. The vendor's
+ * name is copied in so the history still reads after a vendor is deleted (`vendor_master_id` then becomes null).
+ */
+export const vendorBankAccountEvents = pgTable(
+  "vendor_bank_account_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vendorMasterId: uuid("vendor_master_id").references(() => vendorMasters.id, { onDelete: "set null" }),
+    vendorName: text("vendor_name").notNull(),
+    bankAccountId: uuid("bank_account_id"),
+    action: text("action").$type<"added" | "changed" | "removed">().notNull(),
+    oldValue: jsonb("old_value").$type<Record<string, string | boolean | null> | null>(),
+    newValue: jsonb("new_value").$type<Record<string, string | boolean | null> | null>(),
+    source: text("source").$type<"edit" | "import" | "tally">().notNull().default("edit"),
+    changedById: uuid("changed_by_id").references(() => employees.id, { onDelete: "set null" }),
+    changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("vendor_bank_account_events_vendor_idx").on(t.vendorMasterId, t.changedAt)],
+);
+
+/** 0146 — "Not a duplicate" marks on a group of vendors, as `customer_duplicate_reviews` is for customers. */
+export const vendorDuplicateReviews = pgTable(
+  "vendor_duplicate_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").$type<"gstin" | "name">().notNull(),
+    groupKey: text("group_key").notNull(),
+    memberIds: uuid("member_ids").array().notNull(),
+    markedById: uuid("marked_by_id").references(() => employees.id, { onDelete: "set null" }),
+    markedAt: timestamp("marked_at", { withTimezone: true }).notNull().defaultNow(),
+    undoneById: uuid("undone_by_id").references(() => employees.id, { onDelete: "set null" }),
+    undoneAt: timestamp("undone_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("vendor_duplicate_reviews_open_idx")
+      .on(t.kind, t.groupKey)
+      .where(sql`${t.undoneAt} IS NULL`),
+  ],
+);
 
 export const tallyDocuments = pgTable(
   "tally_documents",

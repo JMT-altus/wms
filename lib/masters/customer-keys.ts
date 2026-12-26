@@ -49,8 +49,15 @@ const PLACEHOLDER = /^x{3,}$/;
  *
  * Only a flag for a person to look at: nothing is merged, skipped or blocked
  * on it. The import's own "already saved" match stays `companyKey`.
+ *
+ * `dropDebitCredit` (the Vendor Master's) also ignores a trailing "CR" or "DR",
+ * which Tally ledger names often carry: "ABC Steel CR" = "ABC Steel". Off by
+ * default, so the Customer Master's key is exactly what it was.
  */
-export function possibleDuplicateKey(name: string | null | undefined): string | null {
+export function possibleDuplicateKey(
+  name: string | null | undefined,
+  opts: { dropDebitCredit?: boolean } = {},
+): string | null {
   let s = (name ?? "").toLowerCase();
   // Bracketed text, innermost first, so "(a (b))" goes too; then an unclosed
   // bracket to the end of the name.
@@ -60,7 +67,8 @@ export function possibleDuplicateKey(name: string | null | undefined): string | 
   while (words.length > 0 && PLACEHOLDER.test(words[0]!)) words.shift();
   while (words.length > 0 && PLACEHOLDER.test(words[words.length - 1]!)) words.pop();
   // Keep at least one word: a company called just "Limited" is still a name.
-  while (words.length > 1 && COMPANY_FORM_WORDS.has(words[words.length - 1]!)) words.pop();
+  const ignorable = (w: string) => COMPANY_FORM_WORDS.has(w) || (opts.dropDebitCredit === true && (w === "cr" || w === "dr"));
+  while (words.length > 1 && ignorable(words[words.length - 1]!)) words.pop();
   const key = words.join("");
   return key || null;
 }

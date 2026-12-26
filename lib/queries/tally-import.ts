@@ -24,6 +24,8 @@ import type { TallyMapping } from "@/lib/tally/mapping";
 import { documentKey, financialYear, partyKey } from "@/lib/tally/values";
 import { MatchCollector, NO_LINKS, buildSalesOrderMasters, customerLabel, resolveSalesOrder, type ExistingSalesOrder, type SalesOrderLinks, type SalesOrderMatches } from "@/lib/tally/sales-order-match";
 import { loadSalesOrderCatalogue } from "@/lib/queries/sales-order-fields";
+import { vendor0146 } from "@/lib/vendors/vendor-0146";
+import { insertVendor } from "@/lib/vendors/vendor-store";
 
 /**
  * The database side of Tally Data Import (migration 0122). Nothing here authorizes:
@@ -336,7 +338,7 @@ const nextCustomerCode = async (q: Q): Promise<string> => {
   return (rows as unknown as { rows?: { code: string }[] }).rows?.[0]?.code ?? (rows as unknown as { code: string }[])[0]!.code;
 };
 
-async function insertRecord(q: Q, rec: TallyRecord, res: RecordResolution, category: TallyCategoryKey, batch: BatchRow, actorId: string, today: string): Promise<{ table: string; id: string } | null> {
+async function insertRecord(q: Q, rec: TallyRecord, res: RecordResolution, category: TallyCategoryKey, batch: BatchRow, actorId: string, today: string, vendorFull = false): Promise<{ table: string; id: string } | null> {
   const def = TALLY_CATEGORIES[category];
   if (rec.kind === "party") {
     if (category === "customer-master") {
@@ -345,6 +347,16 @@ async function insertRecord(q: Q, rec: TallyRecord, res: RecordResolution, categ
         .values({ name: rec.name, code: await nextCustomerCode(q), gstin: rec.gstin, panNo: rec.pan, tallyGroup: rec.tallyGroup, phone: rec.phone, email: rec.email, billingAddress: rec.address, state: rec.state, creditPeriodDays: rec.creditDays, notes: `Imported from Tally (batch ${batch.id})`, createdById: actorId })
         .returning({ id: customerMasters.id });
       return { table: "customer_masters", id: row!.id };
+    }
+    // Once migration 0146 is in: a code from the vendor series (V00001 …), the file's own code kept as the Alias, and
+    // the phone, email and address saved as the vendor's primary contact and address. Matching is unchanged.
+    if (vendorFull) {
+      const made = await insertVendor(
+        q,
+        { values: { name: rec.name, gstin: rec.gstin, panNo: rec.pan, tallyGroup: rec.tallyGroup, state: rec.state, creditDays: rec.creditDays, alias: rec.code, phone: rec.phone, email: rec.email, line1: rec.address } },
+        { actorId, source: "tally", importBatchId: batch.id, nameKey: rec.nameKey },
+      );
+      return made ? { table: "vendor_masters", id: made.id } : null;
     }
     const [row] = await q
       .insert(vendorMasters)
@@ -416,6 +428,8 @@ export class FieldConfigChanged extends Error {}
 export async function importChunk(batch: BatchRow, rows: readonly RawRow[], actorId: string, today: string, links: SalesOrderLinks = NO_LINKS, fieldConfigVersion: number | null = null): Promise<ChunkCounts> {
   const category = batch.category as TallyCategoryKey;
   const counts: ChunkCounts = { imported: 0, skipped: 0, rejected: 0 };
+  // Asked before the transaction: the probe runs on its own connection.
+  const vendorFull = category === "vendor-master" && (await vendor0146());
   await db.transaction(async (tx) => {
     const q = tx as unknown as Q;
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('tally_import'))`);
@@ -434,7 +448,7 @@ export async function importChunk(batch: BatchRow, rows: readonly RawRow[], acto
     const target = new Map<string, { table: string; id: string } | null>();
     for (const rec of plan.records) {
       const d = decisions.records.get(rec.key);
-      if (d === "insert") target.set(rec.key, await insertRecord(q, rec, resolutions.get(rec.key)!, category, batch, actorId, today));
+      if (d === "insert") target.set(rec.key, await insertRecord(q, rec, resolutions.get(rec.key)!, category, batch, actorId, today, vendorFull));
     }
     const cellsOf = new Map(rows.map((r) => [r.rowNo, r.cells]));
     for (const row of decisions.rows) {

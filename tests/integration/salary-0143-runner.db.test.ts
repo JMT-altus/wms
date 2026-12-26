@@ -92,14 +92,14 @@ describe("pins, files and the sequence", () => {
     const withCommit = Buffer.from(`${LF("migrations", S43.files.migration)}\nCOMMIT;\n`, "utf8");
     expect(() => R.pinned(S43.files.migration, withCommit, R.sha256(R.canonicalBytes(withCommit)))).toThrow(/must not contain its own transaction control/);
   });
-  it("the sequence: 0142 → 0143, followed only by the Collection migration 0144 and the Customer Master migration 0145; production 155 → 156 ledger rows, 174 → 175 tables; every dependency a repository file", () => {
+  it("the sequence: 0142 → 0143, followed only by the Collection migration 0144, the Customer Master migration 0145 and the Vendor Master migration 0146; production 155 → 156 ledger rows, 174 → 175 tables; every dependency a repository file", () => {
     expect(S43.predecessor).toBe("0142_incentive_category_a_safeguards.sql");
     expect([c43.PRODUCTION.ledger, c43.PRODUCTION.tables, c43.PRODUCTION.role]).toEqual([{ before: 155, after: 156 }, { before: 174, after: 175 }, true]);
     expect(FILES.filter((f) => f <= S43.predecessor).length).toBe(c43.PRODUCTION.ledger.before);
-    // 0143 follows 0142 directly; after it come 0144 (Collection Done closures) and 0145 (Customer Master import and
-    // duplicate flags), neither of which needs 0143.
+    // 0143 follows 0142 directly; after it come 0144 (Collection Done closures), 0145 (Customer Master import and
+    // duplicate flags) and 0146 (Vendor Master), none of which needs 0143.
     expect(FILES[FILES.indexOf(S43.predecessor) + 1]).toBe(S43.files.migration);
-    expect(FILES.filter((f) => f > S43.files.migration)).toEqual(["0144_collection_done_closures.sql", "0145_customer_import_duplicates.sql"]);
+    expect(FILES.filter((f) => f > S43.files.migration)).toEqual(["0144_collection_done_closures.sql", "0145_customer_import_duplicates.sql", "0146_vendor_master.sql"]);
     expect(S43.requiredFiles.every((f) => FILES.includes(f))).toBe(true);
     expect(S43.requiredFiles).toEqual(expect.arrayContaining(["0000_harsh_thena.sql", "0062_salary.sql", S43.predecessor]));
     expect([S43.newTables, S43.newFns, S43.newTriggersOnExisting, S43.lockTables]).toEqual([["salary_slip_templates"], ["salary_slip_templates_keep"], [], ["employees"]]);
