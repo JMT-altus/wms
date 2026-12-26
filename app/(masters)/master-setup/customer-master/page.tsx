@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function CustomerMasterPage() {
   await requireModuleAccess("forms");
-  await requireAdmin();
+  const me = await requireAdmin();
   const [clients, salesPeople, bulk, duplicateReviews] = await allWithDbRetry([
     ["customer master", listClientMasterRows],
     ["sales people", listEmployeeOptions],
@@ -36,6 +36,7 @@ export default async function CustomerMasterPage() {
         duplicateReviews={duplicateReviews}
         title="Customer Master"
         csvName="customer-master"
+        canManage={me.isAdmin}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import { listClientBulkOptions } from "@/lib/queries/client-bulk-options";
 import { listDuplicateReviews } from "@/lib/queries/customer-duplicate-reviews";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { allWithDbRetry } from "@/lib/db/retry";
+import { getCurrentEmployee } from "@/lib/auth/current";
 import { ClientMasterTable } from "@/components/forms/client-master-table";
 
 /**
@@ -19,11 +20,12 @@ export default async function ClientMasterPage() {
   //
   // The bulk options are the lists behind Bulk Import's dropdown cells, from
   // the one loader the .xlsx template and the import itself also read.
-  const [clients, salesPeople, bulk, duplicateReviews] = await allWithDbRetry([
+  const [clients, salesPeople, bulk, duplicateReviews, me] = await allWithDbRetry([
     ["client master", listClientMasterRows],
     ["sales people", listEmployeeOptions],
     ["bulk import options", listClientBulkOptions],
     ["duplicate reviews", listDuplicateReviews],
+    ["signed-in employee", getCurrentEmployee],
   ] as const);
 
   return (
@@ -32,6 +34,8 @@ export default async function ClientMasterPage() {
       salesPeople={salesPeople}
       bulkOptions={bulk.options}
       duplicateReviews={duplicateReviews}
+      // Deactivate and Delete permanently are for admins only (checked again on the server).
+      canManage={me?.isAdmin === true}
     />
   );
 }

@@ -183,6 +183,7 @@ export function ClientMasterGrid({
   options,
   toolbar,
   saveChanges,
+  canSetActive = true,
 }: {
   clients: ClientMasterRow[];
   salesPeople: EmployeeOption[];
@@ -192,6 +193,8 @@ export function ClientMasterGrid({
   toolbar?: React.ReactNode;
   /** The Customer Master's save: these changed fields of this customer. */
   saveChanges: (row: ClientMasterRow, changes: EditValues) => Promise<SaveResult>;
+  /** False: the Active column is shown but cannot be edited — only admins activate or deactivate. */
+  canSetActive?: boolean;
 }) {
   const salesIdByName = React.useMemo(
     () => new Map(salesPeople.map((e) => [e.name, e.id])),
@@ -213,6 +216,7 @@ export function ClientMasterGrid({
         maxLength: c.maxLength,
         options: c.optionKey ? optionsFor(c, bag) : undefined,
         get: (r) => clientGridCells(r)[c.key] ?? "",
+        ...(c.key === "isActive" && !canSetActive && { readOnly: true }),
       }),
     );
 
@@ -244,7 +248,7 @@ export function ClientMasterGrid({
       ...CONTACT_ADDRESS_COLUMNS,
       ...own.filter((c) => RECORD_KEYS.has(c.key)),
     ];
-  }, [options, salesPeople]);
+  }, [options, salesPeople, canSetActive]);
 
   /**
    * Write one row: the cells that changed, and only those.

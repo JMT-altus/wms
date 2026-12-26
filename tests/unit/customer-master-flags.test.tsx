@@ -13,6 +13,7 @@ vi.mock("@/app/(forms-module)/forms/client-kyc/actions", () => ({
   previewClientImport: vi.fn(), markNotDuplicate: h.mark, undoNotDuplicate: h.undo,
 }));
 vi.mock("@/app/(masters-module)/masters/actions", () => ({ deleteMasterCustomer: vi.fn() }));
+vi.mock("@/app/(forms-module)/forms/client-kyc/customer-manage-actions", () => ({ setCustomersActive: vi.fn(), checkCustomersForDelete: vi.fn(), deleteCustomersPermanently: vi.fn() }));
 
 import { ClientMasterTable } from "@/components/forms/client-master-table";
 import type { ClientBulkOptions } from "@/lib/forms/client-bulk-columns";

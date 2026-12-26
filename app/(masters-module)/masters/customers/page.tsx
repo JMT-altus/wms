@@ -3,6 +3,7 @@ import { listClientBulkOptions } from "@/lib/queries/client-bulk-options";
 import { listDuplicateReviews } from "@/lib/queries/customer-duplicate-reviews";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { allWithDbRetry } from "@/lib/db/retry";
+import { getCurrentEmployee } from "@/lib/auth/current";
 import { ClientMasterTable } from "@/components/forms/client-master-table";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +26,12 @@ export const dynamic = "force-dynamic";
  * (/master-setup/customer-master), for admins with the Forms module.
  */
 export default async function CustomerMasterPage() {
-  const [clients, salesPeople, bulk, duplicateReviews] = await allWithDbRetry([
+  const [clients, salesPeople, bulk, duplicateReviews, me] = await allWithDbRetry([
     ["customer master", listClientMasterRows],
     ["sales people", listEmployeeOptions],
     ["bulk import options", listClientBulkOptions],
     ["duplicate reviews", listDuplicateReviews],
+    ["signed-in employee", getCurrentEmployee],
   ] as const);
 
   return (
@@ -40,6 +42,8 @@ export default async function CustomerMasterPage() {
       duplicateReviews={duplicateReviews}
       title="Customer Master"
       csvName="customer-master"
+      // Deactivate and Delete permanently are for admins only (checked again on the server).
+      canManage={me?.isAdmin === true}
     />
   );
 }

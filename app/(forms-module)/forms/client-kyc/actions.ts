@@ -18,6 +18,7 @@ import {
   documentEvents,
   lookupItems,
   products,
+  settingsEvents,
 } from "@/db/schema";
 import type { Employee } from "@/db/schema";
 import { getCurrentEmployee } from "@/lib/auth/current";
@@ -47,6 +48,8 @@ import {
 import { missingKycFields } from "@/lib/masters/kyc-completeness";
 import { setCustomerDormancy, type DormancyResult } from "@/lib/masters/dormancy-store";
 import { recordCreditLimitChange } from "@/lib/masters/credit-limit";
+import { activeChangeAuditRow } from "@/lib/masters/customer-manage";
+import { ONLY_ADMINS_ACTIVE } from "@/lib/masters/customer-manage-shared";
 import {
   IMPORT_MAX_ROWS,
   IMPORT_SERVER_MAX_ROWS,
@@ -1177,9 +1180,12 @@ export async function updateClientMasterRecord(id: string, input: unknown): Prom
     // small read rather than a trigger: the audit row is worth little without
     // an author, and a trigger has no idea who is signed in.
     const [before] = await db
-      .select({ creditLimit: customerMasters.creditLimit })
+      .select({ creditLimit: customerMasters.creditLimit, isActive: customerMasters.isActive })
       .from(customerMasters)
       .where(eq(customerMasters.id, id));
+    // Active is an admin's decision, and logged (see saveClientChanges).
+    const activeChanged = before !== undefined && before.isActive !== v.isActive;
+    if (activeChanged && !g.me.isAdmin) return { ok: false, error: ONLY_ADMINS_ACTIVE };
 
     const [row] = await db
       .update(customerMasters)
@@ -1223,9 +1229,14 @@ export async function updateClientMasterRecord(id: string, input: unknown): Prom
         updatedAt: new Date(),
       })
       .where(and(eq(customerMasters.id, id), eq(customerMasters.kycStage, "complete")))
-      .returning({ id: customerMasters.id });
+      .returning({ id: customerMasters.id, code: customerMasters.code });
     if (!row) return { ok: false, error: "That client is no longer in the Client Master." };
 
+    if (activeChanged) {
+      await db
+        .insert(settingsEvents)
+        .values(activeChangeAuditRow(g.me.id, { id, name: v.name, code: row.code, gstin: v.gstin }, !v.isActive, v.isActive, "Edited in the Client Master"));
+    }
     await recordCreditLimitChange(id, before?.creditLimit ?? null, v.creditLimit, g.me.id);
   } catch (err) {
     return { ok: false, error: dbError(err, "client") };
@@ -1633,6 +1644,10 @@ export async function saveClientChanges(input: unknown): Promise<SaveClientChang
 
       const changed = fields.filter((f) => !sameValue(now(f), wanted.get(f.key)!));
       if (changed.length === 0) return;
+      // Active is an admin's decision, and logged. Anyone else's edits save as
+      // before; a change to Active from them refuses this save.
+      const activeTo = changed.some((f) => f.key === "isActive") ? wanted.get("isActive") === true : null;
+      if (activeTo !== null && !g.me.isAdmin) throw new FieldError("isActive", ONLY_ADMINS_ACTIVE);
       saved = changed.map((f) => f.label);
       const value = (f: CustomerEditField) => wanted.get(f.key)!;
 
@@ -1672,6 +1687,10 @@ export async function saveClientChanges(input: unknown): Promise<SaveClientChang
       await tx.update(customerMasters).set(patch).where(eq(customerMasters.id, id));
       if (has.updatedBy) {
         await tx.update(customerMasterEditor).set({ updatedById: g.me.id }).where(eq(customerMasterEditor.id, id));
+      }
+      if (activeTo !== null) {
+        const after = { id, name: ("name" in patch ? patch.name : c.name) as string, code: c.code, gstin: ("gstin" in patch ? patch.gstin : c.gstin) as string | null };
+        await tx.insert(settingsEvents).values(activeChangeAuditRow(g.me.id, after, c.isActive, activeTo, "Edited in the Customer Master"));
       }
       if (changed.some((f) => f.key === "creditLimit")) {
         limit = { before: c.creditLimit, after: value(EDIT_FIELD.get("creditLimit")!) as number | null };

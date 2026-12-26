@@ -55,6 +55,12 @@ export interface EditField {
   stepper?: boolean;
   /** `multi`: accept values that aren't on the list. */
   allowCustom?: boolean;
+  /**
+   * `checkbox`: shown but not changeable, with `disabledHint` beside it — a
+   * field this person may see but not set. Only checkboxes use it so far.
+   */
+  disabled?: boolean;
+  disabledHint?: string;
 }
 
 export type EditValues = Record<string, string | boolean>;
@@ -419,12 +425,21 @@ export function RecordEditDialog({
                       <input
                         type="checkbox"
                         checked={raw === true}
-                        onChange={(e) => set(f.key, e.target.checked)}
+                        disabled={f.disabled}
+                        title={f.disabled ? f.disabledHint : undefined}
+                        onChange={(e) => {
+                          if (!f.disabled) set(f.key, e.target.checked);
+                        }}
                         style={{ width: 16, height: 16, accentColor: KYC_ACCENT }}
                       />
                       <span className="text-ink-soft" style={{ fontSize: 13 }}>
                         {f.placeholder ?? "Yes"}
                       </span>
+                      {f.disabled && f.disabledHint && (
+                        <span className="text-ink-muted" style={{ fontSize: 11.5 }}>
+                          {f.disabledHint}
+                        </span>
+                      )}
                     </span>
                   ) : f.type === "select" ? (
                     <select

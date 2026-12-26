@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { customerMasters, customerSalesLines, importBatches, products } from "@/db/schema";
+import { customerMasters, customerSalesLines, importBatches, products, settingsEvents } from "@/db/schema";
 import type { Employee } from "@/db/schema";
 import { getCurrentEmployee } from "@/lib/auth/current";
 import { canAccessModule } from "@/lib/auth/module-access";
@@ -17,6 +17,8 @@ import {
 import { splitUsableRows, type BulkTarget, type MappedRow } from "@/lib/masters/bulk-parse";
 import { setCustomerDormancy, type DormancyResult } from "@/lib/masters/dormancy-store";
 import { recordCreditLimitChange } from "@/lib/masters/credit-limit";
+import { activeChangeAuditRow, deleteCustomersFor } from "@/lib/masters/customer-manage";
+import { ONLY_ADMINS_ACTIVE, ONLY_ADMINS_MANAGE } from "@/lib/masters/customer-manage-shared";
 import {
   computeSalesLineAmounts,
   parseCustomerWorkbook,
@@ -182,9 +184,12 @@ export async function saveMasterCustomer(id: string | null, input: unknown): Pro
       // Limit history the same way one made from the Client Master does —
       // both screens write the same column, so both have to log it.
       const [before] = await db
-        .select({ creditLimit: customerMasters.creditLimit })
+        .select({ creditLimit: customerMasters.creditLimit, isActive: customerMasters.isActive, code: customerMasters.code, gstin: customerMasters.gstin })
         .from(customerMasters)
         .where(eq(customerMasters.id, id));
+      // Active is an admin's decision, and logged — the same rule as the Customer Master's own save.
+      const activeChanged = before !== undefined && before.isActive !== v.isActive;
+      if (activeChanged && !g.me.isAdmin) return { ok: false, error: ONLY_ADMINS_ACTIVE };
 
       // Narrow write, same reasoning as saveMasterProduct: contact details,
       // GSTIN, volume class and notes belong to /master-setup's fuller form.
@@ -206,6 +211,11 @@ export async function saveMasterCustomer(id: string | null, input: unknown): Pro
         })
         .where(eq(customerMasters.id, id));
 
+      if (activeChanged) {
+        await db
+          .insert(settingsEvents)
+          .values(activeChangeAuditRow(g.me.id, { id, name: v.name, code: before.code, gstin: before.gstin }, !v.isActive, v.isActive, "Edited in Masters"));
+      }
       await recordCreditLimitChange(id, before?.creditLimit ?? null, v.creditLimit, g.me.id);
       return { ok: true, id };
     }
@@ -253,12 +263,21 @@ export async function reactivateCustomers(ids: string[]): Promise<DormancyResult
   return res;
 }
 
+/**
+ * Delete one customer for good — admin-only, with the same link checks as the
+ * Customer Master's Delete permanently (lib/masters/customer-manage.ts): a
+ * customer with linked records is never deleted, and the delete is logged.
+ */
 export async function deleteMasterCustomer(id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid id." };
   const g = await guard();
   if ("error" in g) return g.error;
+  if (!g.me.isAdmin) return { ok: false, error: ONLY_ADMINS_MANAGE };
   try {
-    await db.delete(customerMasters).where(eq(customerMasters.id, id));
+    const res = await deleteCustomersFor([id], g.me.id);
+    if (res.failed[0]) return { ok: false, error: `Could not delete: ${res.failed[0].error}` };
+    const skipped = res.skipped[0];
+    if (skipped) return { ok: false, error: `Not deleted: ${skipped.reasons.join("; ")}` };
   } catch (err) {
     return { ok: false, error: dbError(err, "customer") };
   }

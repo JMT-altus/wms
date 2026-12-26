@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import type { ClientMasterRow } from "@/lib/queries/client-kyc";
 import { formatInr } from "@/lib/format";
 import { fmtDate, fmtDateTime } from "@/lib/dates";
-import { deleteMasterCustomer } from "@/app/(masters-module)/masters/actions";
 import {
   reactivateClients,
   setClientsDormant,
   updateClientProducts,
 } from "@/app/(forms-module)/forms/client-kyc/actions";
+import { setCustomersActive } from "@/app/(forms-module)/forms/client-kyc/customer-manage-actions";
+import { ClientMasterManage } from "./client-master-manage";
 import { EDIT_FIELD, canonical, checkValue } from "@/lib/masters/customer-edit";
 import { gstinKey } from "@/lib/masters/customer-keys";
 import {
@@ -159,7 +160,7 @@ const listToText = (v: string[]) => v.join(", ");
  *           is either a broken foreign key or outside an enum.
  *   number  Credit Days, with −/+ steppers; Credit Limit, a plain typed box.
  */
-function editFields(salesPeople: EmployeeOption[], o: ClientBulkOptions, tags: string[]): EditField[] {
+function editFields(salesPeople: EmployeeOption[], o: ClientBulkOptions, tags: string[], canSetActive: boolean): EditField[] {
   return [
     /* Identity */
     { key: "name", label: "Company Name", span: 2, maxLength: 200 },
@@ -299,7 +300,16 @@ function editFields(salesPeople: EmployeeOption[], o: ClientBulkOptions, tags: s
     },
 
     /* The record's own two flags, last — see the dialog footer in the design */
-    { key: "isActive", label: "Active", type: "checkbox", span: 2, placeholder: "Active" },
+    // Only admins activate or deactivate a customer (checked on the server too); others see it, greyed.
+    {
+      key: "isActive",
+      label: "Active",
+      type: "checkbox",
+      span: 2,
+      placeholder: "Active",
+      disabled: !canSetActive,
+      disabledHint: "Only admins can change this",
+    },
     {
       key: "focusedView",
       label: "Focused View",
@@ -428,6 +438,7 @@ export function ClientMasterTable({
   title = "Client Master",
   csvName = "client-master",
   duplicateReviews = NO_REVIEWS,
+  canManage = false,
 }: {
   clients: ClientMasterRow[];
   /** Fills the edit dialog's Sales Co-ordinator picker. */
@@ -451,6 +462,13 @@ export function ClientMasterTable({
    * duplicate badges themselves are worked out here, from the rows.
    */
   duplicateReviews?: DuplicateReview[];
+  /**
+   * The signed-in person is an admin: Deactivate / Activate and Delete
+   * permanently in the filter band, the Active switch in a row's details,
+   * and the Active field in Edit and Grid. Off, none of those are offered
+   * (and the server refuses them anyway).
+   */
+  canManage?: boolean;
 }) {
   /**
    * Rows saved on this screen, as the server returned them — shown at once,
@@ -459,16 +477,17 @@ export function ClientMasterTable({
    * a refresh, still wins.
    */
   const [savedRows, setSavedRows] = React.useState<ReadonlyMap<string, ClientMasterRow>>(() => new Map());
-  const clients = React.useMemo(
-    () =>
-      savedRows.size === 0
-        ? serverClients
-        : serverClients.map((c) => {
-            const mine = savedRows.get(c.id);
-            return mine && mine.updatedAt > c.updatedAt ? mine : c;
-          }),
-    [serverClients, savedRows],
-  );
+  /** Customers deleted on this screen — off the list at once, before the refresh brings the new list. */
+  const [removedIds, setRemovedIds] = React.useState<ReadonlySet<string>>(() => new Set());
+  const clients = React.useMemo(() => {
+    const kept = removedIds.size === 0 ? serverClients : serverClients.filter((c) => !removedIds.has(c.id));
+    return savedRows.size === 0
+      ? kept
+      : kept.map((c) => {
+          const mine = savedRows.get(c.id);
+          return mine && mine.updatedAt > c.updatedAt ? mine : c;
+        });
+  }, [serverClients, savedRows, removedIds]);
   const [editing, setEditing] = React.useState<ClientMasterRow | null>(null);
   /**
    * The edit dialog's version of the customer: the row as it was opened, or
@@ -612,14 +631,6 @@ export function ClientMasterTable({
   );
 
   /**
-   * Bulk delete from the selection bar.
-   *
-   * Sequential rather than parallel: `deleteMasterCustomer` revalidates on
-   * every call, and firing fifty of those at once floods the pool for no
-   * gain on a list this size. Stops at the first failure and says how far it
-   * got, so a partial delete is never reported as a clean one.
-   */
-  /**
    * Park the selection as dormant, or bring it back.
    *
    * One button that flips, decided by the selection itself: with anything
@@ -652,25 +663,44 @@ export function ClientMasterTable({
     });
   }
 
-  async function removeSelected(selected: ClientMasterRow[]) {
-    let done = 0;
-    for (const row of selected) {
-      const res = await deleteMasterCustomer(row.id);
-      if (!res.ok) {
-        toast.error(
-          done === 0
-            ? res.error
-            : `Deleted ${done} of ${selected.length}, then stopped: ${res.error}`,
-        );
-        router.refresh();
-        return { ok: false as const, error: res.error };
-      }
-      done++;
-    }
-    toast.success(`${done} client${done === 1 ? "" : "s"} deleted.`);
-    router.refresh();
-    return { ok: true as const };
-  }
+  /**
+   * Deactivate / Activate and Delete permanently (admins only): the rows
+   * change here at once — cards, counts and list — and the refresh then
+   * brings the server's own copy.
+   */
+  const applyActive = React.useCallback(
+    (ids: string[], active: boolean, updatedAt: string) => {
+      setSavedRows((m) => {
+        const next = new Map(m);
+        for (const id of ids) {
+          const row = next.get(id) ?? byId.get(id);
+          if (row) next.set(id, { ...row, isActive: active, updatedAt });
+        }
+        return next;
+      });
+      router.refresh();
+    },
+    [byId, router],
+  );
+  const applyDeleted = React.useCallback(
+    (ids: string[]) => {
+      setRemovedIds((s) => new Set([...s, ...ids]));
+      router.refresh();
+    },
+    [router],
+  );
+  /** The Active switch in a row's details: one customer, through the same admin action and audit as the band's button. */
+  const toggleOneActive = (row: ClientMasterRow) =>
+    void setCustomersActive({ ids: [row.id], active: !row.isActive })
+      .then((res) => {
+        if (!res.ok) {
+          toast.error(res.error);
+          return;
+        }
+        if (res.changed.length > 0) applyActive([row.id], !row.isActive, res.updatedAt);
+        toast.success(`${row.name} ${row.isActive ? "deactivated" : "activated"}.`);
+      })
+      .catch(() => toast.error("Couldn't reach the server. Try again in a moment."));
 
   /**
    * Ordered to match Create New Client KYC, section by section, so reading
@@ -1287,6 +1317,7 @@ export function ClientMasterTable({
         salesPeople={salesPeople}
         options={bulkOptions}
         toolbar={viewSwitch}
+        canSetActive={canManage}
         saveChanges={async (row, values) => {
           const res = await saveRow(row, values);
           return res.ok ? { ok: true } : { ok: false, error: res.error };
@@ -1318,7 +1349,10 @@ export function ClientMasterTable({
         // filtered/searched view — the filtering here is client-side, so the
         // server route has no way to see it. CSV remains the "what I'm
         // looking at right now" export.
-        extraActions={
+        //
+        // For an admin the band also carries Deactivate / Activate and Delete
+        // permanently, acting on the ticked customers (client-master-manage).
+        extraActions={({ ticked, clear }) => (
           <>
             <a
               href="/forms/client-kyc/export.xlsx"
@@ -1336,11 +1370,25 @@ export function ClientMasterTable({
               <FileText size={13} strokeWidth={2.3} className="shrink-0" />
               PDF
             </a>
+            {canManage && (
+              <ClientMasterManage
+                ticked={ticked}
+                clear={clear}
+                accent={KYC_ACCENT}
+                onActiveChanged={applyActive}
+                onDeleted={applyDeleted}
+              />
+            )}
           </>
-        }
+        )}
         selectable
+        // The header box ticks this page only; this ticks every customer the
+        // search and filters leave standing. A new search or filter clears
+        // the ticks, so a selection never holds rows picked under another one.
+        selectAllMatching="customers"
+        clearSelectionOnFilterChange
         rowDetail
-        // Sits beside Export / View details / Delete in the selection bar.
+        // Sits beside Export / View details / Edit in the selection bar.
         // Parking a customer is a bulk job — you notice a dozen dead accounts
         // at once, not one — so it belongs where the ticks already are.
         selectionActions={({ rows: selected, clear }) => {
@@ -1366,25 +1414,14 @@ export function ClientMasterTable({
             </button>
           );
         }}
-        onBulkDelete={removeSelected}
-        deleteNoun="client"
         // Edits the client where it sits. This used to push to
         // /masters/customers — a different screen over the same table,
         // showing a different subset of it — so fixing a KYC field meant
         // leaving the Client Master to find a form that did not have it.
         onEdit={(row) => openEditor(row)}
-        // Deactivating is a one-field edit, so it reuses the same action the
-        // dialog saves through rather than a second write path that could
-        // drift from it. Only this table offers it — contacts, addresses and
-        // bank accounts carry no active flag.
-        onToggleActive={(row) =>
-          void saveRow(row, { isActive: !row.isActive })
-            .then((res) => {
-              if (res.ok) toast.success(`${row.name} ${row.isActive ? "deactivated" : "activated"}.`);
-              else toast.error(res.error);
-            })
-            .catch(() => toast.error("Couldn't reach the server. Try again in a moment."))
-        }
+        // Admins only, through the same action (and audit) as the band's
+        // Deactivate. Anyone else gets no switch: the server would refuse it.
+        onToggleActive={canManage ? toggleOneActive : undefined}
         rowDetailTitle={(r) => r.name}
         onNew={() => router.push("/forms/client-kyc/new")}
         newLabel="New client"
@@ -1437,7 +1474,7 @@ export function ClientMasterTable({
           // Re-keyed by customer, so Save and next opens the next one fresh.
           key={editing.id}
           title={`Edit ${editing.name}`}
-          fields={editFields(salesPeople, bulkOptions, tagSuggestions)}
+          fields={editFields(salesPeople, bulkOptions, tagSuggestions, canManage)}
           initial={toEditValues(editing)}
           onSave={(values) => saveFromDialog(values)}
           onSaveAndNext={(values) => saveFromDialog(values, true)}

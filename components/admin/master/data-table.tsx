@@ -33,6 +33,9 @@ import {
  * to a cursor query like lib/queries/tasks.ts `listTasksPage`.
  */
 
+/** A stable empty list for `tickedRows` when nothing is ticked. */
+const EMPTY_ROWS: never[] = [];
+
 export interface Column<T> {
   key: string;
   header: string;
@@ -771,6 +774,8 @@ export function DataTable<T extends { id: string }>({
   filterValues,
   onFilterValuesChange,
   aboveTable,
+  selectAllMatching,
+  clearSelectionOnFilterChange = false,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -779,8 +784,26 @@ export function DataTable<T extends { id: string }>({
   csvName?: string;
   onNew?: () => void;
   newLabel?: string;
-  /** Toolbar controls that sit left of CSV — e.g. the Masters bulk upload. */
-  extraActions?: React.ReactNode;
+  /**
+   * Toolbar controls that sit left of CSV — e.g. the Masters bulk upload.
+   *
+   * Or a function, for controls that act on the ticked rows: it is given the
+   * rows actually ticked (none ticked → an empty list, never "everything") and
+   * a `clear` callback. Opt-in: a plain node renders exactly as before.
+   */
+  extraActions?: React.ReactNode | ((ctx: { ticked: T[]; clear: () => void }) => React.ReactNode);
+  /**
+   * Offer "Select all N matching …" in the selection bar, to tick every row
+   * the search and filters leave standing, on every page — the header box
+   * ticks only the page in view. The plural noun to name them by, e.g.
+   * "customers". Opt-in: omitted, no such link.
+   */
+  selectAllMatching?: string;
+  /**
+   * Clear the ticks whenever the search or a filter changes, so a selection
+   * never holds rows picked under a different filter. Opt-in.
+   */
+  clearSelectionOnFilterChange?: boolean;
   /** Per-row trailing controls (edit / delete). */
   actions?: (row: T) => React.ReactNode;
   emptyTitle?: string;
@@ -1076,6 +1099,13 @@ export function DataTable<T extends { id: string }>({
     setLastSig(filterSig);
     setPage(0);
   }
+  // The search and filters alone (not the page size), for clearSelectionOnFilterChange.
+  const querySig = `${q}|${JSON.stringify(active)}`;
+  const [lastQuerySig, setLastQuerySig] = React.useState(querySig);
+  if (querySig !== lastQuerySig) {
+    setLastQuerySig(querySig);
+    if (clearSelectionOnFilterChange && selected.size > 0) setSelected(new Set());
+  }
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, pageCount - 1);
@@ -1093,6 +1123,11 @@ export function DataTable<T extends { id: string }>({
     () => (selected.size === 0 ? filtered : filtered.filter((r) => selected.has(r.id))),
     [filtered, selected],
   );
+  /** Only the rows actually ticked — for actions, where nothing ticked must mean nothing. */
+  const tickedRows = selected.size === 0 ? (EMPTY_ROWS as T[]) : selectedRows;
+  const clearSelection = React.useCallback(() => setSelected(new Set()), []);
+  const extraNode =
+    typeof extraActions === "function" ? extraActions({ ticked: tickedRows, clear: clearSelection }) : extraActions;
 
   /**
    * How wide the table needs to be for its columns to keep the widths the
@@ -1266,7 +1301,7 @@ export function DataTable<T extends { id: string }>({
   /** The legacy single-row toolbar keeps all three together. */
   const actionButtons = (
     <>
-      {extraActions}
+      {extraNode}
       {exportButton}
       {newButton}
     </>
@@ -1280,7 +1315,6 @@ export function DataTable<T extends { id: string }>({
     </span>
   );
 
-  const clearSelection = React.useCallback(() => setSelected(new Set()), []);
 
   /**
    * The bar that slides in above the table once rows are ticked.
@@ -1308,6 +1342,21 @@ export function DataTable<T extends { id: string }>({
         <span className="font-semibold text-ink-strong shrink-0" style={{ fontSize: 13 }}>
           selected
         </span>
+        {selectAllMatching && tickedRows.length < filtered.length && (
+          <button
+            type="button"
+            onClick={() => setSelected(new Set(filtered.map((r) => r.id)))}
+            className="shrink-0 font-semibold underline underline-offset-2"
+            style={{ fontSize: 13, color: accent }}
+          >
+            Select all {filtered.length.toLocaleString("en-IN")} matching {selectAllMatching}
+          </button>
+        )}
+        {selectAllMatching && filtered.length > pageIds.length && tickedRows.length === filtered.length && (
+          <span className="shrink-0 text-ink-muted" style={{ fontSize: 12.5 }}>
+            All {filtered.length.toLocaleString("en-IN")} matching {selectAllMatching} are selected
+          </span>
+        )}
 
         <span className="h-5 w-px shrink-0" style={{ background: "var(--color-hairline-strong)" }} />
 
@@ -1512,7 +1561,7 @@ export function DataTable<T extends { id: string }>({
               {/* Export before Bulk Upload — matches the reference band's
                   order, and the two read as a pair. */}
               {exportable && exportButton}
-              {extraActions}
+              {extraNode}
             </div>
           </div>
         </>
