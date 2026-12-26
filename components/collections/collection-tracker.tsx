@@ -443,7 +443,9 @@ export function CollectionTracker({
                   data-followup-missed={missed || undefined}
                   aria-selected={canMark && r.masterId ? ticked : undefined}
                   className={`border-t border-[#EEF1F6] ${od.level !== "none" || state !== "pending" ? "" : "hover:bg-[#F7F9FD]"}`}
-                  style={missed ? MISSED_ROW_STYLE : (markRowStyle(state) ?? overdueRowStyle(od.level))}
+                  // Row colour follows the groups: a priority company stays yellow even when its follow-up date has
+                  // passed (the date keeps its red badge), then a missed follow-up is red, then the other tones.
+                  style={state === "priority" ? markRowStyle(state) : missed ? MISSED_ROW_STYLE : (markRowStyle(state) ?? overdueRowStyle(od.level))}
                 >
                   {canMark && (
                     <td className="px-3 py-2">

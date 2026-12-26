@@ -78,6 +78,22 @@ describe("groups, styling and the Status filter (for every Tracker user)", () =>
     expect(within(rowOf("Alpha")).queryByText(/Priority|Collection done/)).toBeNull();
   });
 
+  it("a priority company stays yellow when its follow-up date has passed (the date keeps its red badge); a late pending row stays red", () => {
+    const late = (name: string) => ({ id: name, partyName: name, nextFollowupDate: "2026-10-20", note: null, createdById: null, createdByName: null, createdAt: at });
+    const dated = buildRows([party("Alpha", 100, "BK"), party("Bravo", 200, "SV")], [late("Alpha"), late("Bravo")]).map((r) => ({ ...r, marks: MARKS[r.partyName] }));
+    tracker({ rows: dated });
+    expect(names()).toEqual(["Bravo", "Alpha"]); // priority still leads
+    const bravo = rowOf("Bravo");
+    expect(bravo.getAttribute("data-mark-state")).toBe("priority");
+    expect(bravo.hasAttribute("data-followup-missed")).toBe(true);
+    expect(bravo.style.background).toMatch(/254, 249, 195|#FEF9C3/i);
+    expect(within(bravo).getByTitle("Follow-up date has passed")).toBeTruthy();
+    const alpha = rowOf("Alpha");
+    expect(alpha.getAttribute("data-mark-state")).toBe("pending");
+    expect(alpha.style.background).toMatch(/254, 226, 226|#FEE2E2/i);
+    expect(within(alpha).getByTitle("Follow-up date has passed")).toBeTruthy();
+  });
+
   it("sorting by a column reorders within the groups only", () => {
     tracker();
     fireEvent.click(screen.getByRole("button", { name: "Debit" }));
