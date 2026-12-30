@@ -3,7 +3,7 @@ import type { Route } from "next";
 import { Download, Eye, FileText, ScrollText } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
 import { PageBanner } from "@/components/hr/page-banner";
-import { requireUser } from "@/lib/auth/current";
+import { requireOwnSalaryPage, SALARY_SLIP_PERMISSION } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { fmtDate } from "@/lib/dates";
 import { listRunsForEmployee } from "@/lib/queries/salary";
@@ -40,7 +40,7 @@ const PATH = "/salary-slip";
  * not here: it is HR and Salary → Salary Slip Template.
  */
 export default async function SalarySlipPage({ searchParams }: PageProps) {
-  const me = await requireUser();
+  const me = await requireOwnSalaryPage(SALARY_SLIP_PERMISSION);
   const sp = await searchParams;
   const current = localDateString(me.timezone || "Asia/Kolkata").slice(0, 7);
 

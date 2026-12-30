@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth/current";
-import { canAccessSalarySection } from "@/lib/auth/salary-access";
+import { canOpenSlip } from "@/lib/auth/salary-access";
 import { getRun } from "@/lib/queries/salary";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { templateForRun } from "@/lib/queries/salary-slip-templates";
@@ -11,7 +11,7 @@ import { renderSalarySlipPdf } from "@/lib/salary/slip-pdf";
  *
  * The salary slip of one run as an A4 PDF — Download PDF. Laid out by the salary slip template in force for the run, from
  * the same model View slip shows (lib/salary/slip-model.ts), so the two match; every figure is the run's own stored value.
- * Authorization: an employee may always fetch their OWN run; anyone else's needs the Salary section access
+ * Authorization: an employee may fetch their OWN run with Salary Slip Access; anyone else's needs the Salary section access
  * (HR and Salary module + the hr.salary.access permission — which every admin has unless denied).
  */
 export const runtime = "nodejs";
@@ -32,8 +32,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ run
   const run = await getRun(runId);
   if (!run) return new Response("Not found", { status: 404 });
 
-  // Authorization: the run's own employee, OR Salary section access.
-  if (me.id !== run.employeeId && !(await canAccessSalarySection(me))) {
+  // Authorization: the run's own employee with Salary Slip Access, OR Salary section access.
+  if (!(await canOpenSlip(me, run.employeeId))) {
     return new Response("Forbidden", { status: 403 });
   }
 

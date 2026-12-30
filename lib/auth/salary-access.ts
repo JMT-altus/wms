@@ -22,6 +22,8 @@ import { canAccessModule } from "@/lib/auth/module-access";
  *
  * Before the move this section was admin-only (requireAdmin) under Employees;
  * with no grants set, every admin keeps exactly that access.
+ *
+ * The person's OWN pay screens are two separate permissions (below), which never open anyone else's salary.
  */
 export const SALARY_SECTION_PERMISSION = "hr.salary.access" as const;
 
@@ -45,4 +47,31 @@ export async function requireSalaryAccess(): Promise<Employee> {
   const me = await requireUser();
   if (!(await canAccessSalarySection(me))) throw new Error("Forbidden");
   return me;
+}
+
+export const MY_SALARY_PERMISSION = "employee.my_salary.view" as const;
+export const SALARY_SLIP_PERMISSION = "employee.salary_slip.view" as const;
+type OwnSalaryPermission = typeof MY_SALARY_PERMISSION | typeof SALARY_SLIP_PERMISSION;
+
+/** Whether the signed-in employee may open this view of their OWN salary. */
+export async function canViewOwnSalary(me: Pick<Employee, "isActive"> | null | undefined, key: OwnSalaryPermission): Promise<boolean> {
+  if (!me || !me.isActive) return false;
+  const access = await getMyFieldAccess();
+  return access[key]?.allowed === true;
+}
+
+/** For the own-salary pages: the signed-in employee, or a 404 before any salary is read. */
+export async function requireOwnSalaryPage(key: OwnSalaryPermission): Promise<Employee> {
+  const me = await requireUser();
+  if (!(await canViewOwnSalary(me, key))) notFound();
+  return me;
+}
+
+/**
+ * One salary run's statement or PDF: your own with Salary Slip Access, or
+ * anyone's with the Salary section. Checked on the run's stored owner.
+ */
+export async function canOpenSlip(me: Pick<Employee, "id" | "isActive">, runEmployeeId: string): Promise<boolean> {
+  if (runEmployeeId === me.id && (await canViewOwnSalary(me, SALARY_SLIP_PERMISSION))) return true;
+  return canAccessSalarySection(me);
 }

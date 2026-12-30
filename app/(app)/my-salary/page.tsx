@@ -1,8 +1,7 @@
 import { IndianRupee } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
 import { SectionIcon } from "@/components/salary/section-icon";
-import { requireUser } from "@/lib/auth/current";
-import { canAccessSalarySection } from "@/lib/auth/salary-access";
+import { canAccessSalarySection, canViewOwnSalary, requireOwnSalaryPage, MY_SALARY_PERMISSION, SALARY_SLIP_PERMISSION } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { loadMySalary } from "@/lib/salary/my-salary";
 import { attendanceCards, buildBreakdown, buildDailyReport, monthTitle, shiftMonthKey } from "@/lib/salary/daily-report";
@@ -36,7 +35,7 @@ const PATH = "/my-salary";
  * administrators only (the action checks again).
  */
 export default async function MySalaryPage({ searchParams }: PageProps) {
-  const me = await requireUser();
+  const me = await requireOwnSalaryPage(MY_SALARY_PERMISSION);
   const sp = await searchParams;
   const today = localDateString(me.timezone || "Asia/Kolkata");
   const current = today.slice(0, 7);
@@ -44,6 +43,7 @@ export default async function MySalaryPage({ searchParams }: PageProps) {
   const month = raw && MONTH_RE.test(raw) && raw <= current ? raw : current;
 
   const data = await loadMySalary(me, month, today);
+  const slipAccess = await canViewOwnSalary(me, SALARY_SLIP_PERMISSION);
   const title = monthTitle(month);
   const breakdown = data.run ? buildBreakdown(data.run) : null;
   const cards = data.attendance ? attendanceCards(data.attendance.summary) : null;
@@ -77,6 +77,7 @@ export default async function MySalaryPage({ searchParams }: PageProps) {
           </section>
 
           <NetPayCard
+            slipAccess={slipAccess}
             run={data.run}
             monthTitle={title}
             hasProfile={data.profile.hasProfile}

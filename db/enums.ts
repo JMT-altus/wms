@@ -1468,6 +1468,25 @@ export const PERMISSION_FIELDS = [
     adminBypass: false,
     superAdminBypass: true,
   },
+  // ── Employees → the person's own pay screens. Allowed for everyone unless denied, so they stay as they were until
+  // an administrator says otherwise. No super-admin bypass: a Deny set here holds for anyone. Neither opens another
+  // person's salary. Guard: lib/auth/salary-access.ts.
+  {
+    key: "employee.my_salary.view",
+    label: "My Salary Access",
+    hint: "Show Employees → My Salary and open the person's own monthly pay, deductions and attendance.",
+    defaultAllowed: true,
+    group: "Employees",
+    superAdminBypass: false,
+  },
+  {
+    key: "employee.salary_slip.view",
+    label: "Salary Slip Access",
+    hint: "Show Employees → Salary Slip and open, view and download the person's own salary slips.",
+    defaultAllowed: true,
+    group: "Employees",
+    superAdminBypass: false,
+  },
 ] as const satisfies readonly PermissionFieldDef[];
 export type PermissionFieldKey = (typeof PERMISSION_FIELDS)[number]["key"];
 

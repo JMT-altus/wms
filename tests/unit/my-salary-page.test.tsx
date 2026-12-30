@@ -30,7 +30,10 @@ vi.mock("@/lib/toast", () => ({ fireToast: vi.fn() }));
 vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
 vi.mock("@/components/layout/footer", () => ({ DashboardFooter: () => null }));
 vi.mock("@/lib/auth/current", () => ({ requireUser: async () => h.me, getCurrentEmployee: async () => h.me }));
-vi.mock("@/lib/auth/salary-access", () => ({ canAccessSalarySection: async (me: { isAdmin?: boolean } | null) => h.salaryAccess ?? me?.isAdmin === true }));
+vi.mock("@/lib/auth/module-access", () => ({ canAccessModule: async () => true }));
+vi.mock("@/lib/auth/field-access", () => ({
+  getMyFieldAccess: async () => ({ "hr.salary.access": { allowed: h.salaryAccess ?? (h.me as { isAdmin?: boolean }).isAdmin === true, source: "default" }, "employee.my_salary.view": { allowed: true, source: "default" }, "employee.salary_slip.view": { allowed: true, source: "default" } }),
+}));
 vi.mock("@/lib/format", async (orig) => ({ ...(await orig<typeof import("@/lib/format")>()), localDateString: () => h.today }));
 vi.mock("@/lib/salary/my-salary", () => ({
   loadMySalary: async (...a: unknown[]) => {

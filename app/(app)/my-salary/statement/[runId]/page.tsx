@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { DashboardHeader } from "@/components/layout/header";
 import { requireUser } from "@/lib/auth/current";
-import { canAccessSalarySection } from "@/lib/auth/salary-access";
+import { canOpenSlip, canViewOwnSalary, MY_SALARY_PERMISSION } from "@/lib/auth/salary-access";
 import { getRun } from "@/lib/queries/salary";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { templateForRun } from "@/lib/queries/salary-slip-templates";
@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * One salary statement (View slip). An employee may open only their OWN run; an
- * administrator any run (the same rule as the PDF payslip route). Anyone else's
+ * One salary statement (View slip). An employee may open only their OWN run, with
+ * Salary Slip Access; the Salary section any run (the same rule as the PDF payslip route). Anyone else's
  * is a 404, not a 403, so the URL reveals nothing about whether a run exists.
  * Laid out by the salary slip template in force for the run — the same one, and
  * the same model, the PDF uses.
@@ -33,12 +33,14 @@ export default async function SalaryStatementPage({
   const fromSlip = (await searchParams).from === "salary-slip";
   if (!UUID_RE.test(runId)) notFound();
   const run = await getRun(runId);
-  // Your own run, or anyone's with Salary section access (the Salary report's View slip opens this page).
-  if (!run || (run.employeeId !== me.id && !(await canAccessSalarySection(me)))) notFound();
+  // Your own run with Salary Slip Access, or anyone's with Salary section access (the Salary report's View slip opens this page).
+  if (!run || !(await canOpenSlip(me, run.employeeId))) notFound();
+  // "Back to My Salary" only for someone who can open it.
+  const toSlip = fromSlip || !(await canViewOwnSalary(me, MY_SALARY_PERMISSION));
   const back =
     run.employeeId !== me.id
       ? { href: `/salary?month=${run.month}`, label: "Back to Salary" }
-      : fromSlip
+      : toSlip
         ? { href: `/salary-slip?month=${run.month}`, label: "Back to Salary Slip" }
         : { href: `/my-salary?month=${run.month}`, label: "Back to My Salary" };
   const [{ template }, org] = await Promise.all([templateForRun(run.createdAt), getOrgSettings()]);

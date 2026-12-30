@@ -23,6 +23,7 @@ export function NetPayCard({
   selector,
   action,
   subjectName,
+  slipAccess = true,
 }: {
   run: SalaryRunRow | null;
   monthTitle: string;
@@ -36,6 +37,8 @@ export function NetPayCard({
   action?: ReactNode;
   /** Set on the admin's Employee Salary Report: the wording names this employee instead of "you". */
   subjectName?: string;
+  /** False on My Salary for someone without Salary Slip Access: no way into the statement is offered. */
+  slipAccess?: boolean;
 }) {
   const role = [designation, entity].filter(Boolean).join(" · ");
   return (
@@ -71,9 +74,11 @@ export function NetPayCard({
             <div className="flex flex-wrap items-center gap-2">
               {action}
               <PaymentStatusPill status={paymentStatusOf(run)} variant="neutral" />
-              <Link href={`/my-salary/statement/${run.id}` as Route} className={BTN} style={{ border: `1px solid ${BLUE_LINE}`, color: BLUE_TEXT }}>
-                Salary Statement <ArrowRight size={14} aria-hidden />
-              </Link>
+              {slipAccess && (
+                <Link href={`/my-salary/statement/${run.id}` as Route} className={BTN} style={{ border: `1px solid ${BLUE_LINE}`, color: BLUE_TEXT }}>
+                  Salary Statement <ArrowRight size={14} aria-hidden />
+                </Link>
+              )}
             </div>
           </div>
         ) : (

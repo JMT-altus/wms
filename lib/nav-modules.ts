@@ -133,9 +133,9 @@ export const MODULES: ModuleDef[] = [
       // board pill doesn't stay lit on Team and Ranking, same pattern as Tasks.
       { href: "/dcc", label: "DCC", icon: "Gauge", notMatch: ["/dcc/dashboard", "/dcc/ranking"] },
       { href: "/dcc/dashboard", label: "DCC Dashboard", icon: "Users" },
-      { href: "/my-salary", label: "My Salary", icon: "Wallet" },
+      { href: "/my-salary", label: "My Salary", icon: "Wallet", requires: "employee.my_salary.view" },
       // The signed-in employee's own salary slips (statement + PDF per stored run). The template editor moved to HR and Salary.
-      { href: "/salary-slip", label: "Salary Slip", icon: "ScrollText" },
+      { href: "/salary-slip", label: "Salary Slip", icon: "ScrollText", requires: "employee.salary_slip.view" },
       { href: "/reimbursements", label: "Reimbursements", icon: "Receipt" },
     ],
   },

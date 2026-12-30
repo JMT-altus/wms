@@ -109,20 +109,20 @@ describe("where the editor is", () => {
   });
 
   it("the HR and Salary rail shows it only to holders of the permission, and highlights it — not Salary — on its page", () => {
-    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={[KEY, "hr.salary.access"]} />);
+    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={[KEY, "hr.salary.access", "employee.salary_slip.view"]} />);
     const link = screen.getByRole("link", { name: LABEL });
     expect(link.getAttribute("href")).toBe(URL_);
     expect(link.getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Salary" }).getAttribute("aria-current")).toBeNull();
     cleanup();
-    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={["hr.salary.access"]} />); // an admin without the grant
+    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={["hr.salary.access", "employee.salary_slip.view"]} />); // an admin without the grant
     expect(screen.queryByRole("link", { name: LABEL })).toBeNull();
     expect(screen.getByRole("link", { name: "Salary" })).toBeTruthy();
   });
 
   it("the Employees rail (on the Salary Slip page) has no template item, even for a holder", () => {
     h.pathname = "/salary-slip";
-    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={[KEY]} />);
+    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={[KEY, "employee.salary_slip.view"]} />);
     expect(screen.getByRole("link", { name: "Salary Slip" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: LABEL })).toBeNull();
     expect(document.querySelector(`a[href="${URL_}"]`)).toBeNull();

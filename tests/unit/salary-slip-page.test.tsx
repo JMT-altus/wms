@@ -13,6 +13,10 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/auth/capability", () => ({ getHeldCapabilities: async (keys: string[]) => keys.filter((k) => h.held.includes(k)) }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth/module-access", () => ({ canAccessModule: async () => false }));
+vi.mock("@/lib/auth/field-access", () => ({
+  getMyFieldAccess: async () => ({ "employee.my_salary.view": { allowed: true, source: "default" }, "employee.salary_slip.view": { allowed: true, source: "default" } }),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/salary-slip" }));
 vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
 vi.mock("@/lib/auth/current", () => ({ requireUser: async () => h.me }));

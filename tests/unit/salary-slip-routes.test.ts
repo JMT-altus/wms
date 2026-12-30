@@ -61,7 +61,10 @@ vi.mock("@/lib/auth/module-access", () => ({
   canAccessModule: async (m: string) => (m === "employees" ? h.module : m === "hr" ? (h.hrModule ?? h.me?.isAdmin === true) : false),
 }));
 vi.mock("@/lib/auth/field-access", () => ({
-  getMyFieldAccess: async () => ({ "hr.salary.access": { allowed: h.salaryCap ?? h.me?.isAdmin === true, source: "default" } }),
+  getMyFieldAccess: async () => ({
+    "hr.salary.access": { allowed: h.salaryCap ?? h.me?.isAdmin === true, source: "default" },
+    "employee.salary_slip.view": { allowed: true, source: "default" },
+  }),
 }));
 
 import { GET as payslip } from "@/app/(app)/salary/payslip/[runId]/route";

@@ -150,7 +150,7 @@ describe("navigation", () => {
 
   it("the Employees rail keeps My Salary and Salary Slip, without Salary", () => {
     h.pathname = "/salary-slip";
-    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={[KEY]} />);
+    render(<AppSidebar activeTasks={0} archivedTasks={0} isAdmin capabilities={[KEY, "employee.my_salary.view", "employee.salary_slip.view"]} />);
     expect(screen.getByRole("link", { name: "My Salary" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Salary Slip" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Salary" })).toBeNull();
@@ -220,9 +220,9 @@ describe("routes and actions", () => {
       expect(read(file), file).toMatch(/await requireSalaryPage\(\);/);
       expect(read(file), file).not.toMatch(/requireAdmin/);
     }
-    // Other employees' statements and payslips follow the same rule; your own never needs it.
-    expect(read("app/(app)/salary/payslip/[runId]/route.ts")).toMatch(/me\.id !== run\.employeeId && !\(await canAccessSalarySection\(me\)\)/);
-    expect(read("app/(app)/my-salary/statement/[runId]/page.tsx")).toMatch(/run\.employeeId !== me\.id && !\(await canAccessSalarySection\(me\)\)/);
+    // Statements and payslips share one rule: your own with Salary Slip Access, anyone's with this section.
+    expect(read("app/(app)/salary/payslip/[runId]/route.ts")).toMatch(/!\(await canOpenSlip\(me, run\.employeeId\)\)/);
+    expect(read("app/(app)/my-salary/statement/[runId]/page.tsx")).toMatch(/!\(await canOpenSlip\(me, run\.employeeId\)\)/);
   });
 
   it("Salary keeps its URLs and its one implementation — nothing was copied under /hr", () => {
