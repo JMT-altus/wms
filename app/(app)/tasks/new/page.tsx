@@ -1,7 +1,7 @@
 import { DashboardHeader } from "@/components/layout/header";
 import { NewTaskForm } from "@/components/tasks/new-task-form";
 import { listEmployees } from "@/lib/queries/employees";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveSubjectNames } from "@/lib/queries/subjects";
 import { listProjectNodeOptions } from "@/lib/queries/projects";
 import { listActiveDepartments } from "@/lib/queries/departments";
@@ -21,7 +21,7 @@ export default async function NewTaskPage({ searchParams }: PageProps) {
   const { from } = await searchParams;
   const [all, clients, subjects, projectNodes, departmentRows] = await Promise.all([
     listEmployees(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveSubjectNames(),
     listProjectNodeOptions(),
     listActiveDepartments(),

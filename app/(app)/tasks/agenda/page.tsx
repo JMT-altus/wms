@@ -9,7 +9,7 @@ import { currentWeekStart } from "@/lib/weekly-goals/week";
 import type { AgendaTask } from "@/components/tasks/agenda-board";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { listTasks, listDistinctSubjects } from "@/lib/queries/tasks";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveDepartmentNames } from "@/lib/queries/departments";
 import { parseTaskFilters } from "@/lib/task-filters";
 import { isDoneLate } from "@/lib/task-late";
@@ -47,7 +47,7 @@ export default async function AgendaPage({ searchParams }: PageProps) {
     listEmployeeOptions(),
     listTasks(filters),
     listDistinctSubjects(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveDepartmentNames(),
     getStatusDisplayMap(),
   ]);

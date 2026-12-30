@@ -1,5 +1,5 @@
 import { listEmployees } from "@/lib/queries/employees";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveSubjectNames } from "@/lib/queries/subjects";
 import { listProjectNodeOptions } from "@/lib/queries/projects";
 import { listActiveDepartments } from "@/lib/queries/departments";
@@ -11,7 +11,7 @@ export async function NewTaskTrigger() {
   if (!me) return null;
   const [all, clients, subjects, projectNodes, departmentRows] = await Promise.all([
     listEmployees(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveSubjectNames(),
     listProjectNodeOptions(),
     listActiveDepartments(),

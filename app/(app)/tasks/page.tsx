@@ -4,7 +4,7 @@ import { TaskSearchProvider } from "@/components/tasks/task-search-context";
 import { TaskListPage, isUnreadPending } from "@/components/tasks/task-list-page";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { listTasks, listDistinctSubjects, countUnassignedTasks, getTaskById } from "@/lib/queries/tasks";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveDepartmentNames } from "@/lib/queries/departments";
 import { parseTaskFilters } from "@/lib/task-filters";
 import { requireUser } from "@/lib/auth/current";
@@ -35,7 +35,7 @@ export default async function TasksPage({ searchParams }: PageProps) {
     listEmployeeOptions(),
     listTasks(filters),
     listDistinctSubjects(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveDepartmentNames(),
     getStatusDisplayMap(),
     // The pool is admins-only to triage; skip the count for everyone else.

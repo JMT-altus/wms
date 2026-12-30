@@ -5,7 +5,7 @@ import { getTaskById } from "@/lib/queries/tasks";
 import { planTrail, type PlanTrailStep } from "@/lib/queries/plan";
 import { listTaskEvents } from "@/lib/queries/audit";
 import { listEmployees } from "@/lib/queries/employees";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveSubjectNames } from "@/lib/queries/subjects";
 import { listProjectNodeOptions } from "@/lib/queries/projects";
 import { listActiveDepartments } from "@/lib/queries/departments";
@@ -65,7 +65,7 @@ export async function TaskDetailLoader({ taskId, me }: Props) {
     listEmployees(),
     getStatusDisplayMap(),
     getStatusList(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveSubjectNames(),
     listProjectNodeOptions(),
     listTaskAttachments(taskId),

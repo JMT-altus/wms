@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/current";
 import { getPlanViewer } from "@/lib/plan/actor";
 import { listPlanTree } from "@/lib/queries/plan";
 import { listEmployeeOptions } from "@/lib/queries/employees";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveSubjectNames } from "@/lib/queries/subjects";
 import { listActiveDepartments } from "@/lib/queries/departments";
 import type { RegisterLevel } from "@/lib/plan/register";
@@ -31,7 +31,7 @@ export async function PlanPage({
     listPlanTree(),
     getPlanViewer(me),
     listEmployeeOptions(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveSubjectNames(),
     listActiveDepartments(),
   ]);

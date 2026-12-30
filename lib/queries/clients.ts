@@ -3,7 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import { withDbRetry } from "@/lib/db/retry";
-import { clients, tasks, type Client } from "@/db/schema";
+import { clients, customerMasters, tasks, type Client } from "@/db/schema";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 
 /**
@@ -35,6 +35,46 @@ export const listActiveClientNames = unstable_cache(
   ["list-active-client-names"],
   { tags: [CACHE_TAGS.clients], revalidate: 600 },
 );
+
+/**
+ * Company names from the Customer Master — what a task's company picker offers.
+ * Every onboarded customer, inactive and dormant ones included; drafts and the
+ * Recycle Bin are not customers. Names only, each once.
+ *
+ * Cached for a minute: the Customer Master has several write paths, so a new
+ * customer appears within that time without each having to clear a tag.
+ */
+export const listCustomerCompanyNames = unstable_cache(
+  async (): Promise<string[]> => {
+    const rows = await withDbRetry("customer company names", () =>
+      db
+        .select({ name: customerMasters.name })
+        .from(customerMasters)
+        .where(eq(customerMasters.kycStage, "complete"))
+        .orderBy(asc(customerMasters.name)),
+    );
+    return uniqueByName(rows.map((r) => r.name.trim()));
+  },
+  ["list-customer-company-names"],
+  { tags: [CACHE_TAGS.clients], revalidate: 60 },
+);
+
+/** Alphabetical, ignoring case, without blanks or repeats. */
+function uniqueByName(names: string[]): string[] {
+  const byKey = new Map(names.filter(Boolean).map((n) => [n.toLowerCase(), n]));
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
+/**
+ * What a task's company dropdown (and the task filters) offer: the Customer
+ * Master's companies plus the WMS client list, which is where "+ Add new
+ * client" saves. The two stay separate — nothing added in WMS is written to the
+ * Customer Master.
+ */
+export async function listTaskCompanyNames(): Promise<string[]> {
+  const [companies, wmsClients] = await Promise.all([listCustomerCompanyNames(), listActiveClientNames()]);
+  return uniqueByName([...wmsClients, ...companies]);
+}
 
 export interface ClientWithCount extends Client {
   /** Tasks whose Client Name (tasks.title) matches this client, case-insensitive. */

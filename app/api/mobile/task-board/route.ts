@@ -3,7 +3,7 @@ import { PRIORITY_LABELS, TASK_PRIORITIES, TASK_STATUSES, isDeprecatedStatus } f
 import { authenticateMobileRequest, MOBILE_CORS } from "@/lib/auth/mobile";
 import { viewerFor } from "@/lib/auth/task-visibility";
 import { goalColumn, resolveAdminColumnOrder, splitBySide, USER_COLUMN_ORDER } from "@/lib/kanban-columns";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveDepartmentNames } from "@/lib/queries/departments";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { getOrgSettings } from "@/lib/queries/org-settings";
@@ -60,7 +60,7 @@ export async function GET(req: Request) {
     listEmployeeOptions(),
     getOrgSettings(),
     listDistinctSubjects(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveDepartmentNames(),
   ]);
 

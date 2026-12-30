@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { authenticateMobileRequest, MOBILE_CORS } from "@/lib/auth/mobile";
 import { listEmployeeOptions } from "@/lib/queries/employees";
-import { listDistinctSubjects, listDistinctClients } from "@/lib/queries/tasks";
+import { listDistinctSubjects } from "@/lib/queries/tasks";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { TASK_SUBJECTS, PRIORITY_LABELS, TASK_PRIORITIES } from "@/db/enums";
 
 export const runtime = "nodejs";
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
   const [employees, dbSubjects, clients] = await Promise.all([
     listEmployeeOptions(),
     listDistinctSubjects(),
-    listDistinctClients(),
+    listTaskCompanyNames(),
   ]);
 
   // Union of the canonical subject list + any free-text subjects already in use.

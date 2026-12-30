@@ -10,7 +10,7 @@ interface Props {
   /** Currently selected client name (the task title). */
   value: string;
   onChange: (name: string) => void;
-  /** Seed list from the server, alphabetical. */
+  /** Company names (Customer Master and the WMS client list), alphabetical. */
   clients: string[];
   id?: string;
   required?: boolean;
@@ -27,8 +27,12 @@ interface Props {
  * portalled Radix Popover so it floats cleanly above the form (no overlap with
  * the fields below, no clipping inside the dialog's scroll). Type to filter,
  * ↑/↓ + Enter to pick, Tab to confirm + move on, and a "+ Add new client…" row
- * that flips the control into an inline add input.
+ * that flips the control into an inline add input. A name added here goes to
+ * the WMS client list only, never to the Customer Master.
  */
+
+/** Rows drawn at a time: the Customer Master runs to thousands, so more are drawn on scrolling down. */
+const PAGE_SIZE = 100;
 export function ClientSelect({
   value,
   onChange,
@@ -70,10 +74,13 @@ export function ClientSelect({
     );
   }, [options, value]);
 
-  const filtered = React.useMemo(() => {
+  const matches = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? sorted.filter((c) => c.toLowerCase().includes(q)) : sorted;
   }, [sorted, query]);
+  const [limit, setLimit] = React.useState(PAGE_SIZE);
+  const filtered = React.useMemo(() => matches.slice(0, limit), [matches, limit]);
+  const showMore = () => setLimit((n) => (n < matches.length ? n + PAGE_SIZE : n));
 
   // Reset the highlight + query each time the menu opens (Radix focuses the
   // search box for us).
@@ -81,6 +88,7 @@ export function ClientSelect({
     if (open) {
       setHi(0);
       setQuery("");
+      setLimit(PAGE_SIZE);
     }
   }, [open]);
 
@@ -134,6 +142,7 @@ export function ClientSelect({
   function searchKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
+      if (hi >= filtered.length - 1) showMore();
       setHi((h) => Math.min(h + 1, filtered.length)); // include the Add-new row
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -272,6 +281,7 @@ export function ClientSelect({
               onChange={(e) => {
                 setQuery(e.target.value);
                 setHi(0);
+                setLimit(PAGE_SIZE);
               }}
               onKeyDown={searchKeyDown}
               placeholder="Search clients…"
@@ -280,7 +290,15 @@ export function ClientSelect({
             />
           </div>
         </div>
-        <ul ref={listRef} role="listbox" className="max-h-[300px] overflow-y-auto py-1.5">
+        <ul
+          ref={listRef}
+          role="listbox"
+          className="max-h-[300px] overflow-y-auto py-1.5"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) showMore();
+          }}
+        >
           {filtered.length === 0 && (
             <li className="px-4 py-3 text-[14px] font-semibold" style={{ color: "var(--color-ink-muted)" }}>
               No match for “{query}”.
@@ -306,6 +324,11 @@ export function ClientSelect({
               </li>
             );
           })}
+          {matches.length > filtered.length && (
+            <li className="px-4 py-2 text-[13px]" style={{ color: "var(--color-ink-muted)" }}>
+              Showing {filtered.length} of {matches.length}. Scroll for more, or type to search.
+            </li>
+          )}
           <li
             role="option"
             aria-selected={hi === filtered.length}

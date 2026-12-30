@@ -3,7 +3,7 @@ import { APPROVAL_STATUSES, PENDING_STATUSES, PRIORITY_LABELS, TASK_PRIORITIES, 
 import { authenticateMobileRequest, MOBILE_CORS } from "@/lib/auth/mobile";
 import { nextStatusesFor, type ActorRole } from "@/lib/auth/status-transitions";
 import { viewerFor } from "@/lib/auth/task-visibility";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveDepartmentNames } from "@/lib/queries/departments";
 import { listEmployeeOptions } from "@/lib/queries/employees";
 import { getStatusDisplayMap } from "@/lib/queries/status-display";
@@ -58,7 +58,7 @@ export async function GET(req: Request) {
     listTasks(filters, { viewer: await viewerFor(me) }),
     listEmployeeOptions(),
     listDistinctSubjects(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveDepartmentNames(),
     getStatusDisplayMap(),
   ]);

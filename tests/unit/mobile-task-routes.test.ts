@@ -25,7 +25,7 @@ vi.mock("@/lib/queries/tasks", () => ({ listTasks: h.listTasks, getTaskById: h.g
 vi.mock("@/lib/queries/weekly-goals", () => ({ listBoardGoals: h.listBoardGoals }));
 vi.mock("@/lib/queries/org-settings", () => ({ getOrgSettings: async () => ({ boardColumnOrder: h.boardColumnOrder }) }));
 vi.mock("@/lib/queries/employees", () => ({ listEmployeeOptions: async () => [{ id: "e1", name: "Asha", email: "x@example.test" }] }));
-vi.mock("@/lib/queries/clients", () => ({ listActiveClientNames: async () => ["SYSCON"] }));
+vi.mock("@/lib/queries/clients", () => ({ listTaskCompanyNames: async () => ["SYSCON"] }));
 vi.mock("@/lib/queries/departments", () => ({ listActiveDepartmentNames: async () => ["Sales"] }));
 vi.mock("@/lib/queries/status-display", () => ({ getStatusDisplayMap: async () => ({ not_started: { label: "Not Started", color: "blue" }, done: { label: "Done", color: "green" } }) }));
 vi.mock("@/lib/queries/audit", () => ({ listTaskEvents: async () => [] }));

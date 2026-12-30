@@ -53,7 +53,7 @@ vi.mock("@/lib/tasks/auto-archive", () => ({ archiveIfApproved: vi.fn() }));
 vi.mock("@/lib/queries/status-display", () => ({ getStatusDisplayMap: async () => ({}) }));
 vi.mock("@/lib/queries/weekly-goals", () => ({ listBoardGoals: async () => [] }));
 vi.mock("@/lib/queries/employees", async (orig) => ({ ...(await orig<object>()), listEmployeeOptions: async () => [] }));
-vi.mock("@/lib/queries/clients", async (orig) => ({ ...(await orig<object>()), listActiveClientNames: async () => [] }));
+vi.mock("@/lib/queries/clients", async (orig) => ({ ...(await orig<object>()), listTaskCompanyNames: async () => [] }));
 vi.mock("@/lib/queries/departments", async (orig) => ({ ...(await orig<object>()), listActiveDepartmentNames: async () => [] }));
 vi.mock("@/lib/queries/org-settings", async (orig) => ({ ...(await orig<object>()), getOrgSettings: async () => ({ boardColumnOrder: null }) }));
 // The pages' client parts, stubbed by name so their props can be read.

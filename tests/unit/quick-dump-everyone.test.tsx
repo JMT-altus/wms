@@ -42,7 +42,7 @@ vi.mock("@/lib/auth/current", () => ({
   },
 }));
 vi.mock("@/lib/queries/employees", () => ({ listEmployees: async () => [] }));
-vi.mock("@/lib/queries/clients", () => ({ listActiveClientNames: async () => [] }));
+vi.mock("@/lib/queries/clients", () => ({ listTaskCompanyNames: async () => [] }));
 vi.mock("@/lib/queries/subjects", () => ({ listActiveSubjectNames: async () => [] }));
 vi.mock("@/lib/queries/projects", () => ({ listProjectNodeOptions: async () => [] }));
 vi.mock("@/lib/queries/departments", () => ({ listActiveDepartments: async () => [] }));

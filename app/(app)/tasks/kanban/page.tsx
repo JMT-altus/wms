@@ -6,7 +6,7 @@ import { listBoardGoals } from "@/lib/queries/weekly-goals";
 import { TaskSearchProvider } from "@/components/tasks/task-search-context";
 import { istYmd } from "@/lib/weekly-goals/week";
 import { listEmployeeOptions } from "@/lib/queries/employees";
-import { listActiveClientNames } from "@/lib/queries/clients";
+import { listTaskCompanyNames } from "@/lib/queries/clients";
 import { listActiveDepartmentNames } from "@/lib/queries/departments";
 import { getStatusDisplayMap } from "@/lib/queries/status-display";
 import { getOrgSettings } from "@/lib/queries/org-settings";
@@ -48,7 +48,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
     listEmployeeOptions(),
     getOrgSettings(),
     listDistinctSubjects(),
-    listActiveClientNames(),
+    listTaskCompanyNames(),
     listActiveDepartmentNames(),
     // Admins' pool column comes from the board itself (they see every task);
     // everyone else gets their own Quick Dumps, which their doer-scoped board
