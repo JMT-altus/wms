@@ -7,6 +7,7 @@ import type { TaskListFilters } from "@/lib/types";
 import { employeeIdsInDepartments } from "@/lib/queries/departments";
 import { goalColumn } from "@/lib/kanban-columns";
 import {
+  currentWeekStart,
   istYmd,
   periodStart,
   recentWeekStarts,
@@ -98,6 +99,18 @@ export interface EmployeeRanking {
 }
 
 /**
+ * The goal weeks a period covers: from its start up to the current week. Goals
+ * already planned or carried into later weeks sit at 0% until their week comes,
+ * so counting them would pull everyone's average down.
+ */
+function goalWeeksIn(period: PerformerPeriod, now: Date) {
+  return and(
+    gte(weeklyGoals.weekStart, periodStart(period, now)),
+    lte(weeklyGoals.weekStart, currentWeekStart(now)),
+  );
+}
+
+/**
  * Leaderboard for a period (this week / this month / YTD). Averages % done over
  * every goal whose week falls in the window, ranked best-first. Only employees
  * with ≥1 goal in the window appear.
@@ -106,7 +119,6 @@ export async function employeeRankings(
   period: PerformerPeriod,
   now: Date = new Date(),
 ): Promise<EmployeeRanking[]> {
-  const start = periodStart(period, now);
   const rows = await db
     .select({
       employeeId: weeklyGoals.employeeId,
@@ -117,7 +129,7 @@ export async function employeeRankings(
     })
     .from(weeklyGoals)
     .innerJoin(employees, eq(weeklyGoals.employeeId, employees.id))
-    .where(gte(weeklyGoals.weekStart, start))
+    .where(goalWeeksIn(period, now))
     .groupBy(weeklyGoals.employeeId, employees.name)
     .orderBy(
       desc(sql`avg(${weeklyGoals.pctDone})`),
@@ -177,7 +189,6 @@ export async function globalRankings(
       : period === "month"
         ? sql`date_trunc('month', now())::date`
         : sql`date_trunc('week', now())::date`;
-  const goalStart = periodStart(period, now);
 
   const [taskRows, goalRows, attRows, incRows, emps] = await Promise.all([
     db
@@ -197,7 +208,7 @@ export async function globalRankings(
         avgPct: sql<number>`coalesce(round(avg(${weeklyGoals.pctDone}))::int, 0)`,
       })
       .from(weeklyGoals)
-      .where(gte(weeklyGoals.weekStart, goalStart))
+      .where(goalWeeksIn(period, now))
       .groupBy(weeklyGoals.employeeId),
     db
       .select({

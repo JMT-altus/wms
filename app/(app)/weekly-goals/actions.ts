@@ -248,8 +248,12 @@ export async function importWeeklyGoals(
       const empCell = String(get("employee") ?? "").trim();
       if (empCell) {
         const resolved = byEmail.get(empCell.toLowerCase()) ?? byName.get(normHeader(empCell));
-        if (resolved) employeeId = resolved;
-        else warnings.push(`Row ${r + 1}: employee "${empCell}" not found — skipped.`);
+        // A name that matches nobody must not fall back to the person in view.
+        if (!resolved) {
+          warnings.push(`Row ${r + 1}: employee "${empCell}" not found — skipped.`);
+          continue;
+        }
+        employeeId = resolved;
       }
     }
     if (!employeeId || employeeId === "all") {
