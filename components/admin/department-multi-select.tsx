@@ -47,7 +47,7 @@ export function DepartmentMultiSelect({
 
   if (options.length === 0) {
     return (
-      <p className="text-[13px] text-[#64748B]">
+      <p className="text-[13px] text-[#62758A]">
         No departments yet — create them in{" "}
         <span className="font-medium">/admin/departments</span> first.
       </p>
@@ -55,7 +55,7 @@ export function DepartmentMultiSelect({
   }
 
   return (
-    <div className="rounded-md border border-[#CBD5E1] divide-y divide-[#EEF2F6] max-h-56 overflow-y-auto">
+    <div className="rounded-md border border-[#CAD5E1] divide-y divide-[#EEF1F6] max-h-56 overflow-y-auto">
       {options.map((opt) => {
         const checked = selectedIds.includes(opt.id);
         const isPrimary = primaryId === opt.id;
@@ -64,7 +64,7 @@ export function DepartmentMultiSelect({
             key={opt.id}
             className="flex items-center justify-between gap-2 px-3 py-2"
           >
-            <label className="flex items-center gap-2.5 text-[15px] text-[#334155] cursor-pointer flex-1 min-w-0">
+            <label className="flex items-center gap-2.5 text-[15px] text-[#314155] cursor-pointer flex-1 min-w-0">
               <input
                 type="checkbox"
                 checked={checked}
@@ -86,12 +86,12 @@ export function DepartmentMultiSelect({
                     : "Select first to set primary"
               }
               className="inline-flex items-center gap-1 text-[12px] font-semibold shrink-0 disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{ color: isPrimary ? "#0751BE" : "#94A3B8" }}
+              style={{ color: isPrimary ? "#0057A4" : "#93A4B8" }}
             >
               <Star
                 size={14}
                 strokeWidth={2.2}
-                fill={isPrimary ? "#0751BE" : "none"}
+                fill={isPrimary ? "#0057A4" : "none"}
               />
               {isPrimary ? "Primary" : ""}
             </button>

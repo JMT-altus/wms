@@ -19,7 +19,7 @@ import {
 
 const inr = (n: number) => n.toLocaleString("en-IN");
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] bg-white";
+  "w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] bg-white";
 
 /** Current month as a "YYYY-MM" string (local). */
 function currentMonth(): string {
@@ -43,7 +43,7 @@ export function SalaryProfileList({
     return (
       <div
         className="rounded-section border border-dashed border-hairline-strong bg-surface-card px-6 py-14 text-center"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <p
           className="font-serif text-ink-strong"
@@ -59,7 +59,7 @@ export function SalaryProfileList({
     <>
       <div
         className="overflow-x-auto rounded-section border border-hairline bg-surface-card"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <table className="w-full text-[15px]">
           <thead>
@@ -67,14 +67,14 @@ export function SalaryProfileList({
               className="text-left text-[12px] uppercase tracking-[0.08em] text-ink-subtle font-bold border-b border-hairline"
               style={{ background: "var(--color-surface-soft)" }}
             >
-              <th className="px-5 py-4">Employee</th>
-              <th className="px-5 py-4">Designation</th>
-              <th className="px-5 py-4">Entity</th>
-              <th className="px-5 py-4 text-right tabular-nums">Annual CTC</th>
-              <th className="px-5 py-4 text-right tabular-nums">Monthly TDS</th>
-              <th className="px-5 py-4 text-center">PT-exempt</th>
-              <th className="px-5 py-4">Probation end</th>
-              <th className="px-5 py-4 text-right">
+              <th className="px-4 py-1.5">Employee</th>
+              <th className="px-4 py-1.5">Designation</th>
+              <th className="px-4 py-1.5">Entity</th>
+              <th className="px-4 py-1.5 text-right tabular-nums">Annual CTC</th>
+              <th className="px-4 py-1.5 text-right tabular-nums">Monthly TDS</th>
+              <th className="px-4 py-1.5 text-center">PT-exempt</th>
+              <th className="px-4 py-1.5">Probation end</th>
+              <th className="px-4 py-1.5 text-right">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -84,27 +84,27 @@ export function SalaryProfileList({
               <tr
                 key={r.employeeId}
                 className="border-b border-hairline last:border-b-0 transition-colors hover:bg-surface-soft"
-                style={{ background: i % 2 === 1 ? "rgba(15, 23, 42, 0.012)" : undefined }}
+                style={{ background: i % 2 === 1 ? "rgba(10, 24, 42, 0.012)" : undefined }}
               >
-                <td className="px-5 py-4">
+                <td className="px-4 py-1.5">
                   <div className="text-ink-strong font-medium">{r.name}</div>
                   <div className="text-[12px] text-ink-subtle">{r.email}</div>
                 </td>
-                <td className="px-5 py-4 text-ink-soft">{r.designationName ?? "—"}</td>
-                <td className="px-5 py-4 text-ink-soft">{r.payingEntityName ?? "—"}</td>
-                <td className="px-5 py-4 text-right tabular-nums text-ink-strong">
+                <td className="px-4 py-1.5 text-ink-soft">{r.designationName ?? "—"}</td>
+                <td className="px-4 py-1.5 text-ink-soft">{r.payingEntityName ?? "—"}</td>
+                <td className="px-4 py-1.5 text-right tabular-nums text-ink-strong">
                   {r.annualCtc > 0 ? `₹${inr(r.annualCtc)}` : "—"}
                 </td>
-                <td className="px-5 py-4 text-right tabular-nums text-ink-soft">
+                <td className="px-4 py-1.5 text-right tabular-nums text-ink-soft">
                   {r.tdsMonthly > 0 ? `₹${inr(r.tdsMonthly)}` : "—"}
                 </td>
-                <td className="px-5 py-4 text-center text-ink-soft">
+                <td className="px-4 py-1.5 text-center text-ink-soft">
                   {r.ptExempt ? "✓" : "—"}
                 </td>
-                <td className="px-5 py-4 text-ink-soft tabular-nums">
+                <td className="px-4 py-1.5 text-ink-soft tabular-nums">
                   {r.probationEnd ?? "—"}
                 </td>
-                <td className="px-5 py-4">
+                <td className="px-4 py-1.5">
                   <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
@@ -235,16 +235,16 @@ function AdvancesDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Advances — {row?.name ?? ""}
           </Dialog.Title>
-          <Dialog.Description className="text-[15px] text-[#64748B] mb-4" style={{ lineHeight: 1.5 }}>
+          <Dialog.Description className="text-[15px] text-[#62758A] mb-4" style={{ lineHeight: 1.5 }}>
             Advances apply to a salary month and reduce that month&apos;s net pay.
           </Dialog.Description>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+              <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
                 Salary month
               </label>
               <input
@@ -255,7 +255,7 @@ function AdvancesDialog({
               />
             </div>
 
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] p-3.5">
               {loading ? (
                 <p className="text-[14px] text-ink-subtle">Loading…</p>
               ) : list.length === 0 ? (
@@ -299,7 +299,7 @@ function AdvancesDialog({
             <form onSubmit={onAdd} className="space-y-3 border-t border-hairline pt-4">
               <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
                 <div>
-                  <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+                  <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
                     Amount (₹)
                   </label>
                   <input
@@ -314,7 +314,7 @@ function AdvancesDialog({
                   />
                 </div>
                 <div>
-                  <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+                  <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
                     Note
                   </label>
                   <input
@@ -330,7 +330,7 @@ function AdvancesDialog({
               {error && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                  className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
                 >
                   {error}
                 </div>
@@ -340,7 +340,7 @@ function AdvancesDialog({
                   type="submit"
                   disabled={pending}
                   className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                  style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
                 >
                   {pending ? "Saving…" : "Add advance"}
                 </button>
@@ -352,7 +352,7 @@ function AdvancesDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
               >
                 Close
               </button>

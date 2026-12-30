@@ -32,8 +32,8 @@ const formatInr = (n: number) => inr2.format(n);
  */
 
 const BTN = "inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-[13.5px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY = { background: "#0A6CFF", color: "#fff" } as const;
-const MUTED = { background: "#EEF0F3", color: "#8A93A0" } as const;
+const PRIMARY = { background: "#0076D9", color: "#fff" } as const;
+const MUTED = { background: "#EDF1F4", color: "#88939F" } as const;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PAGE = 50;
 
@@ -47,7 +47,7 @@ const STATUS_LABEL: Record<BalanceRowStatus, string> = {
 const STATUS_TONE: Record<BalanceRowStatus, { bg: string; fg: string }> = {
   matched: { bg: "#ECFDF5", fg: "#047857" },
   unmatched: { bg: "#FFFBEB", fg: "#B45309" },
-  duplicate: { bg: "#EEF4FF", fg: "#0B4FB8" },
+  duplicate: { bg: "#ECF4FE", fg: "#0055A1" },
   conflict: { bg: "#FEF2F2", fg: "#B91C1C" },
   rejected: { bg: "#FEF2F2", fg: "#B91C1C" },
 };
@@ -58,9 +58,9 @@ const period = (from: string | null, to: string | null) => (from && to ? `${day(
 
 function Tile({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="rounded-lg px-3 py-2" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+    <div className="rounded-lg px-3 py-2" style={{ border: "1px solid #E5EDF5", background: "#F9FCFF" }}>
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle">{label}</p>
-      <p className="text-[20px] font-extrabold tabular-nums leading-tight" style={{ color: tone ?? "#1E293B" }}>
+      <p className="text-[20px] font-extrabold tabular-nums leading-tight" style={{ color: tone ?? "#1B2A3A" }}>
         {value}
       </p>
     </div>
@@ -292,14 +292,14 @@ export function TrackerBulkUpload({
         <h3 id="bu-file" className="text-[14px] font-bold text-ink-strong">
           1. Choose the Tally customer summary
         </h3>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-4 py-3" style={{ border: "1px solid #CFE0FF", background: "#F3F8FF" }}>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-4 py-3" style={{ border: "1px solid #CAE1FE", background: "#F2F9FF" }}>
           <a href={BALANCE_TEMPLATE_PATH} download={BALANCE_TEMPLATE_FILENAME} className={BTN} style={PRIMARY}>
             <Download size={15} aria-hidden /> Download Sample Excel Template
           </a>
           <p className="min-w-[220px] flex-1 text-[12.5px] leading-snug text-ink-muted">{BALANCE_TEMPLATE_HINT}</p>
         </div>
-        <label htmlFor="bu-input" className="mt-2 flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3" style={{ border: "1.5px dashed #BFD0EA", background: "#F8FAFF" }}>
-          <UploadCloud size={22} strokeWidth={1.8} className="shrink-0 text-[#0A6CFF]" aria-hidden />
+        <label htmlFor="bu-input" className="mt-2 flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3" style={{ border: "1.5px dashed #BCD1E9", background: "#F7FBFF" }}>
+          <UploadCloud size={22} strokeWidth={1.8} className="shrink-0 text-[#0076D9]" aria-hidden />
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-bold text-ink-strong">{fileName ?? "Select a file"}</span>
             <span className="block text-[12.5px] text-ink-muted">Sundry Debtors &ldquo;Particulars / Debit / Credit&rdquo; · Excel or CSV · read in your browser</span>
@@ -313,7 +313,7 @@ export function TrackerBulkUpload({
           </p>
         )}
         {sheet && (
-          <div className="mt-2 rounded-lg px-3 py-2 text-[12.5px] text-ink-muted" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+          <div className="mt-2 rounded-lg px-3 py-2 text-[12.5px] text-ink-muted" style={{ border: "1px solid #E5EDF5", background: "#F9FCFF" }}>
             <p>
               <strong className="text-ink-soft">Sheet:</strong> {sheet.sheet}
               {sheet.reportTitle ? ` · ${sheet.reportTitle}` : ""}
@@ -363,7 +363,7 @@ export function TrackerBulkUpload({
             </p>
           )}
 
-          <div className="mt-2 rounded-lg px-3 py-2.5 text-[13px]" style={{ background: "#EEF4FF", border: "1px solid #C9DAFB", color: "#0B4FB8" }}>
+          <div className="mt-2 rounded-lg px-3 py-2.5 text-[13px]" style={{ background: "#ECF4FE", border: "1px solid #C3DBF9", color: "#0055A1" }}>
             <p className="font-bold">What this upload does</p>
             <p className="mt-0.5">
               It becomes the new balance snapshot for {period(preview.report.periodFrom, preview.report.periodTo)} and <strong>replaces</strong>, on the Tracker, the balances from the previous upload —
@@ -393,7 +393,7 @@ export function TrackerBulkUpload({
             <Tile label="File rows" value={preview.summary.rows} />
             <Tile label="Matched" value={preview.summary.matched} tone="#047857" />
             <Tile label="Not in Master" value={preview.summary.unmatched} tone={preview.summary.unmatched ? "#B45309" : undefined} />
-            <Tile label="Repeats" value={preview.summary.duplicates} tone={preview.summary.duplicates ? "#0B4FB8" : undefined} />
+            <Tile label="Repeats" value={preview.summary.duplicates} tone={preview.summary.duplicates ? "#0055A1" : undefined} />
             <Tile label="Conflicts" value={preview.summary.conflicts} tone={preview.summary.conflicts ? "#B91C1C" : undefined} />
             <Tile label="Invalid" value={preview.summary.rejected} tone={preview.summary.rejected ? "#B91C1C" : undefined} />
             <Tile label="Negative" value={preview.summary.negatives} tone={preview.summary.negatives ? "#B45309" : undefined} />
@@ -466,10 +466,10 @@ export function TrackerBulkUpload({
             </section>
           )}
 
-          <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E5EDF5" }}>
             <table className="w-full min-w-[520px] border-collapse text-[12.5px]">
               <caption className="sr-only">Totals</caption>
-              <thead style={{ background: "#F5F7FB" }}>
+              <thead style={{ background: "#F4F8FB" }}>
                 <tr className="text-left text-ink-soft">
                   <th className="px-3 py-1.5 font-bold">Totals</th>
                   <th className="px-3 py-1.5 text-right font-bold">Debit</th>
@@ -487,13 +487,13 @@ export function TrackerBulkUpload({
                     ["Skipped — conflicting duplicates", preview.summary.totals.conflicting],
                   ] as const
                 ).map(([label, t]) => (
-                  <tr key={label} className="border-t border-[#EEF1F6]">
+                  <tr key={label} className="border-t border-[#EDF2F6]">
                     <td className="px-3 py-1.5 font-semibold text-ink-strong">{label}</td>
                     <td className="px-3 py-1.5 text-right">{t ? money(t.debit) : "—"}</td>
                     <td className="px-3 py-1.5 text-right">{t ? money(t.credit) : "—"}</td>
                   </tr>
                 ))}
-                <tr className="border-t border-[#EEF1F6]">
+                <tr className="border-t border-[#EDF2F6]">
                   <td className="px-3 py-1.5 font-semibold text-ink-strong">File Grand Total minus rows</td>
                   <td className="px-3 py-1.5 text-right" style={{ color: preview.summary.totals.difference?.debit ? "#B91C1C" : undefined }}>
                     {preview.summary.totals.difference ? money(preview.summary.totals.difference.debit) : "—"}
@@ -527,7 +527,7 @@ export function TrackerBulkUpload({
                     setPage(0);
                   }}
                   className="rounded-full px-2.5 py-0.5 font-bold"
-                  style={filter === s ? { background: "#0A6CFF", color: "#fff" } : { background: "#EEF4FF", color: "#0B4FB8" }}
+                  style={filter === s ? { background: "#0076D9", color: "#fff" } : { background: "#ECF4FE", color: "#0055A1" }}
                 >
                   {s === "all" ? "All" : s === "negative" ? "Negative" : STATUS_LABEL[s]} ({n})
                 </button>
@@ -535,9 +535,9 @@ export function TrackerBulkUpload({
             })}
           </div>
 
-          <div className="mt-2 max-h-[360px] overflow-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="mt-2 max-h-[360px] overflow-auto rounded-lg" style={{ border: "1px solid #E5EDF5" }}>
             <table className="w-full min-w-[720px] border-collapse text-[12.5px]">
-              <thead className="sticky top-0" style={{ background: "#F5F7FB" }}>
+              <thead className="sticky top-0" style={{ background: "#F4F8FB" }}>
                 <tr className="text-left text-ink-soft">
                   {["Row", "Particulars", "Debit", "Credit", "Status", "Notes"].map((h, i) => (
                     <th key={h} className={`px-3 py-1.5 font-bold ${i === 2 || i === 3 ? "text-right" : ""}`}>
@@ -603,7 +603,7 @@ export function TrackerBulkUpload({
 function PreviewRow({ r }: { r: PlannedBalanceRow }) {
   const tone = STATUS_TONE[r.status];
   return (
-    <tr className="border-t border-[#EEF1F6] align-top">
+    <tr className="border-t border-[#EDF2F6] align-top">
       <td className="px-3 py-1.5 tabular-nums text-ink-subtle">{r.rowNo}</td>
       <td className="px-3 py-1.5 font-semibold text-ink-strong">
         {r.name || <span className="text-ink-subtle">(blank)</span>}
@@ -622,7 +622,7 @@ function PreviewRow({ r }: { r: PlannedBalanceRow }) {
       </td>
       <td className="px-3 py-1.5">
         {r.messages.map((m, i) => (
-          <p key={i} style={{ color: m.level === "error" ? "#B91C1C" : m.level === "warning" ? "#B45309" : "#475569" }}>
+          <p key={i} style={{ color: m.level === "error" ? "#B91C1C" : m.level === "warning" ? "#B45309" : "#455569" }}>
             {m.text}
           </p>
         ))}

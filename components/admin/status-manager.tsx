@@ -25,7 +25,7 @@ export function StatusManager({ initial }: { initial: StatusMeta[] }) {
   }
 
   return (
-    <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-white overflow-hidden">
+    <div className="rounded-xl border border-[rgba(10,24,42,0.08)] bg-white overflow-hidden">
       {rows.map((r, i) => (
         <Row key={r.status} row={r} first={i === 0} last={i === rows.length - 1} isLast={i === rows.length - 1}
           onUp={() => move(i, -1)} onDown={() => move(i, 1)} onToggle={(a) => toggle(r.status, a)} />
@@ -54,7 +54,7 @@ function Row({ row, first, last, isLast, onUp, onDown, onToggle }: {
   }
 
   return (
-    <div className={`grid grid-cols-[auto_1fr_1.4fr_auto_auto_auto] items-center gap-3 px-4 py-3 ${isLast ? "" : "border-b border-[rgba(15,23,42,0.06)]"}`} style={{ opacity: row.active ? 1 : 0.55 }}>
+    <div className={`grid grid-cols-[auto_1fr_1.4fr_auto_auto_auto] items-center gap-3 px-4 py-3 ${isLast ? "" : "border-b border-[rgba(10,24,42,0.06)]"}`} style={{ opacity: row.active ? 1 : 0.55 }}>
       {/* reorder */}
       <div className="flex flex-col -my-1">
         <button type="button" onClick={onUp} disabled={first} aria-label="Move up" className="text-ink-subtle hover:text-ink-strong disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
@@ -68,19 +68,19 @@ function Row({ row, first, last, isLast, onUp, onDown, onToggle }: {
       </span>
 
       {/* rename */}
-      <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={32} className="rounded-md border border-[rgba(15,23,42,0.10)] bg-white px-3 py-1.5 text-sm" />
+      <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={32} className="rounded-md border border-[rgba(10,24,42,0.10)] bg-white px-3 py-1.5 text-sm" />
 
       {/* colour palette */}
       <ColorPicker value={color} onChange={setColor} />
 
       {/* save */}
-      <button type="button" onClick={save} disabled={!dirty || saving} className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(15,23,42,0.10)] bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-40">
+      <button type="button" onClick={save} disabled={!dirty || saving} className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(10,24,42,0.10)] bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-40">
         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : saved ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : null}
         {saving ? "Saving…" : saved ? "Saved" : "Save"}
       </button>
 
       {/* hide / show */}
-      <button type="button" onClick={() => onToggle(!row.active)} aria-label={row.active ? "Hide status" : "Show status"} title={row.active ? "Hide from pickers" : "Show in pickers"} className="rounded-md border border-[rgba(15,23,42,0.10)] bg-white p-1.5 text-ink-subtle hover:text-ink-strong">
+      <button type="button" onClick={() => onToggle(!row.active)} aria-label={row.active ? "Hide status" : "Show status"} title={row.active ? "Hide from pickers" : "Show in pickers"} className="rounded-md border border-[rgba(10,24,42,0.10)] bg-white p-1.5 text-ink-subtle hover:text-ink-strong">
         {row.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
       </button>
 

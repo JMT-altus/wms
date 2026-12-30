@@ -202,7 +202,7 @@ export function ClientSelect({
           </button>
         </div>
         {error && (
-          <p className="text-[13px]" style={{ color: "rgb(0, 66, 138)" }}>
+          <p className="text-[13px]" style={{ color: "rgb(0, 68, 129)" }}>
             {error}
           </p>
         )}

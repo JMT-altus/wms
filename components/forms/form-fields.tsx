@@ -8,7 +8,7 @@ import { addProductOption } from "@/app/(app)/forms/actions";
 import type { FormFieldDef } from "@/lib/forms/field-types";
 
 const inputClass =
-  "w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] bg-white outline-none focus:border-altus-red/60";
+  "w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] bg-white outline-none focus:border-altus-red/60";
 
 export function Field({
   label,
@@ -21,9 +21,9 @@ export function Field({
 }) {
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
         {label}
-        {required && <span className="text-[#0A6CFF] ml-0.5">*</span>}
+        {required && <span className="text-[#0076D9] ml-0.5">*</span>}
       </label>
       {children}
     </div>

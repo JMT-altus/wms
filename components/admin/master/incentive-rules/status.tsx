@@ -10,12 +10,12 @@ export const STATUS_LABEL: Record<StatusName, string> = {
   discarded: "Discarded",
 };
 const TONE: Record<StatusName, [string, string]> = {
-  draft: ["#475569", "#F1F5F9"],
+  draft: ["#455569", "#F1F5F9"],
   submitted: ["#B45309", "#FFFBEB"],
-  approved: ["#0369A1", "#E0F2FE"],
+  approved: ["#2B65A6", "#E3F1FF"],
   rejected: ["#B91C1C", "#FEF2F2"],
   published: ["#047857", "#ECFDF5"],
-  discarded: ["#64748B", "#F8FAFC"],
+  discarded: ["#62758A", "#F7FAFE"],
 };
 
 export function StatusBadge({ status }: { status: StatusName }) {

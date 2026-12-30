@@ -39,7 +39,7 @@ export default async function HolidaysPage({
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-4">
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
           Admin · Attendance
         </div>
@@ -49,7 +49,7 @@ export default async function HolidaysPage({
             fontFamily: "var(--font-serif)",
             fontStyle: "italic",
             fontWeight: 500,
-            fontSize: 44,
+            fontSize: 26,
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
           }}
@@ -76,7 +76,7 @@ export default async function HolidaysPage({
               style={
                 active
                   ? {
-                      background: "linear-gradient(135deg, #0A6CFF, #0751BE)",
+                      background: "linear-gradient(135deg, #0076D9, #0057A4)",
                       color: "#fff",
                     }
                   : {

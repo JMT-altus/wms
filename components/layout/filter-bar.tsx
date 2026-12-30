@@ -348,7 +348,7 @@ export function FilterBar({
         className="inline-flex items-center bg-white border border-hairline-strong rounded-lg relative"
         style={{
           padding: 4,
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05)",
         }}
         aria-label="View"
       >
@@ -381,7 +381,7 @@ export function FilterBar({
           the two bars sit on sibling pages and a band that changes height
           between them reads as a layout bug. At py-0 the 26px chips ran edge
           to edge and the strip lost its footing against the header above it. */}
-      <div className={`mx-auto max-w-[1600px] py-1.5 max-md:px-4 ${wrap ? "px-8 sm:flex sm:h-[var(--dash-row-h)] sm:flex-col sm:justify-center sm:py-0" : "px-12"}`}>
+      <div className={`mx-auto max-w-[1600px] py-1 max-md:px-4 ${wrap ? "px-8 sm:flex sm:h-[var(--dash-row-h)] sm:flex-col sm:justify-center sm:py-0" : "px-12"}`}>
         {/* Mobile-only header (Filters label + show/hide). On desktop the label
             is dropped entirely so all the chips fit on a single line. */}
         <div className="hidden max-sm:flex max-sm:w-full max-sm:items-center max-sm:gap-2">
@@ -439,7 +439,7 @@ export function FilterBar({
             style={{
               opacity: edges.left ? 1 : 0,
               background:
-                "linear-gradient(to right, rgba(250, 251, 252, 0.95), rgba(250, 251, 252, 0))",
+                "linear-gradient(to right, rgba(248, 252, 255, 0.95), rgba(248, 252, 255, 0))",
             }}
           />
           <span
@@ -448,7 +448,7 @@ export function FilterBar({
             style={{
               opacity: edges.right ? 1 : 0,
               background:
-                "linear-gradient(to left, rgba(250, 251, 252, 0.95), rgba(250, 251, 252, 0))",
+                "linear-gradient(to left, rgba(248, 252, 255, 0.95), rgba(248, 252, 255, 0))",
             }}
           />
           <div
@@ -484,7 +484,7 @@ export function FilterBar({
                 sideOffset={10}
                 collisionPadding={12}
                 className="z-[100] bg-surface-card border border-hairline-strong rounded-chip p-3 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto"
-                style={{ boxShadow: "0 16px 40px rgba(15, 23, 42, 0.14)" }}
+                style={{ boxShadow: "0 16px 40px rgba(10, 24, 42, 0.14)" }}
                 {...dateHoverProps}
                 {...dateDismissProps}
               >
@@ -561,7 +561,7 @@ export function FilterBar({
                 className="inline-flex items-center bg-white border border-hairline-strong rounded-lg relative"
                 style={{
                   padding: 4,
-                  boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05)",
+                  boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05)",
                 }}
                 aria-label="Task scope"
               >
@@ -630,8 +630,8 @@ export function FilterBar({
                 onChange={(e) => search.setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder.replace(/\.\.\.$/, "")}
-                className={`box-border h-8 w-full min-w-0 max-w-[160px] pl-[26px] ${search.query ? "pr-6" : "pr-2"} rounded-lg border border-hairline-strong bg-white text-[13px] font-medium text-ink-strong placeholder:text-ink-subtle outline-none transition-colors hover:border-[#9fb2d1] focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20 [&::-webkit-search-cancel-button]:hidden`}
-                style={{ boxShadow: "0 12px 28px -18px rgba(10, 108, 255, 0.15), 0 1px 4px -1px rgba(15, 23, 42, 0.06)" }}
+                className={`box-border h-8 w-full min-w-0 max-w-[160px] pl-[26px] ${search.query ? "pr-6" : "pr-2"} rounded-lg border border-hairline-strong bg-white text-[13px] font-medium text-ink-strong placeholder:text-ink-subtle outline-none transition-colors hover:border-[#9bb4d0] focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20 [&::-webkit-search-cancel-button]:hidden`}
+                style={{ boxShadow: "0 12px 28px -18px rgba(0, 118, 217, 0.15), 0 1px 4px -1px rgba(10, 24, 42, 0.06)" }}
               />
               {search.query && (
                 <button
@@ -671,8 +671,8 @@ export function FilterBar({
                         type="button"
                         aria-label="Import and export"
                         title="Import / export"
-                        className="inline-flex items-center justify-center h-8 w-8 rounded-[10px] border border-hairline-strong bg-white text-ink-soft hover:text-ink-strong hover:border-[#9fb2d1] transition-colors"
-                        style={{ boxShadow: "0 12px 28px -18px rgba(10, 108, 255, 0.15), 0 1px 4px -1px rgba(15, 23, 42, 0.06)" }}
+                        className="inline-flex items-center justify-center h-8 w-8 rounded-[10px] border border-hairline-strong bg-white text-ink-soft hover:text-ink-strong hover:border-[#9bb4d0] transition-colors"
+                        style={{ boxShadow: "0 12px 28px -18px rgba(0, 118, 217, 0.15), 0 1px 4px -1px rgba(10, 24, 42, 0.06)" }}
                       >
                         <MoreHorizontal size={13} strokeWidth={2.4} />
                       </button>
@@ -692,7 +692,7 @@ export function FilterBar({
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link href={"/tasks/time" as Route}>
-                          <Timer size={14} strokeWidth={2} style={{ color: "var(--color-blue-deep, #1d4ed8)" }} />
+                          <Timer size={14} strokeWidth={2} style={{ color: "var(--color-blue-deep, #005cac)" }} />
                           Time report
                         </Link>
                       </DropdownMenuItem>
@@ -735,7 +735,7 @@ export function FilterBar({
                   }
                   reset();
                 }}
-                className="inline-flex items-center gap-1.5 text-chip text-ink-subtle hover:text-ink-strong hover:bg-[#EEF2F8] transition-colors px-2 h-8 rounded-lg text-[12.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+                className="inline-flex items-center gap-1.5 text-chip text-ink-subtle hover:text-ink-strong hover:bg-[#EDF3F8] transition-colors px-2 h-8 rounded-lg text-[12.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
                 aria-label="Reset filters"
               >
                 <RotateCcw size={13} strokeWidth={2.2} />
@@ -769,7 +769,7 @@ export function FilterBar({
                     onBlur={() => !search.query && setSearchOpen(false)}
                     placeholder={searchPlaceholder}
                     aria-label={searchPlaceholder.replace(/\.\.\.$/, "")}
-                    className={`box-border h-8 w-full pl-[26px] ${search.query ? "pr-6" : "pr-2"} rounded-lg border border-hairline-strong bg-white text-[13px] font-medium text-ink-strong placeholder:text-ink-subtle outline-none transition-colors hover:border-[#9fb2d1] focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20 [&::-webkit-search-cancel-button]:hidden`}
+                    className={`box-border h-8 w-full pl-[26px] ${search.query ? "pr-6" : "pr-2"} rounded-lg border border-hairline-strong bg-white text-[13px] font-medium text-ink-strong placeholder:text-ink-subtle outline-none transition-colors hover:border-[#9bb4d0] focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20 [&::-webkit-search-cancel-button]:hidden`}
                   />
                   {search.query && (
                     <button
@@ -791,7 +791,7 @@ export function FilterBar({
                   onClick={() => setSearchOpen(true)}
                   aria-label={searchPlaceholder.replace(/\.\.\.$/, "")}
                   title={searchPlaceholder.replace(/\.\.\.$/, "")}
-                  className="inline-flex size-8 items-center justify-center rounded-[10px] border border-hairline-strong bg-white text-ink-soft transition-colors hover:border-[#9fb2d1] hover:text-ink-strong"
+                  className="inline-flex size-8 items-center justify-center rounded-[10px] border border-hairline-strong bg-white text-ink-soft transition-colors hover:border-[#9bb4d0] hover:text-ink-strong"
                 >
                   <Search size={15} strokeWidth={2.2} />
                 </button>
@@ -834,7 +834,7 @@ function SegButton({
     <button
       type="button"
       onClick={onClick}
-      className="relative shrink-0 whitespace-nowrap text-[12.5px] px-2 py-1 rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#14336B]"
+      className="relative shrink-0 whitespace-nowrap text-[12.5px] px-2 py-1 rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#003669]"
       style={{
         color: active ? "var(--color-ink-strong)" : "var(--color-ink-subtle)",
         fontWeight: active ? 600 : 500,
@@ -846,8 +846,8 @@ function SegButton({
           aria-hidden
           className="absolute inset-0 rounded-md"
           style={{
-            background: "#EEF2F8",
-            boxShadow: "inset 0 0 0 1px rgba(20, 51, 107, 0.12)",
+            background: "#EDF3F8",
+            boxShadow: "inset 0 0 0 1px rgba(0, 54, 105, 0.12)",
           }}
           transition={{ type: "spring", stiffness: 380, damping: 32 }}
         />

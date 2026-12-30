@@ -61,7 +61,7 @@ export default async function AdminNotificationsPage({ searchParams }: PageProps
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-4">
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
           Admin · Notifications
         </div>
@@ -71,7 +71,7 @@ export default async function AdminNotificationsPage({ searchParams }: PageProps
             fontFamily: "var(--font-serif)",
             fontStyle: "italic",
             fontWeight: 500,
-            fontSize: 44,
+            fontSize: 26,
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
           }}
@@ -118,7 +118,7 @@ function StatCard({ label, value, tone = "default" }: { label: string; value: nu
     <div className="rounded-section border border-hairline bg-surface-card p-4">
       <div className="text-[10px] uppercase tracking-[0.10em] font-bold text-ink-subtle">{label}</div>
       <div
-        className={`mt-1 text-display-md font-serif italic ${tone === "red" ? "text-altus-red" : "text-ink-strong"}`}
+        className={`mt-1 text-[22px] leading-tight font-serif italic ${tone === "red" ? "text-altus-red" : "text-ink-strong"}`}
       >
         {value}
       </div>

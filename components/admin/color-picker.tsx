@@ -6,7 +6,7 @@ import { STATUS_COLOR_TOKENS, type StatusColorToken } from "@/db/enums";
 import { colorTokenSchema } from "@/lib/validators/color-token";
 
 const TOKEN_BG: Record<StatusColorToken, string> = {
-  blue:   "#3b82f6",
+  blue:   "#0a86f2",
   green:  "#22c55e",
   amber:  "#f59e0b",
   red:    "#ef4444",
@@ -14,10 +14,10 @@ const TOKEN_BG: Record<StatusColorToken, string> = {
   purple: "#a855f7",
   yellow: "#eab308",
   orange: "#f97316",
-  slate:  "#64748b",
+  slate:  "#62758a",
   brown:  "#92724e",
-  stone:  "#9ca3af",
-  cyan:      "#06b6d4",
+  stone:  "#9aa4ae",
+  cyan:      "#42b0e7",
   tangerine: "#ea580c",
   crimson:   "#b91c1c",
   pink:      "#ec4899",
@@ -56,7 +56,7 @@ export function ColorPicker({ value, onChange }: Props) {
         <button
           type="button"
           aria-label="Pick color"
-          className="h-7 w-7 rounded-full border border-[rgba(15,23,42,0.12)] shadow-sm"
+          className="h-7 w-7 rounded-full border border-[rgba(10,24,42,0.12)] shadow-sm"
           style={{ background: colorToCss(value) }}
         />
       </Popover.Trigger>
@@ -65,13 +65,13 @@ export function ColorPicker({ value, onChange }: Props) {
           align="start"
           sideOffset={8}
           collisionPadding={12}
-          className="z-[100] w-64 rounded-xl border border-[rgba(15,23,42,0.10)] bg-white p-3 shadow-lg max-h-[var(--radix-popover-content-available-height)] overflow-y-auto"
+          className="z-[100] w-64 rounded-xl border border-[rgba(10,24,42,0.10)] bg-white p-3 shadow-lg max-h-[var(--radix-popover-content-available-height)] overflow-y-auto"
         >
           {/* Full spectrum — the OS colour wheel / picker for any colour. */}
           <label className="block text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold mb-1.5">
             Spectrum
           </label>
-          <div className="relative rounded-lg overflow-hidden border border-[rgba(15,23,42,0.12)]" style={{ height: 40, background: "linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444)" }}>
+          <div className="relative rounded-lg overflow-hidden border border-[rgba(10,24,42,0.12)]" style={{ height: 40, background: "linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#42b0e7,#0a86f2,#8b5cf6,#ec4899,#ef4444)" }}>
             <input
               type="color"
               aria-label="Pick any colour"
@@ -97,13 +97,13 @@ export function ColorPicker({ value, onChange }: Props) {
                 className={`h-7 w-7 rounded-full border transition ${
                   value === t
                     ? "border-[var(--color-altus-red)] ring-2 ring-[var(--color-altus-red)]/30"
-                    : "border-[rgba(15,23,42,0.12)] hover:scale-110"
+                    : "border-[rgba(10,24,42,0.12)] hover:scale-110"
                 }`}
                 style={{ background: TOKEN_BG[t] }}
               />
             ))}
           </div>
-          <div className="mt-3 border-t border-[rgba(15,23,42,0.08)] pt-3">
+          <div className="mt-3 border-t border-[rgba(10,24,42,0.08)] pt-3">
             <label className="block text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold mb-1">
               Custom hex
             </label>
@@ -113,7 +113,7 @@ export function ColorPicker({ value, onChange }: Props) {
               onChange={(e) => setHex(e.target.value)}
               onBlur={() => hex && commitHex(hex)}
               placeholder="#a855f7"
-              className="w-full rounded-md border border-[rgba(15,23,42,0.12)] px-2 py-1 text-sm"
+              className="w-full rounded-md border border-[rgba(10,24,42,0.12)] px-2 py-1 text-sm"
             />
             {hexError && (
               <p className="mt-1 text-xs text-red-600">{hexError}</p>

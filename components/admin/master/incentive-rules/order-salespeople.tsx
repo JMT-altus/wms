@@ -119,7 +119,7 @@ export function OrderSalespeople(p: OrderSalespeopleProps) {
               return (
                 <tr key={o.id} className="border-t border-hairline align-top" aria-label={`Order ${o.documentNo}`}>
                   <td className="px-3 py-2 font-semibold">
-                    <Link href={`/forms/documents/sales-orders/${o.id}` as Route} className="text-[#0B4FB8] underline-offset-2 hover:underline">
+                    <Link href={`/forms/documents/sales-orders/${o.id}` as Route} className="text-[#0055A1] underline-offset-2 hover:underline">
                       {o.documentNo}
                     </Link>
                     {o.cancelled && <span className="ml-1 text-[11px] font-bold text-[#B91C1C]">Cancelled</span>}
@@ -179,7 +179,7 @@ export function OrderSalespeople(p: OrderSalespeopleProps) {
                         </button>
                       </div>
                     ) : (
-                      <button type="button" className="mt-1 text-[12px] font-semibold text-[#0B4FB8]" onClick={() => (setAdding(o.id), setForm({ employeeId: "", share: String((1_000_000 - used) / 10_000), note: "" }))}>
+                      <button type="button" className="mt-1 text-[12px] font-semibold text-[#0055A1]" onClick={() => (setAdding(o.id), setForm({ employeeId: "", share: String((1_000_000 - used) / 10_000), note: "" }))}>
                         + Add salesperson
                       </button>
                     ))}

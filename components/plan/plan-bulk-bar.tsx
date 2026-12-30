@@ -104,7 +104,7 @@ export function PlanBulkBar({
       className="mb-3 flex items-stretch overflow-hidden rounded-section border border-hairline"
       style={{
         background: "var(--color-surface-card)",
-        boxShadow: `0 8px 26px -12px color-mix(in srgb, ${PLAN_RED} 45%, rgba(15,23,42,0.28))`,
+        boxShadow: `0 8px 26px -12px color-mix(in srgb, ${PLAN_RED} 45%, rgba(10,24,42,0.28))`,
       }}
       role="region"
       aria-label="Bulk actions"

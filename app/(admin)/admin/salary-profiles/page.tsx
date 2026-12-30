@@ -29,7 +29,7 @@ export default async function SalaryProfilesPage() {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-4">
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
           Admin · Salary
         </div>
@@ -39,7 +39,7 @@ export default async function SalaryProfilesPage() {
             fontFamily: "var(--font-serif)",
             fontStyle: "italic",
             fontWeight: 500,
-            fontSize: 44,
+            fontSize: 26,
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
           }}
@@ -47,9 +47,7 @@ export default async function SalaryProfilesPage() {
           Salary Profiles
         </h1>
         <p className="text-body-lg text-ink-subtle mt-2 max-w-2xl tabular-nums">
-          {rows.length} active employees · {withCtc} with a CTC set · Set each
-          person&apos;s CTC, TDS, PT-exemption, designation, paying entity and
-          probation, and record monthly advances.
+          {rows.length} active employees · {withCtc} with a CTC set · Manage CTC, tax, designation, paying entity and advances.
         </p>
       </header>
       <SalaryProfileList

@@ -49,20 +49,20 @@ export default async function IncentiveAdminPage({ searchParams }: PageProps) {
   const period = typeof sp.period === "string" ? sp.period : currentPeriodIST();
 
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <div className="flex items-end justify-between gap-4 flex-wrap mb-5">
         <div>
-          <div style={{ fontFamily: "var(--font-mono-display), ui-monospace, monospace", fontSize: 12, fontWeight: 800, letterSpacing: "0.24em", color: "#0A6CFF" }}>INCENTIVE TRACKER · ADMIN · {periodLabel(period)}</div>
+          <div style={{ fontFamily: "var(--font-mono-display), ui-monospace, monospace", fontSize: 12, fontWeight: 800, letterSpacing: "0.24em", color: "#0076D9" }}>INCENTIVE TRACKER · ADMIN · {periodLabel(period)}</div>
           <h1 className="text-display-md text-ink-strong mt-2">Control Room</h1>
         </div>
         <PeriodPicker current={period} options={recentPeriods()} />
       </div>
 
-      <div className="flex items-center gap-1 border-b mb-6 overflow-x-auto" style={{ borderColor: "rgba(15,23,42,0.1)" }}>
+      <div className="flex items-center gap-1 border-b mb-6 overflow-x-auto" style={{ borderColor: "rgba(10,24,42,0.1)" }}>
         {TABS.map((t) => {
           const active = t.id === tab;
           return (
-            <Link key={t.id} href={`/incentive/admin?tab=${t.id}` as Route} className="px-4 py-2.5 text-[14px] font-bold whitespace-nowrap transition-colors" style={{ color: active ? "#0a47b3" : "#64748b", borderBottom: active ? "2.5px solid #0a6cff" : "2.5px solid transparent", marginBottom: -1 }}>{t.label}</Link>
+            <Link key={t.id} href={`/incentive/admin?tab=${t.id}` as Route} className="px-4 py-2.5 text-[14px] font-bold whitespace-nowrap transition-colors" style={{ color: active ? "#005096" : "#62758a", borderBottom: active ? "2.5px solid #0076d9" : "2.5px solid transparent", marginBottom: -1 }}>{t.label}</Link>
           );
         })}
       </div>
@@ -81,7 +81,7 @@ async function PeriodTab({ period }: { period: string }) {
   const [payout, ledgerByEmployee, leaders, activity] = await Promise.all([getPeriodPayout(period), getPeriodLedgerByEmployee(period), getLeaderboard(period), getRecentActivity(12)]);
   return (
     <>
-      <div className="rounded-[18px] p-5 mb-6" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+      <div className="rounded-[18px] p-5 mb-6" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
         <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
           <div>
             <h2 className="text-display-xs text-ink-strong">Payout · {periodLabel(period)}</h2>
@@ -93,7 +93,7 @@ async function PeriodTab({ period }: { period: string }) {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <a href={`/incentive/admin/export?period=${period}`} className="rounded-xl px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Export CSV</a>
+            <a href={`/incentive/admin/export?period=${period}`} className="rounded-xl px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(10,24,42,0.05)", color: "#314155" }}>Export CSV</a>
             <PeriodControls status={payout.status} period={period} />
           </div>
         </div>
@@ -114,17 +114,17 @@ function Leaderboard({ leaders }: { leaders: LeaderRow[] }) {
   if (leaders.length === 0) return <p className="text-ink-muted text-[13.5px]">No activity yet this month.</p>;
   const medal = ["🥇", "🥈", "🥉"];
   return (
-    <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.08)" }}>
-      <div className="grid grid-cols-[auto_1fr_auto_auto_auto] max-md:hidden px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-subtle" style={{ background: "rgba(15,23,42,0.02)" }}>
+    <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.08)" }}>
+      <div className="grid grid-cols-[auto_1fr_auto_auto_auto] max-md:hidden px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-subtle" style={{ background: "rgba(10,24,42,0.02)" }}>
         <span style={{ width: 30 }}>#</span><span>Employee</span><span className="text-right pr-6">Collected</span><span className="text-right pr-6">New cust.</span><span className="text-right">Incentive</span>
       </div>
       {leaders.map((l, i) => (
-        <div key={l.employeeId} className="grid grid-cols-[auto_1fr_auto_auto_auto] max-md:grid-cols-2 gap-y-1 items-center px-5 py-3" style={{ background: i % 2 ? "rgba(15,23,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(15,23,42,0.06)" : undefined }}>
+        <div key={l.employeeId} className="grid grid-cols-[auto_1fr_auto_auto_auto] max-md:grid-cols-2 gap-y-1 items-center px-5 py-3" style={{ background: i % 2 ? "rgba(10,24,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(10,24,42,0.06)" : undefined }}>
           <span className="text-[15px]" style={{ width: 30 }}>{medal[i] ?? <span className="text-ink-subtle text-[13px] font-bold">{i + 1}</span>}</span>
           <Link href={`/incentive/admin/rep/${l.employeeId}` as Route} className="font-bold text-ink-strong text-[13.5px] hover:underline">{l.name}</Link>
           <span className="text-right pr-6 font-bold text-ink-strong text-[13.5px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrCompactPaise(l.collectedPaise)}</span>
           <span className="text-right pr-6 text-[13.5px] font-semibold text-ink-muted">{l.newCustomers}</span>
-          <span className="text-right text-[13.5px] font-bold" style={{ color: "#0a47b3", fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(l.incentivePaise)}</span>
+          <span className="text-right text-[13.5px] font-bold" style={{ color: "#005096", fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(l.incentivePaise)}</span>
         </div>
       ))}
     </div>
@@ -194,7 +194,7 @@ async function CollectionsTab() {
       <h2 className="text-display-xs text-ink-strong mb-3">Collection watchtower</h2>
       <div className="grid grid-cols-4 max-md:grid-cols-2 gap-3 mb-4">
         {watchtower.buckets.map((b) => (
-          <div key={b.key} className="rounded-[16px] p-4" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+          <div key={b.key} className="rounded-[16px] p-4" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
             <div className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-ink-subtle">{b.label}</div>
             <div className="mt-1.5 font-bold text-ink-strong text-[19px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrCompactPaise(b.outstandingPaise)}</div>
             <div className="text-ink-subtle text-[12px]">{b.count} invoice{b.count === 1 ? "" : "s"}</div>
@@ -202,9 +202,9 @@ async function CollectionsTab() {
         ))}
       </div>
       {watchtower.rows.length > 0 && (
-        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.08)" }}>
+        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.08)" }}>
           {watchtower.rows.map((r, i) => (
-            <div key={i} className="flex items-center gap-4 px-5 py-3 max-md:flex-wrap" style={{ background: i % 2 ? "rgba(15,23,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(15,23,42,0.05)" : undefined }}>
+            <div key={i} className="flex items-center gap-4 px-5 py-3 max-md:flex-wrap" style={{ background: i % 2 ? "rgba(10,24,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(10,24,42,0.05)" : undefined }}>
               <div className="flex-1 min-w-0">
                 <span className="font-bold text-ink-strong text-[13.5px]">{r.customer}</span>
                 {r.invoiceNo && <span className="text-ink-subtle text-[12.5px] font-semibold"> · {r.invoiceNo}</span>}
@@ -244,7 +244,7 @@ async function SchemeTab() {
       <p className="text-ink-muted text-[13px] mb-4">Publishing mints a new immutable version. Recompute a month to apply it; locked periods keep their old version.</p>
       <div className="mb-8"><SchemeEditor initial={initial} /></div>
       <h2 className="text-display-xs text-ink-strong mb-3">Rules</h2>
-      <div className="rounded-[18px] p-6 text-[14px] leading-[1.7] text-ink-muted" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+      <div className="rounded-[18px] p-6 text-[14px] leading-[1.7] text-ink-muted" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
         <p><b className="text-ink-strong">A · Sales slabs</b> — marginal from ₹1 Cr: 0.10% / 0.15% / 0.20% per ₹20 L band, cap {formatInrPaise(s.categoryCaps.A)}.</p>
         <p><b className="text-ink-strong">B · Cross-sell</b> — 1% of the first invoice above ₹1 L, cap {formatInrPaise(s.categoryCaps.B)}.</p>
         <p><b className="text-ink-strong">C · New customer</b> — 1% of first 3 transactions (≥₹2.5 L turnover, fully paid), cap {formatInrPaise(s.categoryCaps.C)}.</p>

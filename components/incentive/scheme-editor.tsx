@@ -12,7 +12,7 @@ export interface SchemeValues {
 
 const CAP_LABELS: Record<keyof SchemeValues["caps"], string> = { A: "Sales slabs", B: "Cross-sell", C: "New customer", D: "Leads", E: "Meetings", F: "Reviews" };
 const field = "rounded-lg px-3 py-2 text-[14px] w-full";
-const fieldStyle = { background: "#fff", border: "1px solid rgba(15,23,42,0.14)" } as const;
+const fieldStyle = { background: "#fff", border: "1px solid rgba(10,24,42,0.14)" } as const;
 
 export function SchemeEditor({ initial }: { initial: SchemeValues }) {
   const router = useRouter();
@@ -37,7 +37,7 @@ export function SchemeEditor({ initial }: { initial: SchemeValues }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-[18px] p-6" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+    <form onSubmit={submit} className="rounded-[18px] p-6" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
       <h3 className="text-[15px] font-bold text-ink-strong mb-4">Category ceilings (₹)</h3>
       <div className="grid grid-cols-3 max-md:grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         {(Object.keys(caps) as (keyof SchemeValues["caps"])[]).map((k) => (
@@ -58,7 +58,7 @@ export function SchemeEditor({ initial }: { initial: SchemeValues }) {
       <div className="max-w-[240px] mb-6"><input value={schemeCap} onChange={(e) => setSchemeCap(e.target.value)} type="number" min={0} className={field} style={fieldStyle} /></div>
 
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #6366F1, #4338CA)" }}>{pending ? "Publishing…" : "Publish new version"}</button>
+        <button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #446DF1, #2340CA)" }}>{pending ? "Publishing…" : "Publish new version"}</button>
         {msg && <span className="text-[13px] font-semibold" style={{ color: msg.ok ? "#15803d" : "#b91c1c" }}>{msg.text}</span>}
       </div>
     </form>

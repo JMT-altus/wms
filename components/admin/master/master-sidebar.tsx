@@ -142,7 +142,7 @@ export function MasterSidebar({ adminName, forms = false }: { adminName: string;
 
   return (
     <aside
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       style={
         {
           width: collapsed ? RAIL_WIDTH_COLLAPSED : RAIL_WIDTH,
@@ -184,7 +184,7 @@ export function MasterSidebar({ adminName, forms = false }: { adminName: string;
                 style={{ height: collapsed ? 22 : 30, width: "auto", display: "block" }}
               />
             </Link>
-            <RailToggle className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-3.5 z-10"} />
+            <RailToggle light className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-3.5 z-10"} />
           </div>
           {!collapsed && (
             <>
@@ -261,7 +261,7 @@ export function MasterSidebar({ adminName, forms = false }: { adminName: string;
             <ShieldCheck size={16} strokeWidth={2.2} className="shrink-0" />
             {!collapsed && "Admin Panel"}
           </Link>
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to Hub" : undefined}

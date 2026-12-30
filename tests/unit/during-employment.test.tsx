@@ -1,14 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Users } from "lucide-react";
 import { MODULES } from "@/lib/nav-modules";
 import { RailGroup } from "@/components/layout/rail-group";
-import { HrSectionPlaceholder } from "@/components/hr/section-placeholder";
 import { DURING_EMPLOYMENT_SECTIONS } from "@/lib/hr/during-employment";
-
-// The real header is a server component; the placeholder only needs it to exist.
-vi.mock("@/components/layout/header", () => ({ DashboardHeader: () => null }));
 
 afterEach(cleanup);
 
@@ -34,17 +30,15 @@ describe("HR → During Employment", () => {
     expect(group().children!.every((c) => c.href.startsWith("/hr/during-employment/"))).toBe(true);
   });
 
-  it("renders as a numbered, foldable group", () => {
+  it("folds, numbering on from Post-Appointment (9 to 13)", () => {
     render(<RailGroup item={group()} Icon={Users} pathname="/hr/policies" accent="#000" collapsed={false} />);
     fireEvent.click(screen.getByRole("button", { name: /During Employment/ }));
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
-    expect(screen.getByText("7.")).toBeTruthy();
+    expect(screen.getByText("9.")).toBeTruthy();
+    expect(screen.getByText("13.")).toBeTruthy();
   });
 
-  it("points Induction at the page that already exists instead of duplicating it", () => {
-    const induction = DURING_EMPLOYMENT_SECTIONS.find((s) => s.slug === "induction")!;
-    render(<HrSectionPlaceholder group="During Employment" label="Induction" position={2} total={7} existingHref={induction.existingHref} />);
-    expect(screen.getByText("Not implemented yet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /existing induction page/i }).getAttribute("href")).toBe("/training/induction");
+  it("keeps a pointer to the training induction that already exists", () => {
+    expect(DURING_EMPLOYMENT_SECTIONS.find((s) => s.slug === "induction")!.existingHref).toBe("/training/induction");
   });
 });

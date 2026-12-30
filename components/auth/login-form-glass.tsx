@@ -127,8 +127,8 @@ export function LoginFormGlass() {
             aria-hidden
             className="h-[7px] w-[7px] rounded-full"
             style={{
-              background: "#0A6CFF",
-              boxShadow: "0 0 14px #0A6CFF",
+              background: "#0076D9",
+              boxShadow: "0 0 14px #0076D9",
             }}
           />
           <span
@@ -159,7 +159,7 @@ export function LoginFormGlass() {
           <span
             style={{
               background:
-                "linear-gradient(110deg, #4C9AFF, #0A6CFF 50%, #0751BE)",
+                "linear-gradient(110deg, #419CFD, #0076D9 50%, #0057A4)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -223,8 +223,8 @@ export function LoginFormGlass() {
             transition={{ duration: 0.24 }}
             className="rounded-lg px-5 py-4"
             style={{
-              background: "rgba(10, 108, 255, 0.10)",
-              border: "1px solid rgba(10, 108, 255, 0.35)",
+              background: "rgba(0, 118, 217, 0.10)",
+              border: "1px solid rgba(0, 118, 217, 0.35)",
               color: "#BFDBFE",
               fontSize: 15,
               lineHeight: 1.5,
@@ -255,7 +255,7 @@ export function LoginFormGlass() {
           className="group relative mt-2 flex w-full items-center justify-center gap-2.5 overflow-hidden transition-transform active:scale-[0.99] disabled:opacity-70"
           style={{
             background:
-              "linear-gradient(135deg, #4C9AFF 0%, #0A6CFF 50%, #0751BE 100%)",
+              "linear-gradient(135deg, #419CFD 0%, #0076D9 50%, #0057A4 100%)",
             color: "#FFFFFF",
             padding: "22px 28px",
             borderRadius: 16,
@@ -263,7 +263,7 @@ export function LoginFormGlass() {
             fontWeight: 600,
             letterSpacing: "0.01em",
             boxShadow:
-              "0 10px 30px -10px rgba(10, 108, 255, 0.6), 0 1px 0 rgba(255, 255, 255, 0.20) inset",
+              "0 10px 30px -10px rgba(0, 118, 217, 0.6), 0 1px 0 rgba(255, 255, 255, 0.20) inset",
           }}
         >
           <span className="relative z-10">
@@ -351,10 +351,10 @@ function GlassField({
       className="relative"
       style={{
         background: "rgba(255, 255, 255, 0.04)",
-        border: `1px solid ${focused ? "rgba(10, 108, 255, 0.55)" : "rgba(255, 255, 255, 0.12)"}`,
+        border: `1px solid ${focused ? "rgba(0, 118, 217, 0.55)" : "rgba(255, 255, 255, 0.12)"}`,
         borderRadius: 16,
         transition: "border-color 220ms, background 220ms, box-shadow 220ms",
-        boxShadow: focused ? "0 0 0 4px rgba(10, 108, 255, 0.10)" : "none",
+        boxShadow: focused ? "0 0 0 4px rgba(0, 118, 217, 0.10)" : "none",
       }}
     >
       <label

@@ -32,17 +32,17 @@ export default function AppError({
         className="text-center"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(10, 108, 255, 0.08), transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)",
+            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0, 118, 217, 0.08), transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)",
           border: "1px solid var(--color-hairline)",
           borderRadius: 20,
           padding: 48,
-          boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+          boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
         }}
       >
         <span
           aria-hidden
           className="inline-flex size-14 items-center justify-center rounded-full"
-          style={{ background: "rgba(15, 23, 42, 0.05)", color: "var(--color-ink-muted)" }}
+          style={{ background: "rgba(10, 24, 42, 0.05)", color: "var(--color-ink-muted)" }}
         >
           <RefreshCw size={26} strokeWidth={2.2} />
         </span>
@@ -73,8 +73,8 @@ export default function AppError({
             className="text-cta text-white inline-flex items-center gap-2 px-6 py-3 rounded-chip"
             style={{
               background:
-                "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
-              boxShadow: "0 4px 12px rgba(10, 108, 255, 0.25)",
+                "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
+              boxShadow: "0 4px 12px rgba(0, 118, 217, 0.25)",
               cursor: "pointer",
               border: "none",
             }}

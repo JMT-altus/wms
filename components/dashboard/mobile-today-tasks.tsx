@@ -173,7 +173,7 @@ function TodayCard({
           borderColor: task.overdue
             ? "color-mix(in srgb, var(--color-red) 35%, transparent)"
             : "var(--color-hairline)",
-          boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+          boxShadow: "0 1px 3px rgba(10,24,42,0.04)",
         }}
       >
         <div className="flex items-start justify-between gap-3">

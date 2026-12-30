@@ -82,7 +82,7 @@ export default async function HygienePage({ searchParams }: PageProps) {
               className="rounded-chip px-3 h-9 inline-flex items-center font-semibold"
               style={
                 active
-                  ? { background: "linear-gradient(135deg, #7C3AED, #4F46E5)", color: "#fff", fontSize: 13 }
+                  ? { background: "linear-gradient(135deg, #7C3AED, #2C4FE5)", color: "#fff", fontSize: 13 }
                   : {
                       background: "var(--color-surface-card)",
                       border: "1px solid var(--color-hairline)",

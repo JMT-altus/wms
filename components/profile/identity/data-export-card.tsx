@@ -69,8 +69,8 @@ export function DataExportCard({ recent }: Props) {
       },
       processing: {
         text: "Preparing",
-        bg: "rgba(37, 99, 235, 0.12)",
-        fg: "rgb(30, 58, 138)",
+        bg: "rgba(0, 110, 202, 0.12)",
+        fg: "rgb(0, 64, 124)",
       },
       done: {
         text: "Ready",
@@ -131,8 +131,8 @@ export function DataExportCard({ recent }: Props) {
           fontWeight: 600,
           color: "white",
           background: busy
-            ? "rgba(15, 23, 42, 0.18)"
-            : "linear-gradient(135deg, #0F172A, #1E293B)",
+            ? "rgba(10, 24, 42, 0.18)"
+            : "linear-gradient(135deg, #0A182A, #1B2A3A)",
           border: "none",
           borderRadius: 10,
           cursor: busy ? "not-allowed" : "pointer",
@@ -160,7 +160,7 @@ export function DataExportCard({ recent }: Props) {
               display: "flex",
               flexDirection: "column",
               gap: 1,
-              background: "rgba(15, 23, 42, 0.06)",
+              background: "rgba(10, 24, 42, 0.06)",
               border: "1px solid var(--color-hairline)",
               borderRadius: 12,
               overflow: "hidden",
@@ -204,7 +204,7 @@ export function DataExportCard({ recent }: Props) {
                       style={{
                         marginTop: 2,
                         fontSize: 12,
-                        color: "rgb(0, 66, 138)",
+                        color: "rgb(0, 68, 129)",
                       }}
                     >
                       {r.error}

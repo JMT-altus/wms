@@ -142,7 +142,7 @@ export function ActivityFilterBar({ employees, initial }: Props) {
     <div
       className="sticky top-0 max-md:top-14 z-30 border-b border-hairline -mx-8 px-8 mb-4 max-md:-mx-4 max-md:px-4"
       style={{
-        backgroundColor: "rgba(250, 251, 252, 0.85)",
+        backgroundColor: "rgba(248, 252, 255, 0.85)",
         backdropFilter: "blur(20px) saturate(150%)",
         WebkitBackdropFilter: "blur(20px) saturate(150%)",
       }}
@@ -422,7 +422,7 @@ function Chip({
       className="inline-flex items-center gap-1.5 rounded-full bg-white border border-hairline px-2.5 py-1"
       style={{
         fontSize: 13.5,
-        boxShadow: "0 12px 28px -18px rgba(10, 108, 255, 0.15), 0 1px 4px -1px rgba(15, 23, 42, 0.06)",
+        boxShadow: "0 12px 28px -18px rgba(0, 118, 217, 0.15), 0 1px 4px -1px rgba(10, 24, 42, 0.06)",
       }}
     >
       {dotColor && (
@@ -433,7 +433,7 @@ function Chip({
             width: 8,
             height: 8,
             background: dotColor,
-            boxShadow: "0 0 0 1px rgba(15, 23, 42, 0.04)",
+            boxShadow: "0 0 0 1px rgba(10, 24, 42, 0.04)",
           }}
         />
       )}

@@ -47,11 +47,11 @@ import { ACTION_LABEL, StatusBadge, type StatusName } from "./status";
  * every step again. Nothing here calculates an incentive.
  */
 
-const FIELD = "h-9 w-full rounded-lg border bg-white px-2.5 text-[13px] text-ink-strong disabled:bg-[#F6F8FB] disabled:text-ink-muted";
+const FIELD = "h-9 w-full rounded-lg border bg-white px-2.5 text-[13px] text-ink-strong disabled:bg-[#F5F8FC] disabled:text-ink-muted";
 const OK = "border-hairline-strong";
 const BAD = "border-[#DC2626] bg-[#FEF2F2]";
-const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
-const SOURCE_TONE: Record<Source, [string, string]> = { pdf: ["#047857", "#ECFDF5"], screenshot: ["#0369A1", "#E0F2FE"], option: ["#B45309", "#FFFBEB"], decision: ["#6D28D9", "#F5F3FF"] };
+const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
+const SOURCE_TONE: Record<Source, [string, string]> = { pdf: ["#047857", "#ECFDF5"], screenshot: ["#2B65A6", "#E3F1FF"], option: ["#B45309", "#FFFBEB"], decision: ["#6D28D9", "#F5F3FF"] };
 
 export interface EditorVersion {
   id: string;
@@ -462,7 +462,7 @@ function Preview({ config, inForce, published, currentMonth, isDraft, category }
   const applying = published.find((p) => p.effectiveFrom <= day && (!p.effectiveTo || p.effectiveTo >= day));
   return (
     <div className="grid gap-4">
-      <p className="rounded-lg px-3 py-2 text-[12.5px] text-ink-muted" style={{ background: "#F6F8FB" }}>
+      <p className="rounded-lg px-3 py-2 text-[12.5px] text-ink-muted" style={{ background: "#F5F8FC" }}>
         A preview reads the configuration and shows which version applies to a month. It calculates nothing and writes nothing.
       </p>
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
@@ -710,7 +710,7 @@ export function IncentiveVersionEditor({ version, config: initial, inForce, publ
 
       <div role="tablist" aria-label="Sections" className="flex flex-wrap gap-1.5">
         {[...sections.map((s) => ({ key: s.key as Tab, label: s.label, count: sectionMissing(s.key) })), { key: "preview" as Tab, label: "Preview", count: 0 }, ...(history && rights.history ? [{ key: "history" as Tab, label: "History", count: 0 }] : [])].map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className="rounded-pill px-3 py-1 text-[12.5px] font-bold" style={tab === t.key ? { background: MASTERS_INK, color: "#fff" } : { background: "#EEF1F6", color: "#172B4D" }}>
+          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className="rounded-pill px-3 py-1 text-[12.5px] font-bold" style={tab === t.key ? { background: MASTERS_INK, color: "#fff" } : { background: "#EDF2F6", color: "#102C4C" }}>
             {t.label}
             {t.count > 0 && <span className="ml-1 rounded-full px-1.5 text-[10.5px]" style={{ background: tab === t.key ? "rgba(255,255,255,.25)" : "#FDE68A", color: tab === t.key ? "#fff" : "#92400E" }}>{t.count}</span>}
           </button>

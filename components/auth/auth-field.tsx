@@ -34,7 +34,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
         {icon && (
           <div
             aria-hidden
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#0F172A]"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#62758A] transition-colors duration-200 group-focus-within:text-[#0A182A]"
           >
             {icon}
           </div>
@@ -50,9 +50,9 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             fontSize: floating ? 12 : 15,
             color: floating
               ? focused
-                ? "rgb(0, 66, 138)"
-                : "#64748B"
-              : "#64748B",
+                ? "rgb(0, 68, 129)"
+                : "#62758A"
+              : "#62758A",
             letterSpacing: floating ? "0.08em" : "0",
             textTransform: floating ? "uppercase" : "none",
             fontWeight: floating ? 700 : 500,
@@ -77,13 +77,13 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             setFocused(false);
             onBlur?.(e);
           }}
-          className="block w-full bg-transparent text-[16px] text-[#0F172A] outline-none font-medium"
+          className="block w-full bg-transparent text-[16px] text-[#0A182A] outline-none font-medium"
           style={{
             paddingLeft: icon ? 46 : 18,
             paddingRight: trailing ? 46 : 18,
             paddingTop: 24,
             paddingBottom: 12,
-            caretColor: "rgb(0, 66, 138)",
+            caretColor: "rgb(0, 68, 129)",
           }}
         />
 

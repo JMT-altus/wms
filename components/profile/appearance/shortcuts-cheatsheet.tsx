@@ -38,7 +38,7 @@ export function ShortcutsCheatsheet() {
               style={{
                 display: "grid",
                 gap: 1,
-                background: "rgba(15, 23, 42, 0.06)",
+                background: "rgba(10, 24, 42, 0.06)",
                 border: "1px solid var(--color-hairline)",
                 borderRadius: 12,
                 overflow: "hidden",
@@ -74,13 +74,13 @@ export function ShortcutsCheatsheet() {
                           fontSize: 13,
                           fontWeight: 700,
                           color: "var(--color-ink-strong)",
-                          background: "rgba(15, 23, 42, 0.06)",
-                          border: "1px solid rgba(15, 23, 42, 0.12)",
+                          background: "rgba(10, 24, 42, 0.06)",
+                          border: "1px solid rgba(10, 24, 42, 0.12)",
                           borderRadius: 6,
                           padding: "3px 10px",
                           minWidth: 24,
                           textAlign: "center",
-                          boxShadow: "0 1px 0 rgba(15, 23, 42, 0.08)",
+                          boxShadow: "0 1px 0 rgba(10, 24, 42, 0.08)",
                         }}
                       >
                         {k}

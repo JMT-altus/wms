@@ -21,8 +21,8 @@ import type { BatchOption } from "@/lib/queries/tally-ledger";
  */
 
 export const FORMS_ROSE = "#BE123C";
-export const CARD_STYLE = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(190, 18, 60, 0.18), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" } as const;
-const FIELD = "h-9 rounded-lg border border-hairline-strong bg-white px-2 text-[13px] text-ink-strong";
+export const CARD_STYLE = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(190, 18, 60, 0.18), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" } as const;
+const FIELD = "h-8 rounded-lg border border-hairline-strong bg-white px-2 text-[13px] text-ink-strong";
 
 /* ── formatting ──────────────────────────────────────────────────────────── */
 
@@ -43,14 +43,14 @@ export const Dash = () => <span className="text-ink-subtle">—</span>;
 const STATUS_TONE: Record<string, { bg: string; fg: string }> = {
   imported: { bg: "#ECFDF5", fg: "#047857" },
   completed: { bg: "#ECFDF5", fg: "#047857" },
-  skipped: { bg: "#F1F5F9", fg: "#475569" },
+  skipped: { bg: "#F1F5F9", fg: "#455569" },
   partial: { bg: "#FFFBEB", fg: "#B45309" },
-  running: { bg: "#EFF6FF", fg: "#1D4ED8" },
+  running: { bg: "#EFF6FF", fg: "#005CAC" },
   rejected: { bg: "#FEF2F2", fg: "#B91C1C" },
   failed: { bg: "#FEF2F2", fg: "#B91C1C" },
 };
 export function StatusPill({ status }: { status: string }) {
-  const t = STATUS_TONE[status] ?? { bg: "#F1F5F9", fg: "#475569" };
+  const t = STATUS_TONE[status] ?? { bg: "#F1F5F9", fg: "#455569" };
   return (
     <span className="inline-block rounded-pill px-2 py-0.5 text-[11.5px] font-bold capitalize" style={{ background: t.bg, color: t.fg }}>
       {status}
@@ -62,7 +62,7 @@ export function StatusPill({ status }: { status: string }) {
 
 export function SectionHead({ eyebrow, title, lede, back, right }: { eyebrow: string; title: string; lede: ReactNode; back?: { href: Route; label: string }; right?: ReactNode }) {
   return (
-    <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
+    <header className="mb-3 flex items-start justify-between gap-3 flex-wrap">
       <div className="min-w-0">
         {back && (
           <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-subtle underline-offset-2 hover:underline">
@@ -70,10 +70,10 @@ export function SectionHead({ eyebrow, title, lede, back, right }: { eyebrow: st
           </Link>
         )}
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">{eyebrow}</div>
-        <h1 className="mt-1 text-ink-strong max-md:!text-[30px]" style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontWeight: 500, fontSize: 40, lineHeight: 1.05, letterSpacing: "-0.02em" }}>
+        <h1 className="mt-1 text-ink-strong max-md:!text-[22px]" style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontWeight: 500, fontSize: 26, lineHeight: 1.05, letterSpacing: "-0.02em" }}>
           {title}
         </h1>
-        <p className="text-body-lg text-ink-subtle mt-2 max-w-3xl tabular-nums">{lede}</p>
+        <p className="text-[13px] leading-snug text-ink-subtle mt-1 max-w-4xl tabular-nums">{lede}</p>
       </div>
       {right && <div className="shrink-0">{right}</div>}
     </header>
@@ -82,7 +82,7 @@ export function SectionHead({ eyebrow, title, lede, back, right }: { eyebrow: st
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-section bg-surface-card p-5 ${className}`} style={CARD_STYLE}>
+    <section className={`rounded-section bg-surface-card p-3.5 ${className}`} style={CARD_STYLE}>
       {children}
     </section>
   );
@@ -99,13 +99,13 @@ export function StoragePending() {
 
 export function EmptyState({ title, body, cta }: { title: string; body: ReactNode; cta?: { href: Route; label: string } }) {
   return (
-    <div role="status" className="rounded-xl px-6 py-10 text-center" style={{ background: "var(--color-surface-soft)", border: "1px dashed var(--color-hairline-strong)" }}>
+    <div role="status" className="rounded-xl px-4 py-4 text-center" style={{ background: "var(--color-surface-soft)", border: "1px dashed var(--color-hairline-strong)" }}>
       <p className="font-bold text-ink-strong" style={{ fontSize: 15 }}>
         {title}
       </p>
-      <p className="mt-1 text-[13.5px] text-ink-muted max-w-md mx-auto">{body}</p>
+      <p className="text-[12.5px] text-ink-muted max-w-2xl mx-auto">{body}</p>
       {cta && (
-        <Link href={cta.href} className="mt-4 inline-block rounded-pill px-4 py-2 text-[13px] font-bold text-white" style={{ background: `linear-gradient(135deg, #FB7185 0%, ${FORMS_ROSE} 100%)` }}>
+        <Link href={cta.href} className="mt-2 inline-block rounded-pill px-3.5 py-1.5 text-[12.5px] font-bold text-white" style={{ background: `linear-gradient(135deg, #FB7185 0%, ${FORMS_ROSE} 100%)` }}>
           {cta.label}
         </Link>
       )}
@@ -127,20 +127,20 @@ export interface FilterSpec {
 export function FilterBar({ base, params, spec }: { base: string; params: ListParams; spec: FilterSpec }) {
   const batchLabel = (b: BatchOption) => `${fmtWhen(b.createdAt)} · ${b.fileName}${b.asOfDate ? ` · as of ${fmtDay(b.asOfDate)}` : ""}`;
   return (
-    <form method="get" action={base} role="search" aria-label="Filters" className="flex flex-wrap items-end gap-2">
+    <form method="get" action={base} role="search" aria-label="Filters" className="flex flex-wrap items-end gap-1.5 max-md:grid max-md:grid-cols-2 max-md:[&>*]:min-w-0 max-md:[&_input]:w-full max-md:[&_select]:w-full">
       <input type="hidden" name="sort" value={params.sort} />
       <input type="hidden" name="dir" value={params.dir} />
       {spec.search && (
-        <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+        <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
           Search
           <span className="relative">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
-            <input name="q" defaultValue={params.q} placeholder={spec.search} className={`${FIELD} pl-8 w-[260px] max-md:w-full`} maxLength={120} />
+            <input name="q" defaultValue={params.q} placeholder={spec.search} className={`${FIELD} pl-8 w-[190px] max-md:w-full`} maxLength={120} />
           </span>
         </label>
       )}
       {spec.financialYears && (
-        <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+        <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
           Financial year
           <select name="fy" defaultValue={params.fy ?? ""} className={FIELD}>
             <option value="">All years</option>
@@ -154,18 +154,18 @@ export function FilterBar({ base, params, spec }: { base: string; params: ListPa
       )}
       {spec.dates && (
         <>
-          <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+          <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
             {spec.dates.label} from
             <DateField name="from" defaultValue={params.from ?? ""} className={FIELD} />
           </label>
-          <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+          <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
             to
             <DateField name="to" defaultValue={params.to ?? ""} className={FIELD} />
           </label>
         </>
       )}
       {spec.batches && (
-        <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+        <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
           Import batch
           <select name="batch" defaultValue={params.batch ?? ""} className={`${FIELD} max-w-[320px]`}>
             <option value="">All batches</option>
@@ -178,7 +178,7 @@ export function FilterBar({ base, params, spec }: { base: string; params: ListPa
         </label>
       )}
       {spec.statuses && (
-        <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+        <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
           Status
           <select name="status" defaultValue={params.status ?? ""} className={`${FIELD} capitalize`}>
             <option value="">All rows</option>
@@ -190,7 +190,7 @@ export function FilterBar({ base, params, spec }: { base: string; params: ListPa
           </select>
         </label>
       )}
-      <label className="flex flex-col gap-1 text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+      <label className="flex flex-col gap-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
         Per page
         <select name="size" defaultValue={String(params.size)} className={FIELD}>
           {PAGE_SIZES.map((n) => (
@@ -295,7 +295,7 @@ export function BatchSource({ batch, categoryLabel }: { batch: { id: string; fil
     <KeyValues
       title="Source"
       items={[
-        ["Import batch", <Link key="b" href={`/forms/tally-import/batches/${batch.id}` as Route} className="font-mono text-[12.5px] font-bold text-[#0B4FB8] underline-offset-2 hover:underline">{shortId(batch.id)}</Link>],
+        ["Import batch", <Link key="b" href={`/forms/tally-import/batches/${batch.id}` as Route} className="font-mono text-[12.5px] font-bold text-[#0055A1] underline-offset-2 hover:underline">{shortId(batch.id)}</Link>],
         ...(categoryLabel ? ([["Category", categoryLabel]] as const) : []),
         ["File", `${batch.fileName}${batch.sheetName ? ` · ${batch.sheetName}` : ""}`],
         ["Uploaded by", batch.uploadedBy],

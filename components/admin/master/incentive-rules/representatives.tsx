@@ -66,7 +66,7 @@ export function Representatives(p: RepresentativesProps) {
         </button>
       </form>
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
-      <div className="overflow-x-auto rounded-section bg-white" style={CARD}>
+      <div className="list-scroll list-scroll-page overflow-auto rounded-section bg-white" style={CARD}>
         <table className="w-full text-[12.5px]" style={{ minWidth: 820 }} aria-label="Customers and their representatives">
           <thead>
             <tr className="text-left text-ink-subtle">
@@ -144,7 +144,7 @@ export function Representatives(p: RepresentativesProps) {
                           </button>
                         </div>
                       ) : (
-                        <button type="button" className="mt-1 text-[12px] font-semibold text-[#0B4FB8]" onClick={() => (setAdding(c.id), setForm({ employeeId: "", from: "", to: "", note: "" }))}>
+                        <button type="button" className="mt-1 text-[12px] font-semibold text-[#0055A1]" onClick={() => (setAdding(c.id), setForm({ employeeId: "", from: "", to: "", note: "" }))}>
                           + Add period
                         </button>
                       ))}

@@ -29,12 +29,12 @@ export default async function DccDashboardPage() {
       <>
         <DashboardHeader generatedAt={new Date()} />
         <main className="dcc-page mx-auto w-full max-w-[1480px] px-10 pb-10 pt-6 max-lg:px-6 max-md:px-4">
-          <div className="rounded-xl border border-[#DCE4F0] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(11,31,68,0.05)]">
-            <Users size={26} className="mx-auto mb-2 text-[#94A3B8]" />
-            <p className="text-[14px] font-semibold text-[#0B1F44]">This dashboard is for managers and admins.</p>
-            <p className="mt-1 text-[12.5px] text-[#64748B]">
+          <div className="rounded-xl border border-[#DAE5EF] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(1,33,67,0.05)]">
+            <Users size={26} className="mx-auto mb-2 text-[#93A4B8]" />
+            <p className="text-[14px] font-semibold text-[#012143]">This dashboard is for managers and admins.</p>
+            <p className="mt-1 text-[12.5px] text-[#62758A]">
               Your own checklist lives on{" "}
-              <Link href="/dcc" className="font-semibold text-[#0B4FB8] hover:underline">
+              <Link href="/dcc" className="font-semibold text-[#0055A1] hover:underline">
                 the DCC board
               </Link>
               .
@@ -106,9 +106,9 @@ export default async function DccDashboardPage() {
       <DashboardHeader generatedAt={new Date()} />
       <main className="dcc-page dcc-summary-page mx-auto w-full max-w-[1480px] space-y-3 px-10 pb-10 pt-4 max-lg:px-6 max-md:px-4">
         <header>
-          <h1 className="text-[#0B1F44]">DCC Dashboard</h1>
-          <p className="mt-1 text-[12.5px] text-[#5B6B85]">
-            Employee-wise compliance across everyone you can see, for <span className="font-semibold tabular-nums text-[#334155]">{today}</span>.
+          <h1 className="text-[#012143]">DCC Dashboard</h1>
+          <p className="mt-1 text-[12.5px] text-[#576C84]">
+            Employee-wise compliance across everyone you can see, for <span className="font-semibold tabular-nums text-[#314155]">{today}</span>.
           </p>
         </header>
 
@@ -132,9 +132,9 @@ export default async function DccDashboardPage() {
 
         {/* ── Employee-wise table ─────────────────────────────────────── */}
         <section className={CARD}>
-          <div className="flex items-center justify-between gap-3 border-b border-[#E6ECF5] px-4 py-2.5">
-            <h2 className="text-[14px] font-semibold text-[#0B1F44]">Employee-wise compliance</h2>
-            <span className="rounded-full border border-[#DCE4F0] bg-[#F5F8FC] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-[#475569]">
+          <div className="flex items-center justify-between gap-3 border-b border-[#E5EDF5] px-4 py-2.5">
+            <h2 className="text-[14px] font-semibold text-[#012143]">Employee-wise compliance</h2>
+            <span className="rounded-full border border-[#DAE5EF] bg-[#F4F8FC] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-[#455569]">
               {ranked.length} {ranked.length === 1 ? "employee" : "employees"}
             </span>
           </div>
@@ -166,7 +166,7 @@ export default async function DccDashboardPage() {
                         <td className="px-3 py-2">
                           <span
                             className="grid size-6 place-items-center rounded-full text-[12px] font-bold tabular-nums"
-                            style={tint ? { background: tint.bg, color: tint.fg, border: `1px solid ${tint.border}` } : { color: "#64748B" }}
+                            style={tint ? { background: tint.bg, color: tint.fg, border: `1px solid ${tint.border}` } : { color: "#62758A" }}
                           >
                             {scored ? idx + 1 : "–"}
                           </span>
@@ -176,39 +176,39 @@ export default async function DccDashboardPage() {
                             <EmployeeAvatar name={person.name} size="sm" />
                             <span className="min-w-0 leading-tight">
                               <span className="flex min-w-0 items-baseline gap-1.5">
-                                <span className="truncate font-semibold text-[#0B1F44] group-hover:text-[#0B4FB8] group-hover:underline" title={person.name}>
+                                <span className="truncate font-semibold text-[#012143] group-hover:text-[#0055A1] group-hover:underline" title={person.name}>
                                   {person.name}
                                 </span>
-                                {person.id === me.id && <span className="shrink-0 text-[11.5px] font-normal text-[#64748B]">(me)</span>}
+                                {person.id === me.id && <span className="shrink-0 text-[11.5px] font-normal text-[#62758A]">(me)</span>}
                               </span>
                               {(person.designation || person.department) && (
-                                <span className="block truncate text-[11.5px] text-[#64748B]">{[person.designation, person.department].filter(Boolean).join(" · ")}</span>
+                                <span className="block truncate text-[11.5px] text-[#62758A]">{[person.designation, person.department].filter(Boolean).join(" · ")}</span>
                               )}
                             </span>
                           </Link>
                         </td>
-                        <td className="px-3 py-2 text-right font-medium tabular-nums text-[#334155]">{day.itemCount}</td>
-                        <td className="px-3 py-2 text-right font-medium tabular-nums text-[#334155]">{day.due}</td>
-                        <td className="px-3 py-2 text-right font-medium tabular-nums text-[#334155]">{day.done}</td>
+                        <td className="px-3 py-2 text-right font-medium tabular-nums text-[#314155]">{day.itemCount}</td>
+                        <td className="px-3 py-2 text-right font-medium tabular-nums text-[#314155]">{day.due}</td>
+                        <td className="px-3 py-2 text-right font-medium tabular-nums text-[#314155]">{day.done}</td>
                         <td
                           className="px-3 py-2 text-right font-medium tabular-nums"
-                          style={{ color: day.due - day.filled > 0 ? "var(--color-amber-deep)" : "#334155" }}
+                          style={{ color: day.due - day.filled > 0 ? "var(--color-amber-deep)" : "#314155" }}
                         >
                           {day.due - day.filled}
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold tabular-nums" style={{ color: day.due === 0 ? "#94A3B8" : tone.fg }}>
+                        <td className="px-3 py-2 text-right font-semibold tabular-nums" style={{ color: day.due === 0 ? "#93A4B8" : tone.fg }}>
                           {day.due === 0 ? "—" : `${day.pct}%`}
                         </td>
                         <Pct stats={week} />
                         <Pct stats={month} />
                         <td className="px-3 py-2 text-right tabular-nums">
                           {day.streak > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-[#475569]">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#455569]">
                               <Flame size={12} style={{ color: "var(--color-orange)" }} />
                               {day.streak}
                             </span>
                           ) : (
-                            <span className="text-[#94A3B8]">—</span>
+                            <span className="text-[#93A4B8]">—</span>
                           )}
                         </td>
                         <td className="px-3 py-2 text-center">
@@ -217,7 +217,7 @@ export default async function DccDashboardPage() {
                           ) : review?.status === "needs_rework" ? (
                             <AlertTriangle size={15} className="mx-auto" style={{ color: "var(--color-amber)" }} />
                           ) : (
-                            <span className="text-[#94A3B8]">—</span>
+                            <span className="text-[#93A4B8]">—</span>
                           )}
                         </td>
                       </tr>
@@ -225,7 +225,7 @@ export default async function DccDashboardPage() {
                   })}
                   {ranked.length === 0 && (
                     <tr>
-                      <td colSpan={11} className="px-3 py-8 text-center text-[#64748B]">
+                      <td colSpan={11} className="px-3 py-8 text-center text-[#62758A]">
                         Nobody in scope yet.
                       </td>
                     </tr>
@@ -233,7 +233,7 @@ export default async function DccDashboardPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-[11.5px] leading-snug text-[#64748B]">
+            <p className="mt-2 text-[11.5px] leading-snug text-[#62758A]">
               Today, This week and This month are completed ÷ due over that period (week from Monday, month from the 1st). Rank weights the month&apos;s rate with the
               streak. Click a name to open their checklist.
             </p>
@@ -241,8 +241,8 @@ export default async function DccDashboardPage() {
         </section>
 
         <section className={CARD}>
-          <div className="flex items-center justify-between gap-3 border-b border-[#E6ECF5] px-4 py-2.5">
-            <h2 className="text-[14px] font-semibold text-[#0B1F44]">Yet to complete today</h2>
+          <div className="flex items-center justify-between gap-3 border-b border-[#E5EDF5] px-4 py-2.5">
+            <h2 className="text-[14px] font-semibold text-[#012143]">Yet to complete today</h2>
             {yetToFill.length > 0 && (
               <span
                 className="rounded-full border px-2 py-0.5 text-[11.5px] font-semibold tabular-nums"
@@ -254,7 +254,7 @@ export default async function DccDashboardPage() {
           </div>
           <div className="px-4 py-3">
             {yetToFill.length === 0 ? (
-              <p className="flex items-center gap-2 text-[13px] font-medium text-[#334155]">
+              <p className="flex items-center gap-2 text-[13px] font-medium text-[#314155]">
                 <CheckCircle2 size={15} style={{ color: "var(--color-green)" }} />
                 Everyone has filled their checklist.
               </p>
@@ -264,7 +264,7 @@ export default async function DccDashboardPage() {
                   <Link
                     key={r.person.id}
                     href={`/dcc?emp=${r.person.id}&view=grid`}
-                    className="inline-flex h-8 max-w-[260px] items-center gap-2 rounded-lg border border-[#DCE4F0] bg-white pl-2.5 pr-1.5 text-[12.5px] font-semibold text-[#0B1F44] transition-colors hover:border-[#B9C6DB] hover:bg-[#F8FAFD]"
+                    className="inline-flex h-8 max-w-[260px] items-center gap-2 rounded-lg border border-[#DAE5EF] bg-white pl-2.5 pr-1.5 text-[12.5px] font-semibold text-[#012143] transition-colors hover:border-[#B7C7D7] hover:bg-[#F7FAFE]"
                   >
                     <span className="truncate" title={r.person.name}>
                       {r.person.name}
@@ -286,25 +286,25 @@ export default async function DccDashboardPage() {
   );
 }
 
-const CARD = "overflow-hidden rounded-xl border border-[#DCE4F0] bg-white shadow-[0_1px_2px_rgba(11,31,68,0.05)]";
+const CARD = "overflow-hidden rounded-xl border border-[#DAE5EF] bg-white shadow-[0_1px_2px_rgba(1,33,67,0.05)]";
 
 /** First, second and third: a quiet gold, silver and bronze tint — readable, not decorative. */
 const TOP_TINT = [
   { bg: "#FFF8E7", fg: "#8A6410", border: "#F2DDA4" },
-  { bg: "#F3F5F8", fg: "#475569", border: "#D5DCE6" },
+  { bg: "#F2F5F9", fg: "#455569", border: "#D4DCE6" },
   { bg: "#FBF2EA", fg: "#8A5531", border: "#ECCFB7" },
 ];
 
 function Pct({ stats }: { stats: { due: number; done: number; pct: number } }) {
   const tone = pctTone(stats.pct);
   return (
-    <td className="px-3 py-2 text-right tabular-nums" style={{ color: stats.due === 0 ? "#94A3B8" : tone.fg }}>
+    <td className="px-3 py-2 text-right tabular-nums" style={{ color: stats.due === 0 ? "#93A4B8" : tone.fg }}>
       {stats.due === 0 ? (
         "—"
       ) : (
         <>
           <span className="font-semibold">{stats.pct}%</span>
-          <span className="ml-1.5 text-[11.5px] font-normal text-[#94A3B8]">
+          <span className="ml-1.5 text-[11.5px] font-normal text-[#93A4B8]">
             {stats.done}/{stats.due}
           </span>
         </>
@@ -317,8 +317,8 @@ function Pct({ stats }: { stats: { due: number; done: number; pct: number } }) {
 function Tile({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: number }) {
   const t = pctTone(tone);
   return (
-    <div className="flex h-[76px] flex-col justify-between rounded-xl border border-[#DCE4F0] bg-white px-4 py-3 shadow-[inset_0_2px_0_#0A6CFF,0_1px_2px_rgba(11,31,68,0.05)]">
-      <div className="text-[12px] font-semibold text-[#5B6B85]">{label}</div>
+    <div className="flex h-[76px] flex-col justify-between rounded-xl border border-[#DAE5EF] bg-white px-4 py-3 shadow-[inset_0_2px_0_#0A6CFF,0_1px_2px_rgba(1,33,67,0.05)]">
+      <div className="text-[12px] font-semibold text-[#576C84]">{label}</div>
       <div className="flex items-baseline gap-1">
         <span className="text-[22px] font-bold leading-none tabular-nums" style={{ color: t.fg }}>
           {value}

@@ -7,7 +7,7 @@ import { getOrgSettings } from "@/lib/queries/org-settings";
 import { templateForRun } from "@/lib/queries/salary-slip-templates";
 import { buildSlipModel } from "@/lib/salary/slip-model";
 import { SalaryStatement } from "@/components/salary/my/statement";
-import { PAGE_GROUND } from "@/components/attendance/overview/theme";
+import { SALARY_GROUND as PAGE_GROUND } from "@/components/salary/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ export default async function SalaryStatementPage({
       <div className="print:hidden">
         <DashboardHeader generatedAt={new Date()} title="Employees ▸ Salary statement" fullWidth />
       </div>
-      <div style={{ background: PAGE_GROUND }} className="print:bg-white">
+      <div style={{ background: PAGE_GROUND }} className="print:![background:#fff]">
         <main className="w-full px-6 pt-6 pb-10 max-md:px-4 lg:px-8 print:p-0">
           <SalaryStatement runId={run.id} model={model} backHref={back.href} backLabel={back.label} />
         </main>

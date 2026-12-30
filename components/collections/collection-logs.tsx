@@ -75,7 +75,7 @@ function StatusBadge({ row }: { row: Pick<ClosureRow, "reopenedAt"> }) {
     <span
       data-closure-status={open ? "closed" : "reopened"}
       className="inline-flex rounded-pill px-2 py-0.5 text-[11.5px] font-bold"
-      style={open ? { background: "#ECFDF5", color: "#047857" } : { background: "#EFF6FF", color: "#1D4ED8" }}
+      style={open ? { background: "#ECFDF5", color: "#047857" } : { background: "#EFF6FF", color: "#005CAC" }}
     >
       {open ? "Closed" : "Reopened"}
     </span>
@@ -104,7 +104,7 @@ export function CollectionLogsList({ rows, storageReady }: { rows: ClosureRow[];
           {LOGS_EMPTY_MESSAGE}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-hairline bg-white">
+        <div className="list-scroll list-scroll-page overflow-auto rounded-lg border border-hairline bg-white">
           <table className="w-full min-w-[860px] border-collapse">
             <thead className="border-b border-hairline">
               <tr>

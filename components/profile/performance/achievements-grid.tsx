@@ -98,10 +98,10 @@ function BadgeCard({ row }: { row: AchievementRow }) {
         padding: 16,
         borderRadius: 12,
         background: row.earned
-          ? "linear-gradient(135deg, rgba(10, 108, 255, 0.06), rgba(0, 66, 138, 0.04))"
-          : "rgba(15, 23, 42, 0.03)",
+          ? "linear-gradient(135deg, rgba(0, 118, 217, 0.06), rgba(0, 68, 129, 0.04))"
+          : "rgba(10, 24, 42, 0.03)",
         border: `1px solid ${
-          row.earned ? "rgba(10, 108, 255, 0.18)" : "rgba(15, 23, 42, 0.05)"
+          row.earned ? "rgba(0, 118, 217, 0.18)" : "rgba(10, 24, 42, 0.05)"
         }`,
         position: "relative",
         opacity: row.earned ? 1 : 0.82,
@@ -159,7 +159,7 @@ function BadgeCard({ row }: { row: AchievementRow }) {
           <div
             style={{
               height: 4,
-              background: "rgba(15, 23, 42, 0.06)",
+              background: "rgba(10, 24, 42, 0.06)",
               borderRadius: 999,
               overflow: "hidden",
             }}
@@ -168,7 +168,7 @@ function BadgeCard({ row }: { row: AchievementRow }) {
               style={{
                 width: `${pct}%`,
                 height: "100%",
-                background: "linear-gradient(90deg, #0A6CFF, #0751BE)",
+                background: "linear-gradient(90deg, #0076D9, #0057A4)",
                 transition: "width 0.4s ease",
               }}
             />

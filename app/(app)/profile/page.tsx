@@ -139,7 +139,7 @@ export default async function ProfilePage() {
     <div
       style={{
         background: "white",
-        border: "1px solid rgba(15, 23, 42, 0.06)",
+        border: "1px solid rgba(10, 24, 42, 0.06)",
         borderRadius: 14,
         padding: 36,
         textAlign: "center",
@@ -150,7 +150,7 @@ export default async function ProfilePage() {
           margin: 0,
           fontSize: 16,
           fontWeight: 700,
-          color: "#0F172A",
+          color: "#0A182A",
         }}
       >
         {label}
@@ -159,7 +159,7 @@ export default async function ProfilePage() {
         style={{
           margin: "8px 0 0",
           fontSize: 14,
-          color: "rgb(100, 116, 139)",
+          color: "rgb(98, 117, 138)",
           lineHeight: 1.6,
         }}
       >
@@ -213,7 +213,7 @@ export default async function ProfilePage() {
                   <section
                     style={{
                       background: "white",
-                      border: "1px solid rgba(15, 23, 42, 0.06)",
+                      border: "1px solid rgba(10, 24, 42, 0.06)",
                       borderRadius: 16,
                       padding: 32,
                     }}
@@ -223,7 +223,7 @@ export default async function ProfilePage() {
                         margin: "0 0 8px",
                         fontSize: 19,
                         fontWeight: 700,
-                        color: "#0F172A",
+                        color: "#0A182A",
                         letterSpacing: "-0.015em",
                       }}
                     >
@@ -233,7 +233,7 @@ export default async function ProfilePage() {
                       style={{
                         margin: "0 0 18px",
                         fontSize: 14,
-                        color: "rgb(100, 116, 139)",
+                        color: "rgb(98, 117, 138)",
                         lineHeight: 1.55,
                         maxWidth: 560,
                       }}

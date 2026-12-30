@@ -18,8 +18,8 @@ import { decideLeave, cancelLeave } from "@/app/(app)/attendance/leave/actions";
 const STATUS_STYLE: Record<LeaveStatus, { bg: string; fg: string }> = {
   pending:   { bg: "rgba(245,158,11,0.12)", fg: "#B45309" },
   approved:  { bg: "rgba(22,163,74,0.12)",  fg: "#15803D" },
-  rejected:  { bg: "rgba(10,108,255,0.10)",    fg: "#0751BE" },
-  cancelled: { bg: "rgba(15,23,42,0.06)",   fg: "#64748B" },
+  rejected:  { bg: "rgba(0,118,217,0.10)",    fg: "#0057A4" },
+  cancelled: { bg: "rgba(10,24,42,0.06)",   fg: "#62758A" },
 };
 
 export function LeaveList({
@@ -39,15 +39,15 @@ export function LeaveList({
   if (rows.length === 0) {
     if (mode === "pending" && layout === "table") {
       return (
-        <div className="rounded-xl border border-[#DCE4F0] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(11,31,68,0.05)]">
-          <CalendarCheck size={26} className="mx-auto mb-2 text-[#94A3B8]" aria-hidden />
-          <p className="text-[14px] font-semibold text-[#0B1F44]">No leave requests are awaiting approval.</p>
-          <p className="mt-1 text-[12.5px] text-[#64748B]">New requests appear here as soon as they are submitted.</p>
+        <div className="rounded-xl border border-[#DAE5EF] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(1,33,67,0.05)]">
+          <CalendarCheck size={26} className="mx-auto mb-2 text-[#93A4B8]" aria-hidden />
+          <p className="text-[14px] font-semibold text-[#012143]">No leave requests are awaiting approval.</p>
+          <p className="mt-1 text-[12.5px] text-[#62758A]">New requests appear here as soon as they are submitted.</p>
         </div>
       );
     }
     return (
-      <p className={mode === "mine" ? "rounded-xl border border-[#DCE4F0] bg-white px-4 py-3 text-[13px] text-[#64748B]" : "text-[15px] text-ink-subtle"}>
+      <p className={mode === "mine" ? "rounded-xl border border-[#DAE5EF] bg-white px-4 py-3 text-[13px] text-[#62758A]" : "text-[15px] text-ink-subtle"}>
         {mode === "pending"
           ? "No leave requests are awaiting approval."
           : "No leave applications yet — submit one with the form above."}
@@ -77,10 +77,10 @@ const leaveLabel = (row: LeaveRow) =>
  */
 function MineTable({ rows }: { rows: (LeaveRow & { employeeEmail?: string | null })[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl bg-white" style={{ border: "1px solid #DCE4F0", boxShadow: "0 1px 2px rgba(11,31,68,0.05)" }}>
+    <div className="overflow-x-auto rounded-xl bg-white" style={{ border: "1px solid #DAE5EF", boxShadow: "0 1px 2px rgba(1,33,67,0.05)" }}>
       <table className="w-full min-w-[420px] border-collapse text-[13px]" aria-label="My leave applications">
         <thead>
-          <tr className="text-left text-[12px] font-semibold text-[#334155]" style={{ background: "#F5F7FB" }}>
+          <tr className="text-left text-[12px] font-semibold text-[#314155]" style={{ background: "#F4F8FB" }}>
             <th scope="col" className="px-3 py-2">Leave</th>
             <th scope="col" className="px-3 py-2">Dates</th>
             <th scope="col" className="px-3 py-2 text-right">Days</th>
@@ -91,26 +91,26 @@ function MineTable({ rows }: { rows: (LeaveRow & { employeeEmail?: string | null
           {rows.map((row) => {
             const style = STATUS_STYLE[row.status];
             return (
-              <tr key={row.id} id={`leave-${row.id}`} className="scroll-mt-24 border-t border-[#EEF2F7] align-top hover:bg-[#F8FAFF]">
+              <tr key={row.id} id={`leave-${row.id}`} className="scroll-mt-24 border-t border-[#EDF2F7] align-top hover:bg-[#F7FBFF]">
                 <td className="px-3 py-2">
-                  <span className="block font-semibold text-[#0B1F44]">{leaveLabel(row)}</span>
-                  {row.reason && <span className="mt-0.5 block text-[12px] leading-snug text-[#475569]">{row.reason}</span>}
-                  <span className="mt-0.5 block text-[11.5px] text-[#64748B]">
+                  <span className="block font-semibold text-[#012143]">{leaveLabel(row)}</span>
+                  {row.reason && <span className="mt-0.5 block text-[12px] leading-snug text-[#455569]">{row.reason}</span>}
+                  <span className="mt-0.5 block text-[11.5px] text-[#62758A]">
                     Submitted {fmtDate(row.createdAt)}
                     {row.approverName ? ` · Approver: ${row.approverName}` : ""}
                   </span>
                   {row.status !== "pending" && row.decidedAt && (
-                    <span className="block text-[11.5px] text-[#64748B]">
+                    <span className="block text-[11.5px] text-[#62758A]">
                       {LEAVE_STATUS_LABELS[row.status]}
                       {row.decidedByName ? ` by ${row.decidedByName}` : ""} on {fmtDate(row.decidedAt)}
                     </span>
                   )}
-                  {row.decisionNote && <span className="block text-[11.5px] text-[#64748B]">Remarks: {row.decisionNote}</span>}
+                  {row.decisionNote && <span className="block text-[11.5px] text-[#62758A]">Remarks: {row.decisionNote}</span>}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-[#334155]">
+                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-[#314155]">
                   {fmtDate(row.startDate)} → {fmtDate(row.endDate)}
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums text-[#334155]">{row.days}</td>
+                <td className="px-3 py-2 text-right tabular-nums text-[#314155]">{row.days}</td>
                 <td className="px-3 py-2">
                   <span className="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-semibold" style={{ background: style.bg, color: style.fg }}>
                     {LEAVE_STATUS_LABELS[row.status]}
@@ -150,7 +150,7 @@ function CancelButton({ id }: { id: string }) {
       type="button"
       disabled={pending}
       onClick={cancel}
-      className="h-7 rounded-md border border-[#D6DEEB] bg-white px-2.5 text-[12px] font-semibold text-[#334155] hover:border-[#B9C6DB] hover:text-[#0B1F44] disabled:opacity-50"
+      className="h-7 rounded-md border border-[#D4DEEA] bg-white px-2.5 text-[12px] font-semibold text-[#314155] hover:border-[#B7C7D7] hover:text-[#012143] disabled:opacity-50"
     >
       Cancel
     </button>
@@ -195,10 +195,10 @@ function useLeaveDecision(id: string) {
  */
 function PendingTable({ rows, canDecide }: { rows: (LeaveRow & { employeeEmail?: string | null })[]; canDecide: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-xl bg-white" style={{ border: "1px solid #DCE4F0", boxShadow: "0 1px 2px rgba(11,31,68,0.05)" }}>
+    <div className="overflow-x-auto rounded-xl bg-white" style={{ border: "1px solid #DAE5EF", boxShadow: "0 1px 2px rgba(1,33,67,0.05)" }}>
       <table className="w-full min-w-[960px] border-collapse text-[13px]" aria-label="Leave requests awaiting approval">
         <thead>
-          <tr className="text-left text-[12px] font-semibold text-[#334155]" style={{ background: "#F5F7FB" }}>
+          <tr className="text-left text-[12px] font-semibold text-[#314155]" style={{ background: "#F4F8FB" }}>
             <th scope="col" className="px-3 py-2">Employee</th>
             <th scope="col" className="px-3 py-2">Leave</th>
             <th scope="col" className="px-3 py-2">Dates</th>
@@ -232,11 +232,11 @@ function PendingRow({ row, canDecide }: { row: LeaveRow & { employeeEmail?: stri
         <span className="flex min-w-0 items-center gap-2.5">
           <EmployeeAvatar name={row.employeeName} size="sm" />
           <span className="min-w-0 leading-tight">
-            <span className="block break-words font-semibold text-[#0B1F44]">
+            <span className="block break-words font-semibold text-[#012143]">
               {row.employeeName}
             </span>
             {row.employeeEmail && (
-              <span className="block truncate text-[11.5px] text-[#64748B]" title={row.employeeEmail}>
+              <span className="block truncate text-[11.5px] text-[#62758A]" title={row.employeeEmail}>
                 {row.employeeEmail}
               </span>
             )}
@@ -244,23 +244,23 @@ function PendingRow({ row, canDecide }: { row: LeaveRow & { employeeEmail?: stri
         </span>
       </td>
       <td className="min-w-[180px] max-w-[280px] px-3 py-2.5">
-        <span className="block font-semibold text-[#0B1F44]">{leaveLabel(row)}</span>
-        {row.reason && <span className="mt-0.5 block text-[12px] leading-snug text-[#475569]">{row.reason}</span>}
+        <span className="block font-semibold text-[#012143]">{leaveLabel(row)}</span>
+        {row.reason && <span className="mt-0.5 block text-[12px] leading-snug text-[#455569]">{row.reason}</span>}
         {row.status !== "pending" && row.decidedAt && (
-          <span className="mt-0.5 block text-[11.5px] text-[#64748B]">
+          <span className="mt-0.5 block text-[11.5px] text-[#62758A]">
             {LEAVE_STATUS_LABELS[row.status]}
             {row.decidedByName ? ` by ${row.decidedByName}` : ""} on {fmtDate(row.decidedAt)}
           </span>
         )}
-        {row.decisionNote && <span className="block text-[11.5px] text-[#64748B]">Remarks: {row.decisionNote}</span>}
+        {row.decisionNote && <span className="block text-[11.5px] text-[#62758A]">Remarks: {row.decisionNote}</span>}
       </td>
-      <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#334155]">
+      <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#314155]">
         {fmtDate(row.startDate)} → {fmtDate(row.endDate)}
       </td>
-      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#0B1F44]">{row.days}</td>
-      <td className="whitespace-nowrap px-3 py-2.5 text-[12.5px] text-[#334155]">
+      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#012143]">{row.days}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-[12.5px] text-[#314155]">
         <span className="block tabular-nums">{fmtDate(row.createdAt)}</span>
-        {row.approverName && <span className="block text-[11.5px] text-[#64748B]">Approver: {row.approverName}</span>}
+        {row.approverName && <span className="block text-[11.5px] text-[#62758A]">Approver: {row.approverName}</span>}
       </td>
       <td className="px-3 py-2.5">
         <span className="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-semibold" style={{ background: style.bg, color: style.fg }}>
@@ -277,7 +277,7 @@ function PendingRow({ row, canDecide }: { row: LeaveRow & { employeeEmail?: stri
                 maxLength={1000}
                 placeholder="Remarks (required to reject)"
                 aria-label="Remarks"
-                className="col-span-2 h-8 w-full rounded-lg border border-[#D6DEEB] bg-white px-2 text-[12px] text-[#0B1F44] placeholder:text-[#94A3B8] focus:border-[#0A6CFF] focus:outline-none focus:ring-[3px] focus:ring-[#0A6CFF]/15"
+                className="col-span-2 h-8 w-full rounded-lg border border-[#D4DEEA] bg-white px-2 text-[12px] text-[#012143] placeholder:text-[#93A4B8] focus:border-[#0076D9] focus:outline-none focus:ring-[3px] focus:ring-[#0076D9]/15"
               />
               <button
                 type="button"
@@ -297,7 +297,7 @@ function PendingRow({ row, canDecide }: { row: LeaveRow & { employeeEmail?: stri
               </button>
             </div>
           ) : (
-            <span className="text-[#94A3B8]">—</span>
+            <span className="text-[#93A4B8]">—</span>
           )}
         </td>
       )}
@@ -339,7 +339,7 @@ function LeaveCard({
       className="rounded-section bg-surface-card p-5 max-md:p-4 scroll-mt-24"
       style={{
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+        boxShadow: "0 1px 3px rgba(10,24,42,0.04)",
       }}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -404,7 +404,7 @@ function LeaveCard({
                   maxLength={1000}
                   placeholder="Remarks (required to reject)"
                   aria-label="Remarks"
-                  className="w-44 rounded-md border border-[#CBD5E1] px-2.5 py-1.5 text-[13px]"
+                  className="w-44 rounded-md border border-[#CAD5E1] px-2.5 py-1.5 text-[13px]"
                 />
                 <div className="flex items-center gap-2">
                   <button
@@ -422,9 +422,9 @@ function LeaveCard({
                     onClick={() => decide("rejected")}
                     className="rounded-md px-3.5 py-2 text-[13px] font-semibold disabled:opacity-50"
                     style={{
-                      background: "rgba(10,108,255,0.08)",
-                      color: "#0751BE",
-                      border: "1px solid rgba(10,108,255,0.25)",
+                      background: "rgba(0,118,217,0.08)",
+                      color: "#0057A4",
+                      border: "1px solid rgba(0,118,217,0.25)",
                     }}
                   >
                     Reject

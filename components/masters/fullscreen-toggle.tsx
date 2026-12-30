@@ -84,13 +84,10 @@ export function FullscreenToggle({
         title={label}
         aria-label={label}
         aria-pressed={isFullscreen}
-        className="shrink-0 max-md:hidden"
+        className="shrink-0 inline-flex items-center justify-center max-md:hidden"
         style={{
           width: 30,
           height: 30,
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
           borderRadius: 9999,
           background: "var(--chrome-ctl-bg, rgba(255, 255, 255, 0.08))",
           border: "1.5px solid var(--chrome-ctl-border, rgba(255, 255, 255, 0.16))",

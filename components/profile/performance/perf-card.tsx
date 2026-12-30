@@ -60,7 +60,7 @@ export function PerfCard({ stats }: Props) {
             { label: "Completed", value: stats.thisMonth.completed.toString() },
             { label: "On-time", value: pct(stats.thisMonth.onTimeRate) },
           ]}
-          accent="#2563EB"
+          accent="#006ECA"
         />
         <Column
           label="Lifetime"
@@ -69,7 +69,7 @@ export function PerfCard({ stats }: Props) {
             { label: "Avg cycle", value: hours(stats.lifetime.avgCycleHours) },
             { label: "Overdue", value: pct(stats.lifetime.overdueRate) },
           ]}
-          accent="#0A6CFF"
+          accent="#0076D9"
         />
       </div>
 
@@ -111,7 +111,7 @@ function Column({
     <div
       style={{
         background: "var(--color-surface-stripe)",
-        border: "1px solid rgba(15, 23, 42, 0.05)",
+        border: "1px solid rgba(10, 24, 42, 0.05)",
         borderRadius: 12,
         padding: 18,
       }}
@@ -213,14 +213,14 @@ function TrendChart({
           y1={H - PAD}
           x2={W - PAD}
           y2={H - PAD}
-          stroke="rgba(15, 23, 42, 0.08)"
+          stroke="rgba(10, 24, 42, 0.08)"
           strokeWidth={1}
         />
         {/* team avg (faint) */}
         <path
           d={teamPath}
           fill="none"
-          stroke="rgb(148, 163, 184)"
+          stroke="rgb(147, 164, 184)"
           strokeWidth={1.5}
           strokeDasharray="4 4"
         />
@@ -228,7 +228,7 @@ function TrendChart({
         <path
           d={mePath}
           fill="none"
-          stroke="#0A6CFF"
+          stroke="#0076D9"
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -240,7 +240,7 @@ function TrendChart({
             cx={PAD + i * xStep}
             cy={H - PAD - (t.me / max) * (H - PAD * 2)}
             r={3}
-            fill="#0A6CFF"
+            fill="#0076D9"
           />
         ))}
       </svg>
@@ -254,7 +254,7 @@ function TrendChart({
         }}
       >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <span style={{ width: 16, height: 2, background: "#0A6CFF" }} /> You
+          <span style={{ width: 16, height: 2, background: "#0076D9" }} /> You
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <span
@@ -262,7 +262,7 @@ function TrendChart({
               width: 16,
               height: 2,
               background:
-                "repeating-linear-gradient(to right, rgb(148, 163, 184) 0 4px, transparent 4px 8px)",
+                "repeating-linear-gradient(to right, rgb(147, 164, 184) 0 4px, transparent 4px 8px)",
             }}
           />{" "}
           Team average

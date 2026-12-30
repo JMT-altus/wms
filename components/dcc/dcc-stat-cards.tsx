@@ -61,7 +61,7 @@ export function ComplianceRing({
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-kpi border border-hairline bg-surface-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="rounded-kpi border border-hairline bg-surface-card p-4 shadow-[0_1px_2px_rgba(10,24,42,0.04)]">
       {children}
     </div>
   );

@@ -127,7 +127,7 @@ export function FormsSidebar({ userName, isAdmin = false, tallyImport = false }:
     <aside
       // `module-rail` is the hook globals.css uses to fold this away in
       // full screen — see the [data-app-fullscreen] rule there.
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       aria-label="Forms"
       style={
         {
@@ -152,7 +152,7 @@ export function FormsSidebar({ userName, isAdmin = false, tallyImport = false }:
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-mark.png" alt="JMT Drive Solutions" style={{ height: collapsed ? 26 : 40, width: "auto", display: "block" }} />
             </Link>
-            <RailToggle className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"} />
+            <RailToggle light className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"} />
           </div>
           {!collapsed && (
             <>
@@ -194,7 +194,7 @@ export function FormsSidebar({ userName, isAdmin = false, tallyImport = false }:
         </nav>
 
         <div className="px-3 pb-4 pt-2.5 shrink-0" style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to Hub" : undefined}

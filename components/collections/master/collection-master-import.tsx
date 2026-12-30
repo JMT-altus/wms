@@ -29,10 +29,10 @@ import {
  */
 
 const CARD = "rounded-xl bg-white p-4 max-md:p-3";
-const LINE = { border: "1px solid #DCE4F0" } as const;
+const LINE = { border: "1px solid #DAE5EF" } as const;
 const BTN = "inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-[13.5px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY = { background: "#0A6CFF", color: "#fff" } as const;
-const MUTED = { background: "#EEF0F3", color: "#8A93A0" } as const;
+const PRIMARY = { background: "#0076D9", color: "#fff" } as const;
+const MUTED = { background: "#EDF1F4", color: "#88939F" } as const;
 const SELECT = "h-9 w-full rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] font-semibold text-ink-strong";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PAGE = 50;
@@ -48,16 +48,16 @@ const STATUS_LABEL: Record<RowStatus, string> = {
 };
 const STATUS_TONE: Record<RowStatus, { bg: string; fg: string }> = {
   new: { bg: "#ECFDF5", fg: "#047857" },
-  unchanged: { bg: "#F1F5F9", fg: "#475569" },
+  unchanged: { bg: "#F1F5F9", fg: "#455569" },
   changed: { bg: "#FFFBEB", fg: "#B45309" },
-  duplicate: { bg: "#EEF4FF", fg: "#0B4FB8" },
+  duplicate: { bg: "#ECF4FE", fg: "#0055A1" },
   rejected: { bg: "#FEF2F2", fg: "#B91C1C" },
 };
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-2 text-[15px] font-bold text-ink-strong">
-      <span className="inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold" style={{ background: "#EEF4FF", color: "#0B4FB8" }}>
+      <span className="inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold" style={{ background: "#ECF4FE", color: "#0055A1" }}>
         {n}
       </span>
       {children}
@@ -67,9 +67,9 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 
 function Tile({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="rounded-lg px-3 py-2" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+    <div className="rounded-lg px-3 py-2" style={{ border: "1px solid #E5EDF5", background: "#F9FCFF" }}>
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle">{label}</p>
-      <p className="text-[20px] font-extrabold tabular-nums leading-tight" style={{ color: tone ?? "#1E293B" }}>
+      <p className="text-[20px] font-extrabold tabular-nums leading-tight" style={{ color: tone ?? "#1B2A3A" }}>
         {value}
       </p>
     </div>
@@ -246,8 +246,8 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
         <Step n={1}>
           <span id="cm-file">Choose the company master file</span>
         </Step>
-        <label htmlFor="cm-input" className="mt-3 flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3" style={{ border: "1.5px dashed #BFD0EA", background: "#F8FAFF" }}>
-          <UploadCloud size={22} strokeWidth={1.8} className="shrink-0 text-[#0A6CFF]" aria-hidden />
+        <label htmlFor="cm-input" className="mt-3 flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3" style={{ border: "1.5px dashed #BCD1E9", background: "#F7FBFF" }}>
+          <UploadCloud size={22} strokeWidth={1.8} className="shrink-0 text-[#0076D9]" aria-hidden />
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-bold text-ink-strong">{fileName ?? "Select a file"}</span>
             <span className="block text-[12.5px] text-ink-muted">Excel (.xlsx, .xls) or CSV · read in your browser</span>
@@ -359,7 +359,7 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
           })}
 
           {notImported.length > 0 && (
-            <div className="mt-3 rounded-lg px-3 py-2.5" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+            <div className="mt-3 rounded-lg px-3 py-2.5" style={{ border: "1px solid #E5EDF5", background: "#F9FCFF" }}>
               <p className="flex items-center gap-2 text-[12.5px] font-bold text-ink-soft">
                 <FileSpreadsheet size={14} aria-hidden /> Not imported — shown so nothing is silently dropped
               </p>
@@ -409,7 +409,7 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
             <Tile label="New" value={preview.summary.new} tone="#047857" />
             <Tile label="Unchanged" value={preview.summary.unchanged} />
             <Tile label="Changed" value={preview.summary.changed} tone={preview.summary.changed ? "#B45309" : undefined} />
-            <Tile label="Duplicates" value={preview.summary.duplicate} tone={preview.summary.duplicate ? "#0B4FB8" : undefined} />
+            <Tile label="Duplicates" value={preview.summary.duplicate} tone={preview.summary.duplicate ? "#0055A1" : undefined} />
             <Tile label="Rejected" value={preview.summary.rejected} tone={preview.summary.rejected ? "#B91C1C" : undefined} />
           </div>
           <p className="mt-2 text-[12.5px] text-ink-muted tabular-nums">
@@ -417,7 +417,7 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
             {preview.summary.newWithoutPaymentTerms} new without payment terms · {preview.summary.conflictGroups} conflicting duplicate group{preview.summary.conflictGroups === 1 ? "" : "s"}
           </p>
           {preview.summary.coordinatorLabels.length > 0 && (
-            <div className="mt-2 rounded-lg px-3 py-2 text-[12.5px]" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+            <div className="mt-2 rounded-lg px-3 py-2 text-[12.5px]" style={{ border: "1px solid #E5EDF5", background: "#F9FCFF" }}>
               <p className="font-bold text-ink-soft">Sales Coordinators in this file (taken as each company&apos;s collection person)</p>
               <p className="mt-0.5 text-ink-muted">{preview.summary.coordinatorLabels.map((c) => `${c.label} (${c.rows})`).join(" · ")}</p>
               {preview.summary.newCoordinatorLabels.length > 0 && (
@@ -456,7 +456,7 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
                     setPage(0);
                   }}
                   className="rounded-full px-2.5 py-0.5 font-bold"
-                  style={filter === s ? { background: "#0A6CFF", color: "#fff" } : { background: "#EEF4FF", color: "#0B4FB8" }}
+                  style={filter === s ? { background: "#0076D9", color: "#fff" } : { background: "#ECF4FE", color: "#0055A1" }}
                 >
                   {s === "all" ? "All" : STATUS_LABEL[s]} ({n})
                 </button>
@@ -475,9 +475,9 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
             )}
           </div>
 
-          <div className="mt-2 max-h-[460px] overflow-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="mt-2 max-h-[460px] overflow-auto rounded-lg" style={{ border: "1px solid #E5EDF5" }}>
             <table className="w-full min-w-[760px] border-collapse text-[12.5px]">
-              <thead className="sticky top-0" style={{ background: "#F5F7FB" }}>
+              <thead className="sticky top-0" style={{ background: "#F4F8FB" }}>
                 <tr className="text-left text-ink-soft">
                   {/* Business data: Company, Sales Coordinator, Payment Terms — the only fields imported. */}
                   {["Row", "Company", "Sales Coordinator", "Payment Terms", "Status", "Notes"].map((h) => (
@@ -552,7 +552,7 @@ export function CollectionMasterImport({ storageReady }: { storageReady: boolean
 function PreviewRow({ r, accepted, onAccept }: { r: PlannedRow; accepted: boolean; onAccept: (on: boolean) => void }) {
   const tone = STATUS_TONE[r.status];
   return (
-    <tr className="border-t border-[#EEF1F6] align-top">
+    <tr className="border-t border-[#EDF2F6] align-top">
       <td className="px-3 py-1.5 tabular-nums text-ink-subtle">{r.rowNo}</td>
       <td className="px-3 py-1.5 font-semibold text-ink-strong">{r.companyName || <span className="text-ink-subtle">(blank)</span>}</td>
       <td className="px-3 py-1.5">{r.coordinatorLabel ?? <span className="text-ink-subtle">Unassigned</span>}</td>
@@ -569,7 +569,7 @@ function PreviewRow({ r, accepted, onAccept }: { r: PlannedRow; accepted: boolea
           </p>
         ))}
         {r.messages.filter((m) => m.topic !== "client-master").map((m, i) => (
-          <p key={i} style={{ color: m.level === "error" ? "#B91C1C" : m.level === "warning" ? "#B45309" : "#475569" }}>
+          <p key={i} style={{ color: m.level === "error" ? "#B91C1C" : m.level === "warning" ? "#B45309" : "#455569" }}>
             {m.text}
           </p>
         ))}
@@ -618,16 +618,16 @@ function ImportResult({ result }: { result: MasterImportResult }) {
       </div>
       <div className="mt-3 flex items-center gap-3 text-[12.5px]">
         <span className="font-bold text-ink-soft">{all ? "All rows" : `Row-level problems (${problems.length})`}</span>
-        <button type="button" className="font-bold text-[#0B4FB8] underline" onClick={() => setAll(!all)}>
+        <button type="button" className="font-bold text-[#0055A1] underline" onClick={() => setAll(!all)}>
           {all ? "Show problems only" : "Show all rows"}
         </button>
       </div>
       {shown.length > 0 && (
-        <div className="mt-2 max-h-[320px] overflow-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+        <div className="mt-2 max-h-[320px] overflow-auto rounded-lg" style={{ border: "1px solid #E5EDF5" }}>
           <table className="w-full min-w-[560px] border-collapse text-[12.5px]">
             <tbody>
               {shown.map((r) => (
-                <tr key={r.rowNo} className="border-t border-[#EEF1F6] align-top">
+                <tr key={r.rowNo} className="border-t border-[#EDF2F6] align-top">
                   <td className="px-3 py-1.5 tabular-nums text-ink-subtle">{r.rowNo}</td>
                   <td className="px-3 py-1.5 font-semibold">{r.companyName || "(blank)"}</td>
                   <td className="px-3 py-1.5">{OUTCOME_LABEL[r.outcome]}</td>

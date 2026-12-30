@@ -51,7 +51,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ type:
   const linked = d.lines.some((l) => l.productLabel || l.uom || l.dueDate);
   const refLink = (r: { id: string; documentType: string; documentNo: string; documentDate: string; totalPaise: number }) =>
     isDocumentType(r.documentType) ? (
-      <Link key={r.id} href={documentHref(r.documentType, r.id)} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+      <Link key={r.id} href={documentHref(r.documentType, r.id)} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
         {DOCUMENT_SECTIONS[r.documentType].label.replace(/s$/, "")} {r.documentNo} · {fmtDay(r.documentDate)} · <Money paise={r.totalPaise} />
       </Link>
     ) : (
@@ -89,12 +89,12 @@ export default async function DocumentPage({ params }: { params: Promise<{ type:
                 "Linked to",
                 party ? (
                   party.kind === "vendor" ? (
-                    <Link href={vendorHref(party.id)} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+                    <Link href={vendorHref(party.id)} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
                       {party.name}
                       {party.code ? ` · ${party.code}` : ""} (Vendor Master)
                     </Link>
                   ) : (
-                    <Link href={FORMS_ROUTES.customerMaster} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+                    <Link href={FORMS_ROUTES.customerMaster} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
                       {party.name}
                       {party.code ? ` · ${party.code}` : ""} (Customer Master)
                     </Link>

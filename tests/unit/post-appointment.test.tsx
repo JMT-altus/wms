@@ -20,7 +20,7 @@ const ORDER = [
   "Onboarding Form",
 ];
 
-const group = () => MODULES.find((m) => m.id === "hr")!.items.find((i) => i.children)!;
+const group = () => MODULES.find((m) => m.id === "hr")!.items.find((i) => i.label === "Post-Appointment")!;
 
 describe("HR → Post-Appointment", () => {
   it("lists the nine sections in the requested order, under HR", () => {
@@ -41,7 +41,9 @@ describe("HR → Post-Appointment", () => {
     expect(screen.queryByText("Candidate Records")).toBeNull();
     fireEvent.click(toggle);
     expect(screen.getAllByRole("listitem")).toHaveLength(9);
-    expect(screen.getByText("9.")).toBeTruthy();
+    expect(screen.getByText("8.")).toBeTruthy();
+    expect(screen.queryByText("1.")).toBeNull();
+    expect(screen.queryByText("9.")).toBeNull();
     closed.unmount();
 
     render(

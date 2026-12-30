@@ -143,7 +143,7 @@ export function ApproverSettings({
           id="lv-add-approver"
           value={pick}
           onChange={(e) => setPick(e.target.value)}
-          className="rounded-md border border-[#CBD5E1] px-3 py-2 text-[14px] min-w-56"
+          className="rounded-md border border-[#CAD5E1] px-3 py-2 text-[14px] min-w-56"
         >
           <option value="">Choose an employee…</option>
           {candidates.map((p) => (
@@ -164,7 +164,7 @@ export function ApproverSettings({
       </div>
 
       {reassignable > 0 && defaultName && (
-        <div className="mt-4 rounded-md bg-[#F8FAFC] border border-hairline px-3 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="mt-4 rounded-md bg-[#F7FAFE] border border-hairline px-3 py-3 flex items-center justify-between gap-3 flex-wrap">
           <p className="text-[13.5px] text-ink-soft">
             {reassignable} pending request{reassignable === 1 ? " is" : "s are"} not routed to {defaultName}. Decisions already made are never changed.
           </p>

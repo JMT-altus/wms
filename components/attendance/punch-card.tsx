@@ -214,7 +214,7 @@ export function PunchCard({
       className="rounded-section bg-surface-card overflow-hidden"
       style={{
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+        boxShadow: "0 1px 3px rgba(10,24,42,0.04)",
       }}
     >
       {/* Clock face */}
@@ -318,7 +318,7 @@ export function PunchCard({
           onChange={(e) => setNote(e.target.value)}
           maxLength={500}
           placeholder="e.g. client visit in the morning"
-          className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] bg-white mb-4"
+          className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] bg-white mb-4"
         />
 
         <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
@@ -404,7 +404,7 @@ function PunchButton({
         background:
           kind === "in"
             ? "linear-gradient(135deg, #16A34A, #15803D)"
-            : "linear-gradient(135deg, #0A6CFF, #0751BE)",
+            : "linear-gradient(135deg, #0076D9, #0057A4)",
       }}
     >
       <Icon size={20} strokeWidth={2.3} className={pending ? "animate-spin" : undefined} />

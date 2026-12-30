@@ -76,7 +76,7 @@ export function DashboardTabs({ tabs }: { tabs: DashboardTab[] }) {
         WebkitBackdropFilter: "blur(20px) saturate(150%)",
       }}
     >
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-0 gap-y-0.5 px-8 py-1.5 max-md:px-4 sm:min-h-[var(--dash-row-h)]">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-0 gap-y-0.5 px-8 py-1 max-md:px-4 sm:min-h-[var(--dash-row-h)]">
         {tabs.map((tab) => {
           const isActive = tab.id === active;
           return (
@@ -96,7 +96,7 @@ export function DashboardTabs({ tabs }: { tabs: DashboardTab[] }) {
                 // fight the observer on the way back in.
               }}
               aria-current={isActive ? "true" : undefined}
-              className="shrink-0 rounded-lg px-1.5 py-1 text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors hover:bg-[#EEF2F8] hover:text-[#0B2250] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+              className="shrink-0 rounded-lg px-1.5 py-1 text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors hover:bg-[#EDF3F8] hover:text-[#00244C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none"
               style={
                 isActive
                   ? { background: "var(--color-altus-red)", color: "#ffffff" }

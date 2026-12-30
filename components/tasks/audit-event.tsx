@@ -84,7 +84,7 @@ export function AuditEvent({ row, fresh, statusLabels, me }: Props) {
             className="text-[11px] uppercase tracking-[0.08em] font-bold px-2 py-0.5 rounded-full"
             style={{
               background:
-                "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
               color: "#ffffff",
               letterSpacing: "0.06em",
             }}
@@ -334,7 +334,7 @@ function CommentBody({
             rows={Math.max(2, Math.min(8, draft.split("\n").length))}
             className="w-full rounded-md p-3 outline-none resize-y"
             style={{
-              background: "rgba(15, 23, 42, 0.03)",
+              background: "rgba(10, 24, 42, 0.03)",
               border: "1px solid var(--color-hairline-strong)",
               fontSize: 14.5,
               lineHeight: 1.55,
@@ -347,7 +347,7 @@ function CommentBody({
               onClick={save}
               disabled={pending || draft.trim() === ""}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-white font-semibold disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+              style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
             >
               {pending ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} strokeWidth={2.6} />}
               Save
@@ -368,7 +368,7 @@ function CommentBody({
         <div
           className="mt-2 whitespace-pre-wrap text-ink-soft rounded-md p-3"
           style={{
-            background: "rgba(15, 23, 42, 0.03)",
+            background: "rgba(10, 24, 42, 0.03)",
             borderLeft: "2px solid color-mix(in srgb, var(--color-green) 50%, transparent)",
             fontSize: 14.5,
             lineHeight: 1.55,

@@ -80,7 +80,7 @@ export async function DashboardHeader({
     : null;
   const light = isLightChrome(pathname);
   const rightTools = Boolean(title) || toolbar;
-  const lineFrom = areaAccent?.from ?? mod?.accent.from ?? "#0A6CFF";
+  const lineFrom = areaAccent?.from ?? mod?.accent.from ?? "#0076D9";
   const lineTo = areaAccent?.to ?? mod?.accent.to ?? "#17B6A0";
 
   return (
@@ -91,7 +91,7 @@ export async function DashboardHeader({
           light
             ? { background: "#ffffff", borderBottom: "1px solid #E2E8F0" }
             : {
-                backgroundImage: "linear-gradient(90deg, #0a1f44 0%, #0d2b5e 100%)",
+                backgroundImage: "linear-gradient(90deg, #002143 0%, #002d5a 100%)",
                 backdropFilter: "blur(20px) saturate(160%)",
                 WebkitBackdropFilter: "blur(20px) saturate(160%)",
                 borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
@@ -125,7 +125,7 @@ export async function DashboardHeader({
               role="heading"
               aria-level={1}
               className="min-w-0 truncate text-[18px] font-bold leading-none tracking-[-0.01em] max-md:text-[15px]"
-              style={{ color: "#0B4FB8" }}
+              style={{ color: "#0055A1" }}
             >
               {/* "WMS · Page": the module name a notch stronger than the page. */}
               {/* The separator is whichever of "·" or "▸" the title uses. */}

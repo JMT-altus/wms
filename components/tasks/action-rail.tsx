@@ -232,7 +232,7 @@ export function ActionRail({
           <Dialog.Overlay
             className="fixed inset-0 z-[60]"
             style={{
-              background: "rgba(15, 23, 42, 0.45)",
+              background: "rgba(10, 24, 42, 0.45)",
               backdropFilter: "blur(4px)",
             }}
           />
@@ -354,8 +354,8 @@ function RoleBanner({
             ? {
                 bg: "#EFF6FF",
                 ring: "#BFDBFE",
-                fg: "#1D4ED8",
-                iconFg: "#1D4ED8",
+                fg: "#005CAC",
+                iconFg: "#005CAC",
               }
             : l.tone === "purple"
               ? {

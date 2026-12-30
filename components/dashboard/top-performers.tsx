@@ -93,7 +93,7 @@ export function TopPerformersSection({ performers }: { performers: TopPerformer[
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {filtered.length === 0 ? (
@@ -118,7 +118,7 @@ export function TopPerformersSection({ performers }: { performers: TopPerformer[
             {/* Everyone else */}
             <div
               className={`kanban-scroll flex max-h-[560px] flex-col gap-2 overflow-y-auto pr-1 ${
-                rest.length === 0 ? "items-center justify-center rounded-lg border border-dashed border-[#d6dbe4] px-4 py-8 max-lg:py-5" : ""
+                rest.length === 0 ? "items-center justify-center rounded-lg border border-dashed border-[#d4dbe3] px-4 py-8 max-lg:py-5" : ""
               }`}
             >
               {rest.length === 0 ? (
@@ -155,7 +155,7 @@ function PodiumCard({
       type="button"
       onClick={onOpen}
       aria-label={`Open ${p.employeeName}'s completed tasks`}
-      className="group w-full rounded-lg border border-hairline-strong bg-white p-3 text-left transition-all duration-200 hover:border-[#9fb2d1] hover:shadow-md"
+      className="group w-full rounded-lg border border-hairline-strong bg-white p-3 text-left transition-all duration-200 hover:border-[#9bb4d0] hover:shadow-md"
     >
       <div className="flex items-start gap-3">
         <EmployeeAvatar name={p.employeeName} size="lg" className="!size-12 !text-[15px]" />
@@ -164,7 +164,7 @@ function PodiumCard({
           {p.department && (
             <span
               className="mt-1 inline-flex items-center rounded-pill px-2 py-0.5 text-[11px] font-semibold text-ink-soft"
-              style={{ background: "#f1f2f4", border: "1px solid var(--color-hairline)" }}
+              style={{ background: "#eff2f6", border: "1px solid var(--color-hairline)" }}
             >
               {p.department}
             </span>
@@ -172,7 +172,7 @@ function PodiumCard({
         </div>
         <span
           className="shrink-0 rounded-pill px-2 py-0.5 text-[12px] font-bold tabular-nums text-ink-soft"
-          style={{ background: "#EEF2F8" }}
+          style={{ background: "#EDF3F8" }}
           title={`${ordinal(p.rank)} by completed tasks`}
         >
           #{p.rank}
@@ -216,7 +216,7 @@ function RankRow({ performer: p, onOpen }: { performer: TopPerformer; onOpen: ()
       type="button"
       onClick={onOpen}
       aria-label={`Open ${p.employeeName}'s completed tasks`}
-      className="group flex w-full items-center gap-3 rounded-lg border border-hairline-strong bg-white px-3 py-2 text-left transition-all duration-200 hover:border-[#9fb2d1] hover:shadow-md"
+      className="group flex w-full items-center gap-3 rounded-lg border border-hairline-strong bg-white px-3 py-2 text-left transition-all duration-200 hover:border-[#9bb4d0] hover:shadow-md"
     >
       <span className="w-5 shrink-0 text-center text-[13px] font-bold tabular-nums text-ink-soft">
         {p.rank}
@@ -229,7 +229,7 @@ function RankRow({ performer: p, onOpen }: { performer: TopPerformer; onOpen: ()
         {p.department && (
           <span
             className="mt-1 inline-flex items-center rounded-pill px-2 py-0.5 text-[11.5px] font-semibold text-ink-soft"
-            style={{ background: "#f1f2f4" }}
+            style={{ background: "#eff2f6" }}
           >
             {p.department}
           </span>
@@ -240,7 +240,7 @@ function RankRow({ performer: p, onOpen }: { performer: TopPerformer; onOpen: ()
           compares to the rows above and below without reading each one. */}
       <span
         className="hidden h-1.5 w-32 shrink-0 overflow-hidden rounded-pill md:block"
-        style={{ background: "#eef0f3" }}
+        style={{ background: "#edf1f4" }}
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}

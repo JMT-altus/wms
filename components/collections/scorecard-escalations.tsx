@@ -24,11 +24,11 @@ export function EscalationMetricButton({ metric, label, count }: { metric: Escal
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`${label}: ${count.toLocaleString("en-IN")}. Show the entries`}
-        className="group -mx-1 block w-[calc(100%+0.5rem)] cursor-pointer rounded-md px-1 py-0.5 text-left transition-colors hover:bg-[#F3F6FA] focus-visible:outline-2 focus-visible:outline-[#0A6CFF]"
+        className="group -mx-1 block w-[calc(100%+0.5rem)] cursor-pointer rounded-md px-1 py-0.5 text-left transition-colors hover:bg-[#F2F6FA] focus-visible:outline-2 focus-visible:outline-[#0076D9]"
         data-scorecard-metric={metric}
       >
         <span className="block text-[11px] font-semibold leading-tight text-ink-subtle underline-offset-2 group-hover:underline">{label}</span>
-        <span className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-[#0B4FB8]">
+        <span className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-[#0055A1]">
           {count.toLocaleString("en-IN")}
           <ChevronRight size={14} aria-hidden className="opacity-60 transition-transform group-hover:translate-x-0.5" />
         </span>
@@ -71,7 +71,7 @@ function EscalationEntriesDialog({ metric, label, expected, onClose }: { metric:
       width={980}
       footer={
         <div className="flex justify-end">
-          <button type="button" onClick={onClose} className="h-9 rounded-lg border border-hairline-strong bg-white px-4 text-[13.5px] font-semibold text-ink-strong hover:bg-[#F3F6FA]">
+          <button type="button" onClick={onClose} className="h-9 rounded-lg border border-hairline-strong bg-white px-4 text-[13.5px] font-semibold text-ink-strong hover:bg-[#F2F6FA]">
             Back to the Tracker
           </button>
         </div>

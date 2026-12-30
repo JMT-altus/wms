@@ -146,16 +146,16 @@ export function EmployeeDetailDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-[rgba(11,31,68,0.35)] z-[90]" />
+        <Dialog.Overlay className="fixed inset-0 bg-[rgba(1,33,67,0.35)] z-[90]" />
         {/* att-detail-dialog: the WMS table look for this dialog only (globals.css) — it opens outside the page,
             so the Employees page styles don't reach it, and the shared weekly report keeps its look elsewhere. */}
-        <Dialog.Content className="att-detail-dialog fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-4xl rounded-xl bg-white border border-[#DCE4F0] p-5 shadow-[0_24px_60px_-24px_rgba(11,31,68,0.45)] max-h-[calc(100dvh-32px)] overflow-y-auto max-sm:p-4">
-          <div className="mb-3 flex items-start justify-between gap-4 border-b border-[#E6ECF5] pb-3">
+        <Dialog.Content className="att-detail-dialog fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-4xl rounded-xl bg-white border border-[#DAE5EF] p-5 shadow-[0_24px_60px_-24px_rgba(1,33,67,0.45)] max-h-[calc(100dvh-32px)] overflow-y-auto max-sm:p-4">
+          <div className="mb-3 flex items-start justify-between gap-4 border-b border-[#E5EDF5] pb-3">
             <div>
-              <Dialog.Title className="text-[18px] font-bold leading-tight text-[#0B1F44]">
+              <Dialog.Title className="text-[18px] font-bold leading-tight text-[#012143]">
                 {employeeName}
               </Dialog.Title>
-              <Dialog.Description className="text-[13px] text-[#5B6B85] mt-0.5">
+              <Dialog.Description className="text-[13px] text-[#576C84] mt-0.5">
                 Daily attendance · {monthLabel} · admin can edit / backfill any day
               </Dialog.Description>
             </div>
@@ -163,7 +163,7 @@ export function EmployeeDetailDialog({
               <button
                 type="button"
                 aria-label="Close"
-                className="size-8 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#0A6CFF] hover:text-[#0B4FB8] transition-colors"
+                className="size-8 inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#62758A] hover:border-[#0076D9] hover:text-[#0055A1] transition-colors"
               >
                 <X size={16} strokeWidth={2.2} />
               </button>
@@ -175,7 +175,7 @@ export function EmployeeDetailDialog({
               Loading daily log…
             </p>
           ) : error ? (
-            <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-[14px] text-[#0751BE]">
+            <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-[14px] text-[#0057A4]">
               {error}
             </div>
           ) : data ? (
@@ -216,7 +216,7 @@ export function EmployeeDetailDialog({
                         <button
                           type="button"
                           onClick={() => setEditingDate(d.logDate)}
-                          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#D6DEEB] bg-white px-2.5 text-[12px] font-semibold text-[#0B1F44] hover:border-[#0A6CFF] hover:text-[#0B4FB8] transition-colors"
+                          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#D4DEEA] bg-white px-2.5 text-[12px] font-semibold text-[#012143] hover:border-[#0076D9] hover:text-[#0055A1] transition-colors"
                         >
                           {d.inAt || d.outAt ? (
                             <>
@@ -375,7 +375,7 @@ function EditRow({
   return (
     <tr
       className="border-t"
-      style={{ borderColor: "var(--color-hairline)", background: "rgba(10,108,255,0.03)" }}
+      style={{ borderColor: "var(--color-hairline)", background: "rgba(0,118,217,0.03)" }}
     >
       <td
         className="px-3 py-3 font-semibold text-ink-strong whitespace-nowrap tabular-nums align-top"

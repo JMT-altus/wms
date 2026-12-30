@@ -272,10 +272,10 @@ export function SettingsForm({ current }: Props) {
                         ? {
                             borderColor: "transparent",
                             background:
-                              "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                              "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                             color: "#ffffff",
                             boxShadow:
-                              "0 4px 10px -4px rgba(10, 108, 255, 0.40)",
+                              "0 4px 10px -4px rgba(0, 118, 217, 0.40)",
                           }
                         : {
                             borderColor: "var(--color-hairline-strong)",
@@ -403,8 +403,8 @@ export function SettingsForm({ current }: Props) {
             className="rounded-lg py-3 px-6 text-[15px] font-semibold text-white disabled:opacity-50 transition-transform hover:-translate-y-px"
             style={{
               background:
-                "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
-              boxShadow: "0 8px 22px -10px rgba(10, 108, 255, 0.55)",
+                "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
+              boxShadow: "0 8px 22px -10px rgba(0, 118, 217, 0.55)",
             }}
           >
             {pending ? "Saving…" : "Save settings"}
@@ -417,7 +417,7 @@ export function SettingsForm({ current }: Props) {
         <div className="lg:sticky lg:top-10 flex flex-col gap-4">
           <section
             className="rounded-section border border-hairline bg-surface-card p-5"
-            style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
           >
             <div className="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] text-ink-subtle font-bold">
               <Info size={13} strokeWidth={2.4} />
@@ -445,7 +445,7 @@ export function SettingsForm({ current }: Props) {
 
           <section
             className="rounded-section border border-hairline bg-surface-card p-5"
-            style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
           >
             <div className="text-[12px] uppercase tracking-[0.12em] text-ink-subtle font-bold">
               Last updated
@@ -479,7 +479,7 @@ function Section({
   return (
     <fieldset
       className="rounded-section border border-hairline bg-surface-card p-6 space-y-5"
-      style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+      style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
     >
       <legend
         className="inline-flex items-center gap-1.5 px-2 text-[12px] uppercase tracking-[0.12em] text-ink-subtle font-bold"

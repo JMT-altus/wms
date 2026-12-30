@@ -11,7 +11,7 @@ export default async function MySalesPage() {
   const sales = await getMySales(me.id);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <PageHead eyebrow="MY SALES" title="My Sales" sub="Log every deal you close. Collections drive the decay — tap a row for its receipts." />
       <div className="mb-5"><LogSale /></div>
       {sales.length === 0 ? (

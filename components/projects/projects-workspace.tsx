@@ -140,7 +140,7 @@ export function ProjectsWorkspace({ projects, activeId, employees }: Props) {
         <EmptyState />
       ) : (
         <div
-          className="grid grid-cols-[320px_minmax(0,1fr)] gap-12 max-lg:grid-cols-1 max-lg:gap-6 mt-10"
+          className="grid grid-cols-[320px_minmax(0,1fr)] gap-5 max-lg:grid-cols-1 max-lg:gap-4 mt-4"
           style={{ opacity: 0, animation: "fadeUp 600ms ease-out 200ms forwards" }}
         >
           <ProjectRail projects={projects} activeId={active?.id ?? null} />
@@ -160,12 +160,12 @@ function HeroHeader({
 }) {
   return (
     <section
-      className="relative overflow-hidden rounded-section px-10 py-10 max-md:px-6 max-md:py-8"
+      className="relative overflow-hidden rounded-section px-5 py-3 max-md:px-4"
       style={{
         opacity: 0,
         animation: "fadeUp 700ms ease-out 50ms forwards",
         background:
-          "radial-gradient(ellipse 90% 70% at 85% 100%, rgba(10, 108, 255, 0.55), transparent 55%), radial-gradient(ellipse 60% 60% at 15% 0%, rgba(0, 66, 138, 0.20), transparent 60%), linear-gradient(135deg, #0E0B0A 0%, #1A0F0C 50%, #0B0708 100%)",
+          "radial-gradient(ellipse 90% 70% at 85% 100%, rgba(0, 118, 217, 0.55), transparent 55%), radial-gradient(ellipse 60% 60% at 15% 0%, rgba(0, 68, 129, 0.20), transparent 60%), linear-gradient(135deg, #090C0E 0%, #1A0F0C 50%, #06080B 100%)",
         boxShadow:
           "0 24px 60px -20px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
       }}
@@ -193,7 +193,7 @@ function HeroHeader({
       <div className="relative flex items-end justify-between gap-8 max-md:flex-col max-md:items-start">
         <div className="min-w-0 flex-1">
           <div
-            className="inline-flex items-center gap-2.5 mb-4"
+            className="inline-flex items-center gap-2.5 mb-1"
             style={{
               fontSize: 11.5,
               letterSpacing: "0.24em",
@@ -211,8 +211,8 @@ function HeroHeader({
                 height: 0,
                 borderLeft: "6px solid transparent",
                 borderRight: "6px solid transparent",
-                borderBottom: "10px solid #0A6CFF",
-                filter: "drop-shadow(0 0 10px rgba(10, 108, 255, 0.8))",
+                borderBottom: "10px solid #0076D9",
+                filter: "drop-shadow(0 0 10px rgba(0, 118, 217, 0.8))",
               }}
             />
             Projects
@@ -223,7 +223,7 @@ function HeroHeader({
               fontFamily: "var(--font-serif)",
               fontStyle: "italic",
               fontWeight: 500,
-              fontSize: 58,
+              fontSize: 24,
               lineHeight: 1.02,
               letterSpacing: "-0.025em",
               textShadow: "0 2px 12px rgba(0,0,0,0.45)",
@@ -232,10 +232,10 @@ function HeroHeader({
             Break work down.
           </h1>
           <p
-            className="mt-4 max-w-2xl"
+            className="mt-1 max-w-2xl max-md:hidden"
             style={{
               color: "rgba(255,255,255,0.85)",
-              fontSize: 16.5,
+              fontSize: 13,
               lineHeight: 1.55,
               fontWeight: 400,
             }}
@@ -246,7 +246,7 @@ function HeroHeader({
 
           {/* Org-wide stat strip — only meaningful when there's data */}
           {totals.projects > 0 && (
-            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
               <HeroStat
                 icon={<FolderKanban size={13} strokeWidth={2.2} />}
                 label="Projects"
@@ -389,10 +389,10 @@ function RailItem({
   const containerStyle: React.CSSProperties = active
     ? {
         background:
-          "linear-gradient(180deg, rgba(10,108,255,0.06), rgba(10,108,255,0.02))",
-        border: "1px solid rgba(10, 108, 255, 0.18)",
+          "linear-gradient(180deg, rgba(0,118,217,0.06), rgba(0,118,217,0.02))",
+        border: "1px solid rgba(0, 118, 217, 0.18)",
         boxShadow:
-          "0 1px 3px rgba(10, 108, 255, 0.08), inset 0 1px 0 rgba(255,255,255,0.5)",
+          "0 1px 3px rgba(0, 118, 217, 0.08), inset 0 1px 0 rgba(255,255,255,0.5)",
       }
     : { border: "1px solid transparent" };
 
@@ -404,7 +404,7 @@ function RailItem({
       className={`group relative rounded-chip transition-all ${
         active
           ? ""
-          : "hover:bg-surface-card hover:!border-hairline hover:-translate-y-px hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.08)]"
+          : "hover:bg-surface-card hover:!border-hairline hover:-translate-y-px hover:shadow-[0_4px_12px_-4px_rgba(10,24,42,0.08)]"
       }`}
       style={{
         opacity: 0,
@@ -421,7 +421,7 @@ function RailItem({
             background:
               "linear-gradient(180deg, var(--color-altus-red), var(--color-altus-red-deep))",
             opacity: active ? 1 : 0,
-            boxShadow: active ? "0 0 8px rgba(10, 108, 255, 0.45)" : "none",
+            boxShadow: active ? "0 0 8px rgba(0, 118, 217, 0.45)" : "none",
           }}
         />
 
@@ -480,7 +480,7 @@ function ProjectDetail({ project }: { project: ProjectTreeNode }) {
       className="relative rounded-section bg-surface-card border border-hairline overflow-hidden"
       style={{
         boxShadow:
-          "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06), 0 12px 32px -16px rgba(15, 23, 42, 0.08)",
+          "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06), 0 12px 32px -16px rgba(10, 24, 42, 0.08)",
         opacity: 0,
         animation: "fadeUp 700ms ease-out 300ms forwards",
       }}
@@ -690,7 +690,7 @@ function KindGlyph({ kind, depth }: { kind: NodeKind; depth: number }) {
         fill="var(--color-altus-red)"
         style={{
           color: "var(--color-altus-red)",
-          filter: "drop-shadow(0 0 6px rgba(10, 108, 255, 0.30))",
+          filter: "drop-shadow(0 0 6px rgba(0, 118, 217, 0.30))",
         }}
         aria-hidden
       />
@@ -1239,7 +1239,7 @@ function NodeMenu({
             className="z-50 min-w-[160px] rounded-chip border bg-surface-card py-1"
             style={{
               borderColor: "var(--color-hairline-strong)",
-              boxShadow: "0 16px 40px rgba(15, 23, 42, 0.18)",
+              boxShadow: "0 16px 40px rgba(10, 24, 42, 0.18)",
             }}
           >
             <MenuItem onClick={rename} icon={<Pencil size={13} strokeWidth={2.2} />}>
@@ -1324,7 +1324,7 @@ function DeleteNodeDialog({
           className="fixed left-1/2 top-1/2 z-[100] w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-surface-card p-6 max-h-[calc(100dvh-32px)] overflow-y-auto"
           style={{
             border: "1px solid var(--color-hairline-strong)",
-            boxShadow: "0 24px 60px -16px rgba(15,23,42,0.4)",
+            boxShadow: "0 24px 60px -16px rgba(10,24,42,0.4)",
           }}
         >
           <div className="flex items-start gap-3 mb-4">
@@ -1395,7 +1395,7 @@ function DeleteNodeDialog({
                   className="rounded-pill px-5 py-2.5 text-[14px] font-bold text-white transition-all hover:-translate-y-px"
                   style={{
                     background:
-                      "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                      "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                   }}
                 >
                   Continue
@@ -1436,7 +1436,7 @@ function DeleteNodeDialog({
                   className="rounded-pill px-5 py-2.5 text-[14px] font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:-translate-y-px"
                   style={{
                     background:
-                      "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                      "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                   }}
                 >
                   {pending ? "Deleting…" : `Permanently delete`}
@@ -1620,7 +1620,7 @@ function OwnerPicker({
             className="z-50 w-[240px] rounded-chip border bg-surface-card p-1.5"
             style={{
               borderColor: "var(--color-hairline-strong)",
-              boxShadow: "0 16px 40px rgba(15, 23, 42, 0.18)",
+              boxShadow: "0 16px 40px rgba(10, 24, 42, 0.18)",
             }}
           >
             <input
@@ -1727,7 +1727,7 @@ function MembersPicker({ node }: { node: ProjectTreeNode }) {
               className="z-50 w-[240px] rounded-chip border bg-surface-card p-1.5"
               style={{
                 borderColor: "var(--color-hairline-strong)",
-                boxShadow: "0 16px 40px rgba(15, 23, 42, 0.18)",
+                boxShadow: "0 16px 40px rgba(10, 24, 42, 0.18)",
               }}
             >
               <input
@@ -1879,7 +1879,7 @@ function NotesEditor({ node, big }: { node: ProjectTreeNode; big: boolean }) {
             className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[13.5px] font-bold text-white disabled:opacity-50"
             style={{
               background:
-                "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
             }}
           >
             <Check size={13} strokeWidth={3} />
@@ -2010,9 +2010,9 @@ function NewProjectButton({ hero = false }: { hero?: boolean }) {
               className="group relative inline-flex items-center gap-2 px-5 py-3 rounded-pill text-white font-bold text-[13.5px] transition-all hover:-translate-y-px shrink-0"
               style={{
                 background:
-                  "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                  "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                 boxShadow:
-                  "0 8px 24px -8px rgba(10, 108, 255, 0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
+                  "0 8px 24px -8px rgba(0, 118, 217, 0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
                 letterSpacing: "0.01em",
               }}
             >
@@ -2022,7 +2022,7 @@ function NewProjectButton({ hero = false }: { hero?: boolean }) {
                 aria-hidden
                 className="absolute inset-0 rounded-pill pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
                 style={{
-                  boxShadow: "0 0 24px 0 rgba(10, 108, 255, 0.45)",
+                  boxShadow: "0 0 24px 0 rgba(0, 118, 217, 0.45)",
                 }}
               />
             </button>
@@ -2103,7 +2103,7 @@ function NewProjectControl({
       style={{
         background: "rgba(255,255,255,0.95)",
         border: "1px solid var(--color-hairline-strong)",
-        boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+        boxShadow: "0 4px 12px rgba(10, 24, 42, 0.08)",
       }}
     >
       <input
@@ -2128,10 +2128,10 @@ function NewProjectControl({
         onClick={add}
         disabled={pending || !name.trim()}
         aria-label="Save"
-        className="size-7 inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0A6CFF] to-[#17B6A0] text-white hover:brightness-105 disabled:opacity-40"
+        className="size-7 inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0076D9] to-[#17B6A0] text-white hover:brightness-105 disabled:opacity-40"
         style={{
           background:
-            "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+            "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
         }}
       >
         <Check size={14} strokeWidth={2.6} />
@@ -2159,7 +2159,7 @@ function EmptyState() {
       className="rounded-section bg-surface-card border border-hairline px-12 py-20 max-sm:px-5 max-sm:py-12 text-center max-w-[680px] mx-auto mt-10 relative overflow-hidden"
       style={{
         boxShadow:
-          "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06), 0 16px 40px -16px rgba(15, 23, 42, 0.08)",
+          "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06), 0 16px 40px -16px rgba(10, 24, 42, 0.08)",
         opacity: 0,
         animation: "fadeUp 700ms ease-out 200ms forwards",
       }}
@@ -2176,7 +2176,7 @@ function EmptyState() {
         className="inline-flex items-center justify-center size-14 rounded-2xl mb-5"
         style={{
           background:
-            "radial-gradient(ellipse 70% 70% at 50% 50%, rgba(10, 108, 255, 0.10), transparent 70%)",
+            "radial-gradient(ellipse 70% 70% at 50% 50%, rgba(0, 118, 217, 0.10), transparent 70%)",
           border: "1px solid color-mix(in srgb, var(--color-altus-red) 18%, transparent)",
         }}
       >

@@ -81,10 +81,10 @@ export function SettingsTabNotifications({
         mean that event is silent.
       </p>
 
-      <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/70 backdrop-blur-sm">
+      <div className="overflow-x-auto rounded-2xl border border-[rgba(10,24,42,0.08)] bg-white/70 backdrop-blur-sm">
         <table className="w-full min-w-[480px] text-sm">
           <thead>
-            <tr className="border-b border-[rgba(15,23,42,0.06)] text-left">
+            <tr className="border-b border-[rgba(10,24,42,0.06)] text-left">
               <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-ink-subtle">
                 Event
               </th>
@@ -104,7 +104,7 @@ export function SettingsTabNotifications({
               return (
                 <tr
                   key={k}
-                  className={i % 2 ? "bg-[rgba(15,23,42,0.02)]" : ""}
+                  className={i % 2 ? "bg-[rgba(10,24,42,0.02)]" : ""}
                 >
                   <td className="px-4 py-2">{KIND_LABEL[k]}</td>
                   {NOTIFICATION_CHANNELS.map((c) => (

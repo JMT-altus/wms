@@ -481,7 +481,7 @@ function CustomDialog({
                 onOpenChange(false);
               }}
               className="rounded-md py-2.5 px-5 text-[14px] font-semibold text-white disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+              style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
             >
               Done
             </button>

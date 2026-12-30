@@ -16,9 +16,9 @@ import { HBars } from "@/components/charts/h-bars";
 import { Donut } from "@/components/charts/donut";
 import { DateField } from "@/components/ui/date-field";
 
-const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(15,23,42,0.05)" } as const;
+const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(10,24,42,0.05)" } as const;
 const FIELD = "h-8 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong";
-const PALETTE = ["#0A6CFF", "#12B3A0", "#7C3AED", "#F59E0B", "#E11D48", "#0891B2", "#64748B", "#16A34A"];
+const PALETTE = ["#0076D9", "#12B3A0", "#7C3AED", "#F59E0B", "#E11D48", "#2E8EBB", "#62758A", "#16A34A"];
 const DASH = "—";
 
 /**
@@ -115,7 +115,7 @@ export function CollectionDashboard({
               setParty("");
               setPerson("");
             }}
-            className="h-8 rounded-lg px-2.5 text-[13px] font-semibold text-ink-subtle hover:bg-[#EEF2F8] hover:text-ink-strong"
+            className="h-8 rounded-lg px-2.5 text-[13px] font-semibold text-ink-subtle hover:bg-[#EDF3F8] hover:text-ink-strong"
           >
             Reset
           </button>
@@ -123,7 +123,7 @@ export function CollectionDashboard({
       </div>
 
       <div className="mb-4 grid grid-cols-4 gap-2.5 max-lg:grid-cols-2 max-sm:grid-cols-1">
-        <Stat label="Total outstanding" value={totalOutstanding === null ? DASH : formatInr(totalOutstanding)} accent="#0A6CFF" />
+        <Stat label="Total outstanding" value={totalOutstanding === null ? DASH : formatInr(totalOutstanding)} accent="#0076D9" />
         <Stat label="Total parties" value={hasData ? String(scoped.length) : DASH} accent="#12B3A0" />
         <Stat label="Overdue follow-ups" value={DASH} accent="#E11D48" hint="Needs the agreed overdue rule" />
         <Stat label="Collection persons" value={hasData && persons > 0 ? String(persons) : DASH} accent="#7C3AED" />
@@ -254,7 +254,7 @@ function FullTable({
           ))}
         </colgroup>
         <thead>
-          <tr className="bg-[#F5F7FB] text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+          <tr className="bg-[#F4F8FB] text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
             {head.map((h, i) => (
               <th
                 key={h}
@@ -268,7 +268,7 @@ function FullTable({
         </thead>
         <tbody>
           {rows.map((r, ri) => (
-            <tr key={ri} className="border-t border-[#EEF1F6] first:border-t-0 hover:bg-[#F7F9FD]">
+            <tr key={ri} className="border-t border-[#EDF2F6] first:border-t-0 hover:bg-[#F6FAFD]">
               {r.map((c, i) => (
                 <td
                   key={i}
@@ -320,13 +320,13 @@ function Panel({
 }) {
   return (
     <section
-      className={`rounded-section bg-white p-4 ${wide ? "col-span-2 max-lg:col-span-1" : ""}`}
+      className={`rounded-section bg-white p-3 ${wide ? "col-span-2 max-lg:col-span-1" : ""}`}
       style={CARD}
       aria-label={title}
     >
       <h2 className="text-[14px] font-bold text-ink-strong">{title}</h2>
       {empty ? (
-        <p className="mt-3 rounded-lg bg-[#F8FAFD] px-3 py-6 text-center text-[13px] text-ink-muted">
+        <p className="mt-2 rounded-lg bg-[#F7FAFE] px-3 py-2.5 text-center text-[12.5px] text-ink-muted">
           {note ?? NOT_CONNECTED_MESSAGE}
         </p>
       ) : (

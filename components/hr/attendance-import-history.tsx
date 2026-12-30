@@ -18,7 +18,7 @@ import { fmtDateTime } from "@/lib/dates";
  */
 
 const CARD = "rounded-xl bg-white p-4 max-md:p-3";
-const LINE = { border: "1px solid #DCE4F0" } as const;
+const LINE = { border: "1px solid #CDD7E3" } as const;
 
 const fmt = (iso: string) => fmtDateTime(iso);
 
@@ -86,10 +86,10 @@ export function AttendanceImportHistory({ batches }: { batches: BatchSummary[] }
       {batches.length === 0 ? (
         <p className="mt-3 text-[13px] text-ink-subtle">No imports have been recorded yet.</p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+        <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
           <table className="w-full min-w-[640px] border-collapse text-[12.5px]">
             <thead>
-              <tr className="text-left text-ink-soft" style={{ background: "#F5F7FB" }}>
+              <tr className="text-left text-ink-soft" style={{ background: "#F5F8FC" }}>
                 <th className="px-3 py-1.5 font-bold">When (IST)</th>
                 <th className="px-3 py-1.5 font-bold">By</th>
                 <th className="px-3 py-1.5 font-bold">File</th>
@@ -103,7 +103,7 @@ export function AttendanceImportHistory({ batches }: { batches: BatchSummary[] }
             <tbody>
               {batches.map((b) => (
                 <React.Fragment key={b.batchId}>
-                  <tr className="border-t border-[#EEF1F6]">
+                  <tr className="border-t border-[#EEF2F6]">
                     <td className="px-3 py-1.5 tabular-nums">{fmt(b.createdAt)}</td>
                     <td className="px-3 py-1.5">{b.actorName}</td>
                     <td className="max-w-[220px] truncate px-3 py-1.5" title={b.file ?? ""}>{b.file ?? "—"}</td>
@@ -115,15 +115,15 @@ export function AttendanceImportHistory({ batches }: { batches: BatchSummary[] }
                       <button
                         type="button"
                         onClick={() => (open === b.batchId ? setOpen(null) : void inspect(b.batchId))}
-                        className="rounded-lg px-2.5 py-1 font-bold text-[#0B4FB8]"
-                        style={{ background: "#EEF4FF" }}
+                        className="rounded-lg px-2.5 py-1 font-bold text-[#0055A1]"
+                        style={{ background: "#ECF4FE" }}
                       >
                         {open === b.batchId ? "Hide" : "Inspect"}
                       </button>
                     </td>
                   </tr>
                   {open === b.batchId && (
-                    <tr className="border-t border-[#EEF1F6] bg-[#FAFCFF]">
+                    <tr className="border-t border-[#EEF2F6] bg-[#FAFDFF]">
                       <td colSpan={8} className="px-3 py-3">
                         <p className="text-[12px] text-ink-subtle">
                           Batch <span className="font-mono">{b.batchId}</span>
@@ -143,10 +143,10 @@ export function AttendanceImportHistory({ batches }: { batches: BatchSummary[] }
                               <strong className="text-[#B45309]">{info.totals.modified} edited since</strong> · {info.totals.missing} no longer
                               present · {info.totals.removed} removed by an undo
                             </p>
-                            <div className="mt-2 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+                            <div className="mt-2 overflow-x-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
                               <table className="w-full min-w-[520px] border-collapse text-[12.5px]">
                                 <thead>
-                                  <tr className="text-left text-ink-soft" style={{ background: "#F5F7FB" }}>
+                                  <tr className="text-left text-ink-soft" style={{ background: "#F5F8FC" }}>
                                     <th className="px-3 py-1.5 font-bold">Employee</th>
                                     <th className="px-3 py-1.5 text-center font-bold">Recorded</th>
                                     <th className="px-3 py-1.5 text-center font-bold">Unchanged</th>
@@ -157,7 +157,7 @@ export function AttendanceImportHistory({ batches }: { batches: BatchSummary[] }
                                 </thead>
                                 <tbody>
                                   {info.people.map((p) => (
-                                    <tr key={p.employeeId} className="border-t border-[#EEF1F6] align-top">
+                                    <tr key={p.employeeId} className="border-t border-[#EEF2F6] align-top">
                                       <td className="px-3 py-1.5">
                                         <span className="font-semibold">{p.name}</span>
                                         <span className="ml-2 text-ink-subtle">{p.email}</span>

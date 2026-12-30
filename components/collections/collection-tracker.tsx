@@ -25,7 +25,7 @@ import { CoordinatorControl } from "./coordinator-control";
 // Loaded only when Bulk Upload is opened, so the Tracker page itself stays as light as before.
 const TrackerBulkUpload = React.lazy(() => import("./tracker-bulk-upload").then((m) => ({ default: m.TrackerBulkUpload })));
 
-const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(15,23,42,0.05)" } as const;
+const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(10,24,42,0.05)" } as const;
 const money = (n: number | null) => (n === null ? "—" : formatInr(n));
 
 /** A missed follow-up: red, to stand apart from the yellow of a priority row, which it replaces. */
@@ -243,13 +243,13 @@ export function CollectionTracker({
   return (
     <div>
       {reviewQueue && (
-        <div role="note" aria-label="Escalations awaiting review" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2.5" style={{ background: "#EEF4FF", border: "1px solid #C9DAFB" }}>
-          <p className="text-[13px] font-semibold text-[#0B4FB8]">
+        <div role="note" aria-label="Escalations awaiting review" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2.5" style={{ background: "#ECF4FE", border: "1px solid #C3DBF9" }}>
+          <p className="text-[13px] font-semibold text-[#0055A1]">
             {reviewQueue.openCount === 0
               ? "No escalations are waiting for review."
               : `${reviewQueue.openCount.toLocaleString("en-IN")} escalation${reviewQueue.openCount === 1 ? " is" : "s are"} waiting for your review.`}
           </p>
-          <Link href={reviewQueue.href as Route} className="text-[13px] font-bold text-[#0B4FB8] underline-offset-2 hover:underline">
+          <Link href={reviewQueue.href as Route} className="text-[13px] font-bold text-[#0055A1] underline-offset-2 hover:underline">
             Open the review queue
           </Link>
         </div>
@@ -264,15 +264,15 @@ export function CollectionTracker({
         </div>
       )}
       {scopeNote && (
-        <p aria-label="Companies shown" className="mb-3 rounded-lg border border-hairline bg-[#F8FAFD] px-3 py-2 text-[12.5px] font-semibold text-ink-soft">
+        <p aria-label="Companies shown" className="mb-3 rounded-lg border border-hairline bg-[#F7FAFE] px-3 py-2 text-[12.5px] font-semibold text-ink-soft">
           {scopeNote}
         </p>
       )}
       {logsNote && logsNote.count > 0 && (
-        <p aria-label="Companies in Collection Logs" className="mb-3 rounded-lg border border-hairline bg-[#F8FAFD] px-3 py-2 text-[12.5px] text-ink-subtle">
+        <p aria-label="Companies in Collection Logs" className="mb-3 rounded-lg border border-hairline bg-[#F7FAFE] px-3 py-2 text-[12.5px] text-ink-subtle">
           {logsNote.count} {logsNote.count === 1 ? "company is" : "companies are"} in{" "}
           {logsNote.href ? (
-            <a href={logsNote.href} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+            <a href={logsNote.href} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
               Collection Logs
             </a>
           ) : (
@@ -348,7 +348,7 @@ export function CollectionTracker({
           <button
             type="button"
             onClick={() => setBulkOpen(true)}
-            className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] font-semibold text-ink-strong hover:bg-[#F7F9FD]"
+            className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] font-semibold text-ink-strong hover:bg-[#F6FAFD]"
           >
             <Upload size={14} aria-hidden />
             Bulk Upload
@@ -365,7 +365,7 @@ export function CollectionTracker({
           title="Bulk Upload"
           subtitle="Upload the Tally customer summary to fill Debit and Credit for companies in the Collection Master. Companies not in the Master yet can be added as Unassigned before you confirm."
           onClose={() => setBulkOpen(false)}
-          accentBar="linear-gradient(90deg, #0A6CFF 0%, #0B4FB8 100%)"
+          accentBar="linear-gradient(90deg, #0076D9 0%, #0055A1 100%)"
           width={920}
         >
           <React.Suspense fallback={<p className="text-[13px] text-ink-subtle">Loading…</p>}>
@@ -379,7 +379,7 @@ export function CollectionTracker({
         <TrackerBulkBar targets={targets} canSetPriority={canSetPriority} canSetDone={canSetDone} storageReady={marksStorageReady} pending={marker.pending} onRun={marker.run} onClear={clearSelection} />
       )}
       {canMark && !marksStorageReady && (
-        <p role="note" className="mb-3 rounded-lg border border-hairline bg-[#F8FAFD] px-3 py-2 text-[12.5px] text-ink-subtle">
+        <p role="note" className="mb-3 rounded-lg border border-hairline bg-[#F7FAFE] px-3 py-2 text-[12.5px] text-ink-subtle">
           Priority and Collection Done aren&apos;t available yet (migration 0125 is pending).
         </p>
       )}
@@ -390,7 +390,7 @@ export function CollectionTracker({
           positioned) inside the box; without it they stretch the page into blank space below the footer. */}
       <div className="relative max-h-[calc(100dvh-220px)] min-h-[320px] overflow-auto rounded-section bg-white" style={CARD} data-testid="tracker-scroll">
         <table className="w-full min-w-[1120px] border-collapse text-[13.5px]">
-          <thead className="sticky top-0 z-10 shadow-[0_1px_0_#E6ECF5]" style={{ background: "#F5F7FB" }}>
+          <thead className="sticky top-0 z-10 shadow-[0_1px_0_#E6ECF5]" style={{ background: "#F4F8FB" }}>
             <tr>
               {canMark && (
                 <th scope="col" className="w-10 px-3 py-2">
@@ -442,30 +442,30 @@ export function CollectionTracker({
                   data-mark-state={state}
                   data-followup-missed={missed || undefined}
                   aria-selected={canMark && r.masterId ? ticked : undefined}
-                  className={`border-t border-[#EEF1F6] ${od.level !== "none" || state !== "pending" ? "" : "hover:bg-[#F7F9FD]"}`}
+                  className={`border-t border-[#EDF2F6] ${od.level !== "none" || state !== "pending" ? "" : "hover:bg-[#F6FAFD]"}`}
                   // Row colour follows the groups: a priority company stays yellow even when its follow-up date has
                   // passed (the date keeps its red badge), then a missed follow-up is red, then the other tones.
                   style={state === "priority" ? markRowStyle(state) : missed ? MISSED_ROW_STYLE : (markRowStyle(state) ?? overdueRowStyle(od.level))}
                 >
                   {canMark && (
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-1">
                       {r.masterId && <Checkbox checked={ticked} onChange={(next) => toggleOne(r.masterId!, next)} ariaLabel={`Select ${r.partyName}`} />}
                     </td>
                   )}
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-1">
                     <button
                       type="button"
                       onClick={() => setOpenName(r.partyName)}
-                      className="text-left font-semibold text-ink-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#14336B]"
+                      className="text-left font-semibold text-ink-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#003669]"
                     >
                       {r.partyName}
                     </button>
                     <MarkBadge marks={r.marks} />
                     <OverdueBadge level={od.level} daysOverdue={od.daysOverdue} />
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{money(r.debit)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{money(r.credit)}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-1 text-right tabular-nums">{money(r.debit)}</td>
+                  <td className="px-2.5 py-1 text-right tabular-nums">{money(r.credit)}</td>
+                  <td className="px-2.5 py-1">
                     {coordinatorEditor && r.masterId ? (
                       <CoordinatorControl
                         // Remount when the stored value changes, so the cell shows what the server saved.
@@ -479,7 +479,7 @@ export function CollectionTracker({
                       personOf(r) ?? <span className="text-ink-subtle">{r.masterId ? "Unassigned" : "—"}</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 tabular-nums">
+                  <td className="px-2.5 py-1 tabular-nums">
                     {missed ? (
                       <span className="inline-block rounded-md bg-[#B91C1C] px-2 py-0.5 font-bold text-white" title="Follow-up date has passed">
                         {fmtDate(r.nextFollowupDate!)}
@@ -491,10 +491,10 @@ export function CollectionTracker({
                       <span className="text-ink-subtle">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-ink-soft">
+                  <td className="px-2.5 py-1 text-ink-soft">
                     <TrackerComments companyName={r.partyName} history={r.history} editorId={canWriteFollowUps ? commentEditorId : null} />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-1">
                     {r.commitment !== undefined ? (
                       // The popup's latest Commitment History record, for those allowed to see it: the same stored row,
                       // rendered by the same component. Read-only here: a commitment is recorded from the company popup.
@@ -506,7 +506,7 @@ export function CollectionTracker({
                       <span className="text-ink-subtle">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-1">
                     {r.masterId ? (
                       <EscalateControl companyId={r.masterId} companyName={r.partyName} open={r.openEscalation ?? null} storageReady={reviewStorageReady} canEscalate={canEscalate} />
                     ) : (
@@ -514,7 +514,7 @@ export function CollectionTracker({
                     )}
                   </td>
                   {canMark && (
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-1">
                       {r.masterId && (
                         <MarkMenu
                           target={{ id: r.masterId, name: r.partyName }}

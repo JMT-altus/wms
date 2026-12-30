@@ -102,7 +102,7 @@ export function PlanSidebar({ userName }: { userName: string }) {
   return (
     <aside
       // The same `module-rail` hook the Masters and Forms rails carry.
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       style={{ width: collapsed ? RAIL_WIDTH_COLLAPSED : RAIL_WIDTH }}
     >
       <div className="relative flex flex-col h-full overflow-hidden">
@@ -125,14 +125,14 @@ export function PlanSidebar({ userName }: { userName: string }) {
                 style={{ height: collapsed ? 26 : 40, width: "auto", display: "block" }}
               />
             </Link>
-            <RailToggle
+            <RailToggle light
               className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"}
             />
           </div>
           {!collapsed && (
             <>
               <p
-                className="text-[13.5px] mt-3 px-2.5 py-1.5 rounded-lg font-semibold text-white leading-[1.25]"
+                className="module-chip text-[13.5px] mt-3 px-2.5 py-1.5 rounded-lg font-semibold text-white leading-[1.25]"
                 style={{
                   background: "rgba(255,255,255,0.08)",
                   border: "1px solid rgba(255,255,255,0.14)",
@@ -158,7 +158,7 @@ export function PlanSidebar({ userName }: { userName: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
-                className={`group relative flex gap-2.5 py-2 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#7FB0FF] ${
+                className={`group relative flex gap-2.5 py-2 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#73B2FC] ${
                   collapsed ? "items-center justify-center px-0" : "items-start px-3"
                 }`}
                 style={
@@ -166,7 +166,7 @@ export function PlanSidebar({ userName }: { userName: string }) {
                     ? {
                         // A pale-blue wash on the navy, and a thin bar on its
                         // edge: selected, without a block of colour.
-                        background: "rgba(127,176,255,0.16)",
+                        background: "rgba(115,178,252,0.16)",
                         color: "#ffffff",
                       }
                     : { color: "rgba(255,255,255,0.80)" }
@@ -176,7 +176,7 @@ export function PlanSidebar({ userName }: { userName: string }) {
                   <span
                     aria-hidden
                     className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full"
-                    style={{ background: "#7FB0FF" }}
+                    style={{ background: "#73B2FC" }}
                   />
                 )}
                 {!active && (
@@ -190,7 +190,7 @@ export function PlanSidebar({ userName }: { userName: string }) {
                   size={18}
                   strokeWidth={2.2}
                   className={`relative shrink-0 ${collapsed ? "" : "mt-0.5"}`}
-                  style={{ color: active ? "#BBD4FF" : "rgba(255,255,255,0.65)" }}
+                  style={{ color: active ? "#B4D6FD" : "rgba(255,255,255,0.65)" }}
                 />
                 {!collapsed && (
                   <span className="relative min-w-0">
@@ -214,7 +214,7 @@ export function PlanSidebar({ userName }: { userName: string }) {
           className="px-3 pb-4 pt-2.5 shrink-0"
           style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}
         >
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to Hub" : undefined}
@@ -259,7 +259,7 @@ export function PlanMobileNav() {
             className="shrink-0 rounded-pill px-3.5 h-9 inline-flex items-center text-[14.5px] font-semibold"
             style={
               active
-                ? { background: "rgba(127,176,255,0.22)", color: "#fff", border: "1px solid rgba(127,176,255,0.5)" }
+                ? { background: "rgba(115,178,252,0.22)", color: "#fff", border: "1px solid rgba(115,178,252,0.5)" }
                 : { color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }
             }
           >

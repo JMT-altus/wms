@@ -18,7 +18,7 @@ export function SalesOrderSalespeople({ documentId, rows, canEdit }: { documentI
         <h2 className="font-bold text-ink-strong" style={{ fontSize: 15 }}>
           Incentive salesperson
         </h2>
-        <Link href={`/master-setup/incentive-rules/calculation/salespeople?search=&order=${documentId}` as Route} className="ml-auto text-[12.5px] font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+        <Link href={`/master-setup/incentive-rules/calculation/salespeople?search=&order=${documentId}` as Route} className="ml-auto text-[12.5px] font-semibold text-[#0055A1] underline-offset-2 hover:underline">
           {canEdit ? "Record or change" : "View in Order salespeople"}
         </Link>
       </div>

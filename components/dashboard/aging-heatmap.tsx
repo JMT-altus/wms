@@ -187,7 +187,7 @@ export function AgingHeatmap({
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {criticalTotal > 0 && <AlertBanner count={criticalTotal} />}
@@ -195,7 +195,7 @@ export function AgingHeatmap({
         {enriched.length > 0 && (
           <div
             className="mb-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-xl p-1"
-            style={{ background: "#EEF3FB" }}
+            style={{ background: "#EDF3FB" }}
             role="tablist"
             aria-label="Teams"
           >
@@ -273,7 +273,7 @@ function TransposedAging({
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-[#EEF1F6]">
+          <tr className="border-b border-[#EDF2F6]">
             <td className="px-3 py-1.5 text-[13px] font-bold text-ink-strong">Risk</td>
             {rows.map((r) => (
               <td key={r.employeeId} className="px-3 py-1.5 text-center"><RiskChip score={r.risk} /></td>
@@ -282,7 +282,7 @@ function TransposedAging({
           {buckets.map((b) => {
             const c = BUCKET_COLOR[b.id];
             return (
-              <tr key={b.id} className="border-b border-[#EEF1F6]">
+              <tr key={b.id} className="border-b border-[#EDF2F6]">
                 <td className="px-3 py-1.5">
                   <span
                     className="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-[12px] font-bold tabular-nums"
@@ -297,7 +297,7 @@ function TransposedAging({
                   return (
                     <td key={r.employeeId} className="px-3 py-1.5 text-center">
                       {v === 0 ? (
-                        <span className="text-[14px] tabular-nums text-[#c3cad6]">0</span>
+                        <span className="text-[14px] tabular-nums text-[#c1cbd5]">0</span>
                       ) : (
                         <span
                           className="inline-flex min-w-8 items-center justify-center rounded-md px-2 py-0.5 text-[14px] font-bold tabular-nums"
@@ -334,7 +334,7 @@ function SortMenu({ value, onChange }: { value: SortMode; onChange: (m: SortMode
         <button
           type="button"
           aria-label="Sort aging table"
-          className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-hairline-strong bg-white px-3 text-[13px] font-semibold text-ink-strong outline-none transition-colors hover:bg-surface-soft focus-visible:ring-2 focus-visible:ring-[#0A6CFF]/40"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-hairline-strong bg-white px-3 text-[13px] font-semibold text-ink-strong outline-none transition-colors hover:bg-surface-soft focus-visible:ring-2 focus-visible:ring-[#0076D9]/40"
         >
           <ArrowDownUp size={14} className="text-ink-subtle" />
           Sort by: {SORT_LABELS[value]}
@@ -349,7 +349,7 @@ function SortMenu({ value, onChange }: { value: SortMode; onChange: (m: SortMode
             className="justify-between text-[13px] font-medium"
           >
             {SORT_LABELS[m]}
-            {value === m && <Check size={14} strokeWidth={2.4} className="text-[#0A6CFF]" />}
+            {value === m && <Check size={14} strokeWidth={2.4} className="text-[#0076D9]" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -429,7 +429,7 @@ function Legend({
             onClick={() => onToggle(b.id)}
             aria-pressed={on}
             title={`Show people with tasks aged ${b.id} days`}
-            className="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[12px] font-bold tabular-nums outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[#0A6CFF]/40"
+            className="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[12px] font-bold tabular-nums outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[#0076D9]/40"
             style={{
               background: c.tint,
               color: c.deep,
@@ -509,7 +509,7 @@ function Lane({
       }}
       // Tier-3 mobile fix — below md the grid collapses to a stacked layout via
       // `aging-lane-mobile` (globals.css), so nothing overflows at 390px.
-      className="aging-lane aging-lane-mobile grid items-center gap-3 border-b border-[#EEF1F6] px-2 py-1.5 transition-colors last:border-b-0 hover:bg-[#F7F9FD] max-md:gap-2 max-md:py-2"
+      className="aging-lane aging-lane-mobile grid items-center gap-3 border-b border-[#EDF2F6] px-2 py-1.5 transition-colors last:border-b-0 hover:bg-[#F6FAFD] max-md:gap-2 max-md:py-2"
       style={{
         gridTemplateColumns: LANE_COLUMNS,
         opacity: 0,
@@ -527,7 +527,7 @@ function Lane({
       <RiskChip score={row.risk} />
 
       {/* Heat bar */}
-      <div className="relative h-6 overflow-hidden rounded-md bg-[#F1F4F9]">
+      <div className="relative h-6 overflow-hidden rounded-md bg-[#F0F4F9]">
         <div
           className="absolute inset-y-0 left-0 flex"
           style={{
@@ -671,7 +671,7 @@ function Segment({
             borderColor: c.deep,
             borderWidth: 2,
             boxShadow:
-              "0 24px 56px -16px rgba(15, 23, 42, 0.24), 0 8px 24px -8px rgba(15, 23, 42, 0.14)",
+              "0 24px 56px -16px rgba(10, 24, 42, 0.24), 0 8px 24px -8px rgba(10, 24, 42, 0.14)",
             // Fixed, bounded width so a long task title can never stretch the
             // popover off-screen — titles wrap inside instead. Never exceeds
             // the viewport minus the 12px collision gutter on each side.

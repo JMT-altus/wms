@@ -98,7 +98,7 @@ export function CollectionFormDialog({
         {trigger ?? (
           <button
             className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white"
-            style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+            style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
           >
             + Collection
           </button>
@@ -107,11 +107,11 @@ export function CollectionFormDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Record a collection
           </Dialog.Title>
           <Dialog.Description
-            className="text-[15px] text-[#64748B] mb-4"
+            className="text-[15px] text-[#62758A] mb-4"
             style={{ lineHeight: 1.5 }}
           >
             Log a payment received. A receipt or proof attachment is required.
@@ -185,7 +185,7 @@ export function CollectionFormDialog({
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
               >
                 {error}
               </div>
@@ -194,7 +194,7 @@ export function CollectionFormDialog({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={pending}
                 >
                   Cancel
@@ -204,7 +204,7 @@ export function CollectionFormDialog({
                 type="submit"
                 disabled={pending}
                 className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {pending ? "Saving…" : "Record collection"}
               </button>
@@ -217,12 +217,12 @@ export function CollectionFormDialog({
 }
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] bg-white";
+  "w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] bg-white";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="text-[13px] font-semibold uppercase tracking-wide text-[#64748B]">
+      <legend className="text-[13px] font-semibold uppercase tracking-wide text-[#62758A]">
         {title}
       </legend>
       {children}
@@ -241,9 +241,9 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
         {label}
-        {required && <span className="text-[#0A6CFF] ml-0.5">*</span>}
+        {required && <span className="text-[#0076D9] ml-0.5">*</span>}
       </label>
       {children}
     </div>

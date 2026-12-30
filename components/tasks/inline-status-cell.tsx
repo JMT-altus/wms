@@ -133,7 +133,7 @@ export function InlineStatusCell({
           className="z-[60] min-w-[200px] max-md:min-w-[170px] max-h-[280px] overflow-y-auto rounded-chip border bg-surface-card"
           style={{
             borderColor: "var(--color-hairline-strong)",
-            boxShadow: "0 16px 40px rgba(15, 23, 42, 0.18)",
+            boxShadow: "0 16px 40px rgba(10, 24, 42, 0.18)",
           }}
         >
           <ul role="listbox" aria-label="Set task status">
@@ -171,7 +171,7 @@ export function InlineStatusCell({
                       // Inset ring keeps light tones (yellow, light-grey)
                       // visible on the white menu instead of a glow that
                       // washes them out.
-                      boxShadow: "inset 0 0 0 1px rgba(15, 23, 42, 0.18)",
+                      boxShadow: "inset 0 0 0 1px rgba(10, 24, 42, 0.18)",
                     }}
                   />
                   <span

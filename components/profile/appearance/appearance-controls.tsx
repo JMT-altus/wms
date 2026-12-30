@@ -23,12 +23,12 @@ function applyAppearanceLive(patch: { density?: Density; accent?: string }) {
 type Density = "cozy" | "compact";
 
 const ACCENT_PRESETS = [
-  { label: "JMT blue", value: "#0A6CFF" },
-  { label: "Forest", value: "#16A34A" },
-  { label: "Royal", value: "#2563EB" },
-  { label: "Sunset", value: "#D97706" },
-  { label: "Plum", value: "#7C3AED" },
-  { label: "Slate", value: "#475569" },
+  { label: "JMT blue", value: "#0076D9" },
+  { label: "Azure", value: "#16A34A" },
+  { label: "Sky", value: "#0099DC" },
+  { label: "Ocean", value: "#005FA8" },
+  { label: "Royal", value: "#2656CB" },
+  { label: "Navy", value: "#D97706" },
 ];
 
 interface Props {
@@ -92,12 +92,12 @@ export function AppearanceControls({ initial }: Props) {
                   padding: "16px 22px",
                   fontSize: 15,
                   fontWeight: 600,
-                  color: active ? "white" : "#0F172A",
+                  color: active ? "white" : "#0A182A",
                   background: active
-                    ? "linear-gradient(135deg, #0F172A, #1E293B)"
-                    : "rgba(15, 23, 42, 0.025)",
+                    ? "linear-gradient(135deg, #0A182A, #1B2A3A)"
+                    : "rgba(10, 24, 42, 0.025)",
                   border: `1px solid ${
-                    active ? "transparent" : "rgba(15, 23, 42, 0.08)"
+                    active ? "transparent" : "rgba(10, 24, 42, 0.08)"
                   }`,
                   borderRadius: 12,
                   cursor: "pointer",
@@ -142,7 +142,7 @@ export function AppearanceControls({ initial }: Props) {
                   padding: 14,
                   background: "var(--color-surface-input)",
                   border: `2px solid ${
-                    active ? p.value : "rgba(15, 23, 42, 0.06)"
+                    active ? p.value : "rgba(10, 24, 42, 0.06)"
                   }`,
                   borderRadius: 12,
                   cursor: "pointer",
@@ -206,7 +206,7 @@ export function AppearanceControls({ initial }: Props) {
             id="accent-custom"
             type="text"
             value={accent}
-            placeholder="#0A6CFF"
+            placeholder="#0076D9"
             maxLength={7}
             onChange={(e) => setAccent(e.target.value)}
             onBlur={() => {
@@ -229,7 +229,7 @@ export function AppearanceControls({ initial }: Props) {
           />
           <input
             type="color"
-            value={/^#[0-9a-fA-F]{6}$/.test(accent) ? accent : "#0A6CFF"}
+            value={/^#[0-9a-fA-F]{6}$/.test(accent) ? accent : "#0076D9"}
             onChange={(e) => {
               setAccent(e.target.value);
               save({ accent: e.target.value });

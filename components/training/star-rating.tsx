@@ -44,7 +44,7 @@ export function StarRating({
           <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
             <path
               d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95L12 2.6z"
-              fill={i <= shown ? "#f59e0b" : "rgba(15,23,42,0.13)"}
+              fill={i <= shown ? "#f59e0b" : "rgba(10,24,42,0.13)"}
               stroke={i <= shown ? "#d97706" : "transparent"}
               strokeWidth={0.6}
             />

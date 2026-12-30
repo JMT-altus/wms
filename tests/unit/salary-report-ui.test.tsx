@@ -284,7 +284,7 @@ describe("the page (source checks)", () => {
     }
     const header = src("components/layout/header.tsx");
     expect(header).toMatch(/fullWidth \? "px-6 lg:px-8"/);
-    expect(header).toMatch(/color: "#0B4FB8"/);
+    expect(header).toMatch(/color: "#0055A1"/);
     expect(page).toMatch(/<main className="w-full px-6[^"]*lg:px-8/);
     expect(src("app/(app)/my-salary/page.tsx")).toMatch(/<main className="w-full px-6[^"]*lg:px-8/);
   });
@@ -311,7 +311,7 @@ describe("the page (source checks)", () => {
   });
 
   it("the primary action keeps JMT's blue gradient; secondary controls share My Salary's white button with the module's border and navy text", () => {
-    expect(src("components/salary/admin/generate-button.tsx")).toMatch(/#0A6CFF, #0751BE/);
+    expect(src("components/salary/admin/generate-button.tsx")).toMatch(/#0076D9, #0057A4/i);
     const dialog = src("components/salary/salary-import-dialog.tsx");
     const trigger = dialog.slice(dialog.indexOf("<Dialog.Trigger"), dialog.indexOf("</Dialog.Trigger>"));
     expect(trigger).toMatch(/border: `1px solid \$\{BORDER\}`, color: NAVY/);

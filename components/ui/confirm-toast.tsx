@@ -30,7 +30,7 @@ function Card({ request }: { request: ConfirmRequest }) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && answer(false)}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[1000] bg-[rgba(15,23,42,0.18)]" />
+        <Dialog.Overlay className="fixed inset-0 z-[1000] bg-[rgba(10,24,42,0.18)]" />
         <Dialog.Content
           role="alertdialog"
           aria-describedby={undefined}

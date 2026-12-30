@@ -107,7 +107,7 @@ export function DeleteProgrammeButton({ programId, code, name }: { programId: st
                 </ul>
               )}
             </div>
-            <p className="rounded-lg border border-hairline bg-[#F7F9FC] px-3 py-2 text-[12.5px] text-ink-muted">
+            <p className="rounded-lg border border-hairline bg-[#F6FAFD] px-3 py-2 text-[12.5px] text-ink-muted">
               Only this programme&apos;s own drafts go. Published rules, calculations, approvals, releases and payments are never deleted. The programme is deactivated and leaves the list; the drafts are discarded; every record and its history are kept.
             </p>
             {blocked ? (

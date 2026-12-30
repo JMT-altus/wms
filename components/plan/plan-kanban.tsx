@@ -461,7 +461,7 @@ function KanbanCard({
       draggable={mayMove}
       onDragStart={mayMove ? onDragStart : undefined}
       onDragEnd={onDragEnd}
-      className="rounded-chip p-3 shadow-[0_4px_14px_-12px_rgba(15,23,42,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+      className="rounded-chip p-3 shadow-[0_4px_14px_-12px_rgba(10,24,42,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
       style={{
         background: "var(--color-surface-card)",
         border: "1px solid var(--color-hairline-strong)",
@@ -567,7 +567,7 @@ function KanbanCard({
             maxWidth: "calc(100vw - 32px)",
             background: "var(--color-surface-card)",
             border: "1px solid var(--color-hairline-strong)",
-            boxShadow: "0 24px 60px -16px rgba(15,23,42,0.40)",
+            boxShadow: "0 24px 60px -16px rgba(10,24,42,0.40)",
           }}
         >
           <div className="flex items-center gap-1.5 flex-wrap">

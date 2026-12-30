@@ -140,7 +140,7 @@ export function StatTile({
 }) {
   return (
     <div
-      className="rounded-section border border-hairline bg-surface-card px-4 py-3.5 min-w-0"
+      className="rounded-section border border-hairline bg-surface-card px-3 py-2 min-w-0"
       style={{ borderLeft: `3px solid ${MEASURE_COLORS[tone]}` }}
     >
       <p
@@ -151,7 +151,7 @@ export function StatTile({
       </p>
       <p
         className="font-bold text-ink-strong tabular-nums mt-1"
-        style={{ fontSize: 21, letterSpacing: "-0.01em" }}
+        style={{ fontSize: 18, letterSpacing: "-0.01em" }}
       >
         {formatInrCompactPaise(paise)}
       </p>

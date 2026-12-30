@@ -6,11 +6,11 @@ import type { Route } from "next";
 
 /** Shared pieces of the Incentive Calculation screens: the section tabs, card style, fields and money. */
 
-export const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+export const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 export const FIELD = "h-8 rounded-lg border border-hairline-strong bg-white px-2 text-[12.5px] text-ink-strong";
 export const BTN = "inline-flex h-8 items-center gap-1 rounded-pill px-3 text-[12.5px] font-bold text-white disabled:opacity-50";
 export const BTN_PLAIN = "inline-flex h-8 items-center gap-1 rounded-pill border border-hairline-strong bg-white px-3 text-[12.5px] font-bold text-ink-strong disabled:opacity-50";
-export const BLUE = "#0B4FB8";
+export const BLUE = "#0055A1";
 export const rs = (p: number | null | undefined) => (p === null || p === undefined ? "—" : `₹${(p / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 export const pct = (ppm: number) => `${(ppm / 10_000).toLocaleString("en-IN", { maximumFractionDigits: 4 })}%`;
 export const day = (d: string | null | undefined) => (d ? new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—");
@@ -51,7 +51,7 @@ export function CategorySwitch({ category }: { category: CalcCat }) {
   return (
     <nav aria-label="Incentive category" className="mb-2 flex flex-wrap gap-1.5">
       {items.map((i) => (
-        <Link key={i.c} href={i.href as Route} aria-current={i.c === category ? "page" : undefined} className="rounded-pill px-3 py-1 text-[12.5px] font-bold" style={i.c === category ? { background: BLUE, color: "#fff" } : { background: "#EEF1F6", color: "#172B4D" }}>
+        <Link key={i.c} href={i.href as Route} aria-current={i.c === category ? "page" : undefined} className="rounded-pill px-3 py-1 text-[12.5px] font-bold" style={i.c === category ? { background: BLUE, color: "#fff" } : { background: "#EDF2F6", color: "#102C4C" }}>
           {i.label}
         </Link>
       ))}

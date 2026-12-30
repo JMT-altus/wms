@@ -20,7 +20,7 @@ export default function AdminErrorBoundary({
 
   const washRgba = isForbidden
     ? "rgba(245, 158, 11, 0.10)"
-    : "rgba(10, 108, 255, 0.10)";
+    : "rgba(0, 118, 217, 0.10)";
 
   return (
     <section
@@ -28,7 +28,7 @@ export default function AdminErrorBoundary({
       style={{
         background: `radial-gradient(ellipse 70% 50% at 50% 0%, ${washRgba}, transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)`,
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+        boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
         opacity: 0,
         animation: "fadeUp 600ms ease-out 100ms forwards",
       }}
@@ -70,8 +70,8 @@ export default function AdminErrorBoundary({
           className="text-cta text-white px-6 py-3 rounded-chip inline-flex items-center gap-2"
           style={{
             background:
-              "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
-            boxShadow: "0 4px 12px rgba(10, 108, 255, 0.25)",
+              "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
+            boxShadow: "0 4px 12px rgba(0, 118, 217, 0.25)",
           }}
         >
           Go to dashboard →

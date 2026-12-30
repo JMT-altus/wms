@@ -749,7 +749,7 @@ export function NewTaskForm({ employees, clients, subjects, projectNodes = [], d
           void submit();
         }
       }}
-      className={`flex flex-col ${preset ? "plan-form" : compactLayout ? "nt-compact gap-4" : "gap-6"}`}
+      className={`flex flex-col ${preset ? "plan-form" : compactLayout ? "nt-compact gap-3" : "gap-6"}`}
       noValidate
       /*
        * No browser autofill anywhere in this form.
@@ -1273,10 +1273,10 @@ export function NewTaskForm({ employees, clients, subjects, projectNodes = [], d
           style={{
             background: preset
               ? "linear-gradient(135deg, #E10600, #A80400)"
-              : "linear-gradient(135deg, rgb(2, 99, 204), rgb(0, 66, 138))",
+              : "linear-gradient(135deg, rgb(0, 102, 190), rgb(0, 68, 129))",
             boxShadow: preset
               ? "0 6px 16px rgba(225, 6, 0, 0.34)"
-              : "0 6px 16px rgba(10, 108, 255, 0.34)",
+              : "0 6px 16px rgba(0, 118, 217, 0.34)",
             fontWeight: 800,
             fontSize: compactLayout ? 15 : 18,
             letterSpacing: "0.005em",
@@ -1287,12 +1287,12 @@ export function NewTaskForm({ employees, clients, subjects, projectNodes = [], d
             e.currentTarget.style.boxShadow =
               preset
                 ? "0 10px 24px rgba(225, 6, 0, 0.45)"
-                : "0 10px 24px rgba(10, 108, 255, 0.45)";
+                : "0 10px 24px rgba(0, 118, 217, 0.45)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = "translateY(0)";
             e.currentTarget.style.boxShadow =
-              "0 6px 16px rgba(10, 108, 255, 0.34)";
+              "0 6px 16px rgba(0, 118, 217, 0.34)";
           }}
         >
           {pending
@@ -1724,7 +1724,7 @@ function Field({
       >
         {label}
         {required && (
-          <span style={{ color: "rgb(0, 66, 138)" }}> *</span>
+          <span style={{ color: "rgb(0, 68, 129)" }}> *</span>
         )}
       </label>
       {children}
@@ -1850,20 +1850,20 @@ function EmptySlot({ onClick }: { onClick: () => void }) {
       style={{
         background:
           "linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)",
-        border: "1.5px dashed #cbd5e1",
-        color: "#94a3b8",
+        border: "1.5px dashed #cad5e1",
+        color: "#93a4b8",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background =
-          "linear-gradient(135deg, var(--vp-cyan-tint) 0%, #e0f2fe 100%)";
+          "linear-gradient(135deg, var(--vp-cyan-tint) 0%, #e3f1ff 100%)";
         e.currentTarget.style.borderColor = "rgb(var(--vp-cyan))";
         e.currentTarget.style.color = "rgb(var(--vp-cyan-deep))";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background =
           "linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)";
-        e.currentTarget.style.borderColor = "#cbd5e1";
-        e.currentTarget.style.color = "#94a3b8";
+        e.currentTarget.style.borderColor = "#cad5e1";
+        e.currentTarget.style.color = "#93a4b8";
       }}
     >
       <FileImage size={34} strokeWidth={1.8} />
@@ -1908,7 +1908,7 @@ function FilledSlot({
         style={{
           width: 26,
           height: 26,
-          background: "rgba(15, 23, 42, 0.78)",
+          background: "rgba(10, 24, 42, 0.78)",
           color: "#ffffff",
           backdropFilter: "blur(4px)",
         }}
@@ -1985,10 +1985,10 @@ function LinksSection({
           style={{
             width: 52,
             background:
-              "linear-gradient(135deg, rgb(2, 99, 204), rgb(0, 66, 138))",
+              "linear-gradient(135deg, rgb(0, 102, 190), rgb(0, 68, 129))",
             color: "#ffffff",
             border: "none",
-            boxShadow: "0 4px 12px rgba(10, 108, 255, 0.32)",
+            boxShadow: "0 4px 12px rgba(0, 118, 217, 0.32)",
           }}
         >
           <Plus size={22} strokeWidth={2.4} />
@@ -2004,8 +2004,8 @@ function LinksSection({
               minHeight: 80,
               background:
                 "linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)",
-              border: "1.5px dashed #cbd5e1",
-              color: "#94a3b8",
+              border: "1.5px dashed #cad5e1",
+              color: "#93a4b8",
               fontSize: 15,
               fontWeight: 700,
             }}

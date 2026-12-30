@@ -127,7 +127,7 @@ export function ScheduleSection({ value, onChange, dueDate }: Props) {
           checked={value.allDay}
           onChange={(e) => setAllDay(e.target.checked)}
           className="size-4"
-          style={{ accentColor: "rgb(0, 66, 138)" }}
+          style={{ accentColor: "rgb(0, 68, 129)" }}
         />
         All day
       </label>

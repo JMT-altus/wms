@@ -158,22 +158,22 @@ export function OutstandingExportDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Export Data
           </Dialog.Title>
           <Dialog.Description
-            className="text-[15px] text-[#64748B] mb-4"
+            className="text-[15px] text-[#62758A] mb-4"
             style={{ lineHeight: 1.5 }}
           >
             Choose a format to export your outstanding data.
           </Dialog.Description>
 
-          <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-2.5 text-[13px] font-semibold text-[#1D4ED8] mb-5">
+          <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-2.5 text-[13px] font-semibold text-[#005CAC] mb-5">
             {entries.length.toLocaleString("en-IN")}{" "}
             {entries.length === 1 ? "row" : "rows"} ready to export (all data)
           </div>
 
-          <div className="text-[11px] font-bold uppercase tracking-wide text-[#94A3B8] mb-2">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-[#93A4B8] mb-2">
             Export Format
           </div>
           <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
@@ -206,14 +206,14 @@ export function OutstandingExportDialog({
           <button
             type="button"
             onClick={onCsvCollections}
-            className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#64748B] hover:text-altus-red transition-colors"
+            className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#62758A] hover:text-altus-red transition-colors"
           >
             <ClipboardCopy size={14} strokeWidth={2.2} />
             Also export Collections as CSV
           </button>
 
           <div className="mt-6 border-t border-[#E2E8F0] pt-5">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-[#94A3B8] mb-2">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[#93A4B8] mb-2">
               Download Import Template
             </div>
             <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
@@ -235,7 +235,7 @@ export function OutstandingExportDialog({
               />
             </div>
             <p
-              className="mt-3 text-[12px] text-[#94A3B8]"
+              className="mt-3 text-[12px] text-[#93A4B8]"
               style={{ lineHeight: 1.5 }}
             >
               Templates are blank workbooks with only the header row — bulk-fill
@@ -247,7 +247,7 @@ export function OutstandingExportDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="px-4 py-2 text-[14px] font-medium text-[#64748B]"
+                className="px-4 py-2 text-[14px] font-medium text-[#62758A]"
               >
                 Close
               </button>
@@ -276,12 +276,12 @@ function FormatCard({
       onClick={onClick}
       className="flex items-center gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3.5 text-left transition-colors hover:border-altus-red hover:bg-[#EFF6FF]"
     >
-      <span className="text-[#0A6CFF]">{icon}</span>
+      <span className="text-[#0076D9]">{icon}</span>
       <span>
-        <span className="block text-[14px] font-semibold text-[#0F172A]">
+        <span className="block text-[14px] font-semibold text-[#0A182A]">
           {title}
         </span>
-        <span className="block text-[12px] text-[#64748B]">{hint}</span>
+        <span className="block text-[12px] text-[#62758A]">{hint}</span>
       </span>
     </button>
   );

@@ -9,7 +9,7 @@ import { confirmToast } from "@/lib/confirm";
 
 const CATS = ["A", "B", "C", "N", "I", "R", "V"] as const;
 const field = "rounded-lg px-3 py-2 text-[14px] w-full";
-const fieldStyle = { background: "#fff", border: "1px solid rgba(15,23,42,0.14)" } as const;
+const fieldStyle = { background: "#fff", border: "1px solid rgba(10,24,42,0.14)" } as const;
 
 export function DealActions({ deal }: { deal: { invoiceId: string; outstandingPaise: number; customer: string; category: string; valueRupees: number; invoiceDate: string; termsDays: number } }) {
   const router = useRouter();
@@ -42,12 +42,12 @@ export function DealActions({ deal }: { deal: { invoiceId: string; outstandingPa
 
       {!editing ? (
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setEditing(true)} className="rounded-lg px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Edit deal</button>
+          <button type="button" onClick={() => setEditing(true)} className="rounded-lg px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(10,24,42,0.05)", color: "#314155" }}>Edit deal</button>
           <button type="button" disabled={pending} onClick={async () => { if (await confirmToast({ message: "Delete this deal? Removes the order, invoice and receipts.", confirmLabel: "Delete", danger: true })) start(async () => { const r = await deleteSale({ invoiceId: deal.invoiceId }); if (r.ok) router.push("/incentive/sales" as Route); else setMsg({ ok: false, text: r.error ?? "Failed." }); }); }} className="rounded-lg px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#b91c1c" }}>Delete</button>
           {msg && <span className="text-[12.5px] font-semibold" style={{ color: msg.ok ? "#15803d" : "#b91c1c" }}>{msg.text}</span>}
         </div>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); setMsg(null); start(async () => { const r = await editSale({ invoiceId: deal.invoiceId, customerName: customer, categoryCode: cat, amountRupees: Number(amt), invoiceDate: invDate, termsDays: Number(terms) }); if (r.ok) { setEditing(false); router.refresh(); } else setMsg({ ok: false, text: r.error ?? "Failed." }); }); }} className="rounded-[14px] p-4 grid gap-3" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.1)" }}>
+        <form onSubmit={(e) => { e.preventDefault(); setMsg(null); start(async () => { const r = await editSale({ invoiceId: deal.invoiceId, customerName: customer, categoryCode: cat, amountRupees: Number(amt), invoiceDate: invDate, termsDays: Number(terms) }); if (r.ok) { setEditing(false); router.refresh(); } else setMsg({ ok: false, text: r.error ?? "Failed." }); }); }} className="rounded-[14px] p-4 grid gap-3" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.1)" }}>
           <h3 className="text-[14px] font-bold text-ink-strong">Edit deal</h3>
           <label><span className="text-[12px] font-bold text-ink-subtle">Customer</span><input value={customer} onChange={(e) => setCustomer(e.target.value)} className={field} style={fieldStyle} /></label>
           <div className="grid grid-cols-2 gap-3">
@@ -57,8 +57,8 @@ export function DealActions({ deal }: { deal: { invoiceId: string; outstandingPa
             <label><span className="text-[12px] font-bold text-ink-subtle">Terms (days)</span><input value={terms} onChange={(e) => setTerms(e.target.value)} type="number" min={0} className={field} style={fieldStyle} /></label>
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #0A6CFF, #0047B3)" }}>{pending ? "Saving…" : "Save changes"}</button>
-            <button type="button" onClick={() => setEditing(false)} className="rounded-xl px-4 py-2.5 text-[13.5px] font-bold" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Cancel</button>
+            <button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #0076D9, #004F94)" }}>{pending ? "Saving…" : "Save changes"}</button>
+            <button type="button" onClick={() => setEditing(false)} className="rounded-xl px-4 py-2.5 text-[13.5px] font-bold" style={{ background: "rgba(10,24,42,0.05)", color: "#314155" }}>Cancel</button>
             {msg && <span className="text-[12.5px] font-semibold" style={{ color: msg.ok ? "#15803d" : "#b91c1c" }}>{msg.text}</span>}
           </div>
         </form>

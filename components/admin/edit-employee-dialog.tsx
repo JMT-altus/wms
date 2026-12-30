@@ -229,10 +229,10 @@ export function EditEmployeeDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Edit employee
           </Dialog.Title>
-          <Dialog.Description className="text-[15px] text-[#64748B] mb-4">
+          <Dialog.Description className="text-[15px] text-[#62758A] mb-4">
             {employee.email}
           </Dialog.Description>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -242,7 +242,7 @@ export function EditEmployeeDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={80}
-                className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px]"
+                className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px]"
               />
             </Field>
             <Field label="Task role">
@@ -286,10 +286,10 @@ export function EditEmployeeDialog({
                 onChange={(e) => setWaPhone(e.target.value)}
                 placeholder="+919820062511"
                 maxLength={20}
-                className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px]"
+                className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px]"
               />
             </Field>
-            <label className="flex items-start gap-2.5 text-[15px] text-[#334155]" style={{ lineHeight: 1.5 }}>
+            <label className="flex items-start gap-2.5 text-[15px] text-[#314155]" style={{ lineHeight: 1.5 }}>
               <input
                 type="checkbox"
                 checked={waOptIn}
@@ -297,17 +297,17 @@ export function EditEmployeeDialog({
                 className="mt-1.5 h-4 w-4"
               />
               <span>
-                <span className="font-semibold text-[#0F172A]">
+                <span className="font-semibold text-[#0A182A]">
                   I have this employee&apos;s consent to send WhatsApp notifications
                 </span>
-                <span className="block text-[13px] text-[#64748B] mt-0.5">
+                <span className="block text-[13px] text-[#62758A] mt-0.5">
                   Required by Meta + DPDP — leave off if the employee hasn&apos;t agreed.
                 </span>
               </span>
             </label>
             {canManageAdmins ? (
               <label
-                className={`flex items-center gap-2.5 text-[15px] text-[#334155] ${
+                className={`flex items-center gap-2.5 text-[15px] text-[#314155] ${
                   isSelf ? "opacity-60 cursor-not-allowed" : ""
                 }`}
                 title={isSelf ? "You can't remove your own admin role." : undefined}
@@ -324,17 +324,17 @@ export function EditEmployeeDialog({
             ) : employee.isAdmin ? (
               // Non-super-admins see the status read-only with a hint, never an
               // editable control. The server guard is the real boundary.
-              <div className="flex items-center gap-2.5 text-[15px] text-[#334155] opacity-70">
+              <div className="flex items-center gap-2.5 text-[15px] text-[#314155] opacity-70">
                 <input type="checkbox" checked readOnly disabled className="h-4 w-4" />
                 <span>
                   Admin
-                  <span className="block text-[13px] text-[#64748B]">
+                  <span className="block text-[13px] text-[#62758A]">
                     Only Hetesh or Manan can change admin access.
                   </span>
                 </span>
               </div>
             ) : null}
-            <label className="flex items-start gap-2.5 text-[15px] text-[#334155]" style={{ lineHeight: 1.5 }}>
+            <label className="flex items-start gap-2.5 text-[15px] text-[#314155]" style={{ lineHeight: 1.5 }}>
               <input
                 type="checkbox"
                 checked={bioExempt}
@@ -342,10 +342,10 @@ export function EditEmployeeDialog({
                 className="mt-1.5 h-4 w-4"
               />
               <span>
-                <span className="font-semibold text-[#0F172A]">
+                <span className="font-semibold text-[#0A182A]">
                   Exempt from biometric attendance
                 </span>
-                <span className="block text-[13px] text-[#64748B] mt-0.5">
+                <span className="block text-[13px] text-[#62758A] mt-0.5">
                   Only for employees whose phone has no fingerprint/Face-ID
                   sensor. They&apos;ll punch with location only — everyone else
                   must use biometric. Leave off unless needed.
@@ -355,7 +355,7 @@ export function EditEmployeeDialog({
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
               >
                 {error}
               </div>
@@ -366,10 +366,10 @@ export function EditEmployeeDialog({
                 admin can tweak just the schedule without re-submitting the
                 identity fields. */}
             <div className="pt-4 mt-2 border-t border-[#E2E8F0]">
-              <div className="text-[14px] font-semibold text-[#0F172A]">
+              <div className="text-[14px] font-semibold text-[#0A182A]">
                 Attendance schedule
               </div>
-              <p className="text-[13px] text-[#64748B] mt-0.5" style={{ lineHeight: 1.5 }}>
+              <p className="text-[13px] text-[#62758A] mt-0.5" style={{ lineHeight: 1.5 }}>
                 Leave the times blank to use the company defaults
                 (late after 10:50, leave before 19:20).
               </p>
@@ -398,7 +398,7 @@ export function EditEmployeeDialog({
                 {schedError && (
                   <div
                     role="alert"
-                    className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                    className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
                   >
                     {schedError}
                   </div>
@@ -408,7 +408,7 @@ export function EditEmployeeDialog({
                     type="button"
                     onClick={onSaveSchedule}
                     disabled={schedPending}
-                    className="rounded-md py-2 px-4 text-[14px] font-medium text-[#0F172A] border border-[#CBD5E1] bg-white hover:border-[#94A3B8] transition-colors disabled:opacity-50"
+                    className="rounded-md py-2 px-4 text-[14px] font-medium text-[#0A182A] border border-[#CAD5E1] bg-white hover:border-[#93A4B8] transition-colors disabled:opacity-50"
                   >
                     {schedPending ? "Saving…" : "Save schedule"}
                   </button>
@@ -420,7 +420,7 @@ export function EditEmployeeDialog({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={pending}
                 >
                   Cancel
@@ -430,7 +430,7 @@ export function EditEmployeeDialog({
                 type="submit"
                 disabled={pending}
                 className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {pending ? "Saving…" : "Save changes"}
               </button>
@@ -445,7 +445,7 @@ export function EditEmployeeDialog({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">{label}</label>
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">{label}</label>
       {children}
     </div>
   );
@@ -466,7 +466,7 @@ function TimeInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full rounded-md border border-[#CBD5E1] px-3 py-2.5 text-[15px] tabular-nums"
+      className="w-full rounded-md border border-[#CAD5E1] px-3 py-2.5 text-[15px] tabular-nums"
     />
   );
 }

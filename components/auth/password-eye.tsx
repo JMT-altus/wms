@@ -15,7 +15,7 @@ export function PasswordEye({
       onClick={onToggle}
       aria-label={visible ? "Hide password" : "Show password"}
       aria-pressed={visible}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#64748B] transition-all duration-200 hover:text-[#0F172A] hover:bg-[#0F172A]/[0.04] active:scale-95"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#62758A] transition-all duration-200 hover:text-[#0A182A] hover:bg-[#0A182A]/[0.04] active:scale-95"
     >
       <span
         className="relative inline-block h-5 w-5 transition-transform duration-300"

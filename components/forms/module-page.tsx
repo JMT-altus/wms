@@ -52,22 +52,22 @@ export async function ModulePage({ module, searchParams }: Props) {
   // Reimbursements (Employees module) wear the approved WMS look; the other modules on this shared page keep theirs.
   if (module === "reimbursement") {
     const wmsTab = (active: boolean) =>
-      `inline-flex h-8 items-center rounded-md px-3.5 text-[13px] font-semibold transition-colors ${active ? "bg-[#0A6CFF] text-white shadow-[0_1px_2px_rgba(10,108,255,0.25)]" : "text-[#475569] hover:bg-[#F5F8FC] hover:text-[#0B1F44]"}`;
+      `inline-flex h-8 items-center rounded-md px-3.5 text-[13px] font-semibold transition-colors ${active ? "bg-[#0076D9] text-white shadow-[0_1px_2px_rgba(0,118,217,0.25)]" : "text-[#455569] hover:bg-[#F4F8FC] hover:text-[#012143]"}`;
     return (
       <>
         <DashboardHeader generatedAt={new Date()} />
         <main className="emp-compact-page mx-auto w-full max-w-[1480px] px-10 pb-12 pt-4 max-lg:px-6 max-md:px-4" data-testid="reimbursements-main">
           <header className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div className="min-w-0">
-              <h1 className="text-[#0B1F44]">{def.title}</h1>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-[#5B6B85]">
+              <h1 className="text-[#012143]">{def.title}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-[#576C84]">
                 {view === "archived" ? (
                   "Archived — restore or delete from the ⋯ menu."
                 ) : me.isAdmin ? (
                   <>
                     <span
                       className="rounded-full border px-2 py-px text-[11.5px] font-semibold tabular-nums"
-                      style={pendingCount > 0 ? { background: "#FFF7E6", borderColor: "#F6DDA6", color: "#B45309" } : { background: "#F5F8FC", borderColor: "#DCE4F0", color: "#475569" }}
+                      style={pendingCount > 0 ? { background: "#FFF7E6", borderColor: "#F6DDA6", color: "#B45309" } : { background: "#F4F8FC", borderColor: "#DAE5EF", color: "#455569" }}
                     >
                       {pendingCount} pending review
                     </span>
@@ -89,7 +89,7 @@ export async function ModulePage({ module, searchParams }: Props) {
             </div>
           </header>
 
-          <nav aria-label="Reimbursement views" className="mb-3 inline-flex gap-0.5 rounded-lg border border-[#DCE4F0] bg-white p-0.5">
+          <nav aria-label="Reimbursement views" className="mb-3 inline-flex gap-0.5 rounded-lg border border-[#DAE5EF] bg-white p-0.5">
             <Link href={def.path as Route} className={wmsTab(view === "active")} aria-current={view === "active" ? "page" : undefined}>
               Active
             </Link>

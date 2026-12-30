@@ -1,11 +1,13 @@
+import { IndianRupee } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
+import { SectionIcon } from "@/components/salary/section-icon";
 import { requireUser } from "@/lib/auth/current";
 import { canAccessSalarySection } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { loadMySalary } from "@/lib/salary/my-salary";
 import { attendanceCards, buildBreakdown, buildDailyReport, monthTitle, shiftMonthKey } from "@/lib/salary/daily-report";
 import { MonthCalendar } from "@/components/attendance/overview/month-calendar";
-import { PAGE_GROUND } from "@/components/attendance/overview/theme";
+import { SALARY_GROUND as PAGE_GROUND } from "@/components/salary/ui";
 import { NAVY, SLATE } from "@/components/salary/ui";
 import { NetPayCard } from "@/components/salary/my/net-pay-card";
 import { BreakdownCard } from "@/components/salary/my/breakdown-card";
@@ -21,7 +23,7 @@ interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const MONTH_RE = /^\d{4}-\d{2}$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const PATH = "/my-salary";
 
 /**
@@ -63,14 +65,13 @@ export default async function MySalaryPage({ searchParams }: PageProps) {
         {/* Full width: the page uses everything after the sidebar, with responsive gutters and no centred cap. */}
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page" data-testid="my-salary-main">
           {/* The title: heading and subtitle on the left, the (admin-only) recalculate action on the right — the same header as /salary. */}
-          <section aria-labelledby="my-salary-title" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3" data-testid="my-salary-title-panel">
-            <div className="min-w-0">
-              <h1 id="my-salary-title" style={{ color: NAVY }}>
-                My Salary
-              </h1>
-              <p className="mt-1 text-[12.5px]" style={{ color: SLATE }}>
-                Your monthly pay, deductions and attendance — visible only to you.
-              </p>
+          <section aria-labelledby="my-salary-title" data-testid="my-salary-title-panel" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 print:hidden">
+            <div className="flex min-w-0 flex-1 basis-[320px] items-start gap-3">
+              <SectionIcon icon={IndianRupee} tone="amber" />
+              <div className="min-w-0">
+                <h1 id="my-salary-title" className="text-ink-strong">My Salary</h1>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">Your monthly pay, deductions and attendance — visible only to you.</p>
+              </div>
             </div>
             {action && <div className="flex justify-end max-md:w-full">{action}</div>}
           </section>
@@ -103,7 +104,7 @@ export default async function MySalaryPage({ searchParams }: PageProps) {
             <SalaryHistoryCard history={data.history} current={month} />
           </div>
 
-          {data.attendance && <DailySalaryReport report={report} hasRun={Boolean(data.run)} today={today} perDayPaise={breakdown?.detail.perDayPaise ?? null} />}
+          {data.attendance && <DailySalaryReport key={month} report={report} hasRun={Boolean(data.run)} today={today} perDayPaise={breakdown?.detail.perDayPaise ?? null} />}
         </main>
       </div>
     </>

@@ -50,8 +50,8 @@ function useBusy(done: Done): [boolean, Done] {
 }
 
 const STATE: Record<FReviewRow["state"], { label: string; bg: string; fg: string }> = {
-  new: { label: "Registered", bg: "#EFF6FF", fg: "#1E40AF" },
-  duplicate: { label: "Duplicate — never earns twice", bg: "#F1F5F9", fg: "#334155" },
+  new: { label: "Registered", bg: "#EFF6FF", fg: "#004B8F" },
+  duplicate: { label: "Duplicate — never earns twice", bg: "#F1F5F9", fg: "#314155" },
   unresolved: { label: "Short link — link it first", bg: "#FEF3C7", fg: "#92400E" },
 };
 const VERDICT: Record<string, string> = { verify: "Verified", reject: "Rejected", "needs-review": "Held for review" };

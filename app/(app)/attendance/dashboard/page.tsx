@@ -1,5 +1,6 @@
 import { FileSpreadsheet, FileText } from "lucide-react";
-import { DashboardHeader } from "@/components/layout/header";
+import { HrPage } from "@/components/hr/page-shell";
+import { card } from "@/components/hr/ui";
 import { requireAdmin } from "@/lib/auth/current";
 import { requireModuleAccess } from "@/lib/auth/module-access";
 import { getMonthDashboard } from "@/lib/queries/attendance-status";
@@ -53,37 +54,29 @@ export default async function AttendanceDashboardPage({ searchParams }: PageProp
   }
 
   return (
-    <>
-      <DashboardHeader generatedAt={new Date()} />
-      <main className="mx-auto w-full max-w-[1480px] px-10 max-lg:px-6 max-md:px-4 pt-6 pb-12">
-        <header className="mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0B4FB8]">Admin · Attendance</p>
-          <h1 className="mt-0.5 text-[#0B1F44]">Attendance Dashboard</h1>
-          <p className="mt-1 text-[13.5px] text-[#5B6B85]">Monthly per-person summary. Click a row to see the daily log.</p>
-        </header>
-
+    <HrPage eyebrow="Admin · Attendance" title="Attendance Dashboard" subtitle="Monthly per-person summary. Click a row to see the daily log.">
         {/* One toolbar: the month on the left, the month-scoped actions on the right. */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#DCE4F0] bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(11,31,68,0.05)]">
+        <div className={`${card} flex flex-wrap items-center justify-between gap-2.5 p-3`}>
           <AttendanceMonthSelector year={year} month={month} />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>a]:flex-1 max-sm:[&>a]:justify-center">
             {/* Task A7 — month-scoped report exports. Plain links: the routes
                 respond with an attachment Content-Disposition. */}
-            <a href={`/attendance/export.xlsx?y=${year}&m=${month}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D6DEEB] bg-white px-3 text-[13px] font-semibold text-[#0B1F44] shadow-[0_1px_2px_rgba(11,31,68,0.05)] transition-colors hover:border-[#0A6CFF] hover:text-[#0B4FB8] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20">
-              <FileSpreadsheet size={14} strokeWidth={2.2} className="text-[#0A6CFF]" />
+            <a href={`/attendance/export.xlsx?y=${year}&m=${month}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D7DFE7] bg-white px-3 text-[13px] font-semibold text-[#012143] shadow-[0_1px_2px_rgba(1,33,67,0.05)] transition-colors hover:border-[#0076D9] hover:text-[#0055A1] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20">
+              <FileSpreadsheet size={14} strokeWidth={2.2} className="text-[#0076D9]" />
               Export Excel
             </a>
-            <a href={`/attendance/export.pdf?y=${year}&m=${month}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D6DEEB] bg-white px-3 text-[13px] font-semibold text-[#0B1F44] shadow-[0_1px_2px_rgba(11,31,68,0.05)] transition-colors hover:border-[#0A6CFF] hover:text-[#0B4FB8] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20">
-              <FileText size={14} strokeWidth={2.2} className="text-[#0A6CFF]" />
+            <a href={`/attendance/export.pdf?y=${year}&m=${month}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D7DFE7] bg-white px-3 text-[13px] font-semibold text-[#012143] shadow-[0_1px_2px_rgba(1,33,67,0.05)] transition-colors hover:border-[#0076D9] hover:text-[#0055A1] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20">
+              <FileText size={14} strokeWidth={2.2} className="text-[#0076D9]" />
               Export PDF
             </a>
             <button
               type="button"
               disabled
               title="Coming in Phase 2"
-              className="inline-flex h-9 cursor-not-allowed items-center gap-1.5 rounded-lg border border-dashed border-[#D6DEEB] bg-[#F5F7FB] px-3 text-[13px] font-semibold text-[#94A3B8]"
+              className="inline-flex h-9 cursor-not-allowed items-center gap-1.5 rounded-lg border border-dashed border-[#D7DFE7] bg-[#F5F8FC] px-3 text-[13px] font-semibold text-[#93A4B8]"
             >
               Generate Salary
-              <span className="rounded bg-[#E2E8F0] px-1 py-px text-[9.5px] font-bold uppercase tracking-wide text-[#64748B]">Phase 2</span>
+              <span className="rounded bg-[#E1E6EB] px-1 py-px text-[9.5px] font-bold uppercase tracking-wide text-[#62758A]">Phase 2</span>
             </button>
           </div>
         </div>
@@ -91,7 +84,7 @@ export default async function AttendanceDashboardPage({ searchParams }: PageProp
         {loadError ? (
           <div
             className="rounded-section bg-surface-card border border-hairline p-10 text-center"
-            style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
           >
             <p className="font-bold text-ink-strong" style={{ fontSize: 18 }}>
               Could not load the attendance dashboard.
@@ -103,7 +96,6 @@ export default async function AttendanceDashboardPage({ searchParams }: PageProp
         ) : (
           <AttendanceDashboardTable rows={rows} year={year} month={month} />
         )}
-      </main>
-    </>
+    </HrPage>
   );
 }

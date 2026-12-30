@@ -47,9 +47,9 @@ import { PlanRef } from "./plan-ref";
 import { PLAN_NAVY_SCOPE as NAVY_SCOPE, PLAN_RED, TABULAR } from "./theme";
 
 /** The table's one line colour, and the hover wash: pale cool grey-blue. */
-const RULE = "#E3E9F2";
-const EDGE = "#D5DEEB";
-const HEAD_BG = "#F5F8FC";
+const RULE = "#E2E9F2";
+const EDGE = "#D3DFEA";
+const HEAD_BG = "#F4F8FC";
 
 /**
  * Project Views — the whole plan as ONE indented tree, with the columns that
@@ -249,7 +249,7 @@ export function PlanViews({ tree, viewer, employees }: Props) {
             role="heading"
             aria-level={1}
             className="font-bold"
-            style={{ fontSize: 20, lineHeight: 1.2, letterSpacing: "-0.012em", color: "#0B2250" }}
+            style={{ fontSize: 20, lineHeight: 1.2, letterSpacing: "-0.012em", color: "#00244C" }}
           >
             Project Views
           </div>
@@ -275,7 +275,7 @@ export function PlanViews({ tree, viewer, employees }: Props) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Find a row…"
             aria-label="Find a row"
-            className="w-full rounded-lg pl-9 pr-2.5 h-9 text-[13.5px] outline-none transition-colors duration-150 hover:border-[#B9C6DA] focus:border-[#14336B] focus:shadow-[0_0_0_3px_rgba(20,51,107,0.14)] motion-reduce:transition-none"
+            className="w-full rounded-lg pl-9 pr-2.5 h-9 text-[13.5px] outline-none transition-colors duration-150 hover:border-[#B7C7D7] focus:border-[#003669] focus:shadow-[0_0_0_3px_rgba(0,54,105,0.14)] motion-reduce:transition-none"
             style={{
               background: "#FFFFFF",
               border: `1px solid ${EDGE}`,
@@ -288,7 +288,7 @@ export function PlanViews({ tree, viewer, employees }: Props) {
           value={rootId ?? ""}
           onChange={(e) => scopeTo(e.target.value || null)}
           aria-label="Show one project"
-          className="rounded-lg px-3 h-9 text-[13.5px] outline-none transition-colors duration-150 hover:border-[#B9C6DA] focus:border-[#14336B] focus:shadow-[0_0_0_3px_rgba(20,51,107,0.14)] motion-reduce:transition-none"
+          className="rounded-lg px-3 h-9 text-[13.5px] outline-none transition-colors duration-150 hover:border-[#B7C7D7] focus:border-[#003669] focus:shadow-[0_0_0_3px_rgba(0,54,105,0.14)] motion-reduce:transition-none"
           style={{
             background: "#FFFFFF",
             border: `1px solid ${EDGE}`,
@@ -625,7 +625,7 @@ function ProgressBar({ percent }: { percent: number }) {
       <span
         aria-hidden
         className="flex-1 min-w-0 rounded-full overflow-hidden"
-        style={{ height: 4, background: "#E6ECF5" }}
+        style={{ height: 4, background: "#E5EDF5" }}
       >
         <span
           className="block h-full rounded-full"
@@ -726,7 +726,7 @@ function HeaderBtn({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F1F5FB] hover:border-[#B9C6DA] hover:text-[#0B2250] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] active:bg-[#E7EDF7] motion-reduce:transition-none"
+      className="inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F0F5FB] hover:border-[#B7C7D7] hover:text-[#00244C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] active:bg-[#E5EDF6] motion-reduce:transition-none"
       style={{
         color: "var(--color-ink-muted)",
         background: "#FFFFFF",

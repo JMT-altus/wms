@@ -109,10 +109,10 @@ export function WeeklyGoalsBoard(props: Props) {
           />
           <Link
             href={"/weekly-goals/dashboard" as Route}
-            className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-lg text-[13.5px] font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+            className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-lg text-[13.5px] font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
             style={{
-              background: "#0A6CFF",
-              boxShadow: "0 1px 2px rgba(10, 108, 255, 0.3)",
+              background: "#0076D9",
+              boxShadow: "0 1px 2px rgba(0, 118, 217, 0.3)",
             }}
           >
             <BarChart3 size={15} strokeWidth={2.4} />
@@ -128,7 +128,7 @@ export function WeeklyGoalsBoard(props: Props) {
             type="button"
             aria-label="Previous week"
             onClick={() => go({ week: props.prevWeek, emp: props.scopeEmp })}
-            className="h-full px-2.5 hover:bg-[#EEF2F8] transition-colors"
+            className="h-full px-2.5 hover:bg-[#EDF3F8] transition-colors"
           >
             <ChevronLeft size={16} />
           </button>
@@ -140,7 +140,7 @@ export function WeeklyGoalsBoard(props: Props) {
             type="button"
             aria-label="Next week"
             onClick={() => go({ week: props.nextWeek, emp: props.scopeEmp })}
-            className="h-full px-2.5 hover:bg-[#EEF2F8] transition-colors"
+            className="h-full px-2.5 hover:bg-[#EDF3F8] transition-colors"
           >
             <ChevronRight size={16} />
           </button>
@@ -149,7 +149,7 @@ export function WeeklyGoalsBoard(props: Props) {
           <button
             type="button"
             onClick={() => go({ week: props.thisWeek, emp: props.scopeEmp })}
-            className="h-9 px-3 rounded-lg border border-hairline-strong bg-white font-semibold text-[13px] text-ink-soft hover:text-ink-strong hover:border-[#9fb2d1] transition-colors"
+            className="h-9 px-3 rounded-lg border border-hairline-strong bg-white font-semibold text-[13px] text-ink-soft hover:text-ink-strong hover:border-[#9bb4d0] transition-colors"
           >
             This week
           </button>
@@ -217,7 +217,7 @@ function EmptyState() {
   return (
     <div
       className="bg-white rounded-section border border-hairline-strong px-6 py-6 text-center"
-      style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+      style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
     >
       <p className="font-bold" style={{ fontSize: 16, color: "var(--color-ink-strong)" }}>
         No weekly goals set yet.
@@ -505,7 +505,7 @@ function ComboInput({
         <ul
           role="listbox"
           className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-y-auto rounded-md border bg-surface-card py-1"
-          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px -12px rgba(15,23,42,0.28)", minWidth: 160 }}
+          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px -12px rgba(10,24,42,0.28)", minWidth: 160 }}
         >
           {filtered.map((opt, i) => (
             <li
@@ -789,7 +789,7 @@ function DeleteGoalDialog({
         <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/40" />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-[100] w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-surface-card p-6 max-h-[calc(100dvh-32px)] overflow-y-auto"
-          style={{ border: "1px solid var(--color-hairline-strong)", boxShadow: "0 24px 60px -16px rgba(15,23,42,0.4)" }}
+          style={{ border: "1px solid var(--color-hairline-strong)", boxShadow: "0 24px 60px -16px rgba(10,24,42,0.4)" }}
         >
           <div className="flex items-start gap-3 mb-4">
             <span aria-hidden className="inline-flex shrink-0 items-center justify-center size-10 rounded-xl"
@@ -825,7 +825,7 @@ function DeleteGoalDialog({
                 </button>
                 <button type="button" onClick={() => setStep(2)}
                   className="rounded-pill px-5 py-2.5 text-[14px] font-bold text-white transition-all hover:-translate-y-px"
-                  style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)" }}>
+                  style={{ background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)" }}>
                   Continue
                 </button>
               </div>
@@ -851,7 +851,7 @@ function DeleteGoalDialog({
                 </button>
                 <button type="button" onClick={onConfirm} disabled={!confirmable || pending}
                   className="rounded-pill px-5 py-2.5 text-[14px] font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:-translate-y-px"
-                  style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)" }}>
+                  style={{ background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)" }}>
                   {pending ? "Deleting…" : "Permanently delete"}
                 </button>
               </div>
@@ -988,7 +988,7 @@ function AddRow({
           disabled={pending}
           className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-bold text-white transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
           style={{
-            background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+            background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
           }}
         >
           {pending ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}

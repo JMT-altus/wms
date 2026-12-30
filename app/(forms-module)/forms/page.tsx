@@ -45,7 +45,7 @@ export default async function FormsOverviewPage() {
         </div>
       )}
       {groups.map((g) => (
-        <section key={g} className="mb-6" aria-label={g}>
+        <section key={g} className="mb-3" aria-label={g}>
           <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">{g}</h2>
           <div className="grid grid-cols-3 max-lg:grid-cols-2 max-md:grid-cols-1 gap-3">
             {tiles
@@ -53,20 +53,20 @@ export default async function FormsOverviewPage() {
               .map((t) => {
                 const Icon = t.icon;
                 return (
-                  <Link key={t.href} href={t.href} className="group rounded-section bg-surface-card p-4 transition-transform hover:-translate-y-0.5" style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(190, 18, 60, 0.18), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}>
+                  <Link key={t.href} href={t.href} className="group rounded-section bg-surface-card px-3 py-2.5 transition-transform hover:-translate-y-0.5" style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(190, 18, 60, 0.18), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}>
                     <div className="flex items-start gap-3">
-                      <span aria-hidden className="grid place-items-center rounded-xl shrink-0" style={{ width: 40, height: 40, background: "#FDF2F6", color: "#B8325F" }}>
-                        <Icon size={19} strokeWidth={2.2} />
+                      <span aria-hidden className="grid place-items-center rounded-xl shrink-0" style={{ width: 32, height: 32, background: "#FDF2F6", color: "#B8325F" }}>
+                        <Icon size={16} strokeWidth={2.2} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold text-ink-strong" style={{ fontSize: 15.5 }}>
+                        <p className="font-bold text-ink-strong" style={{ fontSize: 14.5 }}>
                           {t.label}
                         </p>
-                        <p className="mt-0.5 text-ink-muted" style={{ fontSize: 13 }}>
+                        <p className="text-ink-muted leading-snug" style={{ fontSize: 12 }}>
                           {t.hint}
                         </p>
                         {t.count && (
-                          <p className="mt-2 tabular-nums font-bold text-ink-strong" style={{ fontSize: 13.5 }}>
+                          <p className="mt-0.5 tabular-nums font-bold text-ink-strong" style={{ fontSize: 12.5 }}>
                             {t.count}
                           </p>
                         )}

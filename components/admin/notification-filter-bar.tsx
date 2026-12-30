@@ -131,7 +131,7 @@ export function NotificationFilterBar({ employees, initial }: Props) {
     <div
       className="sticky top-0 max-md:top-14 z-30 border-b border-hairline -mx-8 px-8 mb-4 max-md:-mx-4 max-md:px-4"
       style={{
-        backgroundColor: "rgba(250, 251, 252, 0.85)",
+        backgroundColor: "rgba(248, 252, 255, 0.85)",
         backdropFilter: "blur(20px) saturate(150%)",
         WebkitBackdropFilter: "blur(20px) saturate(150%)",
       }}

@@ -42,14 +42,14 @@ const CHIPS: ReadonlyArray<{
   dot: string;
   of: (c: PlanCounts) => number;
 }> = [
-  { key: "total", label: "Total", dot: "#64748B", of: (c) => c.total },
+  { key: "total", label: "Total", dot: "#62758A", of: (c) => c.total },
   // Navy, not the module's red: red is not a status, and this row is a summary.
-  { key: "project", label: "Projects", dot: "#14336B", of: (c) => c.projects },
+  { key: "project", label: "Projects", dot: "#003669", of: (c) => c.projects },
   { key: "milestone", label: "Milestones", dot: "#7C3AED", of: (c) => c.milestones },
-  { key: "result", label: "Results", dot: "#0891B2", of: (c) => c.results },
+  { key: "result", label: "Results", dot: "#2E8EBB", of: (c) => c.results },
   { key: "action", label: "Actions", dot: "#16A34A", of: (c) => c.actions },
-  { key: "wms", label: "In WMS", dot: "#94A3B8", of: (c) => c.inWms },
-  { key: "unscheduled", label: "Not scheduled", dot: "#94A3B8", of: (c) => c.notScheduled },
+  { key: "wms", label: "In WMS", dot: "#93A4B8", of: (c) => c.inWms },
+  { key: "unscheduled", label: "Not scheduled", dot: "#93A4B8", of: (c) => c.notScheduled },
 ];
 
 export type { PlanChip };
@@ -71,7 +71,7 @@ interface Props {
 
 /** The two quiet buttons on the right: same size, same thin border, navy on hover. */
 const TOP_BTN =
-  "inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F1F5FB] hover:border-[#B9C6DA] hover:text-[#0B2250] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] active:bg-[#E7EDF7] motion-reduce:transition-none";
+  "inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F0F5FB] hover:border-[#B7C7D7] hover:text-[#00244C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] active:bg-[#E5EDF6] motion-reduce:transition-none";
 
 export function PlanToolbar({ level, board = false, counts, chip, onChip, onFullScreen }: Props) {
   /**
@@ -88,10 +88,10 @@ export function PlanToolbar({ level, board = false, counts, chip, onChip, onFull
     (view ? `${ROUTE_FOR[l]}?view=${encodeURIComponent(view)}` : ROUTE_FOR[l]) as Route;
 
   return (
-    <div className="mb-3">
+    <div className="mb-1.5">
       {/* ── Title, subtitle, and the two page-level buttons ────────────── */}
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2.5 mb-3">
-        <div className="min-w-0 flex-1 basis-[240px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 mb-1.5">
+        <div className="min-w-0 flex-1 basis-[240px] md:flex md:items-baseline md:gap-3">
           {/* A level-1 heading on a div, on purpose: globals.css sizes every
               <h1> at 30–46px with !important so page titles match app-wide, and
               no inline size can beat that. The role keeps it the page's h1. */}
@@ -99,11 +99,11 @@ export function PlanToolbar({ level, board = false, counts, chip, onChip, onFull
             role="heading"
             aria-level={1}
             className="font-bold"
-            style={{ fontSize: 20, lineHeight: 1.2, letterSpacing: "-0.012em", color: "#0B2250" }}
+            style={{ fontSize: 18, lineHeight: 1.2, letterSpacing: "-0.012em", color: "#00244C" }}
           >
             {board ? "Project" : KIND_LABEL_PLURAL[LEVEL_KIND[level]]}
           </div>
-          <p className="mt-0.5 text-[13px]" style={{ color: "var(--color-ink-muted)" }}>
+          <p className="text-[12px] md:truncate max-md:hidden" style={{ color: "var(--color-ink-muted)" }}>
             {board
               ? "Every row of the plan as a card, grouped by status — projects, milestones, results, actions and sub-actions together."
               : SUBTITLE[level]}
@@ -133,11 +133,11 @@ export function PlanToolbar({ level, board = false, counts, chip, onChip, onFull
       </div>
 
       {/* ── The level tabs, then the count chips (clickable as filters) ── */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <nav
           aria-label="Level"
           className="no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg p-0.5"
-          style={{ background: "#EEF2F8" }}
+          style={{ background: "#EDF3F8" }}
         >
           {REGISTER_LEVELS.map((l) => {
             const active = !board && l === level;
@@ -146,7 +146,7 @@ export function PlanToolbar({ level, board = false, counts, chip, onChip, onFull
                 key={l}
                 href={hrefFor(l)}
                 aria-current={active ? "page" : undefined}
-                className="inline-flex items-center gap-1.5 rounded-md px-3 h-8 text-[13.5px] font-semibold whitespace-nowrap transition-colors duration-150 hover:text-[#0B2250] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+                className="inline-flex items-center gap-1.5 rounded-md px-2.5 h-7 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-150 hover:text-[#00244C] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#003669] motion-reduce:transition-none"
                 style={
                   active
                     ? { background: PLAN_RED, color: "#fff" }
@@ -159,7 +159,7 @@ export function PlanToolbar({ level, board = false, counts, chip, onChip, onFull
           })}
         </nav>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           {CHIPS.map((c) => {
             const value = c.key === "total" ? null : (c.key as PlanChip);
             const active = chip === value;
@@ -170,10 +170,10 @@ export function PlanToolbar({ level, board = false, counts, chip, onChip, onFull
                 type="button"
                 onClick={() => onChip(active ? null : value)}
                 aria-pressed={active}
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F1F5FB] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+                className="inline-flex items-center gap-1.5 rounded-full px-2 h-6 text-[11.5px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F0F5FB] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#003669] motion-reduce:transition-none"
                 style={{
                   color: active ? PLAN_RED : "var(--color-ink)",
-                  background: active ? "#EAF0FA" : "#FFFFFF",
+                  background: active ? "#E8F1F9" : "#FFFFFF",
                   border: `1px solid ${active ? PLAN_RED : PLAN_EDGE}`,
                   // A count of nothing is still worth showing — it is the answer
                   // to "how many are not scheduled?" — but it should not shout.

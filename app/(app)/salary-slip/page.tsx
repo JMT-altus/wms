@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Download, Eye, FileText, ScrollText } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
+import { PageBanner } from "@/components/hr/page-banner";
 import { requireUser } from "@/lib/auth/current";
 import { localDateString } from "@/lib/format";
 import { fmtDate } from "@/lib/dates";
@@ -9,7 +10,8 @@ import { listRunsForEmployee } from "@/lib/queries/salary";
 import { monthTitle } from "@/lib/salary/daily-report";
 import { deductionsOf } from "@/lib/salary/payroll";
 import { days, inr2, inrPaise, paymentStatusOf, signedPaise } from "@/lib/salary/money";
-import { PAGE_GROUND } from "@/components/attendance/overview/theme";
+import { SALARY_GROUND as PAGE_GROUND } from "@/components/salary/ui";
+import { SectionIcon } from "@/components/salary/section-icon";
 import { BLUE, BLUE_LINE, BLUE_SOFT, BLUE_TEXT, BORDER, BTN, BTN_SM, FAINT, HEAD_BG, INK, NAVY, SECTION_HEAD, SECTION_TITLE, SLATE, SURFACE, TH } from "@/components/salary/ui";
 import { PaymentStatusPill } from "@/components/salary/my/status-pill";
 import { SalaryMonthPicker } from "@/components/salary/my/month-picker";
@@ -20,7 +22,7 @@ interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const MONTH_RE = /^\d{4}-\d{2}$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const PATH = "/salary-slip";
 
 /**
@@ -55,16 +57,7 @@ export default async function SalarySlipPage({ searchParams }: PageProps) {
       <DashboardHeader generatedAt={new Date()} title="Employees ▸ Salary Slip" fullWidth />
       <div style={{ background: PAGE_GROUND }}>
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page" data-testid="salary-slip-main">
-          <section aria-labelledby="slip-title" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            <div className="min-w-0">
-              <h1 id="slip-title" style={{ color: NAVY }}>
-                Salary Slip
-              </h1>
-              <p className="mt-1 text-[12.5px]" style={{ color: SLATE }}>
-                View and download your monthly salary statements.
-              </p>
-            </div>
-          </section>
+          <PageBanner eyebrow="Your pay" title="Salary Slip" headingId="slip-title" subtitle="View and download your monthly salary statements." />
 
           {/* The chosen month's slip. */}
           <section className="w-full overflow-hidden" style={SURFACE} aria-labelledby="slip-month-title" data-testid="slip-month-card">
@@ -104,7 +97,7 @@ export default async function SalarySlipPage({ searchParams }: PageProps) {
                     </Link>
                     <a
                       href={`/salary/payslip/${selected.id}`}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0A6CFF] px-3.5 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(10,108,255,0.25)] transition-colors hover:bg-[#0058D6] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/30"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0076D9] px-3.5 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,118,217,0.25)] transition-colors hover:bg-[#0060B4] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/30"
                     >
                       <Download size={14} aria-hidden /> Download PDF
                     </a>
@@ -138,7 +131,7 @@ export default async function SalarySlipPage({ searchParams }: PageProps) {
           <section className="overflow-hidden" style={SURFACE} aria-labelledby="slip-list-title">
             <div className={SECTION_HEAD}>
               <h2 id="slip-list-title" className={SECTION_TITLE}>
-                <FileText size={15} aria-hidden style={{ color: BLUE }} /> All salary slips
+                <SectionIcon icon={FileText} tone="violet" /> All salary slips
               </h2>
               <span className="rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold tabular-nums" style={{ background: HEAD_BG, border: `1px solid ${BORDER}`, color: INK }}>
                 {runs.length} {runs.length === 1 ? "slip" : "slips"}
@@ -177,7 +170,7 @@ export default async function SalarySlipPage({ searchParams }: PageProps) {
                       return (
                         <tr key={r.id} className="tabular-nums" aria-current={active ? "true" : undefined} style={active ? { background: BLUE_SOFT, boxShadow: `inset 3px 0 0 ${BLUE}` } : undefined}>
                           <td className="px-3 py-2">
-                            <Link href={`${PATH}?month=${r.month}` as Route} scroll={false} className="font-semibold hover:text-[#0B4FB8] hover:underline" style={{ color: NAVY }}>
+                            <Link href={`${PATH}?month=${r.month}` as Route} scroll={false} className="font-semibold hover:text-[#0055A1] hover:underline" style={{ color: NAVY }}>
                               {monthTitle(r.month)}
                             </Link>
                             <span className="block text-[11.5px]" style={{ color: SLATE }}>

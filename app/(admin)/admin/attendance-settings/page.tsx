@@ -28,8 +28,7 @@ export default async function AttendanceSettingsPage() {
       <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">Admin · Attendance</div>
       <h1 className="mt-1 text-[28px] font-bold text-ink-strong">Attendance Settings</h1>
       <p className="mt-1 max-w-3xl text-[14px] text-ink-muted">
-        Work shifts and the check-in / check-out grace periods. Attendance reads them for every day from their effective date;
-        earlier days keep the rules that applied to them.
+        Work shifts and grace periods, applied from their effective date; earlier days are unchanged.
       </p>
     </header>
   );

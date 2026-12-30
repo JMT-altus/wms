@@ -16,7 +16,7 @@ export default async function TrackerCategoryApprovalsPage({ params, searchParam
   const rights = await incentiveCalcRights(me);
   const sp = await searchParams;
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <CategoryBar category={category} view="approvals" program={sp.program} />
       <CategoryAApprovalsScreen rights={rights} searchParams={sp} basePath={`/incentive/category/${category.toLowerCase()}`} variant="tracker" category={category} head={<PageHead eyebrow={`CATEGORY ${category} · INCENTIVE APPROVAL AND PAYOUT`} title={`Category ${category} · Incentive Approvals`} sub="Each category is approved separately. The WMS records payouts; it moves no money." />} />
     </main>

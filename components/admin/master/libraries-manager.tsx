@@ -130,7 +130,7 @@ function ListsTab({ lookups }: { lookups: LookupRow[] }) {
                   type="button"
                   onClick={() => setEditing({ row: null, listKey: list.key })}
                   className="inline-flex items-center gap-1.5 rounded-pill px-4 h-10 text-[14px] font-bold text-white"
-                  style={{ background: "#0A6CFF" }}
+                  style={{ background: "#0076D9" }}
                 >
                   <Plus size={15} strokeWidth={2.6} />
                   Add option
@@ -142,11 +142,11 @@ function ListsTab({ lookups }: { lookups: LookupRow[] }) {
                   No options yet — add the first one.
                 </p>
               ) : (
-                <ul className="grid gap-2">
+                <ul className="list-scroll grid content-start gap-1.5 overflow-auto">
                   {items.map((it) => (
                     <li
                       key={it.id}
-                      className="flex items-center justify-between gap-3 rounded-chip px-4 py-2.5 bg-surface-soft"
+                      className="flex items-center justify-between gap-3 rounded-chip px-3 py-1.5 bg-surface-soft"
                       style={{ border: "1px solid var(--color-hairline)" }}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">

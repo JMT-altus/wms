@@ -64,13 +64,13 @@ export function CommentAudit({
   if (variant === "full") {
     return (
       <dl
-        className={`grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[13px]${tone}`}
+        className={`grid grid-cols-[auto_1fr] gap-x-2 text-[12.5px] leading-tight${tone}`}
         data-comment-audit="full"
         data-reviewer-comment={reviewer ? "true" : undefined}
         data-escalation-reply={reply ? "true" : undefined}
       >
         {reply && (
-          <dd className="col-span-2 py-0.5">
+          <dd className="col-span-2">
             <ReviewerLabel name={author.name} />
           </dd>
         )}

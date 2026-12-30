@@ -37,7 +37,7 @@ export function AdminShell({
         {/* The app's slim header bar, same as every other module, so search /
             Live / account are reachable here too. */}
         <DashboardHeader generatedAt={new Date()} />
-        <main className="flex-1 min-w-0 px-10 py-10 max-md:px-4 max-md:py-6">
+        <main className="flex-1 min-w-0 px-6 py-6 max-md:px-4 max-md:py-4">
           <div className="mx-auto max-w-[1280px]">{children}</div>
         </main>
         <DashboardFooter />

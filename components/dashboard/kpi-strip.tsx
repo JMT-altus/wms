@@ -20,14 +20,14 @@ interface Pill {
  */
 export function KpiStrip({ kpis, extra }: { kpis: KpiSet; extra: SummaryPillCounts }) {
   const pills: Pill[] = [
-    { key: "total", label: "Total", hue: "#64748b", deep: "#334155", href: "/tasks", value: kpis.total.current },
+    { key: "total", label: "Total", hue: "#62758a", deep: "#314155", href: "/tasks", value: kpis.total.current },
     { key: "notRead", label: "Not read", hue: "#7c3aed", deep: "#5b21b6", href: "/tasks?unread=1", value: extra.notRead },
-    { key: "notStarted", label: "Not started", hue: "#4f46e5", deep: "#3730a3", href: "/tasks?status=not_started", value: kpis.notStarted.current },
+    { key: "notStarted", label: "Not started", hue: "#2c4fe5", deep: "#1d36a3", href: "/tasks?status=not_started", value: kpis.notStarted.current },
     { key: "initiated", label: "Initiated", hue: "#f59e0b", deep: "#92400e", href: "/tasks?status=initiated", value: extra.initiated },
     { key: "followUp", label: "Follow up", hue: "#f97316", deep: "#9a3412", href: "/tasks?status=follow_up", value: extra.followUp },
     { key: "needInfo", label: "Need info", hue: "#ef4444", deep: "#991b1b", href: "/tasks?status=need_info", value: kpis.needHelp.current },
     { key: "done", label: "Done", hue: "#059669", deep: "#065f46", href: "/tasks?status=done,approved", value: kpis.done.current },
-    { key: "abandoned", label: "Abandoned", hue: "#0ea5e9", deep: "#075985", href: "/tasks?status=abandoned", value: extra.abandoned },
+    { key: "abandoned", label: "Abandoned", hue: "#529ef4", deep: "#27558A", href: "/tasks?status=abandoned", value: extra.abandoned },
   ];
 
   return (
@@ -44,7 +44,7 @@ export function KpiStrip({ kpis, extra }: { kpis: KpiSet; extra: SummaryPillCoun
             <Link
               href={p.href}
               aria-label={`${p.label} — view tasks`}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full px-3 outline-none transition-[filter] hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[#0A6CFF]/50"
+              className="inline-flex h-7 items-center gap-1.5 rounded-full px-3 outline-none transition-[filter] hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[#0076D9]/50"
               style={{
                 background: `color-mix(in srgb, ${p.hue} 10%, #fff)`,
                 boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${p.hue} 35%, transparent)`,

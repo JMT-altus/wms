@@ -24,12 +24,12 @@ export interface RangeMonth {
 /** The period in words, above everything a range shows — so it is never mistaken for a month or a new period. */
 export function PeriodBanner({ range }: { range: DateRange }) {
   return (
-    <div role="note" aria-label="Selected period" className="mb-3 rounded-lg border border-[#C7D8F8] bg-[#F5F9FF] px-3 py-2 text-[12.5px] text-[#1E3A6E]">
+    <div role="note" aria-label="Selected period" className="mb-3 rounded-lg border border-[#C1D9F7] bg-[#F4FAFF] px-3 py-2 text-[12.5px] text-[#0E3C6C]">
       <p>
         <strong>Selected period: {rangeLabel(range)}</strong> (from and to dates included) · {range.months.length} calendar month{range.months.length === 1 ? "" : "s"}:{" "}
         {range.months.map((m) => `${fmtMonthLong(m)} (${coverageLabel(m, range)})`).join(", ")}.
       </p>
-      <p className="mt-0.5 text-[#475569]">
+      <p className="mt-0.5 text-[#455569]">
         Incentives are calculated per calendar month — each month&apos;s thresholds, limits, approval and payment are that month&apos;s — so a date range is never a new period: each month it touches is shown once, as calculated, with its own rules version. Nothing is split or prorated.
       </p>
     </div>

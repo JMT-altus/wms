@@ -196,7 +196,7 @@ const TYPE: Record<string, string> = { "sales-orders": "Sales Order", "sales-inv
 const STATUS: Record<UnattributedRow["status"], { label: string; bg: string; fg: string }> = {
   unresolved: { label: "Unresolved", bg: "#FEF3C7", fg: "#92400E" },
   linked: { label: "Linked", bg: "#DCFCE7", fg: "#166534" },
-  excluded: { label: "Excluded", bg: "#F1F5F9", fg: "#334155" },
+  excluded: { label: "Excluded", bg: "#F1F5F9", fg: "#314155" },
 };
 
 /**

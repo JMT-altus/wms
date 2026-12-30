@@ -64,9 +64,9 @@ export function KpiDetailPanel({
     <div
       className="grid grid-cols-[1.25fr_1.55fr] gap-7 rounded-[22px] p-6 max-lg:grid-cols-1"
       style={{
-        background: "linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,250,252,0.92))",
+        background: "linear-gradient(180deg, rgba(255,255,255,0.96), rgba(247,250,254,0.92))",
         border: "1px solid var(--color-hairline-strong)",
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 30px -14px rgba(15,23,42,0.22)",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 30px -14px rgba(10,24,42,0.22)",
       }}
     >
       {/* Trend */}
@@ -108,7 +108,7 @@ export function KpiDetailPanel({
                 style={{
                   background: "var(--color-surface-card)",
                   border: "1px solid var(--color-hairline)",
-                  boxShadow: "0 12px 28px -18px rgba(10, 108, 255, 0.15), 0 1px 4px -1px rgba(15, 23, 42, 0.06)",
+                  boxShadow: "0 12px 28px -18px rgba(0, 118, 217, 0.15), 0 1px 4px -1px rgba(10, 24, 42, 0.06)",
                 }}
               >
                 <span

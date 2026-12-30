@@ -112,7 +112,7 @@ export function IdleTimer({ timeoutMs, warningMs, onTimeout }: Props) {
     <div
       role="alert"
       className="fixed bottom-6 right-6 z-50 max-w-sm rounded-section border border-hairline bg-surface-card shadow-lg p-4 flex items-center gap-3"
-      style={{ boxShadow: "0 24px 48px -16px rgba(15,23,42,0.18)" }}
+      style={{ boxShadow: "0 24px 48px -16px rgba(10,24,42,0.18)" }}
     >
       <div className="flex-1 text-body">
         <strong className="block">You&apos;ll be signed out shortly.</strong>

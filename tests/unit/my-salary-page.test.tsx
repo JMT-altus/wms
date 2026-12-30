@@ -130,7 +130,7 @@ describe("My Salary page", () => {
     expect(within(card).getByLabelText("Salary month")).toBeTruthy();
     const link = within(card).getByRole("link", { name: /Salary Statement/ });
     expect(link.getAttribute("href")).toBe(`/my-salary/statement/${run().id}`);
-    expect(link.getAttribute("style")).toMatch(/color: rgb\(11, 79, 184\)/); // the WMS blue
+    expect(link.getAttribute("style")).toMatch(/color: rgb\(0, 85, 161\)/); // the WMS blue
     expect(within(card).getByText("Executive · Legacy Creators")).toBeTruthy();
     const pill = within(card).getByText("Payment pending").closest("span")!;
     expect(pill.getAttribute("data-variant")).toBe("neutral");

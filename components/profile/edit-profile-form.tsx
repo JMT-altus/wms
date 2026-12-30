@@ -61,7 +61,7 @@ export function EditProfileForm({ initial }: Props) {
       onSubmit={onSubmit}
       className="rounded-lg border border-[#E2E8F0] bg-white p-5"
     >
-      <h2 className="text-[13px] uppercase tracking-wide text-[#94A3B8] font-bold mb-4">
+      <h2 className="text-[13px] uppercase tracking-wide text-[#93A4B8] font-bold mb-4">
         Edit profile
       </h2>
 
@@ -69,7 +69,7 @@ export function EditProfileForm({ initial }: Props) {
         <span
           className="inline-flex rounded-full shrink-0"
           style={{
-            background: "rgba(15, 23, 42, 0.08)",
+            background: "rgba(10, 24, 42, 0.08)",
             padding: 2,
           }}
         >
@@ -88,16 +88,16 @@ export function EditProfileForm({ initial }: Props) {
             <span
               className="h-16 w-16 rounded-full flex items-center justify-center text-[20px] font-semibold text-white"
               style={{
-                background: "linear-gradient(135deg, #475569, #1f2937)",
+                background: "linear-gradient(135deg, #455569, #1e2936)",
               }}
             >
               {initials}
             </span>
           )}
         </span>
-        <div className="text-[13px] text-[#64748B]" style={{ lineHeight: 1.55 }}>
+        <div className="text-[13px] text-[#62758A]" style={{ lineHeight: 1.55 }}>
           <p className="mb-1">
-            <strong className="text-[#0F172A]">Tip:</strong> Paste a public
+            <strong className="text-[#0A182A]">Tip:</strong> Paste a public
             image URL (Gravatar, ImgBB, Cloudinary, etc.).
           </p>
           <p>Leave blank to fall back to initials.</p>
@@ -106,7 +106,7 @@ export function EditProfileForm({ initial }: Props) {
 
       <div className="grid grid-cols-1 gap-4">
         <label className="block">
-          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#334155] mb-1.5">
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#314155] mb-1.5">
             <User size={13} strokeWidth={2.4} />
             Display name
           </span>
@@ -116,13 +116,13 @@ export function EditProfileForm({ initial }: Props) {
             onChange={(e) => setName(e.target.value)}
             maxLength={120}
             required
-            className="w-full rounded-md border border-[#E2E8F0] px-3.5 py-2.5 text-[15px] bg-white outline-none focus:border-[#94A3B8]"
+            className="w-full rounded-md border border-[#E2E8F0] px-3.5 py-2.5 text-[15px] bg-white outline-none focus:border-[#93A4B8]"
             placeholder="Your name"
           />
         </label>
 
         <label className="block">
-          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#334155] mb-1.5">
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#314155] mb-1.5">
             <ImageIcon size={13} strokeWidth={2.4} />
             Avatar URL
           </span>
@@ -131,7 +131,7 @@ export function EditProfileForm({ initial }: Props) {
             value={avatarUrl}
             onChange={(e) => setAvatarUrl(e.target.value)}
             maxLength={2000}
-            className="w-full rounded-md border border-[#E2E8F0] px-3.5 py-2.5 text-[15px] bg-white outline-none focus:border-[#94A3B8]"
+            className="w-full rounded-md border border-[#E2E8F0] px-3.5 py-2.5 text-[15px] bg-white outline-none focus:border-[#93A4B8]"
             placeholder="https://…"
           />
         </label>
@@ -156,7 +156,7 @@ export function EditProfileForm({ initial }: Props) {
           className="px-5 py-2.5 rounded-md text-[14px] font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background:
-              "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+              "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
           }}
         >
           {pending ? "Saving…" : "Save changes"}

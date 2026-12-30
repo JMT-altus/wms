@@ -97,9 +97,9 @@ export function OooControls({ initial, colleagues }: Props) {
           padding: "10px 18px",
           background: enabled
             ? "rgba(217, 119, 6, 0.08)"
-            : "rgba(15, 23, 42, 0.025)",
+            : "rgba(10, 24, 42, 0.025)",
           border: `1px solid ${
-            enabled ? "rgba(217, 119, 6, 0.32)" : "rgba(15, 23, 42, 0.08)"
+            enabled ? "rgba(217, 119, 6, 0.32)" : "rgba(10, 24, 42, 0.08)"
           }`,
           borderRadius: 12,
           cursor: "pointer",
@@ -112,7 +112,7 @@ export function OooControls({ initial, colleagues }: Props) {
             width: 44,
             height: 24,
             borderRadius: 999,
-            background: enabled ? "#D97706" : "rgba(15, 23, 42, 0.18)",
+            background: enabled ? "#D97706" : "rgba(10, 24, 42, 0.18)",
             position: "relative",
             transition: "background 0.18s ease",
           }}
@@ -127,7 +127,7 @@ export function OooControls({ initial, colleagues }: Props) {
               height: 20,
               borderRadius: 999,
               background: "var(--color-surface-card)",
-              boxShadow: "0 1px 3px rgba(15, 23, 42, 0.2)",
+              boxShadow: "0 1px 3px rgba(10, 24, 42, 0.2)",
               transition: "left 0.18s ease",
             }}
           />

@@ -49,7 +49,7 @@ export function AnimatedBrandBackdrop() {
               display: "block",
               userSelect: "none",
               filter:
-                "drop-shadow(0 24px 80px rgba(10, 108, 255, 0.30)) drop-shadow(0 0 40px rgba(0, 0, 0, 0.35))",
+                "drop-shadow(0 24px 80px rgba(0, 118, 217, 0.30)) drop-shadow(0 0 40px rgba(0, 0, 0, 0.35))",
             }}
           />
         </div>
@@ -79,7 +79,7 @@ export function AnimatedBrandBackdrop() {
             <div
               style={{
                 background:
-                  "linear-gradient(110deg, #4C9AFF, #0A6CFF 50%, #0751BE)",
+                  "linear-gradient(110deg, #419CFD, #0076D9 50%, #0057A4)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",

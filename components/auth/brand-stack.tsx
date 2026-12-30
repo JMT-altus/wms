@@ -29,19 +29,19 @@ export function BrandStack({
         className="mx-auto mt-5 mb-3 h-px w-16"
         style={{
           background:
-            "linear-gradient(90deg, transparent, rgba(10, 108, 255, 0.45), transparent)",
+            "linear-gradient(90deg, transparent, rgba(0, 118, 217, 0.45), transparent)",
         }}
       />
 
       <div
         className="text-table-head"
-        style={{ color: "rgb(0, 66, 138)", letterSpacing: "0.14em" }}
+        style={{ color: "rgb(0, 68, 129)", letterSpacing: "0.14em" }}
       >
         {eyebrow}
       </div>
 
       <h2
-        className="mt-3 font-serif text-[#0F172A]"
+        className="mt-3 font-serif text-[#0A182A]"
         style={{
           fontStyle: "italic",
           fontSize: 30,

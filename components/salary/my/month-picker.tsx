@@ -37,7 +37,7 @@ export function SalaryMonthPicker({
   const prev = shiftMonthKey(month, -1);
   const next = shiftMonthKey(month, 1);
   const btn =
-    "grid size-8 place-items-center rounded-md transition-colors hover:bg-[#F3F6FA] hover:text-[#0B4FB8] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20";
+    "grid size-8 place-items-center rounded-md transition-colors hover:bg-[#EFF3F9] hover:text-[#0055A1] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20";
   return (
     <div className="inline-flex h-9 items-center gap-0.5 rounded-lg bg-white px-0.5" style={{ border: `1px solid ${BORDER}`, color: SLATE }} aria-busy={pending}>
       <button type="button" aria-label="Previous month" className={btn} disabled={prev < min || pending} onClick={() => go(prev)}>
@@ -53,7 +53,7 @@ export function SalaryMonthPicker({
         min={min}
         max={max}
         onChange={(e) => go(e.target.value)}
-        className="salary-month-input h-8 rounded-md border-0 bg-transparent px-1.5 text-[13px] font-semibold tabular-nums shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20"
+        className="salary-month-input h-8 rounded-md border-0 bg-transparent px-1.5 text-[13px] font-semibold tabular-nums shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20"
         style={{ color: NAVY }}
       />
       <button type="button" aria-label="Next month" className={btn} disabled={next > max || pending} onClick={() => go(next)}>

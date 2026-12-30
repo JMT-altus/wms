@@ -34,10 +34,10 @@ export const PLAN_MAX_WIDTH = 1600;
  * row across a wide table; a heavy rule on every row made the table look like a
  * grid of boxes, and the hover tint now does the tracking.
  */
-export const PLAN_ROW_LINE = "1px solid #E3E9F2";
+export const PLAN_ROW_LINE = "1px solid #E2E9F2";
 
 /** The one thin frame colour for tables and controls: a pale cool grey-blue. */
-export const PLAN_EDGE = "#D5DEEB";
+export const PLAN_EDGE = "#D3DFEA";
 
 /**
  * The plan screens drawn in the app's own two colours — deep navy and white —
@@ -48,11 +48,11 @@ export const PLAN_EDGE = "#D5DEEB";
  * keep the module's own accent.
  */
 export const PLAN_NAVY_SCOPE = {
-  "--plan-ink": "#14336B",
-  "--plan-ink-deep": "#0B2250",
-  "--plan-soft": "#DCE6F7",
-  "--plan-accent": "linear-gradient(135deg, #14336B 0%, #0B2250 100%)",
-  "--plan-accent-bar": "linear-gradient(90deg, #14336B 0%, #0B2250 100%)",
+  "--plan-ink": "#003669",
+  "--plan-ink-deep": "#00244C",
+  "--plan-soft": "#D8E7F6",
+  "--plan-accent": "linear-gradient(135deg, #003669 0%, #00244C 100%)",
+  "--plan-accent-bar": "linear-gradient(90deg, #003669 0%, #00244C 100%)",
 } as React.CSSProperties;
 
 /** Tabular numerals for every numeric column, so digits line up down a page. */
@@ -73,6 +73,6 @@ export const TABULAR: React.CSSProperties = {
  * this module". A third and fourth meaning for it would flatten all of them.
  */
 export const PLAN_SIDE: Record<"doer" | "initiator", { label: string; tone: string }> = {
-  doer: { label: "Doer", tone: "#0891B2" },
+  doer: { label: "Doer", tone: "#2E8EBB" },
   initiator: { label: "Initiator", tone: "#7C3AED" },
 };

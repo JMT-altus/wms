@@ -35,7 +35,7 @@ export default async function EmployeesPage() {
 
   return (
     <div>
-      <header className="mb-8 flex items-start justify-between gap-6 flex-wrap">
+      <header className="mb-4 flex items-start justify-between gap-6 flex-wrap">
         <div>
           <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
             Admin · Employees
@@ -46,7 +46,7 @@ export default async function EmployeesPage() {
               fontFamily: "var(--font-serif)",
               fontStyle: "italic",
               fontWeight: 500,
-              fontSize: 44,
+              fontSize: 26,
               lineHeight: 1.05,
               letterSpacing: "-0.02em",
             }}
@@ -62,7 +62,7 @@ export default async function EmployeesPage() {
             href="/admin/employees/export"
             download
             className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink-strong transition-colors px-3.5 py-2 rounded-chip border border-hairline bg-surface-card"
-            style={{ boxShadow: "0 12px 28px -18px rgba(10, 108, 255, 0.15), 0 1px 4px -1px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 12px 28px -18px rgba(0, 118, 217, 0.15), 0 1px 4px -1px rgba(10, 24, 42, 0.06)" }}
             title="Download current view as CSV"
             aria-label="Export CSV"
           >

@@ -55,7 +55,7 @@ export function HubStatus() {
         background: "rgba(255,255,255,0.07)",
         border: "1px solid rgba(255,255,255,0.16)",
         boxShadow:
-          "0 10px 24px -12px rgba(10,108,255,0.5), inset 0 1px 0 rgba(255,255,255,0.18)",
+          "0 10px 24px -12px rgba(0,118,217,0.5), inset 0 1px 0 rgba(255,255,255,0.18)",
         backdropFilter: "blur(8px)",
         WebkitBackdropFilter: "blur(8px)",
       }}

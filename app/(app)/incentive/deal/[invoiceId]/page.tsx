@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const STATUS: Record<string, { label: string; bg: string; fg: string }> = {
   collected: { label: "COLLECTED", bg: "rgba(34,181,99,0.14)", fg: "#15803d" },
   partial: { label: "PARTIAL", bg: "rgba(245,158,11,0.16)", fg: "#b45309" },
-  due: { label: "DUE", bg: "rgba(10,108,255,0.10)", fg: "#0a47b3" },
+  due: { label: "DUE", bg: "rgba(0,118,217,0.10)", fg: "#005096" },
   overdue: { label: "OVERDUE", bg: "rgba(239,68,68,0.14)", fg: "#b91c1c" },
 };
 
@@ -35,7 +35,7 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
   const st = STATUS[deal.status]!;
 
   return (
-    <main className="mx-auto max-w-[1100px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1100px] px-6 max-md:px-4 pt-4 pb-8">
       <Link href={"/incentive/sales" as Route} className="text-[13px] font-semibold text-ink-subtle">‹ Back to My Sales</Link>
       <PageHead
         eyebrow={`DEAL · CATEGORY ${deal.category}${deal.invoiceNo ? ` · ${deal.invoiceNo}` : ""}`}
@@ -45,7 +45,7 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
       />
 
       {deal.customerId && (
-        <p className="-mt-2 mb-5 text-[13px]"><Link href={`/incentive/customer/${deal.customerId}` as Route} className="font-semibold text-[#0a47b3]">View {deal.customer}&apos;s full history →</Link></p>
+        <p className="-mt-2 mb-5 text-[13px]"><Link href={`/incentive/customer/${deal.customerId}` as Route} className="font-semibold text-[#005096]">View {deal.customer}&apos;s full history →</Link></p>
       )}
 
       {!deal.confirmed && (
@@ -63,7 +63,7 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
       </div>
 
       {/* Incentive this deal drives */}
-      <section className="rounded-[18px] p-5 mb-6" style={{ background: "radial-gradient(80% 140% at 10% 0%, rgba(10,108,255,0.08), transparent 60%),#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+      <section className="rounded-[18px] p-5 mb-6" style={{ background: "radial-gradient(80% 140% at 10% 0%, rgba(0,118,217,0.08), transparent 60%),#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-display-xs text-ink-strong">Incentive this deal drives</h2>
           <span className="font-bold text-ink-strong text-[18px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(deal.drivesPaise)}</span>
@@ -73,8 +73,8 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
         ) : (
           <div className="grid gap-2">
             {deal.drivesLines.map((l, i) => (
-              <div key={i} className="flex items-start gap-3 rounded-[12px] px-4 py-3" style={{ background: "rgba(15,23,42,0.015)" }}>
-                <span className="shrink-0 inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "rgba(10,108,255,0.08)", color: "#0a47b3" }}>{l.lineCode}</span>
+              <div key={i} className="flex items-start gap-3 rounded-[12px] px-4 py-3" style={{ background: "rgba(10,24,42,0.015)" }}>
+                <span className="shrink-0 inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "rgba(0,118,217,0.08)", color: "#005096" }}>{l.lineCode}</span>
                 <p className="text-[13px] text-ink-muted leading-[1.5] flex-1">{l.explanation}</p>
                 <span className="font-bold text-ink-strong text-[14px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(l.amountPaise)}</span>
               </div>
@@ -85,18 +85,18 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
 
       <div className="grid grid-cols-2 max-md:grid-cols-1 gap-5 mb-6">
         {/* Timeline */}
-        <section className="rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+        <section className="rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
           <h2 className="text-display-xs text-ink-strong mb-4">Timeline</h2>
           <div className="grid gap-3">
-            <Ev color="#0a6cff" date={fmtDate(deal.bookedAt)} title="Booked" sub={`Category ${deal.category}`} />
-            <Ev color="#6366F1" date={fmtDate(deal.invoiceDate)} title="Invoiced" sub={`${deal.termsDays}-day terms · due ${fmtDate(deal.dueDate)}`} />
+            <Ev color="#0076d9" date={fmtDate(deal.bookedAt)} title="Booked" sub={`Category ${deal.category}`} />
+            <Ev color="#446DF1" date={fmtDate(deal.invoiceDate)} title="Invoiced" sub={`${deal.termsDays}-day terms · due ${fmtDate(deal.dueDate)}`} />
             {deal.receipts.map((r, i) => <Ev key={i} color="#22b563" date={fmtDate(r.receivedAt)} title="Payment received" sub={formatInrPaise(r.amountPaise)} />)}
             {deal.outstandingPaise > 0 && <Ev color="#b45309" date="now" title={`${formatInrPaise(deal.outstandingPaise)} outstanding`} sub={deal.daysPastTerms > 0 ? `${deal.daysPastTerms} days past terms` : "within terms"} />}
           </div>
         </section>
 
         {/* Audit */}
-        <section className="rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+        <section className="rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
           <h2 className="text-display-xs text-ink-strong mb-4">Audit trail</h2>
           {deal.audit.length === 0 ? (
             <p className="text-ink-muted text-[13.5px]">No recorded actions.</p>
@@ -104,7 +104,7 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
             <div className="grid gap-3">
               {deal.audit.map((a, i) => (
                 <div key={i} className="flex items-start gap-3">
-                  <span className="inline-block size-2 rounded-full mt-1.5 shrink-0" style={{ background: "#94a3b8" }} />
+                  <span className="inline-block size-2 rounded-full mt-1.5 shrink-0" style={{ background: "#93a4b8" }} />
                   <div className="text-[13px] leading-[1.5]">
                     <span className="font-bold text-ink-strong">{a.actor ?? "Someone"}</span> <span className="text-ink-muted">{ACTION_LABEL[a.action] ?? a.action}</span>
                     {typeof a.detail.amountPaise === "number" && <span className="text-ink-muted"> · {formatInrPaise(a.detail.amountPaise as number)}</span>}
@@ -125,7 +125,7 @@ export default async function DealPage({ params }: { params: Promise<{ invoiceId
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
-    <div className="rounded-[14px] p-4" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+    <div className="rounded-[14px] p-4" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
       <div className="text-ink-subtle text-[11px] font-bold uppercase tracking-[0.1em]">{label}</div>
       <div className="mt-1 font-bold text-[18px]" style={{ color: accent ?? "var(--color-ink-strong)", fontVariantNumeric: "tabular-nums" }}>{value}</div>
     </div>

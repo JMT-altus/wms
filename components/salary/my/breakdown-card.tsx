@@ -6,6 +6,7 @@ import type { Breakdown } from "@/lib/salary/daily-report";
 import { days, inrPaise, signedPaise } from "@/lib/salary/money";
 import { TONE } from "@/components/attendance/overview/theme";
 import { BLUE, BLUE_LINE, BLUE_SOFT, BORDER, BORDER_SOFT, HEAD_BG, NAVY, SECTION_HEAD, SECTION_TITLE, SLATE, SURFACE } from "@/components/salary/ui";
+import { SectionIcon } from "@/components/salary/section-icon";
 
 /**
  * How the month's pay was calculated — exactly the run's own figures, which the
@@ -26,7 +27,7 @@ export function BreakdownCard({ b, source, subjectName }: { b: Breakdown; source
     <section className="w-full overflow-hidden" style={SURFACE} aria-labelledby="bd-title" data-testid="breakdown-card">
       <div className={SECTION_HEAD}>
         <h2 id="bd-title" className={SECTION_TITLE}>
-          <ReceiptText size={15} aria-hidden style={{ color: BLUE }} /> {subjectName ? `How ${subjectName}'s salary is calculated` : "How your salary is calculated"}
+          <SectionIcon icon={ReceiptText} tone="violet" /> {subjectName ? `How ${subjectName}'s salary is calculated` : "How your salary is calculated"}
         </h2>
         <ToggleButton open={open} onClick={() => setOpen((o) => !o)} controls="bd-details" label={open ? "Hide calculation details" : "Show calculation details"} />
       </div>
@@ -144,7 +145,7 @@ export function ToggleButton({ open, onClick, controls, label }: { open: boolean
       onClick={onClick}
       aria-expanded={open}
       aria-controls={controls}
-      className="grid size-7 place-items-center rounded-md bg-white transition-colors hover:bg-[#F3F6FA] hover:text-[#0B4FB8] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20"
+      className="grid size-7 place-items-center rounded-md bg-white transition-colors hover:bg-[#EFF3F9] hover:text-[#0055A1] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20"
       style={{ border: `1px solid ${BORDER}`, color: NAVY }}
       aria-label={label}
     >

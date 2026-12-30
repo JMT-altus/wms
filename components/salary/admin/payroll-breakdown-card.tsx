@@ -7,6 +7,7 @@ import { payrollLines } from "@/lib/salary/payroll";
 import { inrPaise, signedPaise } from "@/lib/salary/money";
 import { TONE } from "@/components/attendance/overview/theme";
 import { BLUE, BLUE_LINE, BLUE_SOFT, BORDER_SOFT, NAVY, SECTION_HEAD, SECTION_TITLE, SLATE, SURFACE } from "@/components/salary/ui";
+import { SectionIcon } from "@/components/salary/section-icon";
 import { Detail, ToggleButton } from "@/components/salary/my/breakdown-card";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -31,7 +32,7 @@ export function PayrollBreakdownCard({ s }: { s: PayrollSummary }) {
     <section className="w-full overflow-hidden" style={SURFACE} aria-labelledby="pbd-title" data-testid="payroll-breakdown-card">
       <div className={SECTION_HEAD}>
         <h2 id="pbd-title" className={SECTION_TITLE}>
-          <ReceiptText size={15} aria-hidden style={{ color: BLUE }} /> How this month&apos;s payroll is calculated
+          <SectionIcon icon={ReceiptText} tone="violet" /> How this month&apos;s payroll is calculated
         </h2>
         <ToggleButton open={open} onClick={() => setOpen((o) => !o)} controls="pbd-details" label={open ? "Hide payroll details" : "Show payroll details"} />
       </div>
@@ -99,7 +100,7 @@ export function PayrollBreakdownCard({ s }: { s: PayrollSummary }) {
           </h3>
           <div className="mt-1.5 grid gap-2 text-[13px] sm:grid-cols-2 lg:grid-cols-4" style={{ color: SLATE }}>
             <Detail label="Eligible employees" value={`${n(s.eligible)} of ${n(s.activeEmployees)}`} hint={s.noProfile.length > 0 ? `No CTC profile: ${list(s.noProfile)}` : "Every active employee has a CTC profile"} />
-            <Detail label="Runs generated" value={`${n(s.included)} of ${n(s.eligible)}`} hint={s.notGenerated.length > 0 ? `No run yet: ${list(s.notGenerated)}` : s.imported > 0 ? `${n(s.imported)} imported from a salary log` : "One run per eligible employee"} />
+            <Detail label="Runs generated" value={`${n(s.covered)} of ${n(s.eligible)}`} hint={s.notGenerated.length > 0 ? `No run yet: ${list(s.notGenerated)}` : s.included > s.covered ? `plus ${n(s.included - s.covered)} for people no longer on the eligible roster` : s.imported > 0 ? `${n(s.imported)} imported from a salary log` : "One run per eligible employee"} />
             <Detail label="Paid out" value={inrPaise(s.paidPaise)} hint={`${n(s.paid)} paid · ${n(s.partial)} partly paid · ${n(s.pending)} pending`} />
             <Detail label="Needs review" value={s.stale > 0 ? n(s.stale) : "None"} hint={s.unchecked > 0 ? `${n(s.unchecked)} could not be checked against attendance` : "attendance unchanged since generation"} />
             <p className="text-[12px] leading-snug sm:col-span-2 lg:col-span-4">

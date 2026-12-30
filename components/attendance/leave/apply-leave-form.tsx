@@ -11,14 +11,14 @@ import { inclusiveLeaveDays } from "@/lib/leave/workflow";
 
 /*
  * The WMS module's white-and-blue language: navy text, pale blue-grey borders and
- * fills, the WMS blue (#0A6CFF) for focus, selection and the primary button.
+ * fills, the WMS blue (#0076D9) for focus, selection and the primary button.
  * Compact: 38px controls, 13.5px text, 13px labels.
  */
 const FIELD =
-  "h-[38px] w-full rounded-lg border border-[#D6DEEB] bg-white px-3 text-[13.5px] text-[#0B1F44] transition-[border-color,box-shadow] duration-150 placeholder:text-[#94A3B8] hover:border-[#B9C6DB] focus:border-[#0A6CFF] focus:outline-none focus:ring-[3px] focus:ring-[#0A6CFF]/15";
+  "h-[38px] w-full rounded-lg border border-[#D4DEEA] bg-white px-3 text-[13.5px] text-[#012143] transition-[border-color,box-shadow] duration-150 placeholder:text-[#93A4B8] hover:border-[#B7C7D7] focus:border-[#0076D9] focus:outline-none focus:ring-[3px] focus:ring-[#0076D9]/15";
 /** Shown, never edited (the server takes these from the session and the configured approver). `!` so it beats FIELD. */
-const READONLY = "cursor-default !border-[#E1E7F0] !bg-[#F5F8FC] !text-[#475569] focus:!ring-0";
-const BLUE = "#0A6CFF";
+const READONLY = "cursor-default !border-[#E0E8F0] !bg-[#F4F8FC] !text-[#455569] focus:!ring-0";
+const BLUE = "#0076D9";
 
 /**
  * Apply for Leave.
@@ -91,10 +91,10 @@ export function ApplyLeaveForm({
   return (
     <section aria-labelledby="new-leave-heading" className="min-w-0">
       {/* Same heading style as "My leave applications" beside it, so the two columns line up. */}
-      <h2 id="new-leave-heading" className="mb-2 text-[15px] font-semibold text-[#0B1F44]">
+      <h2 id="new-leave-heading" className="mb-2 text-[15px] font-semibold text-[#012143]">
         New application
       </h2>
-      <div className="rounded-xl bg-white" style={{ border: "1px solid #DCE4F0", boxShadow: "0 1px 2px rgba(11,31,68,0.05)" }}>
+      <div className="rounded-xl bg-white" style={{ border: "1px solid #DAE5EF", boxShadow: "0 1px 2px rgba(1,33,67,0.05)" }}>
       <form onSubmit={onSubmit} noValidate aria-label="Leave application">
         <div className="grid grid-cols-12 gap-x-3.5 gap-y-3.5 px-5 pb-4 pt-4 max-md:grid-cols-1 max-md:px-4">
           {/* Row 1 — who */}
@@ -134,18 +134,18 @@ export function ApplyLeaveForm({
               id="lv-days"
               aria-live="polite"
               className="flex h-[38px] items-center rounded-lg px-3 text-[13.5px] font-semibold tabular-nums"
-              style={days === null ? { background: "#F5F8FC", color: "#94A3B8", border: "1px solid #E1E7F0" } : { background: "#EEF4FF", color: "#0B4FB8", border: "1px solid #C9DAFB" }}
+              style={days === null ? { background: "#F4F8FC", color: "#93A4B8", border: "1px solid #E0E8F0" } : { background: "#ECF4FE", color: "#0055A1", border: "1px solid #C3DBF9" }}
             >
               {days === null ? "—" : `${days} day${days === 1 ? "" : "s"}`}
             </output>
           </Field>
-          <p className="col-span-12 -mt-2 text-[12px] text-[#64748B] max-md:col-span-1">
+          <p className="col-span-12 -mt-2 text-[12px] text-[#62758A] max-md:col-span-1">
             Both dates are counted. Sundays and holidays are not taken out here.
           </p>
 
           {/* Row 3 — what kind */}
           <fieldset className="col-span-12 max-md:col-span-1">
-            <legend className="mb-1.5 block text-[13px] font-semibold text-[#0B1F44]">Type of Leave</legend>
+            <legend className="mb-1.5 block text-[13px] font-semibold text-[#012143]">Type of Leave</legend>
             <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Type of Leave">
               {LEAVE_TYPES.map((t) => {
                 const active = leaveType === t;
@@ -156,15 +156,15 @@ export function ApplyLeaveForm({
                     role="radio"
                     aria-checked={active}
                     onClick={() => setLeaveType(t)}
-                    className={`inline-flex h-9 min-w-[132px] items-center gap-2 rounded-lg border px-3 text-[13.5px] font-medium transition-[border-color,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20 max-sm:flex-1 ${
-                      active ? "border-[#0A6CFF] bg-[#EEF4FF] text-[#0B4FB8]" : "border-[#D6DEEB] bg-white text-[#334155] hover:border-[#B9C6DB] hover:bg-[#F8FAFD]"
+                    className={`inline-flex h-9 min-w-[132px] items-center gap-2 rounded-lg border px-3 text-[13.5px] font-medium transition-[border-color,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20 max-sm:flex-1 ${
+                      active ? "border-[#0076D9] bg-[#ECF4FE] text-[#0055A1]" : "border-[#D4DEEA] bg-white text-[#314155] hover:border-[#B7C7D7] hover:bg-[#F7FAFE]"
                     }`}
                   >
                     {/* radio dot */}
                     <span
                       aria-hidden
                       className="grid size-4 shrink-0 place-items-center rounded-full border transition-colors"
-                      style={active ? { borderColor: BLUE, background: "#fff" } : { borderColor: "#B9C6DB", background: "#fff" }}
+                      style={active ? { borderColor: BLUE, background: "#fff" } : { borderColor: "#B7C7D7", background: "#fff" }}
                     >
                       {active && <span className="size-2 rounded-full" style={{ background: BLUE }} />}
                     </span>
@@ -195,11 +195,11 @@ export function ApplyLeaveForm({
           )}
         </div>
 
-        <div className="flex items-center justify-end border-t border-[#E6ECF5] px-5 py-3 max-md:px-4">
+        <div className="flex items-center justify-end border-t border-[#E5EDF5] px-5 py-3 max-md:px-4">
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#0A6CFF] px-4 text-[13.5px] font-semibold text-white shadow-[0_1px_2px_rgba(10,108,255,0.25)] transition-[background-color,box-shadow] duration-150 hover:bg-[#0058D6] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/30 disabled:cursor-not-allowed disabled:bg-[#5B9BFF] max-sm:w-full"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#0076D9] px-4 text-[13.5px] font-semibold text-white shadow-[0_1px_2px_rgba(0,118,217,0.25)] transition-[background-color,box-shadow] duration-150 hover:bg-[#0060B4] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/30 disabled:cursor-not-allowed disabled:bg-[#489EFD] max-sm:w-full"
           >
             {pending && <Loader2 size={15} className="animate-spin" aria-hidden />}
             {pending ? "Submitting…" : "Submit Leave Application"}
@@ -214,7 +214,7 @@ export function ApplyLeaveForm({
 function Field({ label, htmlFor, className = "", children }: { label: string; htmlFor: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={`min-w-0 max-md:col-span-1 ${className}`}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-semibold text-[#0B1F44]">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-semibold text-[#012143]">
         {label}
       </label>
       {children}
@@ -223,5 +223,5 @@ function Field({ label, htmlFor, className = "", children }: { label: string; ht
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="mt-1 text-[12px] leading-snug text-[#64748B]">{children}</p>;
+  return <p className="mt-1 text-[12px] leading-snug text-[#62758A]">{children}</p>;
 }

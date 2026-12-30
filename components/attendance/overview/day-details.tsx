@@ -109,7 +109,7 @@ export function DayDetailsTrigger({
           background: "#FFFFFF",
           border: `1px solid ${BORDER}`,
           borderRadius: 14,
-          boxShadow: "0 12px 32px -12px rgba(23, 43, 77, 0.28), 0 2px 6px -2px rgba(23, 43, 77, 0.08)",
+          boxShadow: "0 12px 32px -12px rgba(16, 44, 76, 0.28), 0 2px 6px -2px rgba(16, 44, 76, 0.08)",
         }}
         onPointerEnter={(e) => {
           if (isMouse(e)) cancelClose();
@@ -151,7 +151,7 @@ export function DayDetailsCard({ detail, onClose }: { detail: DayDetail; onClose
         <div className="flex shrink-0 items-center gap-1">
           <span
             className="rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] whitespace-nowrap"
-            style={t ? { background: t.bg, color: t.fg, border: `1px solid ${t.solid}33` } : { background: "#F6F8FB", color: SLATE }}
+            style={t ? { background: t.bg, color: t.fg, border: `1px solid ${t.solid}33` } : { background: "#F5F8FC", color: SLATE }}
             data-testid="day-details-status"
           >
             {detail.status}
@@ -161,7 +161,7 @@ export function DayDetailsCard({ detail, onClose }: { detail: DayDetail; onClose
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="grid size-6 place-items-center rounded-md hover:bg-[#F3F6FA] focus-visible:outline-2 focus-visible:outline-[#0A6CFF]"
+              className="grid size-6 place-items-center rounded-md hover:bg-[#F2F6FA] focus-visible:outline-2 focus-visible:outline-[#0076D9]"
               style={{ color: SLATE }}
             >
               <X size={14} aria-hidden />

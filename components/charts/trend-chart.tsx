@@ -50,7 +50,7 @@ export function TrendChart({ values, color, variant }: Props) {
   // Tick values for Y (just min + max).
   const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.round(n)}`);
 
-  const axisStroke = "rgba(15, 23, 42, 0.14)";
+  const axisStroke = "rgba(10, 24, 42, 0.14)";
   const axisLabelStyle = {
     fontFamily: "var(--font-mono-display), ui-monospace, monospace",
     fontSize: variant === "hero" ? 15 : 11,

@@ -98,7 +98,7 @@ export function RepImport() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.line} className="border-t" style={{ borderColor: "rgba(15,23,42,0.06)" }}>
+                <tr key={r.line} className="border-t" style={{ borderColor: "rgba(10,24,42,0.06)" }}>
                   <td className="px-2 py-1 tabular-nums">{r.line}</td>
                   <td className="px-2 py-1">{r.customerName ?? r.customer}</td>
                   <td className="px-2 py-1">{r.employeeName ?? r.employee}</td>

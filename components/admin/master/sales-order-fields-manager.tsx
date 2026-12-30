@@ -47,13 +47,13 @@ import { saveSalesOrderField, saveSalesOrderSection } from "@/app/(masters)/mast
  * the server re-validates it all.
  */
 
-const BOX = "h-9 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong disabled:bg-[#F6F8FB]";
+const BOX = "h-9 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong disabled:bg-[#F5F8FC]";
 const FIELD = `${BOX} w-full`;
-const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 const TYPE_LABEL: Record<string, string> = { text: "Text", date: "Date", amount: "Amount (₹)", number: "Number", percent: "Percentage", yesno: "Yes / No", choice: "Choice from a list", gstin: "GSTIN", state: "State", pincode: "Pincode", hsn: "HSN/SAC code" };
 const CONTROL_LABEL: Record<string, string> = { text: "Text box", date: "Date box", amount: "Number box", number: "Number box", percent: "Number box", yesno: "Yes / No buttons", choice: "Dropdown", gstin: "Text box (format checked)", state: "Dropdown in India, text elsewhere", pincode: "Text box (format checked)", hsn: "Text box (format checked)" };
 const MARKING_TEXT: Record<FieldMarking, string> = { Y: "Marked Y", "?": "Marked ?", Provision: "Provision", x: "x in the matrix", Update: "Pre-close (Update)", Custom: "Custom" };
-const MARKING_TONE: Record<FieldMarking, [string, string]> = { Y: ["#92400E", "#FEF3C7"], "?": ["#0369A1", "#E0F2FE"], Provision: ["#047857", "#ECFDF5"], x: ["#475569", "#F1F5F9"], Update: ["#B45309", "#FFFBEB"], Custom: ["#7C3AED", "#F5F3FF"] };
+const MARKING_TONE: Record<FieldMarking, [string, string]> = { Y: ["#92400E", "#FEF3C7"], "?": ["#2B65A6", "#E3F1FF"], Provision: ["#047857", "#ECFDF5"], x: ["#455569", "#F1F5F9"], Update: ["#B45309", "#FFFBEB"], Custom: ["#7C3AED", "#F5F3FF"] };
 const SUPPORT_TONE: Record<FieldSupport, [string, string]> = { full: ["#047857", "#ECFDF5"], recordOnly: ["#B45309", "#FFFBEB"], needsWork: ["#B91C1C", "#FEF2F2"] };
 const MARKINGS: readonly FieldMarking[] = [...SO_MARKINGS, "Custom"];
 
@@ -110,7 +110,7 @@ const Badge = ({ tone, title, children }: { tone: [string, string]; title?: stri
   </span>
 );
 const Pill = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button type="button" aria-pressed={on} onClick={onClick} className="rounded-pill px-3 py-1 text-[12.5px] font-bold" style={on ? { background: MASTERS_INK, color: "#fff" } : { background: "#EEF1F6", color: "#172B4D" }}>
+  <button type="button" aria-pressed={on} onClick={onClick} className="rounded-pill px-3 py-1 text-[12.5px] font-bold" style={on ? { background: MASTERS_INK, color: "#fff" } : { background: "#EDF2F6", color: "#102C4C" }}>
     {children}
   </button>
 );
@@ -318,7 +318,7 @@ export function SalesOrderFieldsManager({ settings, version, ready, helpTextRead
             {sec.helpText && <p className="mt-1 text-[12.5px] text-ink-muted">{sec.helpText}</p>}
             {open && fields.length === 0 && <p className="mt-2 text-[12.5px] text-ink-subtle">No field in this section yet.</p>}
             {open && fields.length > 0 && (
-              <div className="mt-2 overflow-x-auto">
+              <div className="list-scroll mt-2 overflow-auto">
                 <table className="w-full text-[12.5px]" style={{ minWidth: 960 }}>
                   <thead>
                     <tr className="text-left text-ink-subtle">
@@ -345,12 +345,12 @@ export function SalesOrderFieldsManager({ settings, version, ready, helpTextRead
                                 {MARKING_TEXT[f.marking]}
                               </Badge>
                               {f.locked && (
-                                <Badge tone={["#475569", "#F1F5F9"]}>
+                                <Badge tone={["#455569", "#F1F5F9"]}>
                                   <Lock size={10} aria-hidden /> Locked
                                 </Badge>
                               )}
                               {f.group && (
-                                <Badge tone={["#1D4ED8", "#EFF6FF"]} title={`A column of the ${SO_GROUP[f.group].rowLabel} rows, entered under each ${SO_GROUP[f.group].parent === "ledger" ? "ledger entry" : "order"}`}>
+                                <Badge tone={["#005CAC", "#EFF6FF"]} title={`A column of the ${SO_GROUP[f.group].rowLabel} rows, entered under each ${SO_GROUP[f.group].parent === "ledger" ? "ledger entry" : "order"}`}>
                                   Repeating rows
                                 </Badge>
                               )}
@@ -361,7 +361,7 @@ export function SalesOrderFieldsManager({ settings, version, ready, helpTextRead
                               )}
                               {off && <Badge tone={SUPPORT_TONE.needsWork}>Disabled</Badge>}
                               {!off && f.sectionOff && <Badge tone={SUPPORT_TONE.needsWork}>Off: section disabled</Badge>}
-                              {f.setting?.requirement && <Badge tone={["#0369A1", "#E0F2FE"]}>Changed from the matrix</Badge>}
+                              {f.setting?.requirement && <Badge tone={["#2B65A6", "#E3F1FF"]}>Changed from the matrix</Badge>}
                             </span>
                           </td>
                           <td className="whitespace-nowrap px-2 py-1.5">{SCOPE_LABEL[f.scope]}</td>
@@ -441,7 +441,7 @@ export function SalesOrderFieldsManager({ settings, version, ready, helpTextRead
         {draft && (
           <div className="grid gap-3">
             {current && (
-              <dl aria-label="About this field" className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg p-3 text-[12.5px]" style={{ background: "#F6F8FB" }}>
+              <dl aria-label="About this field" className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg p-3 text-[12.5px]" style={{ background: "#F5F8FC" }}>
                 <dt className="font-semibold text-ink-muted">Original marking</dt>
                 <dd className="text-ink-strong">{current.isCustom ? "Custom field (not in Tally's matrix)" : `${current.marking} in the Read Me worksheet${current.matrixRow ? `, row ${current.matrixRow}` : ""}`}</dd>
                 <dt className="font-semibold text-ink-muted">Type and input</dt>
@@ -540,7 +540,7 @@ export function SalesOrderFieldsManager({ settings, version, ready, helpTextRead
                   </select>
                 </label>
                 {draft.requirement === "conditional" && draft.condition && (
-                  <div className="grid grid-cols-[180px_1fr] max-sm:grid-cols-1 gap-2 rounded-lg p-3" style={{ background: "#F6F8FB" }}>
+                  <div className="grid grid-cols-[180px_1fr] max-sm:grid-cols-1 gap-2 rounded-lg p-3" style={{ background: "#F5F8FC" }}>
                     <select aria-label="Condition" className={FIELD} value={draft.condition.op} onChange={(e) => {
                       const op = e.target.value as Condition["op"];
                       setDraft({ ...draft, condition: op === "ledgerKind" ? { op, values: ["other"] } : op === "given" ? { op, field: conditionOn?.key ?? conditionFields[0]?.key ?? "" } : { op, field: conditionOn?.key ?? conditionFields[0]?.key ?? "", values: [] } });

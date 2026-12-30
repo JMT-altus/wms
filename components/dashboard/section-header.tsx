@@ -51,7 +51,7 @@ export function SectionHeader({
       aria-label={title}
       // scroll-mt clears the sticky header + filter bar + tab strip, so a tab
       // click doesn't park the heading underneath them.
-      className="mx-auto max-w-[1600px] px-8 max-md:px-4 dash-anchor mt-8"
+      className="mx-auto max-w-[1600px] px-8 max-md:px-4 dash-anchor mt-4"
     >
       <header
         className={`flex gap-3 border-b border-hairline pb-3 ${subtitle ? "items-start" : "items-center"}`}
@@ -85,7 +85,7 @@ export function SectionHeader({
                 <button
                   type="button"
                   aria-label={`About ${title}`}
-                  className="inline-flex size-5 items-center justify-center rounded-full text-ink-subtle outline-none transition-colors hover:text-ink-strong focus-visible:ring-2 focus-visible:ring-[#0A6CFF]/40"
+                  className="inline-flex size-5 items-center justify-center rounded-full text-ink-subtle outline-none transition-colors hover:text-ink-strong focus-visible:ring-2 focus-visible:ring-[#0076D9]/40"
                 >
                   <Info size={14} strokeWidth={2.2} />
                 </button>

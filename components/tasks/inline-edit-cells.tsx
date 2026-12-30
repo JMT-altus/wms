@@ -149,7 +149,7 @@ export function InlineDoerCell({
           sideOffset={6}
           collisionPadding={12}
           className="z-[60] w-[240px] rounded-chip border bg-surface-card p-1.5"
-          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px rgba(15,23,42,0.18)" }}
+          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px rgba(10,24,42,0.18)" }}
         >
           <div className="relative mb-1.5">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle" strokeWidth={2.2} />
@@ -255,7 +255,7 @@ export function InlinePriorityCell({
           sideOffset={6}
           collisionPadding={12}
           className="z-[60] min-w-[180px] rounded-chip border bg-surface-card p-1"
-          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px rgba(15,23,42,0.18)" }}
+          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px rgba(10,24,42,0.18)" }}
         >
           <ul role="listbox">
             {TASK_PRIORITIES.map((p) => {
@@ -380,7 +380,7 @@ export function InlineDueCell({
           sideOffset={6}
           collisionPadding={12}
           className="z-[60] rounded-chip border bg-surface-card p-3"
-          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px rgba(15,23,42,0.18)" }}
+          style={{ borderColor: "var(--color-hairline-strong)", boxShadow: "0 16px 40px rgba(10,24,42,0.18)" }}
         >
           <label className="block text-[12px] font-bold text-ink-subtle uppercase tracking-[0.06em] mb-1.5">
             Due date

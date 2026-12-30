@@ -83,12 +83,12 @@ export function DigestAndQuiet({ initial }: Props) {
                 color: frequency === opt ? "white" : "var(--color-ink-soft)",
                 background:
                   frequency === opt
-                    ? "linear-gradient(135deg, #0A6CFF, #0751BE)"
-                    : "rgba(15, 23, 42, 0.04)",
+                    ? "linear-gradient(135deg, #0076D9, #0057A4)"
+                    : "rgba(10, 24, 42, 0.04)",
                 border: `1px solid ${
                   frequency === opt
                     ? "transparent"
-                    : "rgba(15, 23, 42, 0.08)"
+                    : "rgba(10, 24, 42, 0.08)"
                 }`,
                 borderRadius: 10,
                 cursor: "pointer",
@@ -129,7 +129,7 @@ export function DigestAndQuiet({ initial }: Props) {
               fontWeight: 600,
               color: "var(--color-ink-strong)",
               background:
-                frequency === "off" ? "rgba(15, 23, 42, 0.04)" : "rgba(15, 23, 42, 0.025)",
+                frequency === "off" ? "rgba(10, 24, 42, 0.04)" : "rgba(10, 24, 42, 0.025)",
               border: "1px solid var(--color-hairline-strong)",
               borderRadius: 10,
               outline: "none",
@@ -225,7 +225,7 @@ export function DigestAndQuiet({ initial }: Props) {
               fontWeight: 600,
               color: "var(--color-ink-soft)",
               background: "transparent",
-              border: "1px solid rgba(15, 23, 42, 0.14)",
+              border: "1px solid rgba(10, 24, 42, 0.14)",
               borderRadius: 10,
               cursor: "pointer",
             }}
@@ -267,7 +267,7 @@ export function DigestAndQuiet({ initial }: Props) {
               width: 44,
               height: 24,
               borderRadius: 999,
-              background: escalation ? "#16A34A" : "rgba(15, 23, 42, 0.18)",
+              background: escalation ? "#16A34A" : "rgba(10, 24, 42, 0.18)",
               position: "relative",
               transition: "background 0.18s ease",
             }}
@@ -282,7 +282,7 @@ export function DigestAndQuiet({ initial }: Props) {
                 height: 20,
                 borderRadius: 999,
                 background: "var(--color-surface-card)",
-                boxShadow: "0 1px 3px rgba(15, 23, 42, 0.2)",
+                boxShadow: "0 1px 3px rgba(10, 24, 42, 0.2)",
                 transition: "left 0.18s ease",
               }}
             />

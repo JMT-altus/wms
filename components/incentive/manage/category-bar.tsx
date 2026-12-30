@@ -19,8 +19,8 @@ export function CategoryBar({ category, view, program, month }: { category: Calc
   const keep = q.toString() ? `?${q.toString()}` : "";
   const section = view === "calculation" ? { href: `/incentive/manage/calculate${keep}`, label: "Calculate Incentives" } : { href: `/incentive/manage/approvals${program ? `?program=${program}` : ""}`, label: "Review & Incentive Approvals" };
   return (
-    <div className="mb-3">
-      <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-[12.5px] text-ink-muted">
+    <div className="mb-2">
+      <nav aria-label="Breadcrumb" className="mb-1.5 flex flex-wrap items-center gap-1 text-[12px] text-ink-muted">
         <Link href={`/incentive/manage/overview${keep}` as Route} className="font-semibold underline-offset-2 hover:underline" style={{ color: BLUE }}>
           Incentive Management
         </Link>
@@ -33,14 +33,14 @@ export function CategoryBar({ category, view, program, month }: { category: Calc
           Category {category}
         </span>
       </nav>
-      <nav aria-label="Categories" className="flex flex-wrap gap-1.5 text-[12.5px] font-bold">
+      <nav aria-label="Categories" className="no-scrollbar flex flex-nowrap gap-1 overflow-x-auto text-[11.5px] font-bold">
         {ALL_CATEGORIES.map((c) => (
           <Link
             key={c}
             href={(view === "calculation" ? calcHref(c, program ?? null, month ? `${month}-01` : null) : approvalsHref(c, program ?? null)) as Route}
             aria-current={c === category ? "page" : undefined}
-            className="rounded-pill px-3 py-1"
-            style={c === category ? { background: BLUE, color: "#fff" } : { background: "#EEF1F6", color: "#172B4D" }}
+            className="shrink-0 whitespace-nowrap rounded-pill px-2 py-1"
+            style={c === category ? { background: BLUE, color: "#fff" } : { background: "#EDF2F6", color: "#102C4C" }}
           >
             {c} · {CATEGORY_SHORT[c]}
           </Link>

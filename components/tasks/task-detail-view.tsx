@@ -362,7 +362,7 @@ export function TaskDetailView({
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(ellipse 38% 60% at 92% 10%, rgba(10, 108, 255, 0.04), transparent 65%)",
+            "radial-gradient(ellipse 38% 60% at 92% 10%, rgba(0, 118, 217, 0.04), transparent 65%)",
         }}
       />
 
@@ -438,7 +438,7 @@ export function TaskDetailView({
                   ease: [0.2, 0.7, 0.3, 1],
                 }}
                 className="rounded-section border border-hairline-strong bg-white p-5"
-                style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+                style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
               >
                 <div className="flex items-center justify-between mb-4">
                   <div
@@ -512,7 +512,7 @@ export function TaskDetailView({
                     looking heavy. */}
                 <section
                   className="rounded-section bg-white border border-hairline-strong px-5 py-4 max-md:px-4 max-md:py-3.5 relative overflow-hidden"
-                  style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+                  style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
                 >
                   {/* Top red accent strip — ties the card to the brand */}
                   <div
@@ -552,7 +552,7 @@ export function TaskDetailView({
                 top so the eye lands on it first. */}
             <section
               className="rounded-section border border-hairline-strong bg-white px-4 py-3.5 relative overflow-hidden"
-              style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+              style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
             >
               <InteractiveStatusPill
                 taskId={task.id}
@@ -618,7 +618,7 @@ export function TaskDetailView({
             {anyAction && (
               <section
                 className="rounded-section border border-hairline-strong bg-white"
-                style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+                style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
               >
                 <ActionRail
                   taskId={task.id}
@@ -885,7 +885,7 @@ function InteractiveStatusPill({
           className="absolute left-0 mt-2 z-50 min-w-[220px] max-h-[320px] overflow-y-auto rounded-chip border bg-surface-card"
           style={{
             borderColor: "var(--color-hairline-strong)",
-            boxShadow: "0 16px 40px rgba(15, 23, 42, 0.18)",
+            boxShadow: "0 16px 40px rgba(10, 24, 42, 0.18)",
           }}
         >
           {options.map((s) => {
@@ -920,7 +920,7 @@ function InteractiveStatusPill({
                   className="inline-block size-2.5 rounded-full shrink-0"
                   style={{
                     background: tone.startsWith("#") ? tone : `var(--color-${tone})`,
-                    boxShadow: "inset 0 0 0 1px rgba(15, 23, 42, 0.18)",
+                    boxShadow: "inset 0 0 0 1px rgba(10, 24, 42, 0.18)",
                   }}
                 />
                 <span
@@ -998,7 +998,7 @@ function ArchiveToggle({ taskId, archived }: { taskId: string; archived: boolean
         type="button"
         onClick={toggle}
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-hairline-strong bg-white px-3 h-9 text-[13.5px] font-semibold text-ink-strong transition-colors hover:bg-[#F8FAFD] hover:border-[#9fb2d1] disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-hairline-strong bg-white px-3 h-9 text-[13.5px] font-semibold text-ink-strong transition-colors hover:bg-[#F7FAFE] hover:border-[#9bb4d0] disabled:opacity-60"
       >
         {pending ? (
           <Loader2 size={15} className="animate-spin" />
@@ -1049,7 +1049,7 @@ function TopHeaderStrip({
             type="button"
             onClick={() => router.back()}
             aria-label="Back"
-            className="size-8 inline-flex items-center justify-center rounded-lg border border-hairline-strong bg-white hover:bg-[#F8FAFD] hover:border-[#9fb2d1] transition-colors text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+            className="size-8 inline-flex items-center justify-center rounded-lg border border-hairline-strong bg-white hover:bg-[#F7FAFE] hover:border-[#9bb4d0] transition-colors text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
           >
             <ChevronLeft size={16} strokeWidth={2.4} />
           </button>
@@ -1057,7 +1057,7 @@ function TopHeaderStrip({
             type="button"
             onClick={() => router.forward()}
             aria-label="Forward"
-            className="size-8 inline-flex items-center justify-center rounded-lg border border-hairline-strong bg-white hover:bg-[#F8FAFD] hover:border-[#9fb2d1] transition-colors text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+            className="size-8 inline-flex items-center justify-center rounded-lg border border-hairline-strong bg-white hover:bg-[#F7FAFE] hover:border-[#9bb4d0] transition-colors text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
           >
             <ChevronRight size={16} strokeWidth={2.4} />
           </button>
@@ -1104,14 +1104,14 @@ function TopHeaderStrip({
       <div className="flex items-center gap-2 shrink-0">
         <Link
           href={`/tasks/${task.id}/focus` as Route}
-          className="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold text-ink-soft border border-hairline-strong bg-white hover:bg-[#F8FAFD] hover:border-[#9fb2d1] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+          className="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold text-ink-soft border border-hairline-strong bg-white hover:bg-[#F7FAFE] hover:border-[#9bb4d0] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
         >
           <Maximize2 size={14} strokeWidth={2.4} />
           Focus
         </Link>
         <Link
           href={`/tasks/new?from=${task.id}` as Route}
-          className="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold text-ink-soft border border-hairline-strong bg-white hover:bg-[#F8FAFD] hover:border-[#9fb2d1] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+          className="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold text-ink-soft border border-hairline-strong bg-white hover:bg-[#F7FAFE] hover:border-[#9bb4d0] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
         >
           <Copy size={14} strokeWidth={2.4} />
           Duplicate
@@ -1120,10 +1120,10 @@ function TopHeaderStrip({
           <button
             type="button"
             onClick={onStartEdit}
-            className="inline-flex h-8 items-center gap-1.5 px-3.5 rounded-lg text-[13px] font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+            className="inline-flex h-8 items-center gap-1.5 px-3.5 rounded-lg text-[13px] font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
             style={{
-              background: "#0A6CFF",
-              boxShadow: "0 1px 2px rgba(10, 108, 255, 0.3)",
+              background: "#0076D9",
+              boxShadow: "0 1px 2px rgba(0, 118, 217, 0.3)",
             }}
           >
             <Pencil size={14} strokeWidth={2.6} />
@@ -1159,7 +1159,7 @@ function ActivityCard({
   return (
     <section
       className="rounded-section bg-white border border-hairline-strong px-5 py-4 max-md:px-4 max-md:py-3.5"
-      style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+      style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
     >
       <h2
         className="text-ink-strong mb-4"

@@ -148,8 +148,8 @@ export function PlanWorkspace({
       {/* Search and the create row. Kept above the controls band because they
           ADD rows or find one; everything in the band below only narrows what
           is already there. */}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <label className="relative flex-1 min-w-[260px]">
+      <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+        <label className="relative flex-1 min-w-[180px]">
           <Search
             size={14}
             strokeWidth={2.4}
@@ -161,7 +161,7 @@ export function PlanWorkspace({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Local search — projects, milestones, results, actions"
             aria-label="Search the plan"
-            className="w-full rounded-lg pl-9 pr-3 h-9 text-[13.5px] outline-none transition-colors duration-150 hover:border-[#B9C6DA] focus:border-[#14336B] focus:shadow-[0_0_0_3px_rgba(20,51,107,0.14)] motion-reduce:transition-none"
+            className="w-full rounded-lg pl-9 pr-3 h-8 text-[13px] outline-none transition-colors duration-150 hover:border-[#B7C7D7] focus:border-[#003669] focus:shadow-[0_0_0_3px_rgba(0,54,105,0.14)] motion-reduce:transition-none"
             style={{
               background: "#FFFFFF",
               border: `1px solid ${PLAN_EDGE}`,

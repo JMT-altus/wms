@@ -122,7 +122,7 @@ export function SessionsCard({ sessions }: Props) {
             display: "flex",
             flexDirection: "column",
             gap: 1,
-            background: "rgba(15, 23, 42, 0.06)",
+            background: "rgba(10, 24, 42, 0.06)",
             border: "1px solid var(--color-hairline)",
             borderRadius: 12,
             overflow: "hidden",
@@ -205,9 +205,9 @@ export function SessionsCard({ sessions }: Props) {
                       padding: "9px 16px",
                       fontSize: 13,
                       fontWeight: 600,
-                      color: "rgb(0, 66, 138)",
+                      color: "rgb(0, 68, 129)",
                       background: "transparent",
-                      border: "1px solid rgba(0, 66, 138, 0.24)",
+                      border: "1px solid rgba(0, 68, 129, 0.24)",
                       borderRadius: 10,
                       cursor: "pointer",
                     }}
@@ -232,7 +232,7 @@ export function SessionsCard({ sessions }: Props) {
             fontWeight: 600,
             color: "white",
             background: busy
-              ? "rgba(15, 23, 42, 0.18)"
+              ? "rgba(10, 24, 42, 0.18)"
               : "linear-gradient(135deg, #DC2626, #991B1B)",
             border: "none",
             borderRadius: 10,

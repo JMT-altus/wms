@@ -170,7 +170,7 @@ function Modal({
   return (
     <div
       className="fixed inset-0 z-[60] grid place-items-center p-4"
-      style={{ background: "rgba(15,23,42,0.45)" }}
+      style={{ background: "rgba(10,24,42,0.45)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
@@ -180,7 +180,7 @@ function Modal({
     >
       <div
         className={`w-full ${wide ? "max-w-[720px]" : "max-w-[480px]"} max-h-[90vh] overflow-y-auto rounded-section bg-surface-card px-6 py-6`}
-        style={{ border: "1px solid var(--color-ink-strong)", boxShadow: `0 3px 0 0 ${accent}, 0 30px 60px -20px rgba(15,23,42,0.4)` }}
+        style={{ border: "1px solid var(--color-ink-strong)", boxShadow: `0 3px 0 0 ${accent}, 0 30px 60px -20px rgba(10,24,42,0.4)` }}
       >
         {children}
       </div>

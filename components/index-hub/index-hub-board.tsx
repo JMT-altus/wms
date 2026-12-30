@@ -73,9 +73,9 @@ export function IndexHubBoard({ sections, isAdmin }: Props) {
               editing
                 ? {
                     background:
-                      "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                      "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                     color: "#fff",
-                    boxShadow: "0 6px 18px -6px rgba(10, 108, 255, 0.55)",
+                    boxShadow: "0 6px 18px -6px rgba(0, 118, 217, 0.55)",
                   }
                 : { border: "1px solid var(--color-hairline)", background: "var(--color-surface-card)" }
             }
@@ -159,7 +159,7 @@ function SectionCard({
   return (
     <section
       className="rounded-section border border-hairline bg-surface-card p-6"
-      style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+      style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
     >
       <div className="mb-4 flex items-center gap-3">
         {editing && (
@@ -354,7 +354,7 @@ function AddLink({ sectionId }: { sectionId: string }) {
         onClick={submit}
         disabled={pending}
         className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-bold text-white transition-all hover:brightness-110 disabled:opacity-60"
-        style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)" }}
+        style={{ background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)" }}
       >
         {pending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
         Add button
@@ -402,7 +402,7 @@ function AddSection() {
         onClick={submit}
         disabled={pending}
         className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-[14px] font-bold text-white transition-all hover:brightness-110 disabled:opacity-60"
-        style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)" }}
+        style={{ background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)" }}
       >
         {pending ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Add section

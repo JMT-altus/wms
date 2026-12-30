@@ -110,12 +110,12 @@ export default async function KanbanPage({ searchParams }: PageProps) {
           client: filters.clients,
         }}
       />
-      <main className="wms-fill w-full px-4 max-md:px-3 pt-3 pb-3">
+      <main className="wms-fill w-full px-4 max-md:px-3 pt-1.5 pb-2">
         {/* Light canvas (sir's changes #1) — full-bleed (no centred max-width
             gutters), clean white surface; status colour lives in the columns. */}
         <section
           className="relative overflow-hidden rounded-section border border-hairline-strong p-3 max-md:p-2.5"
-          style={{ background: "#ffffff", boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)" }}
+          style={{ background: "#ffffff", boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)" }}
         >
           {/* Brand rule across the top edge of the board panel — the same
               signature the other module panels wear. */}
@@ -124,7 +124,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
             className="absolute inset-x-0 top-0 h-[2px]"
             style={{ background: "var(--color-altus-red)" }}
           />
-          <header className="relative mb-2 flex items-center justify-between gap-4">
+          <header className="relative mb-1 flex items-center justify-between gap-4">
             {/* A level-1 heading on a div, on purpose: globals.css sizes every <h1> at
                 30–46px with !important, so no inline size can shrink it. The role keeps
                 it the page's h1. */}
@@ -135,7 +135,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
                 fontWeight: 800,
-                fontSize: 21,
+                fontSize: 17,
                 letterSpacing: "-0.02em",
                 lineHeight: 1.1,
               }}
@@ -144,7 +144,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
             </div>
             <Link
               href={"/tasks" as Route}
-              className="shrink-0 rounded-lg border border-hairline-strong bg-white px-3.5 h-8 inline-flex items-center text-[13px] font-semibold text-ink-soft transition-colors hover:border-[#9fb2d1] hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+              className="shrink-0 rounded-lg border border-hairline-strong bg-white px-3 h-7 inline-flex items-center text-[12.5px] font-semibold text-ink-soft transition-colors hover:border-[#9bb4d0] hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
             >
               List View →
             </Link>

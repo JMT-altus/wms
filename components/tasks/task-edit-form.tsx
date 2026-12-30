@@ -95,7 +95,7 @@ function FieldShell({
       >
         {label}
         {required && (
-          <span className="ml-1" style={{ color: "rgb(0, 66, 138)" }}>
+          <span className="ml-1" style={{ color: "rgb(0, 68, 129)" }}>
             *
           </span>
         )}
@@ -109,7 +109,7 @@ function FieldShell({
         className="block h-[1.5px] mt-px rounded-full"
         style={{
           background:
-            "linear-gradient(90deg, rgb(2, 99, 204), rgb(0, 66, 138))",
+            "linear-gradient(90deg, rgb(0, 102, 190), rgb(0, 68, 129))",
           transform: focused ? "scaleX(1)" : "scaleX(0)",
           transformOrigin: "left center",
           transition: "transform 380ms cubic-bezier(0.2, 0.7, 0.3, 1)",
@@ -285,7 +285,7 @@ export function TaskEditForm({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-hairline px-3.5 py-3 text-[15px] bg-white outline-none transition-shadow focus:border-[rgba(10, 108, 255,0.55)] focus:shadow-[0_0_0_4px_rgba(10, 108, 255,0.10)]";
+    "w-full rounded-lg border border-hairline px-3.5 py-3 text-[15px] bg-white outline-none transition-shadow focus:border-[rgba(0, 118, 217,0.55)] focus:shadow-[0_0_0_4px_rgba(0, 118, 217,0.10)]";
 
   return (
     <motion.form
@@ -533,7 +533,7 @@ export function TaskEditForm({
           className="rounded-lg p-4 grid grid-cols-2 gap-3 max-md:grid-cols-1"
           style={{
             background: "var(--vp-cyan-tint)",
-            border: "1px solid rgba(10, 108, 255, 0.32)",
+            border: "1px solid rgba(0, 118, 217, 0.32)",
           }}
         >
           <div className="col-span-2 -mb-1">
@@ -617,8 +617,8 @@ export function TaskEditForm({
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-[14px] font-semibold text-white disabled:opacity-50"
           style={{
             background:
-              "linear-gradient(135deg, rgb(244, 85, 77), rgb(2, 99, 204) 45%, rgb(0, 66, 138))",
-            boxShadow: "0 8px 20px -10px rgba(10, 108, 255, 0.55)",
+              "linear-gradient(135deg, rgb(244, 85, 77), rgb(0, 102, 190) 45%, rgb(0, 68, 129))",
+            boxShadow: "0 8px 20px -10px rgba(0, 118, 217, 0.55)",
           }}
         >
           {pending ? "Saving…" : "Save changes"}

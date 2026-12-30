@@ -21,7 +21,7 @@ export default async function IncentiveHistoryPage({ searchParams }: { searchPar
   const rights = await incentiveCalcRights(me);
   if (!rights.view)
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageHeader section="history" />
         <NoCalcAccess />
       </main>
@@ -44,7 +44,7 @@ export default async function IncentiveHistoryPage({ searchParams }: { searchPar
   adjustments.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const names = employeesOf(rows);
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <ManageHistory
         programs={programs}
         program={program}

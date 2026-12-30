@@ -46,7 +46,7 @@ export function rowsMatchTotal(rows: InstallmentRow[], total: number): boolean {
 // ── Rows editor (partial_payment + slabs share this) ────────────────────────
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-[15px] bg-white";
+  "w-full rounded-md border border-[#CAD5E1] px-3 py-2 text-[15px] bg-white";
 
 const inrFmt = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -96,7 +96,7 @@ export function RowsEditor({
 
   return (
     <div className="space-y-2.5">
-      <div className="hidden sm:grid grid-cols-[1fr_1fr_1fr_auto] gap-2 text-[12px] font-semibold uppercase tracking-wide text-[#64748B]">
+      <div className="hidden sm:grid grid-cols-[1fr_1fr_1fr_auto] gap-2 text-[12px] font-semibold uppercase tracking-wide text-[#62758A]">
         <span>Due date</span>
         <span>Amount (₹)</span>
         <span>Balance</span>
@@ -126,14 +126,14 @@ export function RowsEditor({
               className={INPUT_CLASS}
               aria-label="Installment amount"
             />
-            <span className="text-[14px] font-medium text-[#475569] tabular-nums px-1">
+            <span className="text-[14px] font-medium text-[#455569] tabular-nums px-1">
               {inrFmt.format(balance)}
             </span>
             <button
               type="button"
               onClick={() => removeRow(r.id)}
               aria-label="Remove row"
-              className="justify-self-end shrink-0 rounded p-1.5 text-[#64748B] hover:text-[#0751BE]"
+              className="justify-self-end shrink-0 rounded p-1.5 text-[#62758A] hover:text-[#0057A4]"
             >
               <X size={16} />
             </button>
@@ -144,7 +144,7 @@ export function RowsEditor({
       <button
         type="button"
         onClick={addRow}
-        className="rounded-md border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-[14px] font-medium text-[#0F172A] hover:border-[#94A3B8]"
+        className="rounded-md border border-dashed border-[#CAD5E1] bg-[#F7FAFE] px-3 py-2 text-[14px] font-medium text-[#0A182A] hover:border-[#93A4B8]"
       >
         + Add Row
       </button>

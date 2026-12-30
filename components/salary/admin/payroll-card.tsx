@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import type { Route } from "next";
-import { AlertTriangle, FileSpreadsheet, Wallet } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, IndianRupee, Wallet } from "lucide-react";
 import type { PayrollSummary } from "@/lib/salary/payroll";
 import { payrollStatus } from "@/lib/salary/payroll";
 import { inrPaise, signedPaise } from "@/lib/salary/money";
-import { BLUE, BLUE_LINE, BLUE_TEXT, BTN, BORDER_SOFT, NAVY, SECTION_HEAD, SLATE, SURFACE } from "@/components/salary/ui";
+import { BLUE, BLUE_LINE, BLUE_TEXT, BTN, BORDER_SOFT, HERO_AMOUNT, HERO_MEDALLION, HERO_WASH, NAVY, SECTION_HEAD, SLATE, SURFACE, WARM_GRADIENT } from "@/components/salary/ui";
 import { PaymentStatusPill } from "@/components/salary/my/status-pill";
 
 const n = (v: number) => v.toLocaleString("en-IN");
@@ -44,26 +42,31 @@ export function PayrollCard({
         <div className="max-md:w-full">{selector}</div>
       </div>
 
-      <div className="px-4 py-3.5">
+      <div className="px-4 py-4 sm:px-5 sm:py-5" style={HERO_WASH}>
         {s.included > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             {/* The amount, and how far the roster is covered. */}
-            <div className="min-w-0">
-              <p className="text-[28px] font-bold leading-none tabular-nums tracking-[-0.01em]" style={{ color: NAVY }} data-testid="net-payable">
-                {inrPaise(s.netPaise)}
-              </p>
-              <p className="mt-1.5 text-[12.5px] tabular-nums" style={{ color: SLATE }} data-testid="payroll-coverage">
-                {n(s.included)} {s.included === 1 ? "run" : "runs"} · {n(s.included)} of {n(s.eligible)} eligible {s.eligible === 1 ? "employee" : "employees"}
-                {skipped > 0 ? ` · ${n(skipped)} without a CTC profile` : ""}
-                {s.disbursed > 0 ? ` · ${inrPaise(s.paidPaise)} paid out` : ""}
-              </p>
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span aria-hidden className={HERO_MEDALLION} style={{ background: WARM_GRADIENT }}>
+                <IndianRupee size={22} />
+              </span>
+              <div className="min-w-0">
+                <p className={HERO_AMOUNT} style={{ color: NAVY }} data-testid="net-payable">
+                  {inrPaise(s.netPaise)}
+                </p>
+                <p className="mt-2 text-[12.5px] leading-snug tabular-nums" style={{ color: SLATE }} data-testid="payroll-coverage">
+                  {n(s.included)} {s.included === 1 ? "run" : "runs"} · {n(s.covered)} of {n(s.eligible)} eligible {s.eligible === 1 ? "employee" : "employees"}
+                  {skipped > 0 ? ` · ${n(skipped)} without a CTC profile` : ""}
+                  {s.disbursed > 0 ? ` · ${inrPaise(s.paidPaise)} paid out` : ""}
+                </p>
+              </div>
             </div>
             {/* Whether it has been paid, and the month's workbook. */}
             <div className="flex flex-wrap items-center gap-2">
               {status && <PaymentStatusPill status={status} variant="neutral" />}
-              <Link href={`/salary/export.xlsx?month=${month}` as Route} prefetch={false} className={BTN} style={{ border: `1px solid ${BLUE_LINE}`, color: BLUE_TEXT }}>
+              <a href={`/salary/export.xlsx?month=${month}`} className={BTN} style={{ border: `1px solid ${BLUE_LINE}`, color: BLUE_TEXT }}>
                 <FileSpreadsheet size={14} aria-hidden /> Export Excel
-              </Link>
+              </a>
             </div>
           </div>
         ) : (

@@ -19,8 +19,7 @@ export default async function SalesCoordinatorsPage() {
       <header className="mb-4">
         <h1 className="text-[24px] font-extrabold tracking-tight text-ink-strong">Sales Coordinators</h1>
         <p className="mt-1 max-w-[720px] text-[14px] text-ink-subtle">
-          Link each login to the Sales Coordinator name the Collection Master uses, so they see their own scorecard on the Collection Tracker.
-          Mark admin and system logins as “Not a Sales Coordinator”. Nothing is linked automatically.
+          Link each login to its Sales Coordinator name so they see their own scorecard; nothing links automatically.
         </p>
       </header>
       <SalesCoordinatorLinks storageReady={data.storageReady} rows={data.rows} labels={data.labels} canEdit={isSuperAdmin(me.email)} myId={me.id} />

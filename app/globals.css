@@ -3,39 +3,39 @@
 
 @theme inline {
   /* canvas + surfaces */
-  --color-canvas-base:     #e9f0fa;
-  --color-canvas-base-2:   #dbe6f5;
+  --color-canvas-base:     #e8f0fa;
+  --color-canvas-base-2:   #d9e7f4;
   --color-surface-card:    #ffffff;
-  --color-surface-soft:    #f8fafc;
+  --color-surface-soft:    #f7fafe;
   --color-surface-track:   #f1f5f9;
 
   /* ink ramp */
-  --color-ink-strong:      #0f172a;
-  --color-ink:             #1f2937;
-  --color-ink-soft:        #334155;
-  --color-ink-muted:       #475569;
-  --color-ink-subtle:      #64748b;
+  --color-ink-strong:      #0a182a;
+  --color-ink:             #1e2936;
+  --color-ink-soft:        #314155;
+  --color-ink-muted:       #455569;
+  --color-ink-subtle:      #62758a;
 
   /* hairlines — subtly blue-tinted + more visible so every bordered panel
      reads with a defined edge across the whole app (pairs with the card
      wash + elevated shadows for a consistent dimensional look). */
-  --color-hairline:        rgba(37, 71, 178, 0.13);
-  --color-hairline-strong: rgba(37, 71, 178, 0.24);
+  --color-hairline:        rgba(0, 81, 152, 0.13);
+  --color-hairline-strong: rgba(0, 81, 152, 0.24);
 
   /* The outer edge of a table or sheet. The app's own navy — the same family
-     as the header and the nav rails (#001b3d → #013a6b) — rather than a pale
+     as the header and the nav rails (#001b3c → #063a6b) — rather than a pale
      hairline, so a register reads as a defined object on the canvas instead
      of dissolving into it. Only the OUTER edge: the rules between rows and
      columns stay hairlines, or the table turns into a grid of boxes. */
-  --color-table-edge:      #013a6b;
+  --color-table-edge:      #063a6b;
 
   /* JMT brand accent (teal) — token name kept (--color-altus-red) for
      back-compat with ~50 component refs; value matches the JMT Drive Solutions logo. */
-  --color-altus-red:       #0A6CFF;
-  --color-altus-red-deep:  #0751BE;
+  --color-altus-red:       #0076D9;
+  --color-altus-red-deep:  #0057A4;
 
   /* status palette */
-  --color-blue:    #3b82f6;  --color-blue-deep:   #1d4ed8;  --color-blue-bg:   #eff6ff;
+  --color-blue:    #0a86f2;  --color-blue-deep:   #005cac;  --color-blue-bg:   #eff6ff;
   --color-green:   #22c55e;  --color-green-deep:  #15803d;  --color-green-bg:  #ecfdf5;
   --color-amber:   #f59e0b;  --color-amber-deep:  #b45309;  --color-amber-bg:  #fffbeb;
   --color-red:     #E10600;  --color-red-deep:    #A80400;  --color-red-bg:    #fef2f2;
@@ -44,16 +44,16 @@
   /* extended tones (Manan status palette): yellow, orange, slate=dark grey, brown */
   --color-yellow:  #eab308;  --color-yellow-deep: #a16207;  --color-yellow-bg: #fefce8;
   --color-orange:  #f97316;  --color-orange-deep: #c2410c;  --color-orange-bg: #fff7ed;
-  --color-slate:   #64748b;  --color-slate-deep:  #334155;  --color-slate-bg:  #f1f5f9;
+  --color-slate:   #62758a;  --color-slate-deep:  #314155;  --color-slate-bg:  #f1f5f9;
   --color-brown:   #92724e;  --color-brown-deep:  #6b4a2b;  --color-brown-bg:  #f6f1ea;
-  --color-stone:   #9ca3af;  --color-stone-deep:  #6b7280;  --color-stone-bg:  #f9fafb;
-  --color-cyan:      #06b6d4;  --color-cyan-deep:      #0e7490;  --color-cyan-bg:      #ecfeff;
+  --color-stone:   #9aa4ae;  --color-stone-deep:  #67737f;  --color-stone-bg:  #f7fafe;
+  --color-cyan:      #42b0e7;  --color-cyan-deep:      #247297;  --color-cyan-bg:      #ecfeff;
   --color-tangerine: #ea580c;  --color-tangerine-deep: #9a3412;  --color-tangerine-bg: #fff7ed;
   --color-crimson:   #b91c1c;  --color-crimson-deep:   #7f1d1d;  --color-crimson-bg:   #fef2f2;
   --color-pink:      #ec4899;  --color-pink-deep:      #be185d;  --color-pink-bg:      #fdf2f8;
   /* attendance Phase B tones: teal=comp-off, indigo=holiday */
   --color-teal:    #14b8a6;  --color-teal-deep:   #0f766e;  --color-teal-bg:   #f0fdfa;
-  --color-indigo:  #6366f1;  --color-indigo-deep: #4338ca;  --color-indigo-bg: #eef2ff;
+  --color-indigo:  #446df1;  --color-indigo-deep: #2340ca;  --color-indigo-bg: #eaf3fe;
 
   /* main-nav pills */
   --color-nav-pill-bg:        rgba(255, 255, 255, 0.06);
@@ -84,8 +84,8 @@
 
   /* Profile v2 — filled-input and subtle-stripe surfaces. Used heavily
      in /profile cards. Override in dark theme for legible inputs. */
-  --color-surface-input:   rgba(15, 23, 42, 0.025);
-  --color-surface-stripe:  rgba(15, 23, 42, 0.03);
+  --color-surface-input:   rgba(10, 24, 42, 0.025);
+  --color-surface-stripe:  rgba(10, 24, 42, 0.03);
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@
    runtime, system-wide. Values mirror the @theme block exactly.
    ──────────────────────────────────────────────────────────────────── */
 :root {
-  --color-blue:    #3b82f6;  --color-blue-deep:   #1d4ed8;  --color-blue-bg:   #eff6ff;
+  --color-blue:    #0a86f2;  --color-blue-deep:   #005cac;  --color-blue-bg:   #eff6ff;
   --color-green:   #22c55e;  --color-green-deep:  #15803d;  --color-green-bg:  #ecfdf5;
   --color-amber:   #f59e0b;  --color-amber-deep:  #b45309;  --color-amber-bg:  #fffbeb;
   --color-red:     #E10600;  --color-red-deep:    #A80400;  --color-red-bg:    #fef2f2;
@@ -108,15 +108,15 @@
   --color-purple:  #a855f7;  --color-purple-deep: #7c3aed;  --color-purple-bg: #faf5ff;
   --color-yellow:  #eab308;  --color-yellow-deep: #a16207;  --color-yellow-bg: #fefce8;
   --color-orange:  #f97316;  --color-orange-deep: #c2410c;  --color-orange-bg: #fff7ed;
-  --color-slate:   #64748b;  --color-slate-deep:  #334155;  --color-slate-bg:  #f1f5f9;
+  --color-slate:   #62758a;  --color-slate-deep:  #314155;  --color-slate-bg:  #f1f5f9;
   --color-brown:   #92724e;  --color-brown-deep:  #6b4a2b;  --color-brown-bg:  #f6f1ea;
-  --color-stone:   #9ca3af;  --color-stone-deep:  #6b7280;  --color-stone-bg:  #f9fafb;
-  --color-cyan:      #06b6d4;  --color-cyan-deep:      #0e7490;  --color-cyan-bg:      #ecfeff;
+  --color-stone:   #9aa4ae;  --color-stone-deep:  #67737f;  --color-stone-bg:  #f7fafe;
+  --color-cyan:      #42b0e7;  --color-cyan-deep:      #247297;  --color-cyan-bg:      #ecfeff;
   --color-tangerine: #ea580c;  --color-tangerine-deep: #9a3412;  --color-tangerine-bg: #fff7ed;
   --color-crimson:   #b91c1c;  --color-crimson-deep:   #7f1d1d;  --color-crimson-bg:   #fef2f2;
   --color-pink:      #ec4899;  --color-pink-deep:      #be185d;  --color-pink-bg:      #fdf2f8;
   --color-teal:    #14b8a6;  --color-teal-deep:   #0f766e;  --color-teal-bg:   #f0fdfa;
-  --color-indigo:  #6366f1;  --color-indigo-deep: #4338ca;  --color-indigo-bg: #eef2ff;
+  --color-indigo:  #446df1;  --color-indigo-deep: #2340ca;  --color-indigo-bg: #eaf3fe;
 }
 
 /* Height of the sticky navy app header.
@@ -152,7 +152,7 @@
   /* Profile v2 — accent. Defaults to the Altus red; the root layout
      overrides via inline style="--user-accent: <hex>" once the user
      sets their pref. Components can opt in with var(--user-accent). */
-  --user-accent: #0A6CFF;
+  --user-accent: #0076D9;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -205,9 +205,9 @@ html[data-density="compact"] body {
      identical from page to page (Welcome, Kanban, Outstanding Dashboard …).
      The brand wordmarks are logo lockups, not page titles — exempt them. */
   h1:not(.brand-wordmark):not(.brand-wordmark-deep) {
-    font-size: clamp(30px, 3.4vw, 46px) !important;
+    font-size: clamp(18px, 1.4vw, 20px) !important;
     font-weight: 800 !important;
-    line-height: 1.04 !important;
+    line-height: 1.15 !important;
     letter-spacing: -0.03em !important;
   }
 
@@ -215,9 +215,9 @@ html[data-density="compact"] body {
     min-height: 100dvh;
     background:
       radial-gradient(ellipse 80% 50% at 0% 0%, rgba(168, 85, 247, 0.08), transparent 60%),
-      radial-gradient(ellipse 60% 50% at 100% 0%, rgba(10, 108, 255, 0.10), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 0%, rgba(0, 118, 217, 0.10), transparent 60%),
       radial-gradient(ellipse 60% 50% at 50% 100%, rgba(34, 197, 94, 0.05), transparent 60%),
-      linear-gradient(180deg, #fafbfc 0%, #f5f5f7 100%);
+      linear-gradient(180deg, #f8fcff 0%, #f2f5f9 100%);
     background-attachment: fixed;
     /* Keep stray wide content from producing a horizontal scrollbar — but NOT
        with `hidden`, which makes <body> a scroll container and is the classic
@@ -239,7 +239,7 @@ html[data-density="compact"] body {
     outline: none;
   }
   :focus-visible {
-    outline: 2px solid rgb(0, 66, 138);
+    outline: 2px solid rgb(0, 68, 129);
     outline-offset: 2px;
   }
 
@@ -403,8 +403,8 @@ html[data-density="compact"] body {
 }
 
 @keyframes pillShimmer {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(10, 108, 255, 0.0); }
-  50%      { box-shadow: 0 0 0 6px rgba(10, 108, 255, 0.18); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 118, 217, 0.0); }
+  50%      { box-shadow: 0 0 0 6px rgba(0, 118, 217, 0.18); }
 }
 
 /* Streaming page skeletons — used by TaskDetailSkeleton et al. */
@@ -422,21 +422,21 @@ html[data-density="compact"] body {
 @keyframes navPillBadgePulse {
   0%, 100% {
     box-shadow:
-      0 0 0 2px rgba(15, 23, 42, 0.82),
-      0 4px 10px rgba(10, 108, 255, 0.45),
-      0 0 0 0 rgba(10, 108, 255, 0.55);
+      0 0 0 2px rgba(10, 24, 42, 0.82),
+      0 4px 10px rgba(0, 118, 217, 0.45),
+      0 0 0 0 rgba(0, 118, 217, 0.55);
   }
   50% {
     box-shadow:
-      0 0 0 2px rgba(15, 23, 42, 0.82),
-      0 4px 14px rgba(10, 108, 255, 0.65),
-      0 0 0 6px rgba(10, 108, 255, 0.0);
+      0 0 0 2px rgba(10, 24, 42, 0.82),
+      0 4px 14px rgba(0, 118, 217, 0.65),
+      0 0 0 6px rgba(0, 118, 217, 0.0);
   }
 }
 
 @keyframes heatPulse {
-  0%, 100% { box-shadow: 0 0 14px 0 rgba(10, 108, 255, 0.55); }
-  50%      { box-shadow: 0 0 24px 4px rgba(10, 108, 255, 0.75); }
+  0%, 100% { box-shadow: 0 0 14px 0 rgba(0, 118, 217, 0.55); }
+  50%      { box-shadow: 0 0 24px 4px rgba(0, 118, 217, 0.75); }
 }
 
 /* Header affordances: new-task CTA, user-menu, avatar ring, first-time hint */
@@ -451,9 +451,9 @@ html[data-density="compact"] body {
 }
 
 @keyframes avatarRingPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(10, 108, 255, 0.55); }
-  60%  { box-shadow: 0 0 0 8px rgba(10, 108, 255, 0.0); }
-  100% { box-shadow: 0 0 0 0 rgba(10, 108, 255, 0.0); }
+  0%   { box-shadow: 0 0 0 0 rgba(0, 118, 217, 0.55); }
+  60%  { box-shadow: 0 0 0 8px rgba(0, 118, 217, 0.0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 118, 217, 0.0); }
 }
 
 @keyframes hintBalloonIn {
@@ -573,8 +573,8 @@ html[data-density="compact"] body {
 }
 
 @keyframes ringPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(10, 108, 255, 0.42), 0 18px 38px -14px rgba(10, 108, 255, 0.55); }
-  50%      { box-shadow: 0 0 0 8px rgba(10, 108, 255, 0.0),  0 22px 46px -12px rgba(10, 108, 255, 0.7); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 118, 217, 0.42), 0 18px 38px -14px rgba(0, 118, 217, 0.55); }
+  50%      { box-shadow: 0 0 0 8px rgba(0, 118, 217, 0.0),  0 22px 46px -12px rgba(0, 118, 217, 0.7); }
 }
 
 /* ── Task detail showcase — status pill glow, timeline dot pulse, ring-once
@@ -606,9 +606,9 @@ html[data-density="compact"] body {
 
 /* One-shot ring around the newest audit event card on mount. */
 @keyframes auditRingOnce {
-  0%   { box-shadow: 0 0 0 0 rgba(10, 108, 255, 0.0); }
-  20%  { box-shadow: 0 0 0 4px rgba(10, 108, 255, 0.20); }
-  100% { box-shadow: 0 0 0 0 rgba(10, 108, 255, 0.0); }
+  0%   { box-shadow: 0 0 0 0 rgba(0, 118, 217, 0.0); }
+  20%  { box-shadow: 0 0 0 4px rgba(0, 118, 217, 0.20); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 118, 217, 0.0); }
 }
 
 /* Soft pulse on a timeline dot. */
@@ -628,7 +628,7 @@ html[data-density="compact"] body {
   border-radius: 10px;
   background: #ffffff;
   border: 1px solid var(--color-hairline-strong);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(10, 24, 42, 0.04);
   transition:
     transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
     box-shadow 220ms ease,
@@ -642,7 +642,7 @@ html[data-density="compact"] body {
   &:hover:not(:disabled) {
     transform: translateY(-1px);
     border-color: var(--color-hairline-strong);
-    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 12px 28px -16px rgba(10, 24, 42, 0.18);
   }
   &:disabled {
     cursor: not-allowed;
@@ -657,7 +657,7 @@ html[data-density="compact"] body {
   gap: 7px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.04);
+  background: rgba(10, 24, 42, 0.04);
   border: 1px solid transparent;
   color: var(--color-ink-muted);
   font-family: var(--font-sans);
@@ -669,15 +669,15 @@ html[data-density="compact"] body {
 }
 @utility audit-filter-chip {
   &:hover {
-    background: rgba(15, 23, 42, 0.07);
+    background: rgba(10, 24, 42, 0.07);
     color: var(--color-ink-strong);
   }
 }
 @utility audit-filter-chip-active {
-  background: linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%);
+  background: linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%);
   color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 4px 10px -4px rgba(10, 108, 255, 0.4);
+  box-shadow: 0 4px 10px -4px rgba(0, 118, 217, 0.4);
 }
 
 @keyframes brandFadeIn {
@@ -745,10 +745,10 @@ html[data-density="compact"] body {
   padding: 14px 18px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(15, 23, 42, 0.10);
+  border: 1px solid rgba(10, 24, 42, 0.10);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+    0 1px 2px rgba(10, 24, 42, 0.04);
   color: var(--color-ink-strong);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -764,10 +764,10 @@ html[data-density="compact"] body {
 @utility login-sso-btn {
   &:hover {
     background: rgba(255, 255, 255, 1);
-    border-color: rgba(15, 23, 42, 0.22);
+    border-color: rgba(10, 24, 42, 0.22);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 6px 16px -8px rgba(15, 23, 42, 0.18);
+      0 6px 16px -8px rgba(10, 24, 42, 0.18);
     transform: translateY(-1px);
   }
   &:active {
@@ -779,7 +779,7 @@ html[data-density="compact"] body {
     transform: none;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      0 1px 2px rgba(15, 23, 42, 0.04);
+      0 1px 2px rgba(10, 24, 42, 0.04);
   }
 }
 @utility login-sso-btn--wide {
@@ -825,21 +825,21 @@ html[data-density="compact"] body {
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(10, 24, 42, 0.08);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 1px 3px rgba(15, 23, 42, 0.04),
-    0 24px 60px -28px rgba(15, 23, 42, 0.18),
-    0 4px 14px -4px rgba(10, 108, 255, 0.06);
+    0 1px 3px rgba(10, 24, 42, 0.04),
+    0 24px 60px -28px rgba(10, 24, 42, 0.18),
+    0 4px 14px -4px rgba(0, 118, 217, 0.06);
   transition: box-shadow 320ms ease, transform 320ms ease;
 }
 @utility auth-card {
   &:focus-within {
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.9) inset,
-      0 1px 3px rgba(15, 23, 42, 0.04),
-      0 32px 80px -28px rgba(15, 23, 42, 0.28),
-      0 8px 22px -6px rgba(10, 108, 255, 0.12);
+      0 1px 3px rgba(10, 24, 42, 0.04),
+      0 32px 80px -28px rgba(10, 24, 42, 0.28),
+      0 8px 22px -6px rgba(0, 118, 217, 0.12);
   }
 }
 
@@ -848,18 +848,18 @@ html[data-density="compact"] body {
   position: relative;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(15, 23, 42, 0.10);
+  border: 1px solid rgba(10, 24, 42, 0.10);
   transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 1px 2px rgba(10, 24, 42, 0.03);
 }
 @utility auth-field {
-  &:hover { border-color: rgba(15, 23, 42, 0.18); }
+  &:hover { border-color: rgba(10, 24, 42, 0.18); }
   &:focus-within {
     background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(10, 108, 255, 0.55);
+    border-color: rgba(0, 118, 217, 0.55);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      0 0 0 4px rgba(10, 108, 255, 0.08);
+      0 0 0 4px rgba(0, 118, 217, 0.08);
   }
 }
 
@@ -893,12 +893,12 @@ html[data-density="compact"] body {
   font-weight: 700;
   letter-spacing: 0.01em;
   color: #ffffff;
-  background: linear-gradient(135deg, #4C9AFF 0%, rgb(2, 99, 204) 45%, rgb(0, 66, 138) 100%);
-  border: 1px solid rgba(0, 66, 138, 0.6);
+  background: linear-gradient(135deg, #419CFD 0%, rgb(0, 102, 190) 45%, rgb(0, 68, 129) 100%);
+  border: 1px solid rgba(0, 68, 129, 0.6);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.28) inset,
-    0 10px 24px -10px rgba(10, 108, 255, 0.55),
-    0 2px 4px rgba(0, 66, 138, 0.28);
+    0 10px 24px -10px rgba(0, 118, 217, 0.55),
+    0 2px 4px rgba(0, 68, 129, 0.28);
   transition: transform 180ms ease, box-shadow 220ms ease, filter 220ms ease;
   cursor: pointer;
   overflow: hidden;
@@ -927,7 +927,7 @@ html[data-density="compact"] body {
   position: relative;
 }
 @utility auth-link {
-  &:hover { color: rgb(0, 66, 138); }
+  &:hover { color: rgb(0, 68, 129); }
 }
 
 /* Editorial prose styling for /terms and /privacy.  Scoped so it
@@ -1004,7 +1004,7 @@ html[data-density="compact"] body {
 @utility filter-chip {
   display: inline-flex;
   align-items: center;
-  /* The reference design's chip — flat white behind a 1px #f1f0f0 hairline —
+  /* The reference design's chip — flat white behind a 1px #edf1f4 hairline —
      scaled down from its measured 35px to 26px, with the padding and gap
      brought in to match. Every filter bar in the app shares this utility, so
      they all stay identical to each other. */
@@ -1021,11 +1021,11 @@ html[data-density="compact"] body {
 }
 @utility filter-chip {
   &:hover {
-    border-color: #9fb2d1;
-    background: #f8fafd;
+    border-color: #9bb4d0;
+    background: #f7fafe;
   }
   &:focus-visible {
-    outline: 2px solid #14336b;
+    outline: 2px solid #003669;
     outline-offset: 2px;
   }
 }
@@ -1104,8 +1104,8 @@ html[data-density="compact"] body {
   color: #ffffff;
   border-color: transparent;
   box-shadow:
-    0 8px 24px rgba(10, 108, 255, 0.38),
-    0 0 0 4px rgba(10, 108, 255, 0.18);
+    0 8px 24px rgba(0, 118, 217, 0.38),
+    0 0 0 4px rgba(0, 118, 217, 0.18);
   transform: translateY(-1px);
 }
 @utility nav-pill-count {
@@ -1128,19 +1128,20 @@ html[data-density="compact"] body {
    read with depth (pairs with the visible hairline + elevated shadows).
    Components that set their own inline background override this cleanly. */
 .bg-surface-card {
-  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0) 34%, rgba(10, 108, 255, 0.05) 100%);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0) 34%, rgba(30, 144, 255, 0.09) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 26px);
 }
 
 /* Premium text depth — a subtle shadow on strong/heading text (dark ink on
    light surfaces), so titles and big stat numbers read lifted, not flat.
    Applies app-wide via the shared `text-ink-strong` class. */
 .text-ink-strong {
-  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+  text-shadow: 0 1px 2px rgba(10, 24, 42, 0.16);
 }
 /* Big display headings get an embossed, premium look: a bright top edge on
    the light surface + a soft dark drop below. Clearly visible on titles. */
 .text-display-xl, .text-display-lg, .text-display-md, .text-display-sm {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 6px rgba(15, 23, 42, 0.30);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 6px rgba(10, 24, 42, 0.30);
 }
 
 /* Hub aurora — slow-drifting glow blobs behind the workspace launcher.
@@ -1192,7 +1193,7 @@ html[data-density="compact"] body {
   to { background-position: 200% center; }
 }
 .brand-wordmark {
-  background: linear-gradient(100deg, #7BB8FF 0%, #4C9AFF 22%, #38E5C6 44%, #4C9AFF 66%, #7BB8FF 88%, #38E5C6 100%);
+  background: linear-gradient(100deg, #7BB8FE 0%, #419CFD 22%, #38E5C6 44%, #419CFD 66%, #7BB8FE 88%, #38E5C6 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1210,13 +1211,13 @@ html[data-density="compact"] body {
 .brand-wordmark-deep {
   background: linear-gradient(
     100deg,
-    #0a6cff 0%,
-    #2e8bff 14%,
-    #7fe0ff 28%,
-    #1f9fe0 44%,
+    #0076d9 0%,
+    #128dfd 14%,
+    #9cdbff 28%,
+    #5199ea 44%,
     #12b6a0 62%,
-    #0e93a6 80%,
-    #0a6cff 100%
+    #388eb9 80%,
+    #0076d9 100%
   );
   background-size: 220% auto;
   -webkit-background-clip: text;
@@ -1235,8 +1236,8 @@ html[data-density="compact"] body {
 .app-wallpaper {
   min-height: 100vh;
   background:
-    radial-gradient(1100px 360px at 50% -8%, rgba(20, 51, 107, 0.05), transparent 70%),
-    #f4f6fa;
+    radial-gradient(1100px 360px at 50% -8%, rgba(0, 54, 105, 0.05), transparent 70%),
+    #f3f6fa;
 }
 
 /* Header in light mode — nav pills read as highlighted cyan-tinted
@@ -1244,7 +1245,7 @@ html[data-density="compact"] body {
    on the white surface. Active pill stays full cyan gradient. */
 .header-light .nav-pill {
   background: var(--vp-cyan-tint);
-  border: 1.5px solid rgba(10, 108, 255, 0.28);
+  border: 1.5px solid rgba(0, 118, 217, 0.28);
   color: rgb(var(--vp-cyan-deep));
   font-size: 15px;
   font-weight: 700;
@@ -1254,11 +1255,11 @@ html[data-density="compact"] body {
   line-height: 1;
 }
 .header-light .nav-pill:hover {
-  background: rgba(10, 108, 255, 0.16);
+  background: rgba(0, 118, 217, 0.16);
   border-color: rgb(var(--vp-cyan));
   color: rgb(var(--vp-cyan-deep));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(10, 108, 255, 0.22);
+  box-shadow: 0 4px 12px rgba(0, 118, 217, 0.22);
 }
 .header-light .nav-pill-active,
 .header-light .nav-pill-active:hover {
@@ -1266,11 +1267,11 @@ html[data-density="compact"] body {
   color: #ffffff;
   border-color: transparent;
   box-shadow:
-    0 10px 24px rgba(10, 108, 255, 0.38),
-    0 0 0 4px rgba(10, 108, 255, 0.16);
+    0 10px 24px rgba(0, 118, 217, 0.38),
+    0 0 0 4px rgba(0, 118, 217, 0.16);
 }
 .header-light .nav-pill-count {
-  background: rgba(10, 108, 255, 0.18);
+  background: rgba(0, 118, 217, 0.18);
   color: rgb(var(--vp-cyan-deep));
   font-weight: 800;
 }
@@ -1284,26 +1285,26 @@ html[data-density="compact"] body {
    subtle blue-glass fill for rest, and a vivid blue gradient for the active
    pill so the current section reads unmistakably on the dark bar. */
 .header-navy .nav-pill {
-  background: linear-gradient(160deg, rgba(90, 165, 255, 0.18), rgba(10, 108, 255, 0.06));
+  background: linear-gradient(160deg, rgba(86, 166, 254, 0.18), rgba(0, 118, 217, 0.06));
   border: 1px solid rgba(124, 184, 255, 0.22);
   color: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 2px 8px rgba(2, 12, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  box-shadow: 0 2px 8px rgba(1, 12, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 .header-navy .nav-pill:hover {
-  background: linear-gradient(160deg, rgba(90, 165, 255, 0.30), rgba(10, 108, 255, 0.15));
+  background: linear-gradient(160deg, rgba(86, 166, 254, 0.30), rgba(0, 118, 217, 0.15));
   border-color: rgba(124, 184, 255, 0.45);
   color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(10, 108, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 20px rgba(0, 118, 217, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .header-navy .nav-pill-active,
 .header-navy .nav-pill-active:hover {
-  background: linear-gradient(135deg, #4C9AFF 0%, #0A6CFF 52%, #17B6A0 100%);
+  background: linear-gradient(135deg, #419CFD 0%, #0076D9 52%, #17B6A0 100%);
   border-color: transparent;
   color: #ffffff;
   box-shadow:
-    0 12px 28px -6px rgba(10, 108, 255, 0.60),
-    0 0 0 4px rgba(10, 108, 255, 0.16),
+    0 12px 28px -6px rgba(0, 118, 217, 0.60),
+    0 0 0 4px rgba(0, 118, 217, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transform: translateY(-1px);
 }
@@ -1352,26 +1353,26 @@ html[data-density="compact"] body {
   /* The drawer is a LIGHT surface, so pills need dark ink on a light fill —
      the base .nav-pill is white-on-transparent for the navy header and was
      invisible here. */
-  background: rgba(10, 108, 255, 0.06);
-  border: 1px solid rgba(10, 108, 255, 0.16);
+  background: rgba(0, 118, 217, 0.06);
+  border: 1px solid rgba(0, 118, 217, 0.16);
   color: var(--color-ink-strong);
   font-weight: 700;
 }
 .mobile-menu-body nav[aria-label="Primary"] .nav-pill:hover {
-  background: rgba(10, 108, 255, 0.12);
-  border-color: rgba(10, 108, 255, 0.30);
+  background: rgba(0, 118, 217, 0.12);
+  border-color: rgba(0, 118, 217, 0.30);
   color: var(--color-ink-strong);
   transform: none;
 }
 .mobile-menu-body nav[aria-label="Primary"] .nav-pill-active,
 .mobile-menu-body nav[aria-label="Primary"] .nav-pill-active:hover {
-  background: linear-gradient(135deg, #4C9AFF 0%, #0A6CFF 52%, #17B6A0 100%);
+  background: linear-gradient(135deg, #419CFD 0%, #0076D9 52%, #17B6A0 100%);
   color: #ffffff;
   border-color: transparent;
 }
 .mobile-menu-body nav[aria-label="Primary"] .nav-pill-count {
-  background: rgba(10, 108, 255, 0.14);
-  color: #0751BE;
+  background: rgba(0, 118, 217, 0.14);
+  color: #0057A4;
 }
 .mobile-menu-body nav[aria-label="Primary"] .nav-pill-active .nav-pill-count {
   background: rgba(255, 255, 255, 0.28);
@@ -1479,7 +1480,7 @@ html[data-density="compact"] body {
    M5.3 — Holographic Glass KPI strip
    ────────────────────────────────────────────────────────────────────
    Editorial-bento layout: one giant Total hero band + 5 status tiles.
-   Substrate is deep navy (#0B0F1E, matches the login page) — the strip
+   Substrate is deep navy (#06111B, matches the login page) — the strip
    becomes a dark feature band against the otherwise light dashboard.
 
    Each tile is a frosted-glass panel with a chromatic conic-gradient
@@ -1492,32 +1493,32 @@ html[data-density="compact"] body {
 /* Per-status neon palette. RGB triplets so we can use them in
    rgba()/color-mix() consumers without breaking. */
 :root {
-  --kpi-neon-total:        10 108 255;   /* #0A6CFF — JMT teal */
-  --kpi-neon-need-help:    248 113 113; /* red-400   */
-  --kpi-neon-not-approved: 244 114 182; /* pink-400  */
-  --kpi-neon-done:         163 230 53;  /* lime-400  */
-  --kpi-neon-pending:      251 191 36;  /* amber-400 */
-  --kpi-neon-not-started:  167 139 250; /* violet-400 */
+  --kpi-neon-total:        0 118 217;   /* #0076D9 — JMT teal */
+  --kpi-neon-need-help:    105 152 255; /* red-400   */
+  --kpi-neon-not-approved: 111 156 255; /* pink-400  */
+  --kpi-neon-done:         142 221 255;  /* lime-400  */
+  --kpi-neon-pending:      137 208 255;  /* amber-400 */
+  --kpi-neon-not-started:  114 153 255; /* violet-400 */
 
   /* Deep companions — used for label text on a white tile so each
      channel stays colour-coded but high-contrast (the bright neon
      above is reserved for the dot, sparkline, and shadow accents). */
-  --kpi-neon-total-deep:        7 81 190;   /* #0751BE — JMT teal deep */
-  --kpi-neon-need-help-deep:    153 27 27;   /* red-800    */
-  --kpi-neon-not-approved-deep: 157 23 77;   /* pink-800   */
-  --kpi-neon-done-deep:         63 98 18;    /* lime-800   */
-  --kpi-neon-pending-deep:      146 64 14;   /* amber-800  */
-  --kpi-neon-not-started-deep:  91 33 182;   /* violet-800 */
+  --kpi-neon-total-deep:        0 87 164;   /* #0057A4 — JMT teal deep */
+  --kpi-neon-need-help-deep:    32 71 168;   /* red-800    */
+  --kpi-neon-not-approved-deep: 32 73 176;   /* pink-800   */
+  --kpi-neon-done-deep:         0 96 124;    /* lime-800   */
+  --kpi-neon-pending-deep:      0 94 136;   /* amber-800  */
+  --kpi-neon-not-started-deep:  29 54 190;   /* violet-800 */
 
   /* JMT Drive Solutions brand teal — primary accent across the dashboard
      surface. RGB triplets compose with rgba()/color-mix() the same way
      the neon palette does. Token names kept (--vp-cyan*) for back-compat
      with ~50 component refs; values now match the JMT Drive Solutions logo. */
-  --vp-cyan:        10 108 255;  /* #0A6CFF — JMT teal */
-  --vp-cyan-bright: 76 154 255;  /* #4C9AFF */
-  --vp-cyan-deep:   7 81 190;   /* #0751BE */
-  --vp-cyan-glow:   rgba(10, 108, 255, 0.25);
-  --vp-cyan-tint:   rgba(10, 108, 255, 0.08);
+  --vp-cyan:        0 118 217;  /* #0076D9 — JMT teal */
+  --vp-cyan-bright: 65 156 253;  /* #419CFD */
+  --vp-cyan-deep:   0 87 164;   /* #0057A4 */
+  --vp-cyan-glow:   rgba(0, 118, 217, 0.25);
+  --vp-cyan-tint:   rgba(0, 118, 217, 0.08);
 }
 
 /* The strip's substrate band. Light warm-white gradient with a soft
@@ -1527,14 +1528,14 @@ html[data-density="compact"] body {
 @utility kpi-strip-shell {
   position: relative;
   background:
-    linear-gradient(180deg, #FAFBFF 0%, #F0EEFF 60%, #ECEBFA 100%);
+    linear-gradient(180deg, #F8FCFF 0%, #F0EEFF 60%, #E2EDF9 100%);
   overflow: hidden;
   isolation: isolate;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
-    0 20px 60px -20px rgba(10, 108, 255, 0.25),
-    0 8px 24px -8px rgba(15, 23, 42, 0.06);
+    inset 0 -1px 0 rgba(10, 24, 42, 0.04),
+    0 20px 60px -20px rgba(0, 118, 217, 0.25),
+    0 8px 24px -8px rgba(10, 24, 42, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.6);
 }
 
@@ -1546,7 +1547,7 @@ html[data-density="compact"] body {
   inset: -10%;
   background:
     radial-gradient(circle at 20% 30%,
-      rgba(0, 66, 138, 0.25), transparent 35%),
+      rgba(0, 68, 129, 0.25), transparent 35%),
     radial-gradient(circle at 80% 70%,
       rgba(167, 139, 250, 0.22), transparent 35%),
     radial-gradient(circle at 50% 50%,
@@ -1580,12 +1581,12 @@ html[data-density="compact"] body {
   position: relative;
   border-radius: 20px;
   background:
-    linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+    linear-gradient(180deg, #ffffff 0%, #fafdff 100%);
+  border: 1px solid rgba(10, 24, 42, 0.08);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 16px 40px -16px rgba(15, 23, 42, 0.18),
-    0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    0 16px 40px -16px rgba(10, 24, 42, 0.18),
+    0 4px 12px -4px rgba(10, 24, 42, 0.08);
   overflow: hidden;
   transition: transform 320ms cubic-bezier(0.2, 0.7, 0.3, 1),
               box-shadow 320ms cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -1644,9 +1645,9 @@ html[data-density="compact"] body {
     transform: translateY(-4px);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+      inset 0 -1px 0 rgba(10, 24, 42, 0.06),
       0 24px 56px -12px rgba(var(--kpi-neon, 14 165 233), 0.45),
-      0 8px 20px -8px rgba(15, 23, 42, 0.12);
+      0 8px 20px -8px rgba(10, 24, 42, 0.12);
   }
   &:hover .kpi-tile-glow {
     opacity: 1;
@@ -1733,7 +1734,7 @@ html[data-density="compact"] body {
 }
 .dist-tile:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 12px 28px -12px rgba(10, 24, 42, 0.18);
   border-color: var(--color-hairline-strong);
 }
 
@@ -1816,17 +1817,17 @@ html[data-density="compact"] body {
 }
 .aging-lane:hover {
   transform: translateY(-2px);
-  border-color: rgba(0, 66, 138, 0.35);
+  border-color: rgba(0, 68, 129, 0.35);
   box-shadow:
-    0 16px 36px -16px rgba(0, 66, 138, 0.32),
-    0 4px 14px -4px rgba(15, 23, 42, 0.08);
+    0 16px 36px -16px rgba(0, 68, 129, 0.32),
+    0 4px 14px -4px rgba(10, 24, 42, 0.08);
 }
 .aging-lane:focus-visible {
   outline: none;
   border-color: rgb(var(--vp-cyan));
   box-shadow:
     0 0 0 3px rgb(var(--vp-cyan) / 0.32),
-    0 16px 36px -16px rgba(0, 66, 138, 0.28);
+    0 16px 36px -16px rgba(0, 68, 129, 0.28);
 }
 .aging-lane-chevron > svg {
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1834,7 +1835,7 @@ html[data-density="compact"] body {
 .aging-lane:hover .aging-lane-chevron > svg,
 .aging-lane:focus-visible .aging-lane-chevron > svg {
   transform: translateX(3px);
-  color: #0751BE;
+  color: #0057A4;
 }
 
 /* Mobile menu drawer keyframes — slide in from the left, overlay fades.
@@ -1965,14 +1966,14 @@ html[data-density="compact"] body {
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-ink-strong);
-  background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f8fb 100%);
   border: 1.5px solid var(--color-hairline-strong);
   border-radius: 13px;
   outline: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 1px 2px rgba(15, 23, 42, 0.05),
-    0 3px 8px -3px rgba(15, 23, 42, 0.10);
+    0 1px 2px rgba(10, 24, 42, 0.05),
+    0 3px 8px -3px rgba(10, 24, 42, 0.10);
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, transform 120ms ease;
 }
 .nt-input::placeholder {
@@ -1983,8 +1984,8 @@ html[data-density="compact"] body {
   border-color: var(--color-ink-subtle);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 4px rgba(15, 23, 42, 0.06),
-    0 5px 12px -4px rgba(15, 23, 42, 0.14);
+    0 2px 4px rgba(10, 24, 42, 0.06),
+    0 5px 12px -4px rgba(10, 24, 42, 0.14);
 }
 .nt-input:focus,
 .nt-input:focus-visible,
@@ -1994,7 +1995,7 @@ html[data-density="compact"] body {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 0 0 3px rgb(var(--vp-cyan) / 0.18),
-    0 4px 10px -4px rgba(15, 23, 42, 0.12);
+    0 4px 10px -4px rgba(10, 24, 42, 0.12);
 }
 /* Native <select> as a skeuomorphic field with a custom chevron — the OS
    arrow is hidden so the control matches the rest of the form. */
@@ -2006,7 +2007,7 @@ select.nt-input {
   cursor: pointer;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+    linear-gradient(180deg, #ffffff 0%, #f4f8fb 100%);
   background-repeat: no-repeat, no-repeat;
   background-position: right 16px center, center;
   background-size: 14px, auto;
@@ -2073,7 +2074,7 @@ select.nt-input {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(10, 24, 42, 0.45);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   animation: liasoningOverlayIn 220ms ease-out forwards;
@@ -2093,7 +2094,7 @@ select.nt-input {
   border-radius: 24px;
   background: var(--color-surface-card, #ffffff);
   border: 1px solid var(--color-hairline-strong);
-  box-shadow: 0 32px 72px -16px rgba(15, 23, 42, 0.32);
+  box-shadow: 0 32px 72px -16px rgba(10, 24, 42, 0.32);
   animation: liasoningContentIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -2354,7 +2355,7 @@ select.nt-input {
     rgb(var(--vp-cyan-bright)) 50%,
     rgb(var(--vp-cyan-deep)) 100%
   );
-  box-shadow: 0 0 12px rgba(10, 108, 255, 0.45);
+  box-shadow: 0 0 12px rgba(0, 118, 217, 0.45);
   opacity: 1;
   border-radius: 2px;
 }
@@ -2498,7 +2499,7 @@ select.nt-input {
   .outstanding-print-root section {
     break-inside: avoid;
     box-shadow: none !important;
-    border-color: #d4d4d8 !important;
+    border-color: #d1d4d8 !important;
   }
 }
 
@@ -2519,7 +2520,7 @@ select.nt-input {
   .kyc-form section {
     break-inside: avoid;
     box-shadow: none !important;
-    border-color: #d4d4d8 !important;
+    border-color: #d1d4d8 !important;
   }
   /* A dashed upload square prints as an empty box that says nothing. */
   .kyc-form button[disabled] {
@@ -2533,7 +2534,7 @@ select.nt-input {
    itself is hidden below that and the phone drawer takes over. */
 @media (min-width: 768px) {
   .app-rail-offset {
-    padding-left: var(--app-rail-w, 216px);
+    padding-left: var(--app-rail-w, 196px);
   }
 }
 
@@ -2570,7 +2571,7 @@ select.nt-input {
      .rail-navy      vertical, for the left rails (right-edge hairline)
      .rail-navy-top  horizontal, for the phone strips that replace them
 
-   The rails' gradient runs 170deg so the top of the rail lands on #001b3d,
+   The rails' gradient runs 170deg so the top of the rail lands on #001b3c,
    exactly where the header's own gradient starts — the two meet at the
    top-left corner on the same colour and the seam disappears.
 
@@ -2578,7 +2579,7 @@ select.nt-input {
    components/masters/masters-sidebar.tsx, components/forms/forms-sidebar.tsx.
    ──────────────────────────────────────────────────────────────────── */
 .rail-navy {
-  background-image: linear-gradient(180deg, #0a1f44 0%, #0d2b5e 100%);
+  background-image: linear-gradient(180deg, #002143 0%, #002d5a 100%);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -2629,7 +2630,7 @@ select.nt-input {
 .brand-plate img {
   filter:
     drop-shadow(0 0 14px rgba(255, 255, 255, 0.55))
-    drop-shadow(0 6px 18px rgba(10, 108, 255, 0.45));
+    drop-shadow(0 6px 18px rgba(0, 118, 217, 0.45));
 }
 
 .brand-plate::before,
@@ -2650,13 +2651,13 @@ select.nt-input {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--module-accent-from, #0a6cff) 22%,
+    var(--module-accent-from, #0076d9) 22%,
     rgba(255, 255, 255, 0.85) 50%,
     var(--module-accent-to, #17b6a0) 78%,
     transparent 100%
   );
   opacity: 0.8;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--module-accent-from, #0a6cff) 55%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--module-accent-from, #0076d9) 55%, transparent);
 }
 
 /* Travelling glint. Spans the same box as the bar, so it stays inside it. */
@@ -2765,12 +2766,12 @@ select.nt-input {
      white stop is the travelling glint on top of that constant grey. */
   background: linear-gradient(
     105deg,
-    rgba(148, 163, 184, 0.72) 0%,
-    rgba(203, 213, 225, 0.85) 26%,
+    rgba(147, 164, 184, 0.72) 0%,
+    rgba(202, 213, 225, 0.85) 26%,
     rgba(255, 255, 255, 1) 34%,
-    rgba(203, 213, 225, 0.85) 42%,
-    rgba(148, 163, 184, 0.72) 66%,
-    rgba(148, 163, 184, 0.72) 100%
+    rgba(202, 213, 225, 0.85) 42%,
+    rgba(147, 164, 184, 0.72) 66%,
+    rgba(147, 164, 184, 0.72) 100%
   );
   background-size: 240% 100%;
   background-position: 100% 0;
@@ -2849,7 +2850,7 @@ select.nt-input {
   background-image: none;
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 3px 0 0 var(--module-accent-from, #0a6cff);
+  box-shadow: inset 3px 0 0 var(--module-accent-from, #0076d9);
 }
 
 .module-chip::after {
@@ -2869,7 +2870,7 @@ select.nt-input {
 /* Phone counterpart: the rail collapses to a horizontal strip, so the
    gradient and the hairline both rotate to match the header exactly. */
 .rail-navy-top {
-  background-image: linear-gradient(90deg, #0a1f44 0%, #0d2b5e 100%);
+  background-image: linear-gradient(90deg, #002143 0%, #002d5a 100%);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -2901,7 +2902,7 @@ select.nt-input {
    cool header band and understated heading text. Specific enough to beat
    `.plan-table thead th` above, and scoped so no other table is touched. */
 [data-plan-calm] .plan-table thead th {
-  background: #F5F8FC;
+  background: #F4F8FC;
   color: var(--color-ink-muted);
   font-weight: 600;
 }
@@ -2909,7 +2910,7 @@ select.nt-input {
 /* Project Views opts into a paler, bluer hover (and a calmer header hover). The
    rest of the plan tables keep the neutral one above. */
 [data-plan-calm] .plan-table tbody tr:hover > td {
-  background: #F3F7FC;
+  background: #F2F7FC;
   transition: background-color 120ms ease;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2961,7 +2962,7 @@ select.nt-input {
    reaching for `!important`. */
 .plan-form {
   /* The module's own red. `--color-altus-red` is the app's brand token and is
-     BLUE (#0A6CFF) — re-pointing it here turns the section badges, the required
+     BLUE (#0076D9) — re-pointing it here turns the section badges, the required
      asterisks and every other accent inside this form red in one line, instead
      of restyling each of them. */
   --color-altus-red: #e10600;
@@ -3249,7 +3250,7 @@ select.nt-input {
 .tasks-dense .tt-toolbar {
   padding-block: 4px;
   border-color: var(--color-hairline-strong);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  box-shadow: 0 1px 2px rgba(10, 24, 42, 0.05) !important;
 }
 .tasks-dense .tt-toolbar button {
   border-radius: 8px;
@@ -3258,28 +3259,28 @@ select.nt-input {
 .tasks-dense .tt-table {
   max-height: var(--tt-max-h, calc(100vh - 236px));
   border-color: var(--color-hairline-strong);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  box-shadow: 0 1px 2px rgba(10, 24, 42, 0.05) !important;
 }
 .tasks-dense .tt-table thead th {
   font-size: 11.5px;
   letter-spacing: 0.06em;
   padding-top: 7px;
   padding-bottom: 7px;
-  background: #f5f7fb !important;
+  background: #f4f8fb !important;
   color: var(--color-ink-soft);
 }
 .tasks-dense .tt-table tbody td {
   font-size: 14px;
   padding-top: 5px;
   padding-bottom: 5px;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid #edf2f6;
 }
 .tasks-dense .tt-table tbody td .text-body,
 .tasks-dense .tt-table .task-title-link {
   font-size: 14px;
 }
 .tasks-dense .tt-table tbody tr:hover > td {
-  background-color: #f7f9fd !important;
+  background-color: #f6fafd !important;
 }
 /* The Task/Client/Subject cells were capped at 32ch, which cut titles that had
    room to spare; give them more before an ellipsis is needed. The full text is
@@ -3289,22 +3290,41 @@ select.nt-input {
   max-width: 46ch;
 }
 
+/* Compact rows: a row is as tall as its tallest cell, which is the two-line
+   date (date over "due in" text) and the padded buttons around each value. */
+.tasks-dense .tt-table tbody td {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.tasks-dense .tt-table tbody td button {
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+.tasks-dense .tt-table tbody td .text-body-lg {
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+.tasks-dense .tt-table thead th {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
 /* Kanban column bodies: the generic 10px transparent bar was a hairline beside the
    cards. A slightly wider bar with a faint track is easier to see and to grab. */
 .kb-col-scroll::-webkit-scrollbar {
   width: 8px;
 }
 .kb-col-scroll::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.04);
+  background: rgba(10, 24, 42, 0.04);
   border-radius: 9999px;
 }
 .kb-col-scroll::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.28);
+  background: rgba(10, 24, 42, 0.28);
   border-radius: 9999px;
   border: 0;
 }
 .kb-col-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(10, 24, 42, 0.45);
 }
 
 /* ── Page fill ────────────────────────────────────────────────────────────
@@ -3334,20 +3354,20 @@ select.nt-input {
    ──────────────────────────────────────────────────────────────────── */
 .chrome-light {
   --chrome-ctl-bg: #ffffff;
-  --chrome-ctl-border: #d6deeb;
-  --chrome-ctl-fg: #334155;
-  --chrome-ctl-bg-hover: #eef4ff;
-  --chrome-ctl-border-hover: #a9c4f0;
-  --chrome-ctl-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.1);
+  --chrome-ctl-border: #d4deea;
+  --chrome-ctl-fg: #314155;
+  --chrome-ctl-bg-hover: #ecf4fe;
+  --chrome-ctl-border-hover: #a3c6ee;
+  --chrome-ctl-shadow-hover: 0 4px 12px rgba(10, 24, 42, 0.1);
   --chrome-divider: #e2e8f0;
   --chrome-bell-ring: #ffffff;
-  --color-ink-strong: #0f172a;
-  --color-ink: #1e293b;
-  --color-ink-soft: #475569;
-  --color-ink-muted: #64748b;
-  --color-ink-subtle: #94a3b8;
+  --color-ink-strong: #0a182a;
+  --color-ink: #1b2a3a;
+  --color-ink-soft: #455569;
+  --color-ink-muted: #62758a;
+  --color-ink-subtle: #93a4b8;
   --color-hairline: #e2e8f0;
-  --color-hairline-strong: #cbd5e1;
+  --color-hairline-strong: #cad5e1;
   color-scheme: light;
 }
 
@@ -3357,7 +3377,7 @@ select.nt-input {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-right: 1px solid #e2e8f0;
-  box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
+  box-shadow: 1px 0 0 rgba(10, 24, 42, 0.02);
 }
 .rail-light::after {
   background: transparent;
@@ -3366,7 +3386,7 @@ select.nt-input {
   filter: none;
 }
 .rail-light .brand-plate::before {
-  background: linear-gradient(90deg, transparent 0%, #cfe0fb 22%, #0a6cff 50%, #cfe0fb 78%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, #cbe1fa 22%, #0076d9 50%, #cbe1fa 78%, transparent 100%);
   opacity: 0.9;
   box-shadow: none;
 }
@@ -3374,10 +3394,10 @@ select.nt-input {
   content: none;
 }
 .rail-light .module-chip {
-  background-color: #eef4ff;
-  border: 1px solid #d3e2fb;
-  color: #0b4fb8;
-  box-shadow: inset 3px 0 0 var(--module-accent-from, #0a6cff);
+  background-color: #ecf4fe;
+  border: 1px solid #cfe3fa;
+  color: #0055a1;
+  box-shadow: inset 3px 0 0 var(--module-accent-from, #0076d9);
 }
 
 .header-light {
@@ -3388,25 +3408,25 @@ select.nt-input {
   display: none;
 }
 .header-light .global-search-field {
-  background: #f5f7fb;
-  border-color: #dbe3ef;
-  color: #475569;
+  background: #f4f8fb;
+  border-color: #d9e4ee;
+  color: #455569;
 }
 .header-light .global-search-field:hover {
   background: #ffffff;
-  border-color: #a9c4f0;
-  color: #0f172a;
+  border-color: #a3c6ee;
+  color: #0a182a;
 }
 .header-light .global-search-field kbd {
   background: #ffffff;
-  border-color: #dbe3ef;
-  color: #64748b;
+  border-color: #d9e4ee;
+  color: #62758a;
 }
 
 .rail-light {
-  --rail-fg: #0f172a;
-  --rail-fg-muted: #64748b;
-  --rail-hover: #eef4ff;
+  --rail-fg: #0a182a;
+  --rail-fg-muted: #62758a;
+  --rail-hover: #ecf4fe;
   --rail-ring: #ffffff;
 }
 
@@ -3442,15 +3462,15 @@ select.nt-input {
    their own sizes. The tag-style pickers carry an inline min-height, hence
    !important there. */
 .nt-compact .nt-input {
-  padding: 8px 12px;
+  padding: 5px 10px;
   font-size: 14px;
-  border-radius: 10px;
-  min-height: 38px !important;
+  border-radius: 9px;
+  min-height: 34px !important;
 }
 .nt-compact textarea.nt-input {
   padding-top: 8px;
   padding-bottom: 8px;
-  min-height: 72px !important;
+  min-height: 60px !important;
 }
 .nt-compact select.nt-input {
   padding-right: 36px;
@@ -3467,7 +3487,7 @@ select.nt-input {
 /* One height for the filter row and the dashboard tab row beneath it, so the
    two bands read as a pair. */
 :root {
-  --dash-row-h: 44px;
+  --dash-row-h: 40px;
 }
 
 /* ── Footer at the bottom of a short page ─────────────────────────────────
@@ -3518,7 +3538,7 @@ select.nt-input {
   /* clip, not hidden: the washes are still cut at the page's edges, but no scroll container is
      made, so the copyright bar stays sticky at the bottom of the window here too. */
   overflow: clip;
-  background: linear-gradient(180deg, #eef5fd 0%, #e3eefa 55%, #dce9f7 100%);
+  background: linear-gradient(180deg, #eef5fd 0%, #e2eefa 55%, #dce9f7 100%);
 }
 .app-page-body:has(> .hub-fill) {
   display: flex;
@@ -3565,7 +3585,7 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
     gap: 6px;
     padding: 0 8px 0 5px;
     border-radius: 10px;
-    border-color: #d6deeb;
+    border-color: #d4deea;
     font-weight: 600;
   }
   .fb-badge-chips .filter-row-wrap > .filter-chip > svg:first-child {
@@ -3574,27 +3594,27 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
     height: 14px;
     padding: 4px;
     border-radius: 7px;
-    background: #f1f4f9;
-    color: #64748b;
+    background: #f0f4f9;
+    color: #62758a;
   }
   /* Selected / holding a value */
   .fb-badge-chips .filter-row-wrap > .filter-chip:first-child,
   .fb-badge-chips .filter-row-wrap > .filter-chip:has([aria-label="Clear selection"]),
   .fb-badge-chips .filter-row-wrap > .filter-chip:has([data-filter-active]) {
-    border-color: #0a6cff;
-    background: #eef4ff;
-    color: #0b4fb8;
+    border-color: #0076d9;
+    background: #ecf4fe;
+    color: #0055a1;
   }
   .fb-badge-chips .filter-row-wrap > .filter-chip:first-child > svg:first-child,
   .fb-badge-chips .filter-row-wrap > .filter-chip:has([aria-label="Clear selection"]) > svg:first-child,
   .fb-badge-chips .filter-row-wrap > .filter-chip:has([data-filter-active]) > svg:first-child {
-    background: rgba(10, 108, 255, 0.14);
-    color: #0a6cff;
+    background: rgba(0, 118, 217, 0.14);
+    color: #0076d9;
   }
   .fb-badge-chips .filter-row-wrap > .filter-chip:has([aria-label="Clear selection"]) button,
   .fb-badge-chips .filter-row-wrap > .filter-chip:has([data-filter-active]) button,
   .fb-badge-chips .filter-row-wrap > .filter-chip:first-child span {
-    color: #0b4fb8;
+    color: #0055a1;
   }
 }
 
@@ -3638,7 +3658,7 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
   font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
-  color: #1e293b;
+  color: #1b2a3a;
   padding-top: 9px;
   padding-bottom: 9px;
 }
@@ -3664,56 +3684,56 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
    with the cell. Where a pinned cell already carries its own edge shadow
    (inline), that one wins and the separator is simply not drawn there. */
 .tasks-altus .tt-table {
-  border: 1px solid #c9cdee !important;
+  border: 1px solid #c2cfee !important;
   border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(30, 41, 99, 0.05), 0 10px 28px -22px rgba(52, 60, 160, 0.35) !important;
+  box-shadow: 0 1px 2px rgba(0, 47, 93, 0.05), 0 10px 28px -22px rgba(0, 73, 138, 0.35) !important;
 }
 .tasks-altus.tasks-dense .tt-table thead th {
-  background: #eef0fb !important;
-  color: #3a3f86 !important;
+  background: #e9f2fa !important;
+  color: #2c4386 !important;
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 12px 12px;
-  box-shadow: inset -1px 0 0 #dcdff3, inset 0 -1px 0 #c9cdee;
+  box-shadow: inset -1px 0 0 #d2e2f2, inset 0 -1px 0 #c2cfee;
 }
 .tasks-altus.tasks-dense .tt-table thead th:last-child {
-  box-shadow: inset 0 -1px 0 #c9cdee;
+  box-shadow: inset 0 -1px 0 #c2cfee;
 }
 .tasks-altus.tasks-dense .tt-table thead th button {
   letter-spacing: inherit;
   text-transform: inherit;
 }
 .tasks-altus.tasks-dense .tt-table thead th button:hover {
-  color: #23286b;
+  color: #002f5f;
 }
 .tasks-altus.tasks-dense .tt-table tbody td {
   font-size: 14px;
   padding: 10px 12px;
   border-bottom: 0;
-  box-shadow: inset -1px 0 0 #eceef7, inset 0 -1px 0 #e6e8f3;
+  box-shadow: inset -1px 0 0 #e9eff7, inset 0 -1px 0 #e1eaf2;
 }
 .tasks-altus.tasks-dense .tt-table tbody tr:last-child > td {
-  box-shadow: inset -1px 0 0 #eceef7;
+  box-shadow: inset -1px 0 0 #e9eff7;
 }
 .tasks-altus.tasks-dense .tt-table tbody td:last-child {
-  box-shadow: inset 0 -1px 0 #e6e8f3;
+  box-shadow: inset 0 -1px 0 #e1eaf2;
 }
 /* The frozen Task column and the pinned Actions column carry an inline edge
    shadow (their "frozen" cue). Keep it, and add the grid lines beside it. */
 .tasks-altus.tasks-dense .tt-table tbody td[style*="box-shadow: 10px 0 14px"] {
-  box-shadow: inset -1px 0 0 #dcdff3, inset 0 -1px 0 #e6e8f3, 10px 0 14px -10px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: inset -1px 0 0 #d2e2f2, inset 0 -1px 0 #e1eaf2, 10px 0 14px -10px rgba(10, 24, 42, 0.18) !important;
 }
 .tasks-altus.tasks-dense .tt-table tbody td[style*="box-shadow: -10px 0 14px"] {
-  box-shadow: inset 0 -1px 0 #e6e8f3, -10px 0 14px -10px rgba(15, 23, 42, 0.14) !important;
+  box-shadow: inset 0 -1px 0 #e1eaf2, -10px 0 14px -10px rgba(10, 24, 42, 0.14) !important;
 }
 .tasks-altus.tasks-dense .tt-table thead th[style*="box-shadow: 10px 0 14px"] {
-  box-shadow: inset -1px 0 0 #dcdff3, inset 0 -1px 0 #c9cdee, 10px 0 14px -10px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: inset -1px 0 0 #d2e2f2, inset 0 -1px 0 #c2cfee, 10px 0 14px -10px rgba(10, 24, 42, 0.18) !important;
 }
 .tasks-altus.tasks-dense .tt-table thead th[style*="box-shadow: -10px 0 14px"] {
-  box-shadow: inset 0 -1px 0 #c9cdee, -10px 0 14px -10px rgba(15, 23, 42, 0.14) !important;
+  box-shadow: inset 0 -1px 0 #c2cfee, -10px 0 14px -10px rgba(10, 24, 42, 0.14) !important;
 }
 .tasks-altus .tt-table .task-row {
   border-bottom: 0;
@@ -3723,45 +3743,45 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 }
 .tasks-altus.tasks-dense .tt-table tbody tr:hover > td,
 .tasks-altus .tt-table .task-row:hover > .task-cell-pinned {
-  background-color: #f6f7fe !important;
+  background-color: #f2f8fd !important;
 }
 .tasks-altus.tasks-dense .tt-table tbody td .text-body,
 .tasks-altus.tasks-dense .tt-table .task-title-link {
   font-size: 14px;
-  color: #1e2238;
+  color: #1a2338;
 }
 /* Group headings inside the grid keep the same lavender family. */
 .tasks-altus .tt-table tbody tr:not(.task-row) > td {
-  background: #f7f8fd;
-  box-shadow: inset 0 -1px 0 #dcdff3;
+  background: #f5f8fd;
+  box-shadow: inset 0 -1px 0 #d2e2f2;
 }
 /* Row ⋯ menu: the reference's small framed square. */
 .tasks-altus .tt-table button[aria-label^="Actions for"] {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid #e0e3f2;
+  border: 1px solid #dae5f1;
   background: #ffffff;
 }
 .tasks-altus .tt-table button[aria-label^="Actions for"]:hover {
-  background: #eef0fb;
-  border-color: #c9cdee;
-  color: #23286b;
+  background: #e9f2fa;
+  border-color: #c2cfee;
+  color: #002f5f;
 }
 /* Toolbar (Group by, Showing, Rows, pager, Columns) in the same frame. */
 .tasks-altus .tt-toolbar {
-  border-color: #dcdff3;
+  border-color: #d2e2f2;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(30, 41, 99, 0.04);
+  box-shadow: 0 1px 2px rgba(0, 47, 93, 0.04);
 }
 .tasks-altus .tt-toolbar button,
 .tasks-altus .tt-toolbar select,
 .tasks-altus .tt-toolbar input {
-  border-color: #dcdff3;
+  border-color: #d2e2f2;
 }
 .tasks-altus .tt-toolbar button:not(:disabled):hover {
-  background: #f3f4fd;
-  border-color: #c9cdee;
+  background: #eff6fd;
+  border-color: #c2cfee;
 }
 
 /* ── Employees module design layer — the approved WMS white-and-blue look ─────
@@ -3778,8 +3798,8 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
    titles: compact. Presentation only. Dialogs render outside the page wrapper
    and keep their own look. */
 [data-module="employees"] table thead th {
-  background-color: #f5f7fb !important;
-  color: #1e293b !important;
+  background-color: #f4f8fb !important;
+  color: #1b2a3a !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
   letter-spacing: 0;
@@ -3790,10 +3810,10 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
   border-bottom: 0;
 }
 [data-module="employees"] table tbody td {
-  box-shadow: inset 0 -1px 0 #eef2f7;
+  box-shadow: inset 0 -1px 0 #edf2f7;
 }
 [data-module="employees"] table tbody tr:hover > td:not([style*="background"]) {
-  background-color: #f6f9ff;
+  background-color: #f5f9ff;
 }
 /* The container a table scrolls in: rounded, framed, and scrolling sideways on narrow screens. */
 [data-module="employees"] :is(.overflow-x-auto, .overflow-auto):has(> table) {
@@ -3804,21 +3824,21 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 /* Form fields: one radius, border and blue focus ring across the module. */
 [data-module="employees"] main :is(select, textarea, input:is([type="text"], [type="search"], [type="date"], [type="month"], [type="number"], [type="email"], [type="tel"], :not([type]))) {
   border-radius: 10px;
-  border-color: #d6deeb;
+  border-color: #d4deea;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 [data-module="employees"] main :is(select, textarea, input):focus-visible {
   outline: none;
-  border-color: #0a6cff;
-  box-shadow: 0 0 0 3px rgba(10, 108, 255, 0.15);
+  border-color: #0076d9;
+  box-shadow: 0 0 0 3px rgba(0, 118, 217, 0.15);
 }
-/* The rail's module chip takes the WMS blue edge (the Employees accent is otherwise teal). */
-.rail-light[data-module="employees"] {
-  --module-accent-from: #0a6cff !important;
-  --module-accent-to: #0047b3 !important;
+/* Every white rail takes the WMS blue edge on its module chip, whatever the module's own accent. */
+.rail-light {
+  --module-accent-from: #0076d9 !important;
+  --module-accent-to: #004f94 !important;
 }
 /* Rail items: one height and alignment. */
-[data-module="employees"].module-rail nav a {
+.rail-light.module-rail nav a {
   min-height: 40px;
   align-items: center;
 }
@@ -3826,7 +3846,7 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
    WMS pages carry their title in the header bar. Same layer as that rule, so it wins. */
 @layer base {
   [data-module="employees"] h1:not(.brand-wordmark):not(.brand-wordmark-deep) {
-    font-size: clamp(24px, 2.2vw, 30px) !important;
+    font-size: clamp(18px, 1.4vw, 20px) !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
     letter-spacing: -0.02em !important;
@@ -3855,10 +3875,10 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
    class only — the same weekly report on the Attendance page is untouched.
    Status cell backgrounds and colours are never overridden. */
 .att-detail-dialog table thead tr {
-  background: #f5f7fb;
+  background: #f4f8fb;
 }
 .att-detail-dialog table thead th {
-  color: #334155 !important;
+  color: #314155 !important;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0;
@@ -3871,12 +3891,12 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
   font-size: 13px;
 }
 .att-detail-dialog table tbody tr:hover > td:not([style*="background"]) {
-  background-color: #f6f9ff;
+  background-color: #f5f9ff;
 }
 .att-detail-dialog :is(input, select, textarea):focus-visible {
   outline: none;
-  border-color: #0a6cff;
-  box-shadow: 0 0 0 3px rgba(10, 108, 255, 0.15);
+  border-color: #0076d9;
+  box-shadow: 0 0 0 3px rgba(0, 118, 217, 0.15);
 }
 
 /* ── Daily Compliance Checklist (/dcc) — the WMS look, this page only ─────────
@@ -3897,7 +3917,7 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 /* Same layer as the Employees title rule (a layered !important outranks an unlayered one); more specific. */
 @layer base {
   [data-module="employees"] .dcc-page h1:not(.brand-wordmark):not(.brand-wordmark-deep) {
-    font-size: 26px !important;
+    font-size: 20px !important;
   }
 }
 .dcc-page nav[aria-label="Checklists"] {
@@ -3905,13 +3925,13 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
   padding: 0 0 6px;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: #c9d6ea transparent;
+  scrollbar-color: #c7d6e7 transparent;
 }
 .dcc-page nav[aria-label="Checklists"]::-webkit-scrollbar {
   height: 6px;
 }
 .dcc-page nav[aria-label="Checklists"]::-webkit-scrollbar-thumb {
-  background: #c9d6ea;
+  background: #c7d6e7;
   border-radius: 999px;
 }
 .dcc-page nav[aria-label="Checklists"] > ul {
@@ -3923,24 +3943,24 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 /* Every chip the same: 40px tall, avatar left, name over role right, both centred vertically. */
 .dcc-page nav[aria-label="Checklists"] a {
   height: 40px;
-  border: 1px solid #dce4f0;
+  border: 1px solid #dae5ef;
   border-radius: 10px;
   background: #ffffff;
   padding: 0 12px 0 6px;
   gap: 8px;
   align-items: center;
-  color: #334155;
+  color: #314155;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 .dcc-page nav[aria-label="Checklists"] a:hover {
-  border-color: #b9c6db;
-  background: #f8fafd;
-  color: #0b1f44;
+  border-color: #b7c7d7;
+  background: #f7fafe;
+  color: #012143;
 }
 .dcc-page nav[aria-label="Checklists"] a[aria-current="page"] {
-  border-color: #0a6cff;
-  background: #eef4ff;
-  color: #0b4fb8;
+  border-color: #0076d9;
+  background: #ecf4fe;
+  color: #0055a1;
 }
 /* The avatar slot: a fixed 28px that never shrinks. The avatar itself is drawn at 28px (its size is
    inline, hence !important) — a real size, not a visual scale, so it stays centred in the slot. The
@@ -3980,10 +4000,10 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 .dcc-page nav[aria-label="Checklists"] a > span:last-child > span + span {
   font-size: 11px;
   line-height: 14px;
-  color: #64748b;
+  color: #62758a;
 }
 .dcc-page nav[aria-label="Checklists"] a[aria-current="page"] > span:last-child > span + span {
-  color: #3b6fc4;
+  color: #2572c1;
 }
 /* Compact three-row header; the spanning first three cells centred. */
 [data-module="employees"] .dcc-page table thead th {
@@ -3997,20 +4017,20 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 }
 /* Week bands and summary columns (beat the module's plain header colour). */
 [data-module="employees"] .dcc-page table thead th.dcc-week-head {
-  background-color: #eef4ff !important;
-  color: #0b4fb8 !important;
+  background-color: #ecf4fe !important;
+  color: #0055a1 !important;
   font-size: 12.5px !important;
 }
 [data-module="employees"] .dcc-page table thead th.dcc-sum-head {
-  background-color: #eaf1fe !important;
-  color: #0b4fb8 !important;
+  background-color: #e7f2fd !important;
+  color: #0055a1 !important;
 }
 [data-module="employees"] .dcc-page table thead th.dcc-today {
   background-color: var(--color-amber-bg) !important;
   color: var(--color-amber-deep) !important;
 }
 .dcc-page table tbody td.dcc-sum {
-  background-color: #f5f8ff;
+  background-color: #f3f9fe;
 }
 /* DCC Dashboard and DCC Ranking: single-row headers, so a little more room than the grid's three rows. */
 [data-module="employees"] .dcc-summary-page table thead th {
@@ -4023,7 +4043,7 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
    and table headers at the module's colours with compact padding. */
 @layer base {
   [data-module="employees"] .emp-compact-page h1:not(.brand-wordmark):not(.brand-wordmark-deep) {
-    font-size: 26px !important;
+    font-size: 20px !important;
   }
 }
 [data-module="employees"] .emp-compact-page table thead th {
@@ -4038,35 +4058,35 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 .wms-form label {
   margin-bottom: 5px;
   font-size: 13px;
-  color: #0b1f44;
+  color: #012143;
 }
 .wms-form :is(input:not([type="checkbox"]):not([type="radio"]), textarea) {
   border-radius: 8px;
-  border-color: #d6deeb;
+  border-color: #d4deea;
   padding: 7px 11px;
   font-size: 13.5px;
-  color: #0b1f44;
+  color: #012143;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .wms-form :is(input, textarea):focus {
   outline: none;
-  border-color: #0a6cff;
-  box-shadow: 0 0 0 3px rgba(10, 108, 255, 0.15);
+  border-color: #0076d9;
+  box-shadow: 0 0 0 3px rgba(0, 118, 217, 0.15);
 }
 /* The shared dropdown (components/ui/select.tsx) at the same height and type as the fields beside it. */
 .wms-form button[aria-haspopup="listbox"] {
   height: 36px;
   padding: 0 11px;
   border-radius: 8px;
-  border-color: #d6deeb;
+  border-color: #d4deea;
   background: #ffffff;
   font-size: 13.5px;
-  color: #0b1f44;
+  color: #012143;
 }
 .wms-form button[aria-haspopup="listbox"]:focus,
 .wms-form button[aria-haspopup="listbox"][data-state="open"] {
-  border-color: #0a6cff;
-  box-shadow: 0 0 0 3px rgba(10, 108, 255, 0.15);
+  border-color: #0076d9;
+  box-shadow: 0 0 0 3px rgba(0, 118, 217, 0.15);
 }
 /* The month picker's input sits inside its own bordered group: no second border or radius. */
 [data-module="employees"] main .emp-compact-page input[type="month"],
@@ -4089,5 +4109,366 @@ h1.hub-greeting:not(.brand-wordmark):not(.brand-wordmark-deep) {
 @media print {
   .sticky-above-footer {
     position: static;
+  }
+}
+
+/* Neutral and blue Tailwind palettes. The status hues keep Tailwind's own colours. */
+@theme {
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafb;
+  --color-blue-200: #bedbff;
+  --color-blue-300: #93c5ff;
+  --color-blue-400: #50a2fe;
+  --color-blue-500: #0085f4;
+  --color-blue-600: #006cc9;
+  --color-blue-700: #005ba9;
+  --color-blue-800: #004a8d;
+  --color-blue-900: #00417c;
+  --color-blue-950: #002851;
+  --color-slate-50: #f7fafe;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cad5e2;
+  --color-slate-400: #8ea2b8;
+  --color-slate-500: #60758d;
+  --color-slate-600: #43566b;
+  --color-slate-700: #2f4157;
+  --color-slate-800: #1a293c;
+  --color-slate-900: #09182a;
+  --color-slate-950: #000617;
+  --color-gray-50: #f7fafe;
+  --color-gray-100: #f1f5f8;
+  --color-gray-200: #e4e8eb;
+  --color-gray-300: #d0d6dc;
+  --color-gray-400: #96a1ae;
+  --color-gray-500: #667481;
+  --color-gray-600: #495563;
+  --color-gray-700: #35414f;
+  --color-gray-800: #1e2936;
+  --color-gray-900: #0e1925;
+  --color-gray-950: #010711;
+  --color-zinc-50: #f7fafe;
+  --color-zinc-100: #f1f5f8;
+  --color-zinc-200: #e1e5e8;
+  --color-zinc-300: #d1d4d8;
+  --color-zinc-400: #99a0a8;
+  --color-zinc-500: #6b737a;
+  --color-zinc-600: #4c545b;
+  --color-zinc-700: #3b4146;
+  --color-zinc-800: #25282a;
+  --color-zinc-900: #16181b;
+  --color-zinc-950: #08090c;
+  --color-neutral-50: #f7fafe;
+  --color-neutral-100: #f2f5f9;
+  --color-neutral-200: #e2e6e9;
+  --color-neutral-300: #d1d4d8;
+  --color-neutral-400: #9ea1a5;
+  --color-neutral-500: #717377;
+  --color-neutral-600: #505255;
+  --color-neutral-700: #3e4143;
+  --color-neutral-800: #242629;
+  --color-neutral-900: #15181a;
+  --color-neutral-950: #080a0d;
+  --color-stone-50: #f7fafe;
+  --color-stone-100: #f2f5f9;
+  --color-stone-200: #e2e6e9;
+  --color-stone-300: #d1d4d7;
+  --color-stone-400: #9ca1a7;
+  --color-stone-500: #6d737a;
+  --color-stone-600: #4f545a;
+  --color-stone-700: #3d4146;
+  --color-stone-800: #242629;
+  --color-stone-900: #171a1c;
+  --color-stone-950: #080a0d;
+  --color-mauve-50: #f7fafe;
+  --color-mauve-100: #eff2f5;
+  --color-mauve-200: #e2e6e9;
+  --color-mauve-300: #ccd3da;
+  --color-mauve-400: #98a2ad;
+  --color-mauve-500: #626f7e;
+  --color-mauve-600: #45515f;
+  --color-mauve-700: #323e4c;
+  --color-mauve-800: #1b252f;
+  --color-mauve-900: #121920;
+  --color-mauve-950: #080a0d;
+  --color-olive-50: #f8fcff;
+  --color-olive-100: #f1f5f8;
+  --color-olive-200: #e5e8ec;
+  --color-olive-300: #d2d8df;
+  --color-olive-400: #a1abb7;
+  --color-olive-500: #6f7c8b;
+  --color-olive-600: #505b68;
+  --color-olive-700: #3d4852;
+  --color-olive-800: #252b32;
+  --color-olive-900: #181d23;
+  --color-olive-950: #0a0c0e;
+  --color-mist-50: #f7fbfe;
+  --color-mist-100: #eff3f6;
+  --color-mist-200: #e3e6ea;
+  --color-mist-300: #d2d5da;
+  --color-mist-400: #9fa7ae;
+  --color-mist-500: #6c7682;
+  --color-mist-600: #4f575f;
+  --color-mist-700: #3c424a;
+  --color-mist-800: #24292d;
+  --color-mist-900: #171a1e;
+  --color-mist-950: #080b0d;
+  --color-taupe-50: #f7fafe;
+  --color-taupe-100: #eff2f5;
+  --color-taupe-200: #e2e6e9;
+  --color-taupe-300: #d0d3d8;
+  --color-taupe-400: #9ba3ab;
+  --color-taupe-500: #67727c;
+  --color-taupe-600: #4b525b;
+  --color-taupe-700: #383f47;
+  --color-taupe-800: #21262b;
+  --color-taupe-900: #161a1d;
+  --color-taupe-950: #080a0d;
+}
+
+/* ── Glossy blue finish ──────────────────────────────────────────────────────
+   One highlight along the top, a deeper lower edge and a soft blue lift. */
+.gloss-button,
+button[class*="bg-altus-red"]:not([class*="bg-altus-red/"]),
+a[class*="bg-altus-red"]:not([class*="bg-altus-red/"]),
+button[style*="linear-gradient"],
+a[style*="linear-gradient"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -12px 18px -14px rgba(0, 30, 70, 0.55), 0 10px 20px -12px rgba(30, 144, 255, 0.85);
+}
+.gloss-button { background: linear-gradient(180deg, #0076d9 0%, #0057a4 100%); }
+.gloss-hero { background: radial-gradient(90% 140% at 88% 0%, #1E90FF 0%, transparent 60%), linear-gradient(125deg, #06305c 0%, #0057a4 48%, #0076d9 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 24px 40px -26px rgba(0, 87, 164, 0.9); }
+.gloss-card { position: relative; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px -18px rgba(0, 87, 164, 0.5); }
+.gloss-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #005FA8, #1E90FF, #7cc4ff); }
+.gloss-card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 #ffffff, 0 18px 30px -18px rgba(30, 144, 255, 0.75); }
+
+/* Sparkles: small glints that fade in and out behind the content. */
+.app-wallpaper { position: relative; isolation: isolate; }
+.app-wallpaper::before,
+.sparkle-field::before,
+.sparkle-field::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-repeat: repeat;
+  animation: twinkle 4.5s ease-in-out infinite alternate;
+}
+.app-wallpaper::before {
+  position: fixed;
+  background-image:
+    radial-gradient(circle at 20px 30px, rgba(30, 144, 255, 0.55) 0 1.2px, transparent 3px),
+    radial-gradient(circle at 160px 120px, rgba(0, 118, 217, 0.4) 0 1.5px, transparent 4px),
+    radial-gradient(circle at 90px 200px, rgba(124, 196, 255, 0.75) 0 1px, transparent 3px);
+  background-size: 230px 250px, 310px 290px, 190px 270px;
+}
+.sparkle-field::before {
+  background-image:
+    radial-gradient(circle at 30px 24px, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 4px),
+    radial-gradient(circle at 110px 90px, rgba(255, 255, 255, 0.7) 0 1px, transparent 3px);
+  background-size: 263px 197px, 347px 281px;
+}
+.sparkle-field::after {
+  animation-delay: -2.2s;
+  background-image: radial-gradient(circle at 60px 70px, rgba(190, 228, 255, 0.95) 0 1.8px, transparent 6px);
+  background-size: 419px 233px;
+}
+@keyframes twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .app-wallpaper::before, .sparkle-field::before, .sparkle-field::after { animation: none; opacity: 0.6; }
+  .gloss-card { transition: none; }
+}
+@media print {
+  .app-wallpaper::before, .sparkle-field::before, .sparkle-field::after { display: none; }
+}
+
+/* ── The modules with a sidebar of their own (.rail-module) ──────────────────
+   Admin, Master Setup, Forms, Collection, Masters, Project Plan and Targets
+   draw their rail with inline colours meant for navy. These rules give them the
+   same white-and-blue panel as the shared rail, hence the !important. */
+.rail-module > div[aria-hidden] { display: none; }
+.rail-module [class*="text-white/"] { color: #62758a !important; }
+.rail-module div.text-white { color: #0a182a !important; }
+.rail-module p.text-white {
+  color: #0055a1 !important;
+  background-color: #ecf4fe !important;
+  border: 1px solid #cfe3fa !important;
+}
+.rail-module .rounded-xl.p-3 { background: #f4f8fb !important; border-color: #e2e8f0 !important; }
+.rail-module div[style*="border-top"] { border-color: #e2e8f0 !important; }
+.rail-module nav a { color: #334155 !important; }
+.rail-module nav a svg { color: #64748b !important; }
+.rail-module nav a span span + span { color: #62758a !important; }
+.rail-module nav a > span[aria-hidden] { background: #eef4ff !important; }
+.rail-module nav a[aria-current="page"] {
+  background: #0a6cff !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px -4px rgba(10, 108, 255, 0.55) !important;
+}
+.rail-module nav a[aria-current="page"] svg { color: #ffffff !important; }
+.rail-module nav a[aria-current="page"] span span + span { color: rgba(255, 255, 255, 0.8) !important; }
+.rail-module :is(a, button)[class*="text-white/"] { color: #475569 !important; }
+.rail-module :is(a, button)[class*="text-white/"]:hover { color: #0f172a !important; background: #eef4ff !important; }
+
+/* ── Sidebar: one blue, light to dark, every module ──────────────────────────
+   A monochromatic scale with one job per step, split roughly 60-30-10: pale tints
+   for the panel, dark shades for text, and the strong blue only to mark where you
+   are. For the shared rail and the modules that draw their own. The rails set
+   colours inline, hence the !important. Keep this after the .rail-module block. */
+.module-rail.rail-light {
+  --rail-50: #f5f9ff;  /* panel, top */
+  --rail-100: #eaf3fe; /* panel, middle; hover sits lighter than selected */
+  --rail-200: #d8e9fd; /* panel, foot; hover */
+  --rail-300: #c2dcfb; /* selected */
+  --rail-400: #94bff2; /* selected edge, scrollbar */
+  --rail-600: #0b69c7; /* accent: icons, bar, badge */
+  --rail-700: #365778; /* secondary text */
+  --rail-900: #0a2747; /* primary text */
+  --color-rose: var(--rail-400); /* the Admin avatar ring */
+  background: linear-gradient(180deg, var(--rail-50) 0%, var(--rail-100) 45%, var(--rail-200) 100%) !important;
+  border-right: 1px solid var(--rail-300);
+  box-shadow: 6px 0 22px -20px rgba(10, 39, 71, 0.45);
+}
+/* Rows keep their full height and the list scrolls; squeezed rows overlapped their descriptions. */
+.module-rail.rail-light nav > * { flex-shrink: 0; }
+.module-rail.rail-light nav { scrollbar-width: thin; scrollbar-color: var(--rail-400) transparent; }
+.module-rail.rail-light p:not(.module-chip),
+.module-rail.rail-light [class*="text-white/"],
+.module-rail.rail-light [data-testid="powered-by-altus"] span { color: var(--rail-700) !important; }
+.module-rail.rail-light .brand-plate::before { background: linear-gradient(90deg, transparent, var(--rail-600), transparent); }
+.module-rail.rail-light .module-chip {
+  color: var(--rail-900) !important;
+  background: var(--rail-200) !important;
+  border: 1px solid var(--rail-300) !important;
+  box-shadow: none;
+}
+.module-rail.rail-light button[aria-label$="sidebar"] { color: var(--rail-700) !important; border-color: var(--rail-300) !important; background: var(--rail-50); }
+.module-rail.rail-light div[style*="border-top"],
+.module-rail.rail-light nav ol { border-color: var(--rail-300) !important; }
+.module-rail.rail-light nav a,
+.module-rail.rail-light nav button { color: var(--rail-900) !important; transition: background-color 0.18s ease; }
+.module-rail.rail-light nav :is(a, button) svg { color: var(--rail-600) !important; }
+.module-rail.rail-light nav a span span + span { color: var(--rail-700) !important; line-height: 1.35; }
+.module-rail.rail-light nav a > span.rounded-full { background: var(--rail-300) !important; color: var(--rail-900) !important; }
+.module-rail.rail-light nav a > span[aria-hidden] { background: transparent !important; }
+.module-rail.rail-light nav :is(a:not([aria-current="page"]), button):hover { background-color: var(--rail-200) !important; }
+.module-rail.rail-light nav a[aria-current="page"] {
+  background: var(--rail-300) !important;
+  color: var(--rail-900) !important;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--rail-400), inset 3px 0 0 var(--rail-600), 0 8px 16px -12px rgba(10, 39, 71, 0.5) !important;
+}
+.module-rail.rail-light nav a[aria-current="page"] svg { color: var(--rail-600) !important; }
+.module-rail.rail-light nav a[aria-current="page"] span span { color: var(--rail-900) !important; }
+.module-rail.rail-light nav a[aria-current="page"] > span.rounded-full { background: var(--rail-600) !important; color: #ffffff !important; }
+.module-rail.rail-light > div > div:last-child :is(a, button),
+.module-rail.rail-light > div > div:last-child :is(a, button) svg { color: var(--rail-900) !important; }
+.module-rail.rail-light > div > div:last-child :is(a, button):hover { background-color: var(--rail-300) !important; }
+/* The selected item: a lighter glass blue with a gloss split and a passing shine. */
+.module-rail.rail-light nav a[aria-current="page"] {
+  position: relative; /* keeps the shine inside the item; submenu links have no position of their own */
+  overflow: hidden;
+  background: linear-gradient(180deg, #f0f8ff 0%, #dbedff 48%, #c6e1ff 52%, #d9ecff 100%) !important;
+  box-shadow: inset 0 0 0 1px var(--rail-400), inset 3px 0 0 var(--rail-600), inset 0 1px 0 #ffffff, inset 0 -6px 10px -8px var(--rail-600), 0 8px 18px -10px rgba(11, 105, 199, 0.6) !important;
+}
+.module-rail.rail-light nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.module-rail.rail-light nav a[aria-current="page"]::after {
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: moduleChipShine 3.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-rail.rail-light nav a[aria-current="page"]::after { animation: none; }
+}
+
+/* Every section's page background: the side panel's blue fade, a step lighter,
+   so the panel still reads as its own surface. The hub keeps its own wash. */
+/* Screen only: printed sheets stay white. */
+@media screen {
+  body,
+  .app-wallpaper {
+    background: linear-gradient(180deg, #fbfdff 0%, #f4f9ff 45%, #ebf4fe 100%) fixed;
+  }
+}
+.app-wallpaper::before { content: none; }
+
+/* Page and section descriptions use the full width, so they read on one line and
+   are never cut off; on a narrow screen they wrap and still finish. */
+:is(.app-wallpaper, [data-module], .module-rail ~ div) :is(h1 + p, header h2 + p) {
+  max-width: none;
+}
+/* Collapsed rail: the count sits in the item's corner, clear of the icon. */
+.module-rail.rail-light nav a > span.rounded-full.absolute { top: 0; right: 0; font-size: 9px; line-height: 12px; }
+
+/* ── Phones ───────────────────────────────────────────────────────────────
+   iOS Safari zooms the whole page in when a field with text under 16px takes
+   focus, and does not zoom back out. The compact desktop sizes stay; below the
+   phone breakpoint every text field is 16px. Unlayered and !important because
+   many fields set their size with a utility class or inline style. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  /* Nothing wider than the screen pushes the page sideways. */
+  main pre,
+  main img {
+    max-width: 100%;
+  }
+  h1,
+  h2,
+  p,
+  dd {
+    overflow-wrap: break-word;
+  }
+}
+
+/* ── Long lists ───────────────────────────────────────────────────────────
+   A list of hundreds of rows scrolls inside its own box, headings kept in
+   view, instead of making the page tens of thousands of pixels tall. Every row
+   stays in the page, so browser search still finds it. */
+.list-scroll {
+  max-height: min(60dvh, 520px);
+}
+.list-scroll-page {
+  max-height: calc(100dvh - 210px);
+  min-height: 320px;
+}
+.list-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
+@media print {
+  .list-scroll,
+  .list-scroll-page {
+    max-height: none;
+  }
+}
+
+/* Phones: keep wide content inside its own box. These sit in the base layer at
+   zero specificity, so any utility or class that says otherwise still wins. */
+@layer base {
+  @media (max-width: 767px) {
+    /* A grid with no columns named gets an `auto` track, which grows to its
+       widest child (a table, a long dropdown option) and widens the page. */
+    :where(.grid:not(.grid-flow-col, .justify-center, .place-content-center)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :where(input, select, textarea) {
+      max-width: 100%;
+    }
+    /* Screen-reader-only labels are absolutely positioned; without this they
+       escape the scroll box and make the whole page scroll sideways. */
+    :where(.overflow-x-auto, .overflow-auto) {
+      position: relative;
+    }
   }
 }

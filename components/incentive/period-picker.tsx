@@ -19,7 +19,7 @@ export function PeriodPicker({ current, options }: { current: string; options: {
       value={current}
       onChange={(e) => change(e.target.value)}
       className="rounded-xl px-3.5 py-2 text-[13.5px] font-bold text-ink-strong"
-      style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.14)", fontVariantNumeric: "tabular-nums" }}
+      style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.14)", fontVariantNumeric: "tabular-nums" }}
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>{o.label}</option>

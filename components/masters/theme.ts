@@ -14,14 +14,14 @@
  * whole screen follows; one that sets nothing gets the default.
  */
 export const MASTERS_GRADIENT =
-  "var(--masters-accent, linear-gradient(135deg, #0A6CFF 0%, #0EA5B7 58%, #12B3A0 100%))";
+  "var(--masters-accent, linear-gradient(135deg, #0076D9 0%, #419FCF 58%, #12B3A0 100%))";
 
 /** Same ramp left-to-right, for the thin rule across a dialog header. */
 export const MASTERS_GRADIENT_BAR =
-  "var(--masters-accent-bar, linear-gradient(90deg, #0A6CFF 0%, #0EA5B7 58%, #12B3A0 100%))";
+  "var(--masters-accent-bar, linear-gradient(90deg, #0076D9 0%, #419FCF 58%, #12B3A0 100%))";
 
 /** Flat colour for text links and focus rings, where a gradient can't apply. */
-export const MASTERS_INK = "var(--masters-ink, #0A6CFF)";
+export const MASTERS_INK = "var(--masters-ink, #0076D9)";
 
 /**
  * Flat accent and its soft tint, for the Grid View.
@@ -33,4 +33,4 @@ export const MASTERS_INK = "var(--masters-ink, #0A6CFF)";
  */
 export const MASTERS_ACCENT = MASTERS_INK;
 export const MASTERS_ACCENT_SOFT =
-  "color-mix(in srgb, var(--masters-ink, #0A6CFF) 9%, transparent)";
+  "color-mix(in srgb, var(--masters-ink, #0076D9) 9%, transparent)";

@@ -67,11 +67,11 @@ export function CommentInput({ taskId, me }: Props) {
             className="relative rounded-2xl bg-white transition-all"
             style={{
               border: focused
-                ? "1px solid rgba(10, 108, 255, 0.45)"
+                ? "1px solid rgba(0, 118, 217, 0.45)"
                 : "1px solid var(--color-hairline-strong)",
               boxShadow: focused
-                ? "0 0 0 4px rgba(10, 108, 255, 0.06), 0 4px 14px -8px rgba(15,23,42,0.10)"
-                : "0 1px 2px rgba(15, 23, 42, 0.03)",
+                ? "0 0 0 4px rgba(0, 118, 217, 0.06), 0 4px 14px -8px rgba(10,24,42,0.10)"
+                : "0 1px 2px rgba(10, 24, 42, 0.03)",
             }}
           >
             <textarea
@@ -104,10 +104,10 @@ export function CommentInput({ taskId, me }: Props) {
                 style={{
                   background: canSubmit
                     ? "linear-gradient(135deg, #ff3845, var(--color-altus-red) 45%, var(--color-altus-red-deep))"
-                    : "rgba(15, 23, 42, 0.12)",
+                    : "rgba(10, 24, 42, 0.12)",
                   color: canSubmit ? "#ffffff" : "var(--color-ink-subtle)",
                   boxShadow: canSubmit
-                    ? "0 6px 16px -8px rgba(10, 108, 255, 0.55)"
+                    ? "0 6px 16px -8px rgba(0, 118, 217, 0.55)"
                     : "none",
                   letterSpacing: "0.01em",
                 }}

@@ -23,7 +23,7 @@ export default function FormsLoading() {
         <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--color-hairline)" }}>
           <Skeleton className="h-9 w-full rounded-none" />
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-11 w-full rounded-none border-t border-[color:var(--color-hairline,#e5e7eb)]" />
+            <Skeleton key={i} className="h-11 w-full rounded-none border-t border-[color:var(--color-hairline,#e4e8eb)]" />
           ))}
         </div>
       </div>

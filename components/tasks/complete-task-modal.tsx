@@ -55,7 +55,7 @@ export function CompleteTaskModal({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[60]"
-          style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-[70] w-[min(1040px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-hairline bg-surface-card shadow-xl overflow-hidden"
@@ -93,7 +93,7 @@ export function CompleteTaskModal({
               <button
                 type="button"
                 aria-label="Close"
-                className="absolute top-3 right-4 inline-flex items-center justify-center rounded-full transition-all hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                className="absolute top-3 right-4 inline-flex items-center justify-center rounded-full transition-all hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
                 style={{ width: 32, height: 32, border: "1px solid var(--color-hairline)", background: "#ffffff", color: "var(--color-ink-muted)" }}
               >
                 <X size={16} strokeWidth={2.4} />

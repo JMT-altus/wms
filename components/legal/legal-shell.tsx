@@ -25,7 +25,7 @@ export function LegalShell({ eyebrow, title, lastUpdated, intro, children }: Pro
   return (
     <div className="min-h-screen bg-[var(--color-canvas-base)]">
       {/* Top chrome — JMT Drive Solutions brand + back-to-sign-in */}
-      <header className="sticky top-0 z-40 border-b border-hairline bg-[rgba(250,251,252,0.85)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-hairline bg-[rgba(248,252,255,0.85)] backdrop-blur-xl">
         <div className="mx-auto max-w-[1200px] flex items-center justify-between px-8 py-4 max-md:px-4">
           <Link
             href={"/login" as Route}
@@ -36,8 +36,8 @@ export function LegalShell({ eyebrow, title, lastUpdated, intro, children }: Pro
               className="inline-block h-[10px] w-[10px] rounded-full shrink-0"
               style={{
                 background:
-                  "linear-gradient(135deg, #4C9AFF, var(--color-altus-red))",
-                boxShadow: "0 0 12px rgba(10, 108, 255, 0.45)",
+                  "linear-gradient(135deg, #419CFD, var(--color-altus-red))",
+                boxShadow: "0 0 12px rgba(0, 118, 217, 0.45)",
               }}
             />
             <span
@@ -50,7 +50,7 @@ export function LegalShell({ eyebrow, title, lastUpdated, intro, children }: Pro
                   display: "inline-block",
                   paddingRight: "0.18em",
                   background:
-                    "linear-gradient(135deg, #4C9AFF, var(--color-altus-red))",
+                    "linear-gradient(135deg, #419CFD, var(--color-altus-red))",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",

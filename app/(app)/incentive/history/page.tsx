@@ -40,12 +40,12 @@ export default async function HistoryPage() {
   const max = Math.max(...months.map(otherOf), 1);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <PageHead eyebrow="HISTORY" title="History" sub="Your incentive, month by month. Category A is shown on its own and never added to the other categories." />
       {months.length === 0 ? (
         <EmptyState title="No earnings history yet." sub="Once a month is computed, your monthly totals build up here." />
       ) : (
-        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.08)" }}>
+        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.08)" }}>
           {months.map((p, i) => {
             const h = old.get(p);
             const a = newA.get(p);
@@ -53,13 +53,13 @@ export default async function HistoryPage() {
             const oldB = bAuthoritative.get(p) && h ? h.categoryBPaise : 0;
             const other = otherOf(p);
             return (
-              <div key={p} className="px-5 py-4" style={{ background: i % 2 ? "rgba(15,23,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(15,23,42,0.06)" : undefined }} aria-label={`History ${p}`}>
+              <div key={p} className="px-5 py-4" style={{ background: i % 2 ? "rgba(10,24,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(10,24,42,0.06)" : undefined }} aria-label={`History ${p}`}>
                 <div className="flex items-center gap-4">
                   <span className="shrink-0 font-bold text-ink-strong text-[13.5px]" style={{ minWidth: 92 }}>{periodLabel(p)}</span>
-                  <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(15,23,42,0.06)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(other / max) * 100}%`, background: "linear-gradient(90deg, #0a6cff, #12b6a0)" }} />
+                  <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(10,24,42,0.06)" }}>
+                    <div className="h-full rounded-full" style={{ width: `${(other / max) * 100}%`, background: "linear-gradient(90deg, #0076d9, #12b6a0)" }} />
                   </div>
-                  {h && <span className="shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold" style={{ background: "rgba(15,23,42,0.05)", color: "#64748b" }}>{h.status.toUpperCase()}</span>}
+                  {h && <span className="shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold" style={{ background: "rgba(10,24,42,0.05)", color: "#62758a" }}>{h.status.toUpperCase()}</span>}
                   <span className="shrink-0 text-right" style={{ minWidth: 150 }}>
                     <span className="block text-[11px] font-semibold text-ink-subtle">{bAuthoritative.get(p) || historicalOf(p).length ? "Other categories (old engine)" : "Categories B–G"}</span>
                     <span className="font-bold text-ink-strong text-[15px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(other)}</span>
@@ -69,7 +69,7 @@ export default async function HistoryPage() {
                   <div className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1 text-[12.5px]" style={{ paddingLeft: 108 }}>
                     {a && (
                       <span>
-                        <span className="font-semibold text-[#0a47b3]">Category A (new, {a.status}):</span> <strong className="text-ink-strong" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(a.amount)}</strong>
+                        <span className="font-semibold text-[#005096]">Category A (new, {a.status}):</span> <strong className="text-ink-strong" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(a.amount)}</strong>
                       </span>
                     )}
                     {h && h.categoryAPaise > 0 && (
@@ -79,12 +79,12 @@ export default async function HistoryPage() {
                     )}
                     {b && (
                       <span>
-                        <span className="font-semibold text-[#0a47b3]">Category B (new, {b.status}):</span> <strong className="text-ink-strong" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(b.amount)}</strong>
+                        <span className="font-semibold text-[#005096]">Category B (new, {b.status}):</span> <strong className="text-ink-strong" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(b.amount)}</strong>
                       </span>
                     )}
                     {newX.filter((x) => x.by.get(p)).map((x) => (
                       <span key={x.c}>
-                        <span className="font-semibold text-[#0a47b3]">Category {x.c} (new, {x.by.get(p)!.status}):</span> <strong className="text-ink-strong" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(x.by.get(p)!.amount)}</strong>
+                        <span className="font-semibold text-[#005096]">Category {x.c} (new, {x.by.get(p)!.status}):</span> <strong className="text-ink-strong" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(x.by.get(p)!.amount)}</strong>
                       </span>
                     ))}
                     {historicalOf(p).map(([c, v]) => (

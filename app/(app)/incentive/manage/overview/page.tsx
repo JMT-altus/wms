@@ -22,7 +22,7 @@ export default async function IncentiveOverviewPage({ searchParams }: { searchPa
   const rights = await incentiveCalcRights(me);
   if (!rights.view)
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageHeader section="overview" />
         <NoCalcAccess />
       </main>
@@ -35,7 +35,7 @@ export default async function IncentiveOverviewPage({ searchParams }: { searchPa
   if (period.kind === "range") {
     const months = program ? await rangeMonthSummaries(program, period.range.months, rights) : [];
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageOverview programs={programs} programId={program?.id ?? null} month={period.range.months[0]!} today={today} categories={[]} f={null} showPayouts={rights.payouts} range={{ range: period.range, months: months as { month: string; categories: OverviewCategory[] }[] }} />
       </main>
     );
@@ -43,7 +43,7 @@ export default async function IncentiveOverviewPage({ searchParams }: { searchPa
   const month = period.month;
   const [categories, f] = program ? await Promise.all([monthSummaries(program, month, rights), fPending()]) : [[], null];
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <ManageOverview programs={programs} programId={program?.id ?? null} month={month} today={today} categories={categories} f={f} showPayouts={rights.payouts} periodError={period.kind === "invalid" ? period.error : null} />
     </main>
   );

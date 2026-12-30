@@ -222,7 +222,7 @@ export function ConfirmDelete({
   return (
     <div
       className="fixed inset-0 z-[60] grid place-items-center p-4"
-      style={{ background: "rgba(15,23,42,0.45)" }}
+      style={{ background: "rgba(10,24,42,0.45)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
@@ -234,7 +234,7 @@ export function ConfirmDelete({
         className="w-full max-w-[460px] rounded-section bg-surface-card px-6 py-6"
         style={{
           border: "1px solid var(--color-ink-strong)",
-          boxShadow: `0 3px 0 0 ${accent}, 0 30px 60px -20px rgba(15,23,42,0.4)`,
+          boxShadow: `0 3px 0 0 ${accent}, 0 30px 60px -20px rgba(10,24,42,0.4)`,
         }}
       >
         <div className="flex items-start gap-3">
@@ -326,15 +326,15 @@ function recordDocument(title: string, pairs: { label: string; value: string }[]
     .map(
       (p) =>
         `<tr><th align="left" style="padding:6px 12px 6px 0;font:600 11px Arial,sans-serif;` +
-        `text-transform:uppercase;letter-spacing:.06em;color:#64748b;white-space:nowrap;` +
+        `text-transform:uppercase;letter-spacing:.06em;color:#62758a;white-space:nowrap;` +
         `vertical-align:top">${escapeHtml(p.label)}</th>` +
-        `<td style="padding:6px 0;font:14px Arial,sans-serif;color:#0f172a">${escapeHtml(p.value)}</td></tr>`,
+        `<td style="padding:6px 0;font:14px Arial,sans-serif;color:#0a182a">${escapeHtml(p.value)}</td></tr>`,
     )
     .join("");
   return (
     `<html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>` +
     `<body style="margin:24px">` +
-    `<h1 style="font:700 20px Arial,sans-serif;color:#0f172a;margin:0 0 16px">${escapeHtml(title)}</h1>` +
+    `<h1 style="font:700 20px Arial,sans-serif;color:#0a182a;margin:0 0 16px">${escapeHtml(title)}</h1>` +
     `<table style="border-collapse:collapse;width:100%">${rows}</table>` +
     `</body></html>`
   );
@@ -392,7 +392,7 @@ function RowDetail<T extends { id: string }>({
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center p-4"
-      style={{ background: "rgba(15,23,42,0.45)" }}
+      style={{ background: "rgba(10,24,42,0.45)" }}
       onMouseDown={(e) => {
         // Only a click on the backdrop itself closes — not one that started
         // inside the panel and drifted out while selecting text.
@@ -409,7 +409,7 @@ function RowDetail<T extends { id: string }>({
         className="w-full max-w-[820px] max-h-[86vh] flex flex-col rounded-section bg-surface-card"
         style={{
           border: "1px solid var(--color-ink-strong)",
-          boxShadow: `0 3px 0 0 ${accent}, 0 30px 60px -20px rgba(15,23,42,0.4)`,
+          boxShadow: `0 3px 0 0 ${accent}, 0 30px 60px -20px rgba(10,24,42,0.4)`,
         }}
       >
         <div className="flex items-center gap-3 px-6 pt-5 pb-4">
@@ -648,7 +648,7 @@ function ColumnPicker<T>({
       {open && (
         <div
           className="absolute z-30 mt-1.5 rounded-section bg-surface-card border border-hairline py-1.5"
-          style={{ minWidth: 210, boxShadow: "0 12px 28px -12px rgba(15,23,42,0.25)" }}
+          style={{ minWidth: 210, boxShadow: "0 12px 28px -12px rgba(10,24,42,0.25)" }}
         >
           {onShowAll && (
             <div className="pb-1 mb-1" style={{ borderBottom: "1px solid var(--color-hairline)" }}>
@@ -792,7 +792,7 @@ export function DataTable<T extends { id: string }>({
   actions,
   emptyTitle = "Nothing here yet.",
   emptySub,
-  accent = "#0A6CFF",
+  accent = "#0076D9",
   title,
   sorts,
   exportLabel = "CSV",
@@ -1548,11 +1548,11 @@ export function DataTable<T extends { id: string }>({
               phone they move under the chips. Nothing in the band scrolls, so
               the Columns menu's popup is never clipped. */}
           <div
-            className="flex items-start flex-wrap gap-1 mb-4 rounded-section px-2 py-1.5 min-w-0"
+            className="flex items-start flex-wrap gap-1 mb-2 rounded-section px-2 py-1.5 min-w-0"
             style={{
               background: "var(--color-surface-card)",
               border: "1px solid var(--color-hairline)",
-              boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
+              boxShadow: "0 1px 2px rgba(10,24,42,0.04)",
             }}
           >
             {/* The chips. A 320px basis decides when Rows / Columns / exports
@@ -1617,7 +1617,7 @@ export function DataTable<T extends { id: string }>({
         </>
       ) : (
         /* The original single-row toolbar, unchanged for /master-setup. */
-        <div className="flex items-center gap-2.5 mb-4 min-w-0">
+        <div className="flex items-center gap-2.5 mb-2 min-w-0">
           {renderSearch(false)}
           <div className="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto py-0.5">
             {filters.map((f) => (
@@ -1657,7 +1657,7 @@ export function DataTable<T extends { id: string }>({
           // into the page: the reference layout reads as a settled object
           // because you can see where it stops.
           border: "2px solid var(--color-table-edge)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.04)",
         }}
       >
         {/* The horizontal scroller. `overflow-hidden` on the card above
@@ -1680,7 +1680,7 @@ export function DataTable<T extends { id: string }>({
               >
                 {selectable && (
                   <th
-                    className={`${title ? "px-3 py-1" : "px-4 py-3"} whitespace-nowrap`}
+                    className={`${title ? "px-3 py-1" : "px-3 py-1.5"} whitespace-nowrap`}
                     style={{ width: 44 }}
                   >
                     <TickBox
@@ -1757,7 +1757,7 @@ export function DataTable<T extends { id: string }>({
                     // heading widens its column and the table scrolls —
                     // which is the behaviour that already exists for wide
                     // tables, rather than a new one.
-                    className={`${title ? "px-3 py-1" : "px-4 py-3"} whitespace-nowrap cursor-pointer select-none`}
+                    className={`${title ? "px-3 py-1" : "px-3 py-1.5"} whitespace-nowrap cursor-pointer select-none`}
                     style={{
                       textAlign: c.align ?? "left",
                       width: c.width,
@@ -1788,7 +1788,7 @@ export function DataTable<T extends { id: string }>({
                 ))}
                 {actions && (
                   <th
-                    className={`text-right whitespace-nowrap ${title ? "px-3 py-1" : "px-4 py-3"}`}
+                    className={`text-right whitespace-nowrap ${title ? "px-3 py-1" : "px-3 py-1.5"}`}
                   >
                     {tintHeader ? "" : "Manage"}
                   </th>
@@ -1828,7 +1828,7 @@ export function DataTable<T extends { id: string }>({
                 >
                   {selectable && (
                     <td
-                      className={title ? "px-3 py-1" : "px-4 py-3"}
+                      className={title ? "px-3 py-1" : "px-3 py-1.5"}
                       // Ticking a row must not also open it — the two are
                       // different intentions on the same row.
                       onClick={(e) => e.stopPropagation()}
@@ -1844,7 +1844,7 @@ export function DataTable<T extends { id: string }>({
                   {visibleColumns.map((c) => (
                     <td
                       key={c.key}
-                      className={`text-ink-soft ${title ? "px-3 py-1" : "px-4 py-3"}`}
+                      className={`text-ink-soft ${title ? "px-3 py-1" : "px-3 py-1.5"}`}
                       style={{ fontSize: title ? 12.5 : 14, textAlign: c.align ?? "left", ...c.cellStyle?.(row) }}
                       title={c.cellTitle?.(row)}
                     >
@@ -1853,7 +1853,7 @@ export function DataTable<T extends { id: string }>({
                   ))}
                   {actions && (
                     <td
-                      className={title ? "px-3 py-1" : "px-4 py-3"}
+                      className={title ? "px-3 py-1" : "px-3 py-1.5"}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="flex items-center justify-end gap-1.5">{actions(row)}</div>

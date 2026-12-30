@@ -11,7 +11,7 @@ import { PageBuffering } from "@/components/ui/spinner";
 export default function AdminLoading() {
   return (
     <>
-      <div className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-[color:var(--color-hairline,#e5e7eb)] bg-white/70 backdrop-blur" />
+      <div className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-[color:var(--color-hairline,#e4e8eb)] bg-white/70 backdrop-blur" />
 
       <main className="mx-auto max-w-[1400px] px-12 max-md:px-4 py-8 w-full">
         {/* Page header */}
@@ -28,12 +28,12 @@ export default function AdminLoading() {
         </div>
 
         {/* Table */}
-        <div className="rounded-xl border border-[color:var(--color-hairline,#e5e7eb)] overflow-hidden">
+        <div className="rounded-xl border border-[color:var(--color-hairline,#e4e8eb)] overflow-hidden">
           <Skeleton className="h-10 w-full rounded-none" />
           {Array.from({ length: 10 }).map((_, i) => (
             <Skeleton
               key={i}
-              className="h-14 w-full rounded-none border-t border-[color:var(--color-hairline,#e5e7eb)]"
+              className="h-14 w-full rounded-none border-t border-[color:var(--color-hairline,#e4e8eb)]"
             />
           ))}
         </div>

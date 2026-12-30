@@ -8,10 +8,10 @@
  * Violet is the one family not already spoken for — WMS blue, Employees green,
  * Incentive indigo-ish, Training cyan, Masters blue-teal.
  */
-export const TARGETS_GRADIENT = "linear-gradient(135deg, #7C3AED 0%, #6D4AEA 55%, #4F46E5 100%)";
+export const TARGETS_GRADIENT = "linear-gradient(135deg, #7C3AED 0%, #6D4AEA 55%, #2C4FE5 100%)";
 
 /** Same ramp left-to-right, for a dialog header's rule. */
-export const TARGETS_GRADIENT_BAR = "linear-gradient(90deg, #7C3AED 0%, #6D4AEA 55%, #4F46E5 100%)";
+export const TARGETS_GRADIENT_BAR = "linear-gradient(90deg, #7C3AED 0%, #6D4AEA 55%, #2C4FE5 100%)";
 
 /** Flat violet for links and focus rings, where a gradient can't apply. */
 export const TARGETS_INK = "#6D28D9";
@@ -23,7 +23,7 @@ export const TARGETS_INK = "#6D28D9";
  */
 export const MEASURE_COLORS = {
   forecast: "#7C3AED",
-  estimated: "#0EA5B7",
+  estimated: "#419FCF",
   actual: "#15803D",
-  target: "#94A3B8",
+  target: "#93A4B8",
 } as const;

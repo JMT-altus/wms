@@ -29,12 +29,12 @@ export interface PolicyCardData {
   signHref: string;
 }
 
-// The reference's palette: a warm off-white page, white cards on a light warm
-// border, one red accent for the policy marks, green only for "signed".
-const INK = "#1E2A44";
-const MUTED = "#6B7385";
+// A warm off-white page, white cards on a light warm border, the HR magenta
+// for the policy marks, green only for "signed".
+const INK = "#172B43";
+const MUTED = "#677483";
 const LINE = "#E8E5DF";
-const RED = "linear-gradient(145deg, #D81B1B, #B30F0F)";
+const RED = "linear-gradient(135deg, #D81B1B, #B30F0F)";
 
 const initialsOf = (title: string): string =>
   title
@@ -60,12 +60,12 @@ export function PolicyLibrary({ policies }: { policies: PolicyCardData[] }) {
   const signedCount = policies.filter((p) => p.signed).length;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
       {/* Search */}
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="flex items-center gap-3 rounded-2xl bg-white px-5 py-3.5 max-sm:px-3.5 transition-shadow duration-150 focus-within:shadow-[0_0_0_3px_rgba(216,27,27,0.12)] motion-reduce:transition-none"
+        className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2 max-sm:px-3 transition-shadow duration-150 focus-within:shadow-[0_0_0_3px_rgba(216,27,27,0.12)] motion-reduce:transition-none"
         style={{ border: `1px solid ${LINE}` }}
       >
         <Search size={18} strokeWidth={2} aria-hidden style={{ color: MUTED }} className="shrink-0" />
@@ -77,7 +77,7 @@ export function PolicyLibrary({ policies }: { policies: PolicyCardData[] }) {
           aria-label="Search policies, categories, or file names"
           // With nothing to search, the control says so rather than pretending.
           disabled={policies.length === 0}
-          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8A92A3]"
+          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8694A2]"
           style={{ color: INK }}
         />
         <button
@@ -138,7 +138,7 @@ function PolicyCard({ policy: p }: { policy: PolicyCardData }) {
     "inline-flex items-center gap-1.5 rounded-md px-2.5 h-7 text-[12px] font-semibold transition-colors duration-150 hover:bg-[#EDEAE3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B30F0F] motion-reduce:transition-none";
   return (
     <article
-      className="flex h-full gap-3.5 rounded-2xl bg-white p-4 transition-shadow duration-150 hover:shadow-[0_6px_18px_-12px_rgba(30,42,68,0.3)] motion-reduce:transition-none"
+      className="flex h-full gap-3.5 rounded-2xl bg-white p-4 transition-shadow duration-150 hover:shadow-[0_6px_18px_-12px_rgba(23,43,67,0.3)] motion-reduce:transition-none"
       style={{ border: `1px solid ${LINE}` }}
     >
       <span

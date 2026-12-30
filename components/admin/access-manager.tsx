@@ -287,9 +287,9 @@ function TabBar({
             style={
               active
                 ? {
-                    background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                    background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                     color: "#fff",
-                    boxShadow: "0 8px 20px -10px rgba(10,108,255,0.55)",
+                    boxShadow: "0 8px 20px -10px rgba(0,118,217,0.55)",
                   }
                 : { color: "var(--color-ink-soft)" }
             }
@@ -306,7 +306,7 @@ function TabBar({
 /* ── The tri-state cell ───────────────────────────────────────────────── */
 
 const LEVEL_META: Record<AccessLevel, { label: string; title: string; bg: string; fg: string }> = {
-  inherit: { label: "Auto", title: "Inherit from the broader scope", bg: "rgba(100,116,139,0.16)", fg: "#334155" },
+  inherit: { label: "Auto", title: "Inherit from the broader scope", bg: "rgba(98,117,138,0.16)", fg: "#314155" },
   allow: { label: "On", title: "Grant access", bg: "rgba(21,128,61,0.92)", fg: "#ffffff" },
   deny: { label: "Off", title: "Block access", bg: "rgba(185,28,28,0.92)", fg: "#ffffff" },
 };
@@ -404,7 +404,7 @@ function EveryoneTab({
 
       <div
         className="overflow-hidden rounded-section border border-hairline bg-surface-card"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10,108,255,0.16), 0 2px 6px -2px rgba(15,23,42,0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0,118,217,0.16), 0 2px 6px -2px rgba(10,24,42,0.06)" }}
       >
         {MODULES.map((m, i) => {
           const Icon = MODULE_ICONS[m.id];
@@ -413,7 +413,7 @@ function EveryoneTab({
             <div
               key={m.id}
               className="flex items-center gap-4 px-5 py-4 border-b border-hairline last:border-b-0 flex-wrap"
-              style={{ background: i % 2 === 1 ? "rgba(15,23,42,0.012)" : undefined }}
+              style={{ background: i % 2 === 1 ? "rgba(10,24,42,0.012)" : undefined }}
             >
               <span
                 className="grid place-items-center rounded-xl shrink-0"
@@ -518,7 +518,7 @@ function DepartmentsTab({
             <>
               <span className="font-medium text-ink-strong">{d.name}</span>
               {!d.isActive && (
-                <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "rgba(100,116,139,0.14)", color: "#475569" }}>
+                <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "rgba(98,117,138,0.14)", color: "#455569" }}>
                   Inactive
                 </span>
               )}
@@ -603,7 +603,7 @@ function PeopleTab({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name, email or department…"
-            className="w-full rounded-xl border border-hairline bg-surface-card py-2.5 pl-9 pr-3 text-[14.5px] text-ink-strong placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-[rgba(10,108,255,0.35)]"
+            className="w-full rounded-xl border border-hairline bg-surface-card py-2.5 pl-9 pr-3 text-[14.5px] text-ink-strong placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-[rgba(0,118,217,0.35)]"
           />
         </label>
         <div className="inline-flex items-center gap-1 rounded-xl p-1" style={{ background: "var(--color-surface-soft)", border: "1px solid var(--color-hairline)" }}>
@@ -614,7 +614,7 @@ function PeopleTab({
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className="rounded-lg px-3 py-1.5 text-[13px] font-semibold capitalize transition-all"
-              style={filter === f ? { background: "#fff", color: "var(--color-ink-strong)", boxShadow: "0 2px 6px -2px rgba(15,23,42,0.18)" } : { color: "var(--color-ink-subtle)" }}
+              style={filter === f ? { background: "#fff", color: "var(--color-ink-strong)", boxShadow: "0 2px 6px -2px rgba(10,24,42,0.18)" } : { color: "var(--color-ink-subtle)" }}
             >
               {f}
             </button>
@@ -623,7 +623,7 @@ function PeopleTab({
         <select
           value={deptId}
           onChange={(e) => setDeptId(e.target.value)}
-          className="rounded-xl border border-hairline bg-surface-card px-3 py-2.5 text-[14px] text-ink-strong focus:outline-none focus:ring-2 focus:ring-[rgba(10,108,255,0.35)]"
+          className="rounded-xl border border-hairline bg-surface-card px-3 py-2.5 text-[14px] text-ink-strong focus:outline-none focus:ring-2 focus:ring-[rgba(0,118,217,0.35)]"
         >
           <option value="">All departments</option>
           {departments.map((d) => (
@@ -673,7 +673,7 @@ function PeopleTab({
                     Super-admin
                   </span>
                 ) : p.isAdmin ? (
-                  <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "rgba(10,108,255,0.12)", color: "#0A47B3" }}>
+                  <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "rgba(0,118,217,0.12)", color: "#005096" }}>
                     Admin
                   </span>
                 ) : null}
@@ -726,7 +726,7 @@ function MatrixTable({
   return (
     <div
       className="overflow-hidden rounded-section border border-hairline bg-surface-card"
-      style={{ boxShadow: "0 14px 32px -20px rgba(10,108,255,0.16), 0 2px 6px -2px rgba(15,23,42,0.06)" }}
+      style={{ boxShadow: "0 14px 32px -20px rgba(0,118,217,0.16), 0 2px 6px -2px rgba(10,24,42,0.06)" }}
     >
       <div className="overflow-x-auto">
         <table className="w-full text-[15px]">
@@ -742,7 +742,7 @@ function MatrixTable({
                   checked={selectAll?.checked ?? false}
                   onChange={(e) => selectAll?.onChange(e.target.checked)}
                   disabled={!selectAll}
-                  className="size-4 accent-[#0A6CFF] disabled:opacity-30"
+                  className="size-4 accent-[#0076D9] disabled:opacity-30"
                 />
               </th>
               <th className="px-4 py-4 min-w-[200px]">{firstColLabel}</th>
@@ -761,7 +761,7 @@ function MatrixTable({
               <tr
                 key={r.id}
                 className="border-b border-hairline last:border-b-0 transition-colors hover:bg-surface-soft"
-                style={{ background: i % 2 === 1 ? "rgba(15,23,42,0.012)" : undefined }}
+                style={{ background: i % 2 === 1 ? "rgba(10,24,42,0.012)" : undefined }}
               >
                 <td className="px-4 py-3.5 align-top">
                   <input
@@ -770,7 +770,7 @@ function MatrixTable({
                     checked={r.selected}
                     disabled={r.selectable === false}
                     onChange={(e) => r.onSelect(e.target.checked)}
-                    className="mt-1 size-4 accent-[#0A6CFF] disabled:opacity-30"
+                    className="mt-1 size-4 accent-[#0076D9] disabled:opacity-30"
                   />
                 </td>
                 <td className="px-4 py-3.5 align-top">{r.primary}</td>
@@ -819,15 +819,15 @@ function BulkBar({
     <div
       className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3"
       style={{
-        background: "linear-gradient(135deg, rgba(10,108,255,0.08), rgba(23,182,160,0.08))",
-        border: "1px solid rgba(10,108,255,0.2)",
+        background: "linear-gradient(135deg, rgba(0,118,217,0.08), rgba(23,182,160,0.08))",
+        border: "1px solid rgba(0,118,217,0.2)",
       }}
     >
       <span className="text-[14px] font-bold text-ink-strong tabular-nums">{count} selected</span>
       <select
         value={moduleId}
         onChange={(e) => setModuleId(e.target.value as ModuleId)}
-        className="rounded-lg border border-hairline bg-surface-card px-3 py-2 text-[14px] text-ink-strong focus:outline-none focus:ring-2 focus:ring-[rgba(10,108,255,0.35)]"
+        className="rounded-lg border border-hairline bg-surface-card px-3 py-2 text-[14px] text-ink-strong focus:outline-none focus:ring-2 focus:ring-[rgba(0,118,217,0.35)]"
       >
         {MODULES.map((m) => (
           <option key={m.id} value={m.id}>
@@ -862,9 +862,9 @@ function Note({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="flex items-start gap-2.5 rounded-xl px-4 py-3"
-      style={{ background: "rgba(10,108,255,0.06)", border: "1px solid rgba(10,108,255,0.16)" }}
+      style={{ background: "rgba(0,118,217,0.06)", border: "1px solid rgba(0,118,217,0.16)" }}
     >
-      <Info size={16} strokeWidth={2.4} style={{ color: "#0A6CFF", flexShrink: 0, marginTop: 2 }} />
+      <Info size={16} strokeWidth={2.4} style={{ color: "#0076D9", flexShrink: 0, marginTop: 2 }} />
       <p className="text-[13.5px] text-ink-soft" style={{ lineHeight: 1.55 }}>
         {children}
       </p>
@@ -876,7 +876,7 @@ function Empty({ title, body }: { title: string; body: string }) {
   return (
     <div
       className="rounded-section border border-dashed border-hairline-strong bg-surface-card px-6 py-14 text-center"
-      style={{ boxShadow: "0 14px 32px -20px rgba(10,108,255,0.16)" }}
+      style={{ boxShadow: "0 14px 32px -20px rgba(0,118,217,0.16)" }}
     >
       <p className="font-serif text-ink-strong" style={{ fontStyle: "italic", fontSize: 22, letterSpacing: "-0.015em" }}>
         {title}

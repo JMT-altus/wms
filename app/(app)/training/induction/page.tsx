@@ -98,7 +98,7 @@ export default async function InductionPage() {
                           fontSize: 12.5,
                           background: m.watched
                             ? "color-mix(in srgb, var(--color-green) 14%, transparent)"
-                            : "rgba(15,23,42,0.05)",
+                            : "rgba(10,24,42,0.05)",
                           color: m.watched ? "var(--color-green-deep)" : "var(--color-ink-muted)",
                           border: `1px solid ${
                             m.watched

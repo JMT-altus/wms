@@ -33,12 +33,11 @@ export default async function AttendancePolicyPage() {
 
   return (
     <div className="max-w-[900px]">
-      <header className="mb-6">
+      <header className="mb-4">
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">Admin · Attendance</div>
         <h1 className="mt-1 text-[28px] font-bold text-ink-strong">Attendance Policy</h1>
         <p className="mt-1 text-[14px] text-ink-muted">
-          Every attendance rule lives here, not in code. A change applies from its effective date and never alters an
-          earlier month. {pendingCount} settings are awaiting Sir&apos;s confirmation.
+          Attendance rules apply from their effective date; earlier months never change. {pendingCount} settings are awaiting Sir&apos;s confirmation.
         </p>
       </header>
 

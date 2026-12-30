@@ -17,7 +17,7 @@ import { XItems, type XItemRow } from "./x-items";
  * rights allow. Every figure comes with the reasons the engine gave. Approval and payout are not here.
  */
 
-const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 const FIELD = "h-9 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong";
 const rs = (p: number) => `₹${(p / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const STATUS_LABEL: Record<string, string> = { open: "Open", locked: "Locked", submitted: "Submitted for Incentive Approval", approved: "Approved", paid: "Paid", voided: "Voided" };

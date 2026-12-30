@@ -91,7 +91,7 @@ function LinkRow({ row, labels, linkedTo, editable, isMe }: { row: CoordinatorLi
   }
 
   return (
-    <tr className="border-t border-[#EEF1F6] align-top">
+    <tr className="border-t border-[#EDF2F6] align-top">
       <td className="px-3 py-2">
         <span className="font-semibold text-ink-strong">{row.name}</span>
         {isMe && <span className="ml-1 text-[12px] text-ink-subtle">(you)</span>}
@@ -125,7 +125,7 @@ function LinkRow({ row, labels, linkedTo, editable, isMe }: { row: CoordinatorLi
               type="button"
               onClick={save}
               disabled={busy || value === valueOf(row.state)}
-              className="h-8 rounded-md bg-[#0B4FB8] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+              className="h-8 rounded-md bg-[#0055A1] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
             >
               {busy ? "Saving…" : "Save"}
             </button>

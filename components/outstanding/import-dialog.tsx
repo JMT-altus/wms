@@ -174,11 +174,11 @@ export function OutstandingImportDialog() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Import Data
           </Dialog.Title>
           <Dialog.Description
-            className="text-[15px] text-[#64748B] mb-4"
+            className="text-[15px] text-[#62758A] mb-4"
             style={{ lineHeight: 1.5 }}
           >
             Add outstanding entries from an external source.
@@ -250,9 +250,9 @@ export function OutstandingImportDialog() {
           </div>
 
           {showGsheet && (
-            <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
+            <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] p-4 space-y-3">
               <div>
-                <label className="block text-[13px] font-semibold text-[#0F172A] mb-1">
+                <label className="block text-[13px] font-semibold text-[#0A182A] mb-1">
                   Outstanding sheet URL
                 </label>
                 <input
@@ -264,9 +264,9 @@ export function OutstandingImportDialog() {
                 />
               </div>
               <div>
-                <label className="block text-[13px] font-semibold text-[#0F172A] mb-1">
+                <label className="block text-[13px] font-semibold text-[#0A182A] mb-1">
                   Collection sheet URL{" "}
-                  <span className="font-normal text-[#94A3B8]">(optional)</span>
+                  <span className="font-normal text-[#93A4B8]">(optional)</span>
                 </label>
                 <input
                   type="url"
@@ -276,7 +276,7 @@ export function OutstandingImportDialog() {
                   className={INPUT_CLASS}
                 />
               </div>
-              <p className="text-[12px] text-[#64748B]" style={{ lineHeight: 1.5 }}>
+              <p className="text-[12px] text-[#62758A]" style={{ lineHeight: 1.5 }}>
                 The sheet must be link-viewable (Anyone with the link can view).
               </p>
               <button
@@ -284,7 +284,7 @@ export function OutstandingImportDialog() {
                 onClick={onGsheetSubmit}
                 disabled={pending}
                 className="rounded-md py-2 px-4 text-[13px] font-medium text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {pending ? "Loading…" : "Preview from Google Sheets"}
               </button>
@@ -292,13 +292,13 @@ export function OutstandingImportDialog() {
           )}
 
           {pending && !preview && (
-            <p className="mt-4 text-[14px] text-[#64748B]">Reading & previewing…</p>
+            <p className="mt-4 text-[14px] text-[#62758A]">Reading & previewing…</p>
           )}
 
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+              className="mt-4 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
             >
               {error}
             </div>
@@ -307,7 +307,7 @@ export function OutstandingImportDialog() {
           {/* Preview */}
           {preview && (
             <div className="mt-5 rounded-lg border border-[#E2E8F0] p-4">
-              <h3 className="text-[15px] font-semibold text-[#0F172A] mb-3">
+              <h3 className="text-[15px] font-semibold text-[#0A182A] mb-3">
                 Preview
               </h3>
               <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-2">
@@ -328,7 +328,7 @@ export function OutstandingImportDialog() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-[13px]">
                     <thead>
-                      <tr className="text-left text-[#64748B] border-b border-[#E2E8F0]">
+                      <tr className="text-left text-[#62758A] border-b border-[#E2E8F0]">
                         <th className="py-1.5 pr-3 font-semibold">Client</th>
                         <th className="py-1.5 pr-3 font-semibold">Product</th>
                         <th className="py-1.5 pr-3 font-semibold">Cycle</th>
@@ -339,11 +339,11 @@ export function OutstandingImportDialog() {
                     <tbody>
                       {preview.sample.map((s, i) => (
                         <tr key={i} className="border-b border-[#F1F5F9]">
-                          <td className="py-1.5 pr-3 text-[#0F172A]">{s.clientName}</td>
-                          <td className="py-1.5 pr-3 text-[#475569]">{s.product ?? "—"}</td>
-                          <td className="py-1.5 pr-3 text-[#475569]">{s.cycle}</td>
-                          <td className="py-1.5 pr-3 text-right text-[#475569]">{s.installments}</td>
-                          <td className="py-1.5 text-right text-[#0F172A]">{inr(s.amount)}</td>
+                          <td className="py-1.5 pr-3 text-[#0A182A]">{s.clientName}</td>
+                          <td className="py-1.5 pr-3 text-[#455569]">{s.product ?? "—"}</td>
+                          <td className="py-1.5 pr-3 text-[#455569]">{s.cycle}</td>
+                          <td className="py-1.5 pr-3 text-right text-[#455569]">{s.installments}</td>
+                          <td className="py-1.5 text-right text-[#0A182A]">{inr(s.amount)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -368,7 +368,7 @@ export function OutstandingImportDialog() {
                     setPayload(null);
                   }}
                   disabled={pending}
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                 >
                   Discard
                 </button>
@@ -377,7 +377,7 @@ export function OutstandingImportDialog() {
                   onClick={onConfirm}
                   disabled={pending}
                   className="inline-flex items-center gap-1.5 rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                  style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
                 >
                   <CheckCircle2 size={15} strokeWidth={2.2} />
                   {pending ? "Importing…" : "Confirm import"}
@@ -387,7 +387,7 @@ export function OutstandingImportDialog() {
           )}
 
           <p
-            className="mt-5 text-[12px] text-[#94A3B8]"
+            className="mt-5 text-[12px] text-[#93A4B8]"
             style={{ lineHeight: 1.5 }}
           >
             Imported data is previewed here for review. Column headers must match
@@ -408,7 +408,7 @@ export function OutstandingImportDialog() {
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="px-4 py-2 text-[14px] font-medium text-[#64748B]"
+                className="px-4 py-2 text-[14px] font-medium text-[#62758A]"
                 disabled={pending}
               >
                 Close
@@ -432,7 +432,7 @@ function summariseUnmatched(u: ImportPreview["unmatched"]): string | null {
 }
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-[14px] bg-white";
+  "w-full rounded-md border border-[#CAD5E1] px-3 py-2 text-[14px] bg-white";
 
 function SourceCard({
   icon,
@@ -457,13 +457,13 @@ function SourceCard({
       className={`flex items-center gap-3 rounded-lg border p-3.5 text-left transition-colors disabled:opacity-50 ${
         active
           ? "border-altus-red bg-[#EFF6FF]"
-          : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1]"
+          : "border-[#E2E8F0] bg-white hover:border-[#CAD5E1]"
       }`}
     >
-      <span className="text-[#0A6CFF]">{icon}</span>
+      <span className="text-[#0076D9]">{icon}</span>
       <span>
-        <span className="block text-[14px] font-semibold text-[#0F172A]">{title}</span>
-        <span className="block text-[12px] text-[#64748B]">{hint}</span>
+        <span className="block text-[14px] font-semibold text-[#0A182A]">{title}</span>
+        <span className="block text-[12px] text-[#62758A]">{hint}</span>
       </span>
     </button>
   );
@@ -471,11 +471,11 @@ function SourceCard({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+    <div className="rounded-md bg-[#F7FAFE] border border-[#E2E8F0] px-3 py-2">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#93A4B8]">
         {label}
       </div>
-      <div className="text-[16px] font-bold text-[#0F172A]">{value}</div>
+      <div className="text-[16px] font-bold text-[#0A182A]">{value}</div>
     </div>
   );
 }

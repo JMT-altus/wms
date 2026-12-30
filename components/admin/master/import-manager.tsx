@@ -372,7 +372,7 @@ function UploadTab({ batches }: { batches: ImportBatchRow[] }) {
                 onClick={apply}
                 disabled={pending || !nameMapped}
                 className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-white font-bold disabled:opacity-50"
-                style={{ fontSize: 15, background: "#0A6CFF" }}
+                style={{ fontSize: 15, background: "#0076D9" }}
               >
                 <Play size={16} strokeWidth={2.5} />
                 {pending ? "Importing…" : `Import ${rows.length} rows`}
@@ -501,7 +501,7 @@ function TallyTab({
             type="button"
             onClick={() => setEditing("new")}
             className="inline-flex items-center gap-1.5 rounded-pill px-4 h-10 text-[14px] font-bold text-white"
-            style={{ background: "#0A6CFF" }}
+            style={{ background: "#0076D9" }}
           >
             <FileUp size={15} strokeWidth={2.5} />
             New mapping

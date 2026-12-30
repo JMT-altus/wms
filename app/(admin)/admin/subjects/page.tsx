@@ -13,7 +13,7 @@ export default async function SubjectsPage() {
 
   return (
     <div>
-      <header className="mb-8 flex items-start justify-between gap-6 flex-wrap">
+      <header className="mb-4 flex items-start justify-between gap-6 flex-wrap">
         <div>
           <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
             Admin · Subjects
@@ -24,7 +24,7 @@ export default async function SubjectsPage() {
               fontFamily: "var(--font-serif)",
               fontStyle: "italic",
               fontWeight: 500,
-              fontSize: 44,
+              fontSize: 26,
               lineHeight: 1.05,
               letterSpacing: "-0.02em",
             }}

@@ -289,7 +289,7 @@ export function VelocityChart({ data }: Props) {
               stroke="#ffffff"
               strokeWidth={3}
               style={{
-                filter: "drop-shadow(0 2px 8px rgba(59,130,246,0.45))",
+                filter: "drop-shadow(0 2px 8px rgba(10,134,242,0.45))",
               }}
             />
             <circle
@@ -349,7 +349,7 @@ function Tooltip({
         border: "1px solid var(--color-hairline-strong)",
         borderRadius: 12,
         padding: "12px 16px",
-        boxShadow: "0 16px 40px rgba(15, 23, 42, 0.18)",
+        boxShadow: "0 16px 40px rgba(10, 24, 42, 0.18)",
         minWidth: 220,
         zIndex: 5,
       }}
@@ -374,7 +374,7 @@ function Tooltip({
               height: 10,
               borderRadius: "50%",
               background: "var(--color-blue)",
-              boxShadow: "0 0 6px rgba(59,130,246,0.5)",
+              boxShadow: "0 0 6px rgba(10,134,242,0.5)",
             }}
           />
           <span

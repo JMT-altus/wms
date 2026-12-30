@@ -76,7 +76,7 @@ const commitmentCommentActions = (companyId: string): CommentActions => ({
   remove: (i) => deleteCommitmentComment({ id: i.id, companyId, expectedNote: i.expectedNote }),
 });
 
-const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(15,23,42,0.05)" } as const;
+const CARD = { border: "1px solid var(--color-hairline-strong)", boxShadow: "0 1px 2px rgba(10,24,42,0.05)" } as const;
 const SELECT = "h-8 rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong";
 const UNASSIGNED = "__unassigned__";
 const DASH = <span className="text-ink-subtle">—</span>;
@@ -122,7 +122,7 @@ function CloseEscalationButton({ escalationId, companyName }: { escalationId: st
         onClick={() => void close()}
         disabled={busy}
         aria-label={`Close the escalation for ${companyName}`}
-        className="mt-1 h-7 rounded-md border border-hairline-strong px-2 text-[12px] font-semibold text-ink-strong hover:bg-[#F7F9FD] disabled:opacity-50"
+        className="mt-1 h-7 rounded-md border border-hairline-strong px-2 text-[12px] font-semibold text-ink-strong hover:bg-[#F6FAFD] disabled:opacity-50"
       >
         {busy ? "Closing…" : "Close"}
       </button>
@@ -323,7 +323,7 @@ export function CommitmentsTable({
 
       <div className="overflow-x-auto rounded-section bg-white" style={CARD}>
         <table className="w-full min-w-[1040px] border-collapse text-[13.5px]">
-          <thead style={{ background: "#F5F7FB" }}>
+          <thead style={{ background: "#F4F8FB" }}>
             <tr className="text-left text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-soft">
               <th scope="col" className="px-3 py-2">Company</th>
               {showCommitments && (
@@ -357,7 +357,7 @@ export function CommitmentsTable({
                     key={r.companyId}
                     data-overdue={od.level}
                     data-payment={payment ? (done ? "done" : "pending") : undefined}
-                    className="border-t border-[#EEF1F6] align-top"
+                    className="border-t border-[#EDF2F6] align-top"
                     // A company in Collection Logs reads as done (faded), not as overdue or pending.
                     style={(done ? payment?.doneStyle : undefined) ?? overdueRowStyle(od.level)}
                   >
@@ -368,7 +368,7 @@ export function CommitmentsTable({
                           onClick={() => onOpenCompany(r.companyId)}
                           aria-haspopup="dialog"
                           title="Open the company's Collection Tracker details"
-                          className="text-left font-semibold text-ink-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#14336B]"
+                          className="text-left font-semibold text-ink-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#003669]"
                         >
                           {r.companyName}
                         </button>
@@ -378,7 +378,7 @@ export function CommitmentsTable({
                       {!done && <OverdueBadge level={od.level} daysOverdue={od.daysOverdue} />}
                       <span className="mt-1 flex flex-wrap gap-1">
                         {showEscalations && r.escalation && (
-                          <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#EEF4FF", color: "#0B4FB8" }}>
+                          <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#ECF4FE", color: "#0055A1" }}>
                             Escalated
                           </span>
                         )}
@@ -387,7 +387,7 @@ export function CommitmentsTable({
                             data-payment-done
                             title={`${done.label} · in Collection Logs since ${fmtDateTime(done.at)}${done.byName ? ` · ${done.byName}` : ""}`}
                             className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold"
-                            style={{ background: "#E2E8F0", color: "#334155" }}
+                            style={{ background: "#E2E8F0", color: "#314155" }}
                           >
                             <CheckCircle2 size={11} aria-hidden /> {done.label}
                           </span>

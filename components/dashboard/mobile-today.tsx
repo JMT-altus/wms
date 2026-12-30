@@ -97,7 +97,7 @@ export function MobileToday({
       {canPunch && (
         <Link
           href={"/attendance" as Route}
-          className="mt-5 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-pill bg-gradient-to-br from-[#0A6CFF] via-[#0A6CFF] to-[#17B6A0] font-semibold text-white transition-all hover:brightness-105"
+          className="mt-5 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-pill bg-gradient-to-br from-[#0076D9] via-[#0076D9] to-[#17B6A0] font-semibold text-white transition-all hover:brightness-105"
           style={{ fontSize: 16 }}
         >
           <Fingerprint size={19} strokeWidth={2.2} aria-hidden />
@@ -108,7 +108,7 @@ export function MobileToday({
       {tasks.length === 0 ? (
         <div
           className="mt-6 rounded-section border border-hairline bg-surface-card px-6 py-10 text-center"
-          style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+          style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
         >
           <CheckCircle2
             size={36}

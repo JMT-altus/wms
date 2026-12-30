@@ -58,7 +58,7 @@ const TILES: ReadonlyArray<{
  */
 export function ActivityStatsCards({ stats }: Props) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
       {TILES.map((tile, i) => (
         <AdminKpiTile
           key={tile.key}

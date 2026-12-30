@@ -32,9 +32,9 @@ import { clearSalesOrderDraft, readSalesOrderDraft, saveSalesOrderDraft } from "
  * same server validation, master matching and import as an uploaded file.
  */
 
-const BLUE = "#0B4FB8";
-const FIELD = "h-9 w-full rounded-lg border bg-white px-2.5 text-[13px] text-ink-strong outline-none focus:border-[#0B4FB8] focus:ring-2 focus:ring-[#0B4FB8]/15 disabled:bg-[#F6F8FB]";
-const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(11, 79, 184, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+const BLUE = "#0055A1";
+const FIELD = "h-9 w-full rounded-lg border bg-white px-2.5 text-[13px] text-ink-strong outline-none focus:border-[#0055A1] focus:ring-2 focus:ring-[#0055A1]/15 disabled:bg-[#F5F8FC]";
+const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(0, 85, 161, 0.22), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 const ok = "border-hairline-strong";
 const bad = "border-[#DC2626] bg-[#FEF2F2]";
 
@@ -69,7 +69,7 @@ function Label({ field, required, children, wide }: { field: SoField | string; r
       <span className="truncate" title={f.tallyName}>
         {f.label}
         {star && <span className="ml-0.5 text-[#B91C1C]">*</span>}
-        {conditional && <span className="ml-1 rounded px-1 text-[10.5px] font-bold text-[#0369A1]" style={{ background: "#E0F2FE" }}>?</span>}
+        {conditional && <span className="ml-1 rounded px-1 text-[10.5px] font-bold text-[#2B65A6]" style={{ background: "#E3F1FF" }}>?</span>}
         {!changed && f.requirement === "provision" && <span className="ml-1 rounded px-1 text-[10.5px] font-bold text-[#047857]" style={{ background: "#ECFDF5" }}>Optional</span>}
       </span>
       {children}
@@ -104,7 +104,7 @@ function Section({ letter, title, hint, optional, defaultOpen = true, children }
 function More({ label, children, defaultOpen = false }: { label: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = React.useState(defaultOpen);
   return (
-    <div className="mt-3 rounded-lg" style={{ background: "#F6F8FB", border: "1px solid var(--color-hairline)" }}>
+    <div className="mt-3 rounded-lg" style={{ background: "#F5F8FC", border: "1px solid var(--color-hairline)" }}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-[12.5px] font-bold" style={{ color: BLUE }}>
         {open ? <ChevronDown size={15} aria-hidden /> : <ChevronRight size={15} aria-hidden />}
         {label}
@@ -241,7 +241,7 @@ function GroupRows({ group, rows, onChange, parentValue, owner, tried, disabled 
               <span>
                 {g.rowLabel.replace(/^./, (x) => x.toUpperCase())} {i + 1}
               </span>
-              <button type="button" aria-label={`Remove ${g.rowLabel} ${i + 1} of ${owner}`} disabled={disabled} onClick={() => onChange(list.filter((_, j) => j !== i))} className="grid h-7 w-7 place-items-center rounded-md text-ink-subtle hover:bg-[#F6F8FB] hover:text-[#B91C1C]">
+              <button type="button" aria-label={`Remove ${g.rowLabel} ${i + 1} of ${owner}`} disabled={disabled} onClick={() => onChange(list.filter((_, j) => j !== i))} className="grid h-7 w-7 place-items-center rounded-md text-ink-subtle hover:bg-[#F5F8FC] hover:text-[#B91C1C]">
                 <Trash2 size={14} aria-hidden />
               </button>
             </div>
@@ -627,7 +627,7 @@ function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, c
         </div>
         <h4 className="mt-4 text-[12.5px] font-bold text-ink-strong">Other ledgers <span className="font-normal text-ink-muted">· tax, freight, discount, round-off</span></h4>
         {order.ledgers.map((l, i) => (
-          <div key={i} className="mt-2 rounded-lg p-3" style={{ background: "#F6F8FB", border: "1px solid var(--color-hairline)" }}>
+          <div key={i} className="mt-2 rounded-lg p-3" style={{ background: "#F5F8FC", border: "1px solid var(--color-hairline)" }}>
             <div className="flex items-center justify-between">
               <span className="text-[12.5px] font-bold text-ink-strong">Ledger {i + 1}</span>
               <button type="button" aria-label={`Remove ledger ${i + 1}`} disabled={disabled} onClick={() => setOrder((o) => ({ ...o, ledgers: o.ledgers.filter((_, j) => j !== i) }))} className="grid h-7 w-7 place-items-center rounded-md text-ink-subtle hover:bg-white hover:text-[#B91C1C]">
@@ -677,7 +677,7 @@ function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, c
                   Item {i + 1} <span className="font-normal text-ink-muted">· {amount === null ? "amount when quantity and rate are filled" : `Item Amount ${money(amount)}`}</span>
                 </h4>
                 {order.items.length > 1 && (
-                  <button type="button" aria-label={`Remove item ${i + 1}`} disabled={disabled} onClick={() => setOrder((o) => ({ ...o, items: o.items.filter((_, j) => j !== i) }))} className="grid h-7 w-7 place-items-center rounded-md text-ink-subtle hover:bg-[#F6F8FB] hover:text-[#B91C1C]">
+                  <button type="button" aria-label={`Remove item ${i + 1}`} disabled={disabled} onClick={() => setOrder((o) => ({ ...o, items: o.items.filter((_, j) => j !== i) }))} className="grid h-7 w-7 place-items-center rounded-md text-ink-subtle hover:bg-[#F5F8FC] hover:text-[#B91C1C]">
                     <Trash2 size={15} aria-hidden />
                   </button>
                 )}
@@ -728,7 +728,7 @@ function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, c
                   </Grid>
                 </div>
               )}
-              <div className="mt-3 rounded-lg p-3" style={{ background: "#F6F8FB", border: "1px solid var(--color-hairline)" }}>
+              <div className="mt-3 rounded-lg p-3" style={{ background: "#F5F8FC", border: "1px solid var(--color-hairline)" }}>
                 <p className="text-[12.5px] font-bold text-ink-strong">
                   F · Item allocations <span className="font-normal text-ink-muted">· {single ? "one delivery: quantity, rate and amount are the line's unless you change them" : "split deliveries: the allocations must add up to the line"}</span>
                 </p>
@@ -922,7 +922,7 @@ function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, c
             <Label field="addlCostAmount">
               <TextBox ariaLabel={`Additional cost ${i + 1} amount`} inputMode="decimal" value={a.amount} onChange={(x) => setOrder((o) => ({ ...o, additionalCosts: o.additionalCosts.map((y, j) => (j === i ? { ...y, amount: x } : y)) }))} disabled={disabled} />
             </Label>
-            <button type="button" aria-label={`Remove additional cost ${i + 1}`} disabled={disabled} onClick={() => setOrder((o) => ({ ...o, additionalCosts: o.additionalCosts.filter((_, j) => j !== i) }))} className="mb-1 grid h-8 w-8 place-items-center rounded-md text-ink-subtle hover:bg-[#F6F8FB] hover:text-[#B91C1C]">
+            <button type="button" aria-label={`Remove additional cost ${i + 1}`} disabled={disabled} onClick={() => setOrder((o) => ({ ...o, additionalCosts: o.additionalCosts.filter((_, j) => j !== i) }))} className="mb-1 grid h-8 w-8 place-items-center rounded-md text-ink-subtle hover:bg-[#F5F8FC] hover:text-[#B91C1C]">
               <Trash2 size={15} aria-hidden />
             </button>
             {formFields(catalogue, "additionalCost").some((f) => f.isCustom) && (
@@ -997,7 +997,7 @@ function EntryForm({ options, disabled, busy, problems, onCheck, loadCustomer, c
           </dl>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-[12px] text-ink-subtle">Checking writes nothing.</span>
-            <button type="button" disabled={disabled || busy} onClick={check} className="inline-flex items-center gap-1.5 rounded-pill px-5 py-2.5 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0B4FB8 100%)" }}>
+            <button type="button" disabled={disabled || busy} onClick={check} className="inline-flex items-center gap-1.5 rounded-pill px-5 py-2.5 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" style={{ background: "linear-gradient(135deg, #0076D9 0%, #0055A1 100%)" }}>
               {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
               Check order
             </button>

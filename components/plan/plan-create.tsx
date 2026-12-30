@@ -146,7 +146,7 @@ export function PlanCreate(props: PlanCreateProps) {
         <button
           type="button"
           onClick={() => setBulkOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F1F5FB] hover:border-[#B9C6DA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-[#F0F5FB] hover:border-[#B7C7D7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none"
           style={{
             background: "#FFFFFF",
             border: `1px solid ${PLAN_EDGE}`,
@@ -284,7 +284,7 @@ function CreateDialog({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[60]"
-          style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-section border border-hairline bg-surface-card shadow-xl overflow-hidden flex flex-col"

@@ -42,17 +42,17 @@ export function CenterDialog({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[60]"
-          style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-section border border-hairline bg-surface-card shadow-xl overflow-hidden flex flex-col"
           style={{
-            width: `min(${width}px, calc(100vw - 32px))`,
-            maxHeight: "calc(100vh - 48px)",
+            width: `min(${width}px, calc(100vw - 16px))`,
+            maxHeight: "calc(100dvh - 24px)",
           }}
         >
           <header
-            className="relative shrink-0 px-8 py-6 max-md:px-5 max-md:py-5"
+            className="relative shrink-0 px-5 py-3 max-md:px-4 max-md:py-3"
             style={{ borderBottom: "1px solid var(--color-hairline)" }}
           >
             <span
@@ -65,7 +65,7 @@ export function CenterDialog({
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
                 fontWeight: 900,
-                fontSize: "clamp(22px, 2.2vw, 28px)",
+                fontSize: "clamp(18px, 1.6vw, 21px)",
                 letterSpacing: "-0.02em",
                 lineHeight: 1.1,
               }}
@@ -73,7 +73,7 @@ export function CenterDialog({
               {title}
             </Dialog.Title>
             {subtitle && (
-              <Dialog.Description className="mt-1.5 text-ink-muted pr-12" style={{ fontSize: 13.5 }}>
+              <Dialog.Description className="mt-0.5 text-ink-muted pr-12" style={{ fontSize: 12.5 }}>
                 {subtitle}
               </Dialog.Description>
             )}
@@ -81,10 +81,10 @@ export function CenterDialog({
               <button
                 type="button"
                 aria-label="Close"
-                className="absolute top-5 right-5 inline-flex items-center justify-center rounded-full transition-colors hover:bg-surface-soft"
+                className="absolute top-3 right-3 inline-flex items-center justify-center rounded-full transition-colors hover:bg-surface-soft"
                 style={{
-                  width: 40,
-                  height: 40,
+                  width: 34,
+                  height: 34,
                   border: "1px solid var(--color-hairline)",
                   background: "#ffffff",
                   color: "var(--color-ink-muted)",
@@ -95,13 +95,13 @@ export function CenterDialog({
             </Dialog.Close>
           </header>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 max-md:px-5 max-md:py-5">
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 max-md:px-4 max-md:py-3">
             {children}
           </div>
 
           {footer && (
             <footer
-              className="shrink-0 px-8 py-4 flex items-center justify-end gap-2.5 max-md:px-5"
+              className="shrink-0 px-5 py-2.5 flex items-center justify-end gap-2 max-md:px-4 max-md:flex-wrap"
               style={{ borderTop: "1px solid var(--color-hairline)" }}
             >
               {footer}

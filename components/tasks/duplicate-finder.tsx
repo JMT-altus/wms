@@ -108,7 +108,7 @@ export function DuplicateFinder({
       {groups.length === 0 ? (
         <div
           className="rounded-xl border border-hairline bg-surface-card px-6 py-10 text-center"
-          style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+          style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
         >
           <CheckCircle2
             size={36}
@@ -165,7 +165,7 @@ export function DuplicateFinder({
           <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
             <div
               className="flex items-center gap-4 rounded-pill border border-hairline-strong bg-surface-card px-5 py-3"
-              style={{ boxShadow: "0 12px 32px -8px rgba(15,23,42,0.25)" }}
+              style={{ boxShadow: "0 12px 32px -8px rgba(10,24,42,0.25)" }}
             >
               <span className="text-[14px] font-bold text-ink-strong tabular-nums whitespace-nowrap">
                 {selected.size} selected
@@ -174,7 +174,7 @@ export function DuplicateFinder({
                 type="button"
                 disabled={pending || selected.size === 0}
                 onClick={deleteSelected}
-                className="inline-flex items-center gap-2 rounded-pill bg-gradient-to-br from-[#0A6CFF] via-[#0A6CFF] to-[#17B6A0] px-5 h-11 text-[14.5px] font-bold text-white transition-all hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 rounded-pill bg-gradient-to-br from-[#0076D9] via-[#0076D9] to-[#17B6A0] px-5 h-11 text-[14.5px] font-bold text-white transition-all hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 {pending ? (
                   <Loader2 size={16} strokeWidth={2.4} className="animate-spin" />
@@ -210,10 +210,10 @@ function GroupCard({
   return (
     <section
       className="rounded-xl border border-hairline bg-surface-card overflow-hidden"
-      style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+      style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
       aria-label={`Duplicate set — ${group.doerName}, due ${dateLabel(group.dueAt)}`}
     >
-      <header className="flex items-center gap-x-3 gap-y-1 flex-wrap px-4 py-2.5 border-b border-hairline bg-[#F5F7FB]">
+      <header className="flex items-center gap-x-3 gap-y-1 flex-wrap px-4 py-2.5 border-b border-hairline bg-[#F4F8FB]">
         <span className="font-bold text-ink-strong" style={{ fontSize: 15 }}>
           {group.doerName}
         </span>
@@ -252,7 +252,7 @@ function GroupCard({
           return (
             <li
               key={t.id}
-              className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-[#F7F9FD] transition-colors max-sm:flex-wrap"
+              className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-[#F6FAFD] transition-colors max-sm:flex-wrap"
             >
               {keeper ? (
                 <span

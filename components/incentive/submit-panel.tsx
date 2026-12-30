@@ -47,17 +47,17 @@ export function SubmitPanel({ currentMonth, canPickMonth = false }: { currentMon
   }
 
   return (
-    <section className="rounded-[18px] p-5 mb-7" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)", boxShadow: "0 12px 26px -18px rgba(15,23,42,0.16)" }}>
+    <section className="rounded-[18px] p-5 mb-7" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)", boxShadow: "0 12px 26px -18px rgba(10,24,42,0.16)" }}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-display-xs text-ink-strong">Log activity</h2>
-        <div className="inline-flex rounded-xl p-1" style={{ background: "rgba(15,23,42,0.05)" }}>
+        <div className="inline-flex rounded-xl p-1" style={{ background: "rgba(10,24,42,0.05)" }}>
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => { setTab(t.id); setMsg(null); }}
               className="px-3.5 py-1.5 rounded-lg text-[13px] font-bold transition-colors"
-              style={tab === t.id ? { background: "#fff", color: "#0a47b3", boxShadow: "0 1px 3px rgba(15,23,42,0.12)" } : { color: "#64748b" }}
+              style={tab === t.id ? { background: "#fff", color: "#005096", boxShadow: "0 1px 3px rgba(10,24,42,0.12)" } : { color: "#62758a" }}
             >
               {t.label}
             </button>
@@ -91,7 +91,7 @@ export function SubmitPanel({ currentMonth, canPickMonth = false }: { currentMon
 }
 
 const inputCls = "rounded-lg px-3 py-2 text-[14px] w-full";
-const inputStyle = { background: "#fff", border: "1px solid rgba(15,23,42,0.14)" } as const;
+const inputStyle = { background: "#fff", border: "1px solid rgba(10,24,42,0.14)" } as const;
 
 function SubmitBtn({ pending, children }: { pending: boolean; children: React.ReactNode }) {
   return (
@@ -99,7 +99,7 @@ function SubmitBtn({ pending, children }: { pending: boolean; children: React.Re
       type="submit"
       disabled={pending}
       className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60 shrink-0"
-      style={{ background: "linear-gradient(135deg, #0A6CFF, #0047B3)", boxShadow: "0 10px 22px -10px rgba(10,108,255,0.5)" }}
+      style={{ background: "linear-gradient(135deg, #0076D9, #004F94)", boxShadow: "0 10px 22px -10px rgba(0,118,217,0.5)" }}
     >
       {pending ? "Submitting…" : children}
     </button>

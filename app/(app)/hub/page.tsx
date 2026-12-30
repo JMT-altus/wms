@@ -52,23 +52,23 @@ type Style = {
  */
 const STYLES: Record<ModuleId | "admin", Style> = {
   // Soft blue.
-  wms: { Icon: LayoutGrid, card: "#F2F7FE", chip: "#DCE9FC", accent: "#1D5FD1", border: "rgba(29,95,209,0.14)" },
+  wms: { Icon: LayoutGrid, card: "#F1F8FE", chip: "#DAEAFA", accent: "#0066BC", border: "rgba(0,102,188,0.14)" },
   // Soft mint green.
   employees: { Icon: Users, card: "#F1FBF5", chip: "#D7F3E3", accent: "#1F8A55", border: "rgba(31,138,85,0.14)" },
   // Soft lavender.
   sales: { Icon: TrendingUp, card: "#F5F3FE", chip: "#E4DEFB", accent: "#6143CE", border: "rgba(97,67,206,0.14)" },
   // Soft cyan.
-  training: { Icon: GraduationCap, card: "#F0FAFB", chip: "#D6F0F4", accent: "#0E7C8C", border: "rgba(14,124,140,0.14)" },
+  training: { Icon: GraduationCap, card: "#F3F8FF", chip: "#DEEDFD", accent: "#2F779C", border: "rgba(47,119,156,0.14)" },
   // Soft blue-grey, the reference-data half of the WMS family.
-  masters: { Icon: Boxes, card: "#F3F6FA", chip: "#DFE7F1", accent: "#2F5A8C", border: "rgba(47,90,140,0.14)" },
+  masters: { Icon: Boxes, card: "#F2F6FA", chip: "#DFE7F1", accent: "#2E5B8C", border: "rgba(46,91,140,0.14)" },
   // Soft blue-grey.
-  targets: { Icon: Target, card: "#F2F6FB", chip: "#DCE6F3", accent: "#2C5E9E", border: "rgba(44,94,158,0.14)" },
+  targets: { Icon: Target, card: "#F1F6FB", chip: "#DBE7F3", accent: "#255E9D", border: "rgba(37,94,157,0.14)" },
   // Soft blue.
-  project: { Icon: Waypoints, card: "#F1F6FD", chip: "#DAE7F9", accent: "#2457A6", border: "rgba(36,87,166,0.14)" },
+  project: { Icon: Waypoints, card: "#F0F7FD", chip: "#D8E7F8", accent: "#095AA4", border: "rgba(9,90,164,0.14)" },
   // Soft teal.
-  collection: { Icon: HandCoins, card: "#F0F9FA", chip: "#D5EEF1", accent: "#0B6B8A", border: "rgba(11,107,138,0.14)" },
+  collection: { Icon: HandCoins, card: "#F3F8FE", chip: "#DCEBFB", accent: "#3A6597", border: "rgba(58,101,151,0.14)" },
   // Soft lavender-blue.
-  hr: { Icon: BriefcaseBusiness, card: "#F3F5FD", chip: "#E0E5FA", accent: "#4A56B8", border: "rgba(74,86,184,0.14)" },
+  hr: { Icon: BriefcaseBusiness, card: "#F0F6FC", chip: "#D8E7F8", accent: "#0060B2", border: "rgba(0,96,178,0.14)" },
   // Soft beige.
   admin: { Icon: DatabaseZap, card: "#FBF7EE", chip: "#F3E8CF", accent: "#9A6A12", border: "rgba(154,106,18,0.16)" },
   // Soft pink.
@@ -94,9 +94,9 @@ function greetingForHour(hour: number): { hello: string; line: string } {
   return { hello: "Good Evening", line: "Wrapping up late? Thank you for your dedication." };
 }
 
-const NAVY = "#12284A";
-const BLUE = "#1A6BE0";
-const MUTED = "#5B6B82";
+const NAVY = "#0B2949";
+const BLUE = "#0070CF";
+const MUTED = "#596B81";
 
 export default async function HubPage({
   searchParams,
@@ -185,7 +185,7 @@ export default async function HubPage({
   return (
     <div
       className="hub-fill relative flex flex-col overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #EEF5FD 0%, #E3EEFA 55%, #DCE9F7 100%)" }}
+      style={{ background: "linear-gradient(180deg, #EEF5FD 0%, #E2EEFA 55%, #DCE9F7 100%)" }}
     >
       {/* Approvers: a reminder of leave requests waiting on them. Streams in on
           its own so it never holds up the hub, and renders nothing for anyone
@@ -202,7 +202,7 @@ export default async function HubPage({
         />
         <div
           className="absolute rounded-full"
-          style={{ width: "56vw", height: "56vw", minWidth: 480, minHeight: 480, right: "-20%", bottom: "-34%", background: "radial-gradient(circle, rgba(176,206,240,0.55), transparent 68%)" }}
+          style={{ width: "56vw", height: "56vw", minWidth: 480, minHeight: 480, right: "-20%", bottom: "-34%", background: "radial-gradient(circle, rgba(177,205,240,0.55), transparent 68%)" }}
         />
       </div>
 
@@ -255,7 +255,7 @@ export default async function HubPage({
         )}
 
         {/* Module tiles — only the ones this person may open. */}
-        <div className={`mx-auto w-full px-8 max-md:px-4 pb-2 grid gap-4 max-md:gap-3 grid-cols-1 ${gridCols}`} style={{ maxWidth: gridMaxWidth }}>
+        <div className={`mx-auto w-full px-8 max-md:px-4 pb-2 grid gap-4 max-md:gap-2.5 grid-cols-2 ${gridCols}`} style={{ maxWidth: gridMaxWidth }}>
           {tiles.map((m) => {
             const s = STYLES[m.key as ModuleId | "admin"];
             const Icon = s.Icon;
@@ -263,21 +263,21 @@ export default async function HubPage({
               <Link
                 key={m.key}
                 href={m.href as Route}
-                className="group relative flex flex-col rounded-2xl p-4 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A6BE0]/50"
+                className="group relative flex flex-col rounded-2xl p-4 max-sm:p-3 sm:min-h-[clamp(150px,21vh,200px)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070CF]/50"
                 style={{
                   background: s.card,
                   border: `1px solid ${s.border}`,
-                  boxShadow: "0 1px 2px rgba(18,40,74,0.04), 0 8px 20px -14px rgba(18,40,74,0.18)",
+                  boxShadow: "0 1px 2px rgba(11,41,73,0.04), 0 8px 20px -14px rgba(11,41,73,0.18)",
                   // Cards in a row share the tallest one's height (the grid stretches them); this floor keeps the
                   // rows even and grows a little on tall windows. Never a fixed height, so nothing is clipped.
-                  minHeight: "clamp(150px, 21vh, 200px)",
+                  
                 }}
               >
                 {/* hover: a slightly deeper shadow, no glow */}
-                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100" style={{ boxShadow: "0 14px 30px -16px rgba(18,40,74,0.28), 0 0 0 1px rgba(26,107,224,0.18)" }} />
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100" style={{ boxShadow: "0 14px 30px -16px rgba(11,41,73,0.28), 0 0 0 1px rgba(0,112,207,0.18)" }} />
 
                 {/* icon chip beside the title */}
-                <span className="relative flex items-center gap-3">
+                <span className="relative flex items-center gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-2">
                   <span className="grid shrink-0 place-items-center rounded-xl" style={{ width: 38, height: 38, background: s.chip }}>
                     <Icon size={20} strokeWidth={2.1} style={{ color: s.accent }} />
                   </span>
@@ -285,14 +285,14 @@ export default async function HubPage({
                     {m.label}
                   </h2>
                 </span>
-                <p className="relative mt-2" style={{ fontSize: 12.5, lineHeight: 1.5, color: MUTED }}>
+                <p className="relative mt-2 max-sm:mt-1 max-sm:line-clamp-3" style={{ fontSize: 12.5, lineHeight: 1.5, color: MUTED }}>
                   {m.tagline}
                 </p>
 
-                <div className="relative mt-auto pt-3">
+                <div className="relative mt-auto pt-3 max-sm:hidden">
                   <span
                     className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-[box-shadow,background-color] duration-200 group-hover:shadow-md"
-                    style={{ background: "#FFFFFF", color: NAVY, fontSize: 12.5, fontWeight: 600, border: "1px solid rgba(18,40,74,0.10)", boxShadow: "0 1px 2px rgba(18,40,74,0.06)", lineHeight: 1 }}
+                    style={{ background: "#FFFFFF", color: NAVY, fontSize: 12.5, fontWeight: 600, border: "1px solid rgba(11,41,73,0.10)", boxShadow: "0 1px 2px rgba(11,41,73,0.06)", lineHeight: 1 }}
                   >
                     Enter
                     <ArrowRight size={13} strokeWidth={2.4} className="transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -307,9 +307,9 @@ export default async function HubPage({
           <div className="mx-auto w-full max-w-[1320px] px-8 max-md:px-4 lg:flex-1 lg:flex lg:items-center lg:justify-center">
             <div
               className="mx-auto rounded-2xl px-8 py-12 text-center"
-              style={{ maxWidth: 520, background: "#FFFFFF", border: "1px solid rgba(18,40,74,0.10)", boxShadow: "0 12px 30px -20px rgba(18,40,74,0.25)" }}
+              style={{ maxWidth: 520, background: "#FFFFFF", border: "1px solid rgba(11,41,73,0.10)", boxShadow: "0 12px 30px -20px rgba(11,41,73,0.25)" }}
             >
-              <Lock size={30} strokeWidth={2.2} style={{ color: "#64748b" }} className="mx-auto" />
+              <Lock size={30} strokeWidth={2.2} style={{ color: "#62758a" }} className="mx-auto" />
               <p className="mt-4" style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontSize: 24, letterSpacing: "-0.015em", color: NAVY }}>
                 No workspaces yet
               </p>

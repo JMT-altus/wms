@@ -40,7 +40,7 @@ export function PasswordStrength({ password }: { password: string }) {
             <div
               key={i}
               className="h-[5px] flex-1 rounded-full overflow-hidden"
-              style={{ background: "rgba(15, 23, 42, 0.08)" }}
+              style={{ background: "rgba(10, 24, 42, 0.08)" }}
             >
               <div
                 className="h-full"

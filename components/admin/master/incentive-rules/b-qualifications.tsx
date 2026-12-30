@@ -37,7 +37,7 @@ export interface BReviewInvoice {
 
 const OUTCOME: Record<BQualificationRow["outcome"], { label: string; bg: string; fg: string }> = {
   qualified: { label: "Qualified", bg: "#ECFDF5", fg: "#047857" },
-  "not-qualified": { label: "Not qualified", bg: "#F1F5F9", fg: "#475569" },
+  "not-qualified": { label: "Not qualified", bg: "#F1F5F9", fg: "#455569" },
   "needs-review": { label: "Needs review", bg: "#FFFBEB", fg: "#B45309" },
 };
 /** "n/d" paise → rupees to the paisa, for display only. */

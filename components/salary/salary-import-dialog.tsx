@@ -105,12 +105,12 @@ export function SalaryImportDialog() {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-2xl rounded-xl bg-white border border-[#DCE4F0] p-5 shadow-[0_18px_40px_-16px_rgba(11,31,68,0.3)] max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="mb-1 text-[17px] font-semibold text-[#0B1F44]">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-2xl rounded-xl bg-white border border-[#E1E6EB] p-5 shadow-[0_18px_40px_-16px_rgba(1,33,67,0.3)] max-h-[calc(100dvh-32px)] overflow-y-auto">
+          <Dialog.Title className="mb-1 text-[17px] font-semibold text-[#012143]">
             Import Salary Log (historical backtest)
           </Dialog.Title>
           <Dialog.Description
-            className="text-[13.5px] text-[#5B6B85] mb-4"
+            className="text-[13.5px] text-[#576C84] mb-4"
             style={{ lineHeight: 1.5 }}
           >
             Upload the Salary Log workbook. Its <strong>Summary</strong> sheet seeds
@@ -132,37 +132,37 @@ export function SalaryImportDialog() {
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={pending}
-            className="flex w-full items-center gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3.5 text-left transition-colors hover:border-[#CBD5E1] disabled:opacity-50"
+            className="flex w-full items-center gap-3 rounded-lg border border-[#E1E6EB] bg-white p-3.5 text-left transition-colors hover:border-[#CAD5E1] disabled:opacity-50"
           >
-            <span className="text-[#0A6CFF]">
+            <span className="text-[#0076D9]">
               <FileSpreadsheet size={22} strokeWidth={2} />
             </span>
             <span>
-              <span className="block text-[14px] font-semibold text-[#0F172A]">
+              <span className="block text-[14px] font-semibold text-[#0A182A]">
                 {file ? file.name : "Choose Salary Log .xlsx"}
               </span>
-              <span className="block text-[12px] text-[#64748B]">
+              <span className="block text-[12px] text-[#62758A]">
                 Reads the &quot;Summary&quot; sheet
               </span>
             </span>
           </button>
 
           {pending && !preview && (
-            <p className="mt-4 text-[14px] text-[#64748B]">Reading &amp; previewing…</p>
+            <p className="mt-4 text-[14px] text-[#62758A]">Reading &amp; previewing…</p>
           )}
 
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+              className="mt-4 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
             >
               {error}
             </div>
           )}
 
           {preview && (
-            <div className="mt-5 rounded-lg border border-[#E2E8F0] p-4">
-              <h3 className="text-[15px] font-semibold text-[#0F172A] mb-3">Preview</h3>
+            <div className="mt-5 rounded-lg border border-[#E1E6EB] p-4">
+              <h3 className="text-[15px] font-semibold text-[#0A182A] mb-3">Preview</h3>
               <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-2">
                 <Stat label="Rows parsed" value={String(preview.totalRows)} />
                 <Stat label="In range (Apr-26+)" value={String(preview.inRange)} />
@@ -187,7 +187,7 @@ export function SalaryImportDialog() {
 
               {preview.noProfile > 0 && (
                 <p
-                  className="mt-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#475569]"
+                  className="mt-3 rounded-md border border-[#E1E6EB] bg-[#F7FAFE] px-3 py-2 text-[13px] text-[#455569]"
                   style={{ lineHeight: 1.5 }}
                 >
                   {preview.noProfile} matched employee(s) have no CTC profile —
@@ -199,7 +199,7 @@ export function SalaryImportDialog() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-[13px]">
                     <thead>
-                      <tr className="text-left text-[12px] text-[#334155] bg-[#F5F7FB] border-b border-[#E2E8F0]">
+                      <tr className="text-left text-[12px] text-[#314155] bg-[#F5F8FC] border-b border-[#E1E6EB]">
                         <th className="py-1.5 pl-2 pr-3 font-semibold">Employee</th>
                         <th className="py-1.5 pr-3 font-semibold">Month</th>
                         <th className="py-1.5 pr-3 font-semibold text-right">Payable d.</th>
@@ -209,12 +209,12 @@ export function SalaryImportDialog() {
                     </thead>
                     <tbody>
                       {preview.sample.map((s, i) => (
-                        <tr key={i} className="border-b border-[#F1F5F9]">
-                          <td className="py-1.5 pl-2 pr-3 text-[#0B1F44]">{s.employeeName}</td>
-                          <td className="py-1.5 pr-3 text-[#475569]">{s.month}</td>
-                          <td className="py-1.5 pr-3 text-right text-[#475569]">{num(s.payableDays)}</td>
-                          <td className="py-1.5 pr-3 text-right text-[#475569]">{s.daysInMonth}</td>
-                          <td className="py-1.5 text-right text-[#0F172A]">{num(s.net)}</td>
+                        <tr key={i} className="border-b border-[#EEF2F6]">
+                          <td className="py-1.5 pl-2 pr-3 text-[#012143]">{s.employeeName}</td>
+                          <td className="py-1.5 pr-3 text-[#455569]">{s.month}</td>
+                          <td className="py-1.5 pr-3 text-right text-[#455569]">{num(s.payableDays)}</td>
+                          <td className="py-1.5 pr-3 text-right text-[#455569]">{s.daysInMonth}</td>
+                          <td className="py-1.5 text-right text-[#0A182A]">{num(s.net)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -235,9 +235,9 @@ export function SalaryImportDialog() {
               <div className="mt-4 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setPreview(null)}
+                  onClick={reset}
                   disabled={pending}
-                  className="h-9 rounded-lg px-3.5 text-[13px] font-semibold text-[#5B6B85] hover:bg-[#F5F8FC]"
+                  className="h-9 rounded-lg px-3.5 text-[13px] font-semibold text-[#576C84] hover:bg-[#F3F6FB]"
                 >
                   Discard
                 </button>
@@ -246,7 +246,7 @@ export function SalaryImportDialog() {
                   onClick={onConfirm}
                   disabled={pending || preview.withProfile === 0}
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                  style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
                 >
                   <CheckCircle2 size={15} strokeWidth={2.2} />
                   {pending ? "Importing…" : `Confirm import (${preview.withProfile})`}
@@ -255,13 +255,13 @@ export function SalaryImportDialog() {
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+          <div className="mt-4 flex items-center justify-between border-t border-[#E1E6EB] pt-4">
             <button
               type="button"
               onClick={onUndo}
               disabled={pending || !lastBatchId}
               title={lastBatchId ? undefined : "No import done yet in this session"}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4F0] bg-white px-3.5 text-[13px] font-semibold text-[#0B1F44] hover:bg-[#F5F8FC] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E1E6EB] bg-white px-3.5 text-[13px] font-semibold text-[#012143] hover:bg-[#F3F6FB] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Undo2 size={14} strokeWidth={2.2} />
               Undo Last Import
@@ -269,7 +269,7 @@ export function SalaryImportDialog() {
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="h-9 rounded-lg px-3.5 text-[13px] font-semibold text-[#5B6B85] hover:bg-[#F5F8FC]"
+                className="h-9 rounded-lg px-3.5 text-[13px] font-semibold text-[#576C84] hover:bg-[#F3F6FB]"
                 disabled={pending}
               >
                 Close
@@ -284,11 +284,11 @@ export function SalaryImportDialog() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+    <div className="rounded-md bg-[#F7FAFE] border border-[#E1E6EB] px-3 py-2">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#93A4B8]">
         {label}
       </div>
-      <div className="text-[16px] font-bold text-[#0F172A]">{value}</div>
+      <div className="text-[16px] font-bold text-[#0A182A]">{value}</div>
     </div>
   );
 }

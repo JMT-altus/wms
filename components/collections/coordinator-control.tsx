@@ -61,7 +61,7 @@ export function CoordinatorControl({
         <span>{current}</span>
         <button
           type="button"
-          className="text-[12px] font-bold text-[#0B4FB8] underline-offset-2 hover:underline"
+          className="text-[12px] font-bold text-[#0055A1] underline-offset-2 hover:underline"
           aria-label={`Change the Sales Coordinator for ${companyName}`}
           onClick={() => {
             setEditing(true);
@@ -99,14 +99,14 @@ export function CoordinatorControl({
             </option>
           ))}
         </select>
-        <button type="button" className={BTN} style={{ background: "#0A6CFF", color: "#fff" }} disabled={busy || !choice} onClick={() => void save()}>
+        <button type="button" className={BTN} style={{ background: "#0076D9", color: "#fff" }} disabled={busy || !choice} onClick={() => void save()}>
           Save
         </button>
         {current !== null && (
           <button
             type="button"
             className={BTN}
-            style={{ background: "#EEF0F3", color: "#475569" }}
+            style={{ background: "#EDF1F4", color: "#455569" }}
             disabled={busy}
             onClick={() => {
               setEditing(false);

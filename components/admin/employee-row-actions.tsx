@@ -211,7 +211,7 @@ export function EmployeeRowActions({
           <button
             type="button"
             aria-label={`Actions for ${employee.name}`}
-            className="size-9 inline-flex items-center justify-center rounded-full hover:bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A] transition-colors disabled:opacity-50"
+            className="size-9 inline-flex items-center justify-center rounded-full hover:bg-[#F1F5F9] text-[#62758A] hover:text-[#0A182A] transition-colors disabled:opacity-50"
             disabled={pending}
           >
             <MoreHorizontal size={18} strokeWidth={2.2} />
@@ -304,18 +304,18 @@ export function EmployeeRowActions({
               <span
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                 style={{
-                  background: "rgba(10, 108, 255, 0.10)",
-                  color: "#0751BE",
+                  background: "rgba(0, 118, 217, 0.10)",
+                  color: "#0057A4",
                 }}
                 aria-hidden
               >
                 <AlertTriangle size={18} strokeWidth={2.3} />
               </span>
               <div className="min-w-0">
-                <Dialog.Title className="font-serif text-xl text-[#0F172A]">
+                <Dialog.Title className="font-serif text-xl text-[#0A182A]">
                   Delete {employee.name} permanently?
                 </Dialog.Title>
-                <Dialog.Description className="text-[13.5px] text-[#64748B] mt-1" style={{ lineHeight: 1.5 }}>
+                <Dialog.Description className="text-[13.5px] text-[#62758A] mt-1" style={{ lineHeight: 1.5 }}>
                   This destroys their Firebase login AND every task,
                   comment, and audit event tied to them. Other employees
                   who were initiators on those tasks will lose the work
@@ -325,25 +325,25 @@ export function EmployeeRowActions({
             </div>
 
             {deleteImpact === null ? (
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[13px] text-[#64748B] mb-4">
+              <div className="rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] p-3 text-[13px] text-[#62758A] mb-4">
                 Counting impact…
               </div>
             ) : !deleteImpact.ok ? (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-[#0751BE] mb-4">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-[#0057A4] mb-4">
                 {deleteImpact.error ?? "Could not load impact."}
               </div>
             ) : (
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 mb-4">
-                <div className="text-[11px] uppercase tracking-wider font-bold text-[#94A3B8] mb-2">
+              <div className="rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] p-3 mb-4">
+                <div className="text-[11px] uppercase tracking-wider font-bold text-[#93A4B8] mb-2">
                   Will be deleted
                 </div>
-                <ul className="space-y-1 text-[13px] text-[#334155]">
+                <ul className="space-y-1 text-[13px] text-[#314155]">
                   <li className="flex justify-between"><span>Tasks owned (doer / initiator / creator)</span><span className="tabular-nums font-semibold">{deleteImpact.tasks}</span></li>
                   <li className="flex justify-between"><span>Task events authored</span><span className="tabular-nums font-semibold">{deleteImpact.taskEventsAsActor}</span></li>
                   <li className="flex justify-between"><span>Employee events authored</span><span className="tabular-nums font-semibold">{deleteImpact.employeeEventsAsActor}</span></li>
                   <li className="flex justify-between"><span>Settings events authored</span><span className="tabular-nums font-semibold">{deleteImpact.settingsEventsAsActor}</span></li>
-                  <li className="flex justify-between text-[#64748B]"><span>Lifecycle events about them (cascade)</span><span className="tabular-nums">{deleteImpact.employeeEventsAboutThem}</span></li>
-                  <li className="flex justify-between text-[#64748B]"><span>Inbox notifications (cascade)</span><span className="tabular-nums">{deleteImpact.notifications}</span></li>
+                  <li className="flex justify-between text-[#62758A]"><span>Lifecycle events about them (cascade)</span><span className="tabular-nums">{deleteImpact.employeeEventsAboutThem}</span></li>
+                  <li className="flex justify-between text-[#62758A]"><span>Inbox notifications (cascade)</span><span className="tabular-nums">{deleteImpact.notifications}</span></li>
                   <li className="flex justify-between"><span>Attendance corrections / edits / imports recorded for others (protected)</span><span className="tabular-nums font-semibold">{deleteImpact.protectedAttendanceEvents}</span></li>
                 </ul>
                 {deleteImpact.protectedAttendanceEvents > 0 && (
@@ -356,15 +356,15 @@ export function EmployeeRowActions({
             )}
 
             <label className="block mb-2">
-              <span className="block text-[13px] font-semibold text-[#334155] mb-1.5">
-                Type <span className="font-mono text-[12.5px] text-[#0751BE]">{employee.email}</span> to confirm
+              <span className="block text-[13px] font-semibold text-[#314155] mb-1.5">
+                Type <span className="font-mono text-[12.5px] text-[#0057A4]">{employee.email}</span> to confirm
               </span>
               <input
                 type="text"
                 autoComplete="off"
                 value={deleteConfirmInput}
                 onChange={(e) => setDeleteConfirmInput(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-[14px] outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/20"
+                className="w-full rounded-md border border-[#CAD5E1] px-3 py-2 text-[14px] outline-none focus:border-[#0A182A] focus:ring-2 focus:ring-[#0A182A]/20"
                 placeholder={employee.email}
                 disabled={deletePending}
               />
@@ -374,7 +374,7 @@ export function EmployeeRowActions({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={deletePending}
                 >
                   Cancel
@@ -385,7 +385,7 @@ export function EmployeeRowActions({
                 onClick={handleDelete}
                 disabled={!confirmMatches || deletePending || deleteBlocked}
                 className="rounded-md py-2.5 px-5 text-[14px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {deletePending ? "Deleting…" : "Delete permanently"}
               </button>
@@ -405,20 +405,20 @@ export function EmployeeRowActions({
           <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
             {confirm === "deactivate" ? (
               <>
-                <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+                <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
                   Deactivate {employee.name}?
                 </Dialog.Title>
-                <Dialog.Description className="text-[15px] text-[#64748B] mb-4" style={{ lineHeight: 1.5 }}>
+                <Dialog.Description className="text-[15px] text-[#62758A] mb-4" style={{ lineHeight: 1.5 }}>
                   They'll be signed out and can't sign in again until reactivated.
                   Tasks and history are preserved.
                 </Dialog.Description>
               </>
             ) : (
               <>
-                <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+                <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
                   Reactivate {employee.name}?
                 </Dialog.Title>
-                <Dialog.Description className="text-[15px] text-[#64748B] mb-4" style={{ lineHeight: 1.5 }}>
+                <Dialog.Description className="text-[15px] text-[#62758A] mb-4" style={{ lineHeight: 1.5 }}>
                   They'll be able to sign in again with their existing password.
                 </Dialog.Description>
               </>
@@ -427,7 +427,7 @@ export function EmployeeRowActions({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={pending}
                 >
                   Cancel
@@ -440,7 +440,7 @@ export function EmployeeRowActions({
                 className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
                 style={
                   confirm === "deactivate"
-                    ? { background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }
+                    ? { background: "linear-gradient(135deg, #0076D9, #0057A4)" }
                     : { background: "linear-gradient(135deg, #10B981, #059669)" }
                 }
               >

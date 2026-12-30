@@ -20,7 +20,7 @@ import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./tokens";
 export { KYC_ACCENT, KYC_ACCENT_SOFT };
 
 const CONTROL =
-  "w-full rounded-lg h-11 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong " +
+  "w-full rounded-lg h-9 max-md:h-10 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong " +
   "focus:border-[color:var(--color-indigo)] transition-colors";
 
 /* ── Section shell ───────────────────────────────────────────────────────── */
@@ -48,7 +48,7 @@ export function SectionCard({
       className="rounded-section bg-surface-card px-6 py-5 max-md:px-4"
       style={{
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
+        boxShadow: "0 1px 2px rgba(10,24,42,0.04)",
       }}
     >
       <div className="flex items-baseline gap-3 flex-wrap mb-4">
@@ -362,7 +362,7 @@ export function CheckPill({
       role="checkbox"
       aria-checked={checked}
       onClick={onToggle}
-      className={`group flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors min-h-[38px] hover:border-[color:var(--color-indigo)] ${
+      className={`group flex items-center gap-2 rounded-lg px-2.5 py-1 text-left text-[13px] transition-colors min-h-[30px] max-md:min-h-[36px] hover:border-[color:var(--color-indigo)] ${
         full ? "w-full" : ""
       }`}
       style={{
@@ -425,7 +425,7 @@ export function AddPillButton({
         type="button"
         onClick={() => setOpen(true)}
         disabled={pending}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 min-h-[38px] text-white font-bold disabled:opacity-60 ${
+        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 min-h-[30px] max-md:min-h-[36px] text-white font-bold disabled:opacity-60 ${
           full ? "w-full" : ""
         }`}
         style={{ fontSize: 12.5, background: KYC_ACCENT }}
@@ -438,7 +438,7 @@ export function AddPillButton({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-lg px-2 min-h-[38px] bg-surface-card ${full ? "w-full" : ""}`}
+      className={`inline-flex items-center gap-1 rounded-lg px-2 min-h-[30px] max-md:min-h-[36px] bg-surface-card ${full ? "w-full" : ""}`}
       style={{ border: `1px solid ${KYC_ACCENT}` }}
     >
       <input

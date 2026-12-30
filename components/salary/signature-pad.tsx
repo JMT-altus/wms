@@ -38,7 +38,7 @@ export function SignaturePad() {
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#0f172a";
+    ctx.strokeStyle = "#0a182a";
   }, []);
 
   const pointFromEvent = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -163,7 +163,8 @@ export function SignaturePad() {
           onPointerUp={onPointerUp}
           onPointerLeave={onPointerUp}
           className="block max-w-full rounded-md border border-hairline-strong bg-white touch-none cursor-crosshair"
-          style={{ width: CANVAS_W, height: CANVAS_H }}
+          // Width and height shrink together on a phone, so the saved signature keeps the shape it was drawn in.
+          style={{ width: "100%", maxWidth: CANVAS_W, aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
         />
       </div>
 
@@ -185,7 +186,11 @@ export function SignaturePad() {
             type="file"
             accept="image/png,image/jpeg"
             className="sr-only"
-            onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              setUploadFile(e.target.files?.[0] ?? null);
+              // Cleared so picking the same image again after "remove" still fires a change.
+              e.target.value = "";
+            }}
           />
         </label>
 
@@ -208,7 +213,7 @@ export function SignaturePad() {
         onClick={onSubmit}
         disabled={submitting}
         className="mt-5 inline-flex items-center gap-1.5 rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-        style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+        style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
       >
         <PenLine size={15} strokeWidth={2.2} />
         {submitting ? "Submitting…" : "Sign & Submit"}

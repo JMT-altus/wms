@@ -43,7 +43,7 @@ export function AttendanceReport({
     : [];
 
   return (
-    <section className="rounded-xl p-6 max-md:p-4" style={CARD} aria-labelledby="attendance-report-title">
+    <section className="rounded-xl p-4 max-md:p-3" style={CARD} aria-labelledby="attendance-report-title">
       <div className="flex flex-wrap items-center gap-3">
         <ListChecks size={20} strokeWidth={2} aria-hidden style={{ color: ACCENT }} className="shrink-0" />
         <div className="min-w-0">
@@ -64,7 +64,7 @@ export function AttendanceReport({
         <>
           <dl className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Month summary">
             {stats.map(([label, value]) => (
-              <div key={label} className="rounded-lg px-3 py-2" style={{ background: "#F8FAFD" }}>
+              <div key={label} className="rounded-lg px-3 py-2" style={{ background: "#F7FAFE" }}>
                 <dt className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: SLATE }}>
                   {label}
                 </dt>

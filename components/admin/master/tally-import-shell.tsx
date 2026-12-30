@@ -80,7 +80,7 @@ const CATEGORIES: ReadonlyArray<Category> = [
 
 const BASE_CARD_STYLE: React.CSSProperties = {
   border: "1px solid var(--color-hairline)",
-  boxShadow: "0 14px 32px -20px rgba(245, 158, 11, 0.2), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+  boxShadow: "0 14px 32px -20px rgba(245, 158, 11, 0.2), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
 };
 const FIELD = "h-9 rounded-lg border border-hairline-strong bg-white px-2 text-[13px] text-ink-strong";
 const PRIMARY = "rounded-pill px-5 py-2.5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50";
@@ -90,10 +90,10 @@ const NO_SUBSCRIPTION = () => () => {};
 const FORMS_ACCENT = "linear-gradient(135deg, #FB7185 0%, #BE123C 100%)";
 const FORMS_ACCENT_BAR = "linear-gradient(90deg, #FB7185 0%, #BE123C 100%)";
 /* The Sales Order import uses the WMS blue on white. */
-const SO_ACCENT = "linear-gradient(135deg, #0A6CFF 0%, #0B4FB8 100%)";
-const SO_ACCENT_BAR = "linear-gradient(90deg, #0A6CFF 0%, #0B4FB8 100%)";
-const SO_BLUE = "#0B4FB8";
-const SO_CARD_STYLE: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(11, 79, 184, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+const SO_ACCENT = "linear-gradient(135deg, #0076D9 0%, #0055A1 100%)";
+const SO_ACCENT_BAR = "linear-gradient(90deg, #0076D9 0%, #0055A1 100%)";
+const SO_BLUE = "#0055A1";
+const SO_CARD_STYLE: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(0, 85, 161, 0.22), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 const SO_STEPS = ["Upload", "Column mapping", "Validation", "Preview", "Confirmation", "Import result"] as const;
 /** Entering an order on the form has no file to upload or map. */
 const SO_FORM_STEPS = ["Enter the order", "Validation", "Preview", "Confirmation", "Import result"] as const;
@@ -480,7 +480,7 @@ export function TallyImportShell({
         <ol aria-label="Import steps" className="flex flex-wrap gap-x-1.5 gap-y-2 text-[12.5px] font-bold">
           {steps.map((label, i) => (
             <li key={label} aria-current={i === step ? "step" : undefined} className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1" style={i === step ? { background: SO_BLUE, color: "#fff" } : i < step ? { background: "#E6EFFC", color: SO_BLUE } : { background: "#EEF1F6", color: "#5B6B85" }}>
+              <span className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1" style={i === step ? { background: SO_BLUE, color: "#fff" } : i < step ? { background: "#E4F0FB", color: SO_BLUE } : { background: "#EDF2F6", color: "#576C84" }}>
                 <span className="tabular-nums">{i + 1}</span> {label}
               </span>
               {i < steps.length - 1 && (
@@ -532,7 +532,7 @@ export function TallyImportShell({
       )}
 
       {so && lockedCategory && (
-        <div role="tablist" aria-label="How to add sales orders" className="inline-flex rounded-pill p-1" style={{ background: "#EEF1F6" }}>
+        <div role="tablist" aria-label="How to add sales orders" className="inline-flex rounded-pill p-1" style={{ background: "#EDF2F6" }}>
           {([["file", "Upload a file"], ["form", "Enter an order"]] as const).map(([key, label]) => (
             <button
               key={key}
@@ -550,7 +550,7 @@ export function TallyImportShell({
                 resetChecks();
               }}
               className="rounded-pill px-4 py-1.5 text-[13px] font-bold"
-              style={mode === key ? { background: SO_BLUE, color: "#fff" } : { color: "#5B6B85" }}
+              style={mode === key ? { background: SO_BLUE, color: "#fff" } : { color: "#576C84" }}
             >
               {label}
             </button>
@@ -563,7 +563,7 @@ export function TallyImportShell({
           <h2 id="tally-form" className="font-bold text-ink-strong" style={{ fontSize: 17 }}>
             1 · Enter the Sales Order
           </h2>
-          <p className="mt-1 text-[13px] text-ink-muted">Every field of TallyPrime&apos;s Sales Order matrix. A red star marks a required field; the ? and optional fields are in the collapsed panels. Checking writes nothing.</p>
+          <p className="mt-1 text-[13px] text-ink-muted">Every field of TallyPrime&apos;s Sales Order; a red star marks required ones. Checking writes nothing.</p>
           <div className="mt-3">
             <SalesOrderEntryForm
               options={{ customers: linkOptions?.customers ?? [], products: linkOptions?.products ?? [], ledgers: linkOptions?.ledgers ?? [] }}
@@ -594,7 +594,7 @@ export function TallyImportShell({
         <div className="mt-3 rounded-section bg-surface-card p-6" style={CARD_STYLE}>
           <div
             className="rounded-xl px-6 py-10 text-center"
-            style={{ border: `2px dashed ${dragging ? (so ? SO_BLUE : "#BE123C") : "var(--color-hairline)"}`, background: so ? "#F6F8FB" : "var(--color-surface-soft)" }}
+            style={{ border: `2px dashed ${dragging ? (so ? SO_BLUE : "#BE123C") : "var(--color-hairline)"}`, background: so ? "#F5F8FC" : "var(--color-surface-soft)" }}
             onDragOver={(e) => {
               e.preventDefault();
               if (selected) setDragging(true);
@@ -808,7 +808,7 @@ export function TallyImportShell({
             {sessionEnded && (
               <>
                 {" "}
-                <a href={logInAgainHref()} className="underline underline-offset-2 text-[#0B4FB8]">
+                <a href={logInAgainHref()} className="underline underline-offset-2 text-[#0055A1]">
                   Log in again
                 </a>
               </>
@@ -963,7 +963,7 @@ export function TallyImportShell({
                   <React.Fragment key={b.id}>
                     <tr className="border-t border-hairline">
                       <td className="px-2 py-1 font-mono text-[11.5px]" title={b.id}>
-                        <Link href={`/forms/tally-import/batches/${b.id}` as Route} className="font-bold text-[#0B4FB8] underline-offset-2 hover:underline" aria-label={`Open batch ${b.id.slice(0, 8)}`}>
+                        <Link href={`/forms/tally-import/batches/${b.id}` as Route} className="font-bold text-[#0055A1] underline-offset-2 hover:underline" aria-label={`Open batch ${b.id.slice(0, 8)}`}>
                           {b.id.slice(0, 8)}
                         </Link>
                       </td>
@@ -982,7 +982,7 @@ export function TallyImportShell({
                       <td className="px-2 py-1 font-semibold">{b.status}</td>
                       <td className="whitespace-nowrap px-2 py-1">{when(b.completedAt)}</td>
                       <td className="px-2 py-1">
-                        <button type="button" className="font-bold text-[#0B4FB8]" onClick={() => showDetails(b.id)}>
+                        <button type="button" className="font-bold text-[#0055A1]" onClick={() => showDetails(b.id)}>
                           Details
                         </button>
                       </td>
@@ -1084,7 +1084,7 @@ function SalesOrderMapping({ fields, catalogue, headers, mapping, onChange }: { 
                     <span className="min-w-0">
                       {field.label}
                       {field.required && <span className="ml-1 font-bold text-[#B91C1C]">*</span>}
-                      {field.requirement === "conditional" && <span className="ml-1 text-[11px] font-bold text-[#0369A1]">?</span>}
+                      {field.requirement === "conditional" && <span className="ml-1 text-[11px] font-bold text-[#2B65A6]">?</span>}
                       {field.requirement === "provision" && <span className="ml-1 text-[11px] font-bold text-[#047857]">Provision</span>}
                     </span>
                     <select aria-label={field.label} className={`${FIELD} w-[210px] max-sm:w-[150px] shrink-0`} value={mapping[field.key] ?? ""} onChange={(e) => onChange(field.key, e.target.value)}>
@@ -1103,7 +1103,7 @@ function SalesOrderMapping({ fields, catalogue, headers, mapping, onChange }: { 
         })}
       </div>
       {(ignored.length > 0 || unread.length > 0) && (
-        <div className="mt-3 rounded-lg px-3 py-2 text-[12.5px] text-ink-muted" style={{ background: "#F6F8FB" }}>
+        <div className="mt-3 rounded-lg px-3 py-2 text-[12.5px] text-ink-muted" style={{ background: "#F5F8FC" }}>
           {ignored.length > 0 && (
             <p>
               <span className="font-bold text-ink-strong">Ignored ({ignored.length}):</span> {ignored.slice(0, 12).join(", ")}

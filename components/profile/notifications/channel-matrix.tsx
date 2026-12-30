@@ -225,8 +225,8 @@ export function ChannelMatrix({
                         background: "transparent",
                         border: "none",
                         color: locked
-                          ? "rgb(148, 163, 184)"
-                          : "rgb(2, 99, 204)",
+                          ? "rgb(147, 164, 184)"
+                          : "rgb(0, 102, 190)",
                         fontSize: 11,
                         fontWeight: 600,
                         cursor: locked ? "not-allowed" : "pointer",
@@ -251,7 +251,7 @@ export function ChannelMatrix({
                     borderBottom:
                       ki === KINDS.length - 1
                         ? "none"
-                        : "1px solid rgba(15, 23, 42, 0.04)",
+                        : "1px solid rgba(10, 24, 42, 0.04)",
                     verticalAlign: "top",
                   }}
                 >
@@ -287,7 +287,7 @@ export function ChannelMatrix({
                         borderBottom:
                           ki === KINDS.length - 1
                             ? "none"
-                            : "1px solid rgba(15, 23, 42, 0.04)",
+                            : "1px solid rgba(10, 24, 42, 0.04)",
                       }}
                     >
                       <button
@@ -303,10 +303,10 @@ export function ChannelMatrix({
                           height: 24,
                           borderRadius: 999,
                           background: locked
-                            ? "rgba(148, 163, 184, 0.25)"
+                            ? "rgba(147, 164, 184, 0.25)"
                             : on
                               ? "#16A34A"
-                              : "rgba(15, 23, 42, 0.12)",
+                              : "rgba(10, 24, 42, 0.12)",
                           border: "none",
                           position: "relative",
                           cursor: locked ? "not-allowed" : "pointer",
@@ -324,7 +324,7 @@ export function ChannelMatrix({
                             height: 20,
                             borderRadius: 999,
                             background: "var(--color-surface-card)",
-                            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.2)",
+                            boxShadow: "0 1px 3px rgba(10, 24, 42, 0.2)",
                             transition: "left 0.18s ease",
                           }}
                         />

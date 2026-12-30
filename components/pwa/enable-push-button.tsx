@@ -117,14 +117,14 @@ export function EnablePushButton() {
 
   if (permission === "unsupported") {
     return (
-      <p className="text-xs text-[#94A3B8]">
+      <p className="text-xs text-[#93A4B8]">
         This browser doesn&apos;t support Web Push.
       </p>
     );
   }
   if (permission === "denied") {
     return (
-      <p className="text-xs text-[#0751BE]">
+      <p className="text-xs text-[#0057A4]">
         Push is blocked. Re-enable it in your browser&apos;s site settings.
       </p>
     );
@@ -135,7 +135,7 @@ export function EnablePushButton() {
         type="button"
         onClick={disable}
         disabled={pending}
-        className="rounded-md border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F172A] hover:bg-[#F5F5F7] disabled:opacity-50"
+        className="rounded-md border border-[#E2E8F0] px-3 py-2 text-sm text-[#0A182A] hover:bg-[#F2F5F9] disabled:opacity-50"
       >
         ✓ Push enabled — turn off
       </button>
@@ -147,7 +147,7 @@ export function EnablePushButton() {
       onClick={enable}
       disabled={pending}
       className="rounded-md py-2 px-4 text-sm font-medium text-white disabled:opacity-70"
-      style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+      style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
     >
       {pending ? "Enabling…" : "Enable push notifications"}
     </button>

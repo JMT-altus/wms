@@ -71,8 +71,8 @@ export function InviteEmployeeDialog({
           className="rounded-md py-2.5 px-5 text-[14px] font-semibold text-white"
           style={{
             background:
-              "linear-gradient(135deg, rgb(2, 99, 204), rgb(0, 66, 138))",
-            boxShadow: "0 4px 14px rgba(10, 108, 255, 0.32)",
+              "linear-gradient(135deg, rgb(0, 102, 190), rgb(0, 68, 129))",
+            boxShadow: "0 4px 14px rgba(0, 118, 217, 0.32)",
           }}
         >
           + Invite employee
@@ -81,10 +81,10 @@ export function InviteEmployeeDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Invite employee
           </Dialog.Title>
-          <Dialog.Description className="text-[15px] text-[#64748B] mb-4">
+          <Dialog.Description className="text-[15px] text-[#62758A] mb-4">
             They'll receive an email to set their password.
           </Dialog.Description>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -93,7 +93,7 @@ export function InviteEmployeeDialog({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px]"
+                className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px]"
               />
             </Field>
             <Field label="Work email">
@@ -102,7 +102,7 @@ export function InviteEmployeeDialog({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px]"
+                className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px]"
               />
             </Field>
             <Field label="Task role">
@@ -128,7 +128,7 @@ export function InviteEmployeeDialog({
               />
             </Field>
             {canManageAdmins && (
-              <label className="flex items-center gap-2.5 text-[15px] text-[#334155]">
+              <label className="flex items-center gap-2.5 text-[15px] text-[#314155]">
                 <input
                   type="checkbox"
                   checked={isAdmin}
@@ -138,10 +138,10 @@ export function InviteEmployeeDialog({
                 Admin (can manage employees + settings)
               </label>
             )}
-            {error && <div className="text-[14px] text-[#0751BE]">{error}</div>}
+            {error && <div className="text-[14px] text-[#0057A4]">{error}</div>}
             <div className="flex justify-end gap-2 pt-2">
               <Dialog.Close asChild>
-                <button type="button" className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]">
+                <button type="button" className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]">
                   Cancel
                 </button>
               </Dialog.Close>
@@ -151,8 +151,8 @@ export function InviteEmployeeDialog({
                 className="rounded-md py-2.5 px-5 text-[14px] font-semibold text-white disabled:opacity-50"
                 style={{
                   background:
-                    "linear-gradient(135deg, rgb(2, 99, 204), rgb(0, 66, 138))",
-                  boxShadow: "0 4px 14px rgba(10, 108, 255, 0.32)",
+                    "linear-gradient(135deg, rgb(0, 102, 190), rgb(0, 68, 129))",
+                  boxShadow: "0 4px 14px rgba(0, 118, 217, 0.32)",
                 }}
               >
                 {pending ? "Sending…" : "Send invite"}
@@ -168,7 +168,7 @@ export function InviteEmployeeDialog({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">{label}</label>
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">{label}</label>
       {children}
     </div>
   );

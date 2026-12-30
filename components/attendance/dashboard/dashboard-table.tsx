@@ -4,6 +4,7 @@ import * as React from "react";
 import { Search } from "lucide-react";
 import type { DashboardRow } from "@/lib/queries/attendance-status";
 import { EmployeeDetailDialog } from "./employee-detail";
+import { EmployeeAvatar } from "@/components/hr/admin/person-avatar";
 
 export function AttendanceDashboardTable({
   rows,
@@ -28,15 +29,15 @@ export function AttendanceDashboardTable({
 
   return (
     <section
-      className="rounded-xl border border-[#DCE4F0] bg-white p-4 max-md:p-3"
-      style={{ boxShadow: "0 1px 2px rgba(11, 31, 68, 0.05)" }}
+      className="rounded-2xl border border-[#E1E6EB] bg-white p-4 max-md:p-3"
+      style={{ boxShadow: "0 1px 2px rgba(26, 55, 72, 0.05), 0 16px 32px -24px rgba(26, 55, 72, 0.35)" }}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-[320px]">
           <Search
             size={14}
             strokeWidth={2.2}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#93A4B8] pointer-events-none"
           />
           <input
             type="search"
@@ -44,10 +45,10 @@ export function AttendanceDashboardTable({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by employee…"
             aria-label="Search employees"
-            className="h-9 w-full rounded-lg border border-[#D6DEEB] bg-white pl-8 pr-3 text-[13px] text-[#0B1F44] placeholder:text-[#94A3B8] outline-none transition-[border-color,box-shadow] hover:border-[#B9C6DB] focus:border-[#0A6CFF] focus:ring-[3px] focus:ring-[#0A6CFF]/15"
+            className="h-9 w-full rounded-lg border border-[#D7DFE7] bg-white pl-8 pr-3 text-[13px] text-[#012143] placeholder:text-[#93A4B8] outline-none transition-[border-color,box-shadow] hover:border-[#C0CAD5] focus:border-[#0076D9] focus:ring-[3px] focus:ring-[#0076D9]/15"
           />
         </div>
-        <span className="rounded-full bg-[#F1F5FB] px-2.5 py-1 text-[12px] font-semibold text-[#475569] tabular-nums">
+        <span className="rounded-full bg-[#EEF2F6] px-2.5 py-1 text-[12px] font-semibold text-[#455569] tabular-nums">
           {filtered.length} {filtered.length === 1 ? "person" : "people"}
         </span>
       </div>
@@ -60,10 +61,10 @@ export function AttendanceDashboardTable({
         </p>
       ) : (
         // Scrolls sideways inside its own frame on narrow screens; the Employee column stays pinned while it does.
-        <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+        <div className="table-scroll overflow-x-auto rounded-xl border border-[#E1E6EB]">
           <table className="att-report-table w-full border-collapse min-w-[1080px]">
             <thead>
-              <tr style={{ background: "#F5F7FB" }}>
+              <tr style={{ background: "#F5F8FC" }}>
                 <Th>Employee</Th>
                 <Th align="right">Present</Th>
                 <Th align="right">Absent</Th>
@@ -96,13 +97,19 @@ export function AttendanceDashboardTable({
                       }
                     }}
                     data-row-index={i}
-                    className="group cursor-pointer border-t border-[#EEF2F7] bg-white outline-none transition-colors hover:bg-[#F6F9FF] focus-visible:bg-[#EEF4FF]"
+                    className="group cursor-pointer border-t border-[#E9EFF5] bg-white outline-none transition-colors hover:bg-[#F7FAFE] focus-visible:bg-[#ECF4FE]"
                   >
                     <td
-                      className="sticky left-0 z-[1] whitespace-nowrap bg-white px-3 py-2 font-semibold text-[#0B1F44] transition-colors group-hover:bg-[#F6F9FF] group-focus-visible:bg-[#EEF4FF]"
+                      className="sticky left-0 z-[1] whitespace-nowrap bg-white px-3 py-2 font-semibold text-[#012143] transition-colors group-hover:bg-[#F7FAFE] group-focus-visible:bg-[#ECF4FE]"
                       style={{ fontSize: 13 }}
                     >
-                      {r.name}
+                      <span className="flex items-center gap-2.5">
+                        <span className="max-sm:hidden"><EmployeeAvatar name={r.name} url={null} size="sm" /></span>
+                        <span>
+                          {r.name}
+                          <span className="block text-[11.5px] font-medium text-[#576C84] sm:hidden">{`Payable ${s.payableDays} d`}</span>
+                        </span>
+                      </span>
                     </td>
                     <Td align="right">{s.present}</Td>
                     <Td align="right">{s.absent}</Td>
@@ -150,8 +157,8 @@ export function AttendanceDashboardTable({
                       {s.compOff}
                     </Td>
                     <td
-                      className="px-3 py-2 text-right font-bold text-[#0B1F44] tabular-nums whitespace-nowrap"
-                      style={{ fontSize: 13, background: "rgba(10,108,255,0.04)" }}
+                      className="px-3 py-2 text-right font-bold text-[#012143] tabular-nums whitespace-nowrap"
+                      style={{ fontSize: 13, background: "rgba(0,118,217,0.04)" }}
                     >
                       {s.payableDays}
                     </td>
@@ -188,8 +195,8 @@ function Th({
 }) {
   return (
     <th
-      className="px-3 py-2.5 font-semibold text-[#334155] whitespace-nowrap first:sticky first:left-0 first:z-[2] first:bg-[#F5F7FB]"
-      style={{ fontSize: 12, textAlign: align, borderBottom: "1px solid #E2E8F0" }}
+      className="px-3 py-2.5 font-semibold text-[#314155] whitespace-nowrap first:sticky first:left-0 first:z-[2] first:bg-[#F5F8FC]"
+      style={{ fontSize: 12, textAlign: align, borderBottom: "1px solid #E1E6EB" }}
       title={hint}
     >
       <span className="inline-flex items-center gap-1">
@@ -197,7 +204,7 @@ function Th({
         {hint && (
           <span
             className="rounded px-1 py-px text-[9.5px] font-semibold"
-            style={{ background: "#E8EEF8", color: "#64748B" }}
+            style={{ background: "#E8EEF4", color: "#62758A" }}
           >
             {hint}
           </span>
@@ -218,7 +225,7 @@ function Td({
 }) {
   return (
     <td
-      className="px-3 py-2 font-medium text-[#334155] tabular-nums whitespace-nowrap"
+      className="px-3 py-2 font-medium text-[#314155] tabular-nums whitespace-nowrap"
       style={{ fontSize: 13, textAlign: align, ...style }}
     >
       {children}

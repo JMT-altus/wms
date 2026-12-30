@@ -107,7 +107,7 @@ function Shell({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[60]"
-          style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-section border border-hairline bg-surface-card shadow-xl overflow-hidden flex flex-col"

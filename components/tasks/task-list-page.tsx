@@ -44,14 +44,14 @@ interface PillSpec {
 // The compact Tasks strip is colour-coded per pill (presentation only; the
 // counts, links and filters behind each pill are unchanged).
 const ACCENTS = {
-  total: "#64748b",
+  total: "#62758a",
   notRead: "#7c3aed",
-  not_started: "#4f46e5",
+  not_started: "#2c4fe5",
   initiated: "#f59e0b",
   follow_up: "#f97316",
   need_info: "#dc2626",
   done: "#059669",
-  abandoned: "#0ea5e9",
+  abandoned: "#529ef4",
 } as const;
 
 // The summary strip: Total, Not read, these workflow statuses, Done (which
@@ -242,7 +242,7 @@ export function TaskListPage({
           with that. */}
       <header
         className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 ${
-          compact ? "mt-3 mb-2.5 min-h-[36px]" : "mt-2 mb-2 min-h-[40px]"
+          compact ? "mt-1.5 mb-1.5 min-h-[30px]" : "mt-2 mb-2 min-h-[40px]"
         }`}
       >
         {colorStrip ? (
@@ -364,7 +364,7 @@ export function TaskListPage({
       {rows.length === 0 ? (
         <div
           className="bg-surface-card rounded-section border border-hairline p-10 text-center"
-          style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+          style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
         >
           <p
             className="font-bold"
@@ -423,7 +423,7 @@ function StatPill({
 }) {
   if (compact && spec.accent) {
     const acc = spec.accent;
-    const ink = `color-mix(in srgb, ${acc} 62%, #0b1220)`;
+    const ink = `color-mix(in srgb, ${acc} 62%, #08121e)`;
     return (
       <span
         title={spec.sublabel}
@@ -449,7 +449,7 @@ function StatPill({
   }
   const hue = `var(--color-${spec.tone})`;
   // The stock stone is too pale for text on its own tint.
-  const deep = spec.tone === "stone" ? "#4b5563" : `var(--color-${spec.tone}-deep)`;
+  const deep = spec.tone === "stone" ? "#495662" : `var(--color-${spec.tone}-deep)`;
 
   return (
     <span

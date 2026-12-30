@@ -127,7 +127,7 @@ function SessionFeedback({
               className="mt-2.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-bold disabled:opacity-60"
               style={{
                 fontSize: 14,
-                background: "rgba(15,23,42,0.05)",
+                background: "rgba(10,24,42,0.05)",
                 color: "var(--color-ink-strong)",
                 border: "1px solid var(--color-hairline)",
               }}

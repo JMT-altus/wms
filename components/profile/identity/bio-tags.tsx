@@ -130,7 +130,7 @@ export function BioAndTags({ initialBio, initialTags }: Props) {
           color: "var(--color-ink-strong)",
           background: "var(--color-surface-input)",
           border: `1px solid ${
-            bioOver ? "#DC2626" : "rgba(15, 23, 42, 0.08)"
+            bioOver ? "#DC2626" : "rgba(10, 24, 42, 0.08)"
           }`,
           borderRadius: 12,
           outline: "none",
@@ -179,7 +179,7 @@ export function BioAndTags({ initialBio, initialTags }: Props) {
                 padding: "7px 12px 7px 14px",
                 fontSize: 14,
                 fontWeight: 500,
-                color: "rgb(30, 41, 59)",
+                color: "rgb(27, 42, 58)",
                 background: "var(--color-surface-card)",
                 border: "1px solid var(--color-hairline-strong)",
                 borderRadius: 999,

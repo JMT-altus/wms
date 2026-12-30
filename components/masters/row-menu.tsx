@@ -114,7 +114,7 @@ export function CodeCell({ children }: { children: React.ReactNode }) {
   return (
     <span
       className="font-semibold whitespace-nowrap"
-      style={{ fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: 13, color: "#3730A3" }}
+      style={{ fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: 13, color: "#1D36A3" }}
     >
       {children}
     </span>

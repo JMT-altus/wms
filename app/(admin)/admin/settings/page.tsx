@@ -35,17 +35,17 @@ export default async function SettingsPage() {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-4">
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
           Admin · Settings
         </div>
         <h1
-          className="mt-1 text-ink-strong max-md:!text-[32px]"
+          className="mt-1 text-ink-strong max-md:!text-[22px]"
           style={{
             fontFamily: "var(--font-serif)",
             fontStyle: "italic",
             fontWeight: 500,
-            fontSize: 44,
+            fontSize: 26,
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
           }}

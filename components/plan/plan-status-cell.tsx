@@ -142,7 +142,7 @@ export function PlanStatusCell({
         ? verdict
         : effectivePlanStatus(status, approvalStatus, isArchived);
 
-  const tone = current ? PLAN_STATUS_TONE[current] : "#94A3B8";
+  const tone = current ? PLAN_STATUS_TONE[current] : "#93A4B8";
 
   React.useEffect(() => {
     if (!open) return;

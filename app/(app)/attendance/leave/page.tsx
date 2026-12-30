@@ -23,8 +23,8 @@ export default async function LeavePage() {
       {/* Uses the width the rail leaves: ~93% of the content area at 1366px, capped on very wide screens. */}
       <main className="mx-auto w-full max-w-[1480px] px-10 pb-10 pt-5 max-lg:px-6 max-md:px-4 max-md:pt-4">
         <header className="mb-4">
-          <h1 className="text-[#0B1F44]">Apply for Leave</h1>
-          <p className="mt-1 text-[13.5px] text-[#5B6B85]">Submit and track your leave request.</p>
+          <h1 className="text-[#012143]">Apply for Leave</h1>
+          <p className="mt-1 text-[13.5px] text-[#576C84]">Submit and track your leave request.</p>
         </header>
 
         {/* Wide screens: the form and the employee's own applications side by side, so both are in view at 1366×768
@@ -33,7 +33,7 @@ export default async function LeavePage() {
           <ApplyLeaveForm employeeName={me.name} approverName={approver?.name ?? null} />
 
           <section aria-labelledby="my-leave-heading" className="min-w-0">
-            <h2 id="my-leave-heading" className="mb-2 text-[15px] font-semibold text-[#0B1F44]">
+            <h2 id="my-leave-heading" className="mb-2 text-[15px] font-semibold text-[#012143]">
               My leave applications
             </h2>
             <LeaveList rows={withoutCancelled(mine)} mode="mine" />
@@ -42,7 +42,7 @@ export default async function LeavePage() {
 
         {caps.view && (
           <section className="mt-6">
-            <h2 className="mb-2 text-[15px] font-semibold text-[#0B1F44]">
+            <h2 className="mb-2 text-[15px] font-semibold text-[#012143]">
               Pending approvals
               {pending.length > 0 && (
                 <span className="ml-2 text-[13px] font-normal text-ink-subtle tabular-nums">

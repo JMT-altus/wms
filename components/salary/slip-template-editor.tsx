@@ -27,8 +27,8 @@ export interface TemplateEditorProps {
   sampleMonth: string;
 }
 
-const LABEL = "grid gap-1 text-[12px] font-semibold text-[#5B6B85]";
-const CHECK = "flex items-center gap-2 text-[13px] text-[#0B1F44]";
+const LABEL = "grid gap-1 text-[12px] font-semibold text-[#576C84]";
+const CHECK = "flex items-center gap-2 text-[13px] text-[#012143]";
 
 /**
  * Why the PDF preview failed, in words. Never a bare status code: the server's own explanation when it gave one (a
@@ -371,7 +371,7 @@ export function SalarySlipTemplateEditor({ initial, savedVersionNo, versions, re
                 Saved versions
               </h2>
             </div>
-            <ul className="divide-y divide-[#EEF2F7] text-[12.5px]">
+            <ul className="divide-y divide-[#E9EFF5] text-[12.5px]">
               {versions.map((v) => (
                 <li key={v.versionNo} className="flex flex-wrap justify-between gap-2 px-4 py-2" style={{ color: NAVY }}>
                   <span className="font-semibold">Version {v.versionNo}</span>
@@ -387,7 +387,7 @@ export function SalarySlipTemplateEditor({ initial, savedVersionNo, versions, re
 
       <div className="grid content-start gap-2 xl:sticky xl:top-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex rounded-lg p-0.5" style={{ border: `1px solid ${BORDER}`, background: "#F5F7FB" }} role="tablist" aria-label="Preview">
+          <div className="inline-flex rounded-lg p-0.5" style={{ border: `1px solid ${BORDER}`, background: "#F5F8FC" }} role="tablist" aria-label="Preview">
             {(["live", "pdf"] as const).map((v) => (
               <button
                 key={v}
@@ -396,7 +396,7 @@ export function SalarySlipTemplateEditor({ initial, savedVersionNo, versions, re
                 aria-selected={view === v}
                 onClick={() => (v === "pdf" ? void previewPdf() : setView("live"))}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-semibold"
-                style={view === v ? { background: "#fff", color: NAVY, boxShadow: "0 1px 2px rgba(11,31,68,0.08)" } : { color: SLATE }}
+                style={view === v ? { background: "#fff", color: NAVY, boxShadow: "0 1px 2px rgba(1,33,67,0.08)" } : { color: SLATE }}
               >
                 {v === "live" ? <Eye size={13} aria-hidden /> : <FileText size={13} aria-hidden />} {v === "live" ? "Live preview" : "PDF preview"}
               </button>
@@ -407,9 +407,9 @@ export function SalarySlipTemplateEditor({ initial, savedVersionNo, versions, re
           </span>
         </div>
         {view === "live" ? (
-          <div className="overflow-auto rounded-xl bg-[#EEF2F7] p-3" data-testid="live-preview">
+          <div className="overflow-auto rounded-xl bg-[#E9EFF5] p-3" data-testid="live-preview">
             {/* A4 width scaled to the column on wide screens; on a phone the sheet simply takes the width there is. */}
-            <div className="mx-auto w-full max-w-[595.28pt] shadow-[0_8px_24px_-12px_rgba(11,31,68,0.35)] xl:[zoom:0.72]">
+            <div className="mx-auto w-full max-w-[595.28pt] shadow-[0_8px_24px_-12px_rgba(1,33,67,0.35)] xl:[zoom:0.72]">
               <SlipSheet model={model} titleTag="p" />
             </div>
           </div>
@@ -472,9 +472,9 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
   return (
     <div className={LABEL} role="radiogroup" aria-label={label}>
       {label}
-      <div className="inline-flex rounded-lg p-0.5" style={{ border: `1px solid ${BORDER}`, background: "#F5F7FB" }}>
+      <div className="inline-flex rounded-lg p-0.5" style={{ border: `1px solid ${BORDER}`, background: "#F5F8FC" }}>
         {options.map((o) => (
-          <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)} className="h-7 rounded-md px-2.5 text-[12.5px] font-semibold capitalize" style={value === o ? { background: "#fff", color: NAVY, boxShadow: "0 1px 2px rgba(11,31,68,0.08)" } : { color: SLATE }}>
+          <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)} className="h-7 rounded-md px-2.5 text-[12.5px] font-semibold capitalize" style={value === o ? { background: "#fff", color: NAVY, boxShadow: "0 1px 2px rgba(1,33,67,0.08)" } : { color: SLATE }}>
             {o}
           </button>
         ))}

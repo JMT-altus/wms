@@ -30,8 +30,8 @@ function grid(save = vi.fn(async () => ({ ok: true as const }))) {
       title="Credit Limit"
       primaryKey="name"
       primarySearchLabel="Search client"
-      accent="#111"
-      accentSoft="#eee"
+      accent="#0F1214"
+      accentSoft="#ebeef2"
       save={save}
       noun="clients"
       searchable={false}

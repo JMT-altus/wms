@@ -160,8 +160,8 @@ describe("Project Views — navy and white, thin rules", () => {
     const { container } = open();
     const root = container.firstElementChild as HTMLElement;
     expect(root.hasAttribute("data-plan-calm")).toBe(true);
-    expect(root.style.getPropertyValue("--plan-ink")).toBe("#14336B");
-    expect(root.style.getPropertyValue("--plan-accent")).toMatch(/#14336B/);
+    expect(root.style.getPropertyValue("--plan-ink")).toBe("#003669");
+    expect(root.style.getPropertyValue("--plan-accent")).toMatch(/#003669/i);
     expect(root.style.getPropertyValue("--plan-ink")).not.toMatch(/E10600/i);
   });
 
@@ -213,7 +213,7 @@ describe("Project rail", () => {
     const active = screen.getByRole("link", { name: /Project Views/ });
     expect(active.getAttribute("aria-current")).toBe("page");
     expect(active.style.background).not.toMatch(/gradient|225, 6, 0|E10600/i);
-    expect(active.style.background).toMatch(/rgba\(127, 176, 255/);
+    expect(active.style.background).toMatch(/rgba\(115, 178, 252/);
     // The label pill is not red either.
     const pill = screen.getByText("Project", { selector: "p" });
     expect(pill.style.background).not.toMatch(/gradient|225, 6, 0/i);

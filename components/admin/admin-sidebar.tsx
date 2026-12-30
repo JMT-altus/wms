@@ -109,7 +109,7 @@ export function AdminSidebar({ adminName, adminEmail, avatarUrl }: Props) {
       // Back / Sign out footer is always one click away on long pages
       // (employees, activity, notifications). Without this the aside grew
       // with the page and the footer ended up below the fold.
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       style={{ width: collapsed ? RAIL_WIDTH_COLLAPSED : RAIL_WIDTH }}
     >
       {/* Brighter radial accent washes — mirror the public-app header treatment */}
@@ -118,7 +118,7 @@ export function AdminSidebar({ adminName, adminEmail, avatarUrl }: Props) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 50% at 0% 0%, rgba(10, 108, 255, 0.22), transparent 70%), radial-gradient(ellipse 70% 60% at 100% 100%, rgba(168, 85, 247, 0.16), transparent 70%)",
+            "radial-gradient(ellipse 80% 50% at 0% 0%, rgba(0, 118, 217, 0.22), transparent 70%), radial-gradient(ellipse 70% 60% at 100% 100%, rgba(168, 85, 247, 0.16), transparent 70%)",
         }}
       />
 
@@ -150,7 +150,7 @@ export function AdminSidebar({ adminName, adminEmail, avatarUrl }: Props) {
                 style={{ height: collapsed ? 22 : 30, width: "auto", display: "block" }}
               />
             </Link>
-            <RailToggle className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-3.5 z-10"} />
+            <RailToggle light className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-3.5 z-10"} />
           </div>
           {!collapsed && (
             <>
@@ -193,7 +193,7 @@ export function AdminSidebar({ adminName, adminEmail, avatarUrl }: Props) {
                   className="h-10 w-10 rounded-full flex items-center justify-center text-[13px] font-semibold text-white"
                   style={{
                     background:
-                      "linear-gradient(135deg, #475569, #1f2937)",
+                      "linear-gradient(135deg, #455569, #1e2936)",
                   }}
                 >
                   {initials}
@@ -230,10 +230,10 @@ export function AdminSidebar({ adminName, adminEmail, avatarUrl }: Props) {
                   active
                     ? {
                         background:
-                          "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                          "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                         color: "#ffffff",
                         boxShadow:
-                          "0 8px 22px -10px rgba(10, 108, 255, 0.55), inset 0 1px 0 rgba(255,255,255,0.14)",
+                          "0 8px 22px -10px rgba(0, 118, 217, 0.55), inset 0 1px 0 rgba(255,255,255,0.14)",
                       }
                     : {
                         color: "rgba(255, 255, 255, 0.80)",
@@ -273,7 +273,7 @@ export function AdminSidebar({ adminName, adminEmail, avatarUrl }: Props) {
           {/* Lands on the hub, not the WMS dashboard — the hub is the app's
               real entry point, and a module the admin can't open shouldn't be
               where "back" drops them. */}
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to app" : undefined}

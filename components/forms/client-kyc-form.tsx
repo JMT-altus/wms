@@ -935,7 +935,7 @@ export function ClientKycForm({
         title="Identity"
         subtitle="Who the client is - type, industry and the products they buy."
       >
-        <div className="grid gap-x-3 gap-y-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-12">
           {/* Row 1 - the three spans below fill all 12 columns, which is what
               keeps the four fields after them on a second line. Company Name
               and Reference share a span so the two boxes match in width. */}
@@ -969,7 +969,7 @@ export function ClientKycForm({
                       ? "Look this GSTIN up in the GST registry"
                       : "Enter a full 15-character GSTIN first"
                   }
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 h-11 font-semibold text-ink-soft bg-surface-card disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 h-9 max-md:h-10 font-semibold text-ink-soft bg-surface-card disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
                   style={{ fontSize: 12.5, border: "1px solid var(--color-hairline-strong)" }}
                 >
                   {verifying ? (
@@ -1014,7 +1014,7 @@ export function ClientKycForm({
               <select
                 value={f.salesRepId}
                 onChange={(e) => set("salesRepId", e.target.value)}
-                className="w-full rounded-lg h-11 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong appearance-none pr-8"
+                className="w-full rounded-lg h-9 max-md:h-10 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong appearance-none pr-8"
                 style={{
                   borderColor: "var(--color-hairline-strong)",
                   backgroundImage:
@@ -1087,7 +1087,7 @@ export function ClientKycForm({
           pending={pending}
         />
 
-        <div className="mt-5">
+        <div className="mt-3.5">
           <h3 className="font-bold text-ink-strong mb-2" style={{ fontSize: 13 }}>
             Product Types
           </h3>
@@ -1116,7 +1116,7 @@ export function ClientKycForm({
         title="Registration & Tax"
         subtitle="GST, PAN, TIN and MSME / Udyam registration, plus tax handling."
       >
-        <div className="grid gap-x-3 gap-y-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
           <KycField
             label="PAN / IT No"
             hint={!f.panNo && derivedPan ? "From the GSTIN" : undefined}
@@ -1216,7 +1216,7 @@ export function ClientKycForm({
               style={groupIdx > 0 ? { borderTop: "1px solid var(--color-hairline)" } : undefined}
             >
               {group.map(({ c, i }, n) => (
-                <div key={i} className={n > 0 ? "mt-6" : ""}>
+                <div key={i} className={n > 0 ? "mt-4" : ""}>
                   <BlockHeader
                     n={n + 1}
                     label={label}
@@ -1232,7 +1232,7 @@ export function ClientKycForm({
                       ) : undefined
                     }
                   />
-                <div className="grid gap-x-3 gap-y-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
+                <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
                   <KycField label="First Name" required={groupIdx === 0 && n === 0}>
                     <TextControl
                       value={c.firstName}
@@ -1286,7 +1286,7 @@ export function ClientKycForm({
                     />
                   </KycField>
                 </div>
-                <div className="mt-5">
+                <div className="mt-3.5">
                   <KycField label="Contact Notes">
                     <TextAreaControl
                       value={c.notes}
@@ -1329,7 +1329,7 @@ export function ClientKycForm({
               style={groupIdx > 0 ? { borderTop: "1px solid var(--color-hairline)" } : undefined}
             >
               {group.map(({ a, i }, n) => (
-                <div key={i} className={n > 0 ? "mt-6" : ""}>
+                <div key={i} className={n > 0 ? "mt-4" : ""}>
                   <BlockHeader
                     n={n + 1}
                     label={label}
@@ -1375,7 +1375,7 @@ export function ClientKycForm({
                       </span>
                     }
                   />
-                <div className="grid gap-x-3 gap-y-5 grid-cols-1 lg:grid-cols-2">
+                <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 lg:grid-cols-2">
                   <KycField label="Address Line 1" required={type === "billing" && n === 0}>
                     <TextControl
                       value={a.line1}
@@ -1409,7 +1409,7 @@ export function ClientKycForm({
                     />
                   </KycField>
                 </div>
-                <div className="mt-5 grid gap-x-3 gap-y-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-3.5 grid gap-x-3 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                   <KycField label="City" required={type === "billing" && n === 0}>
                     <SuggestControl
                       value={a.city}
@@ -1455,7 +1455,7 @@ export function ClientKycForm({
                       actually emailed to, which the other two blocks have no
                       use for. The column exists on every row regardless. */}
                   {type === "invoice_mailing" && (
-                    <div className="mt-5 grid gap-x-3 gap-y-5 grid-cols-1 lg:grid-cols-2">
+                    <div className="mt-3.5 grid gap-x-3 gap-y-3.5 grid-cols-1 lg:grid-cols-2">
                       <KycField
                         label="Email Address"
                         error={
@@ -1495,7 +1495,7 @@ export function ClientKycForm({
         title="Commercial & Credit"
         subtitle="Payment terms, credit limits, freight and logistics details."
       >
-        <div className="grid gap-x-3 gap-y-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
           <KycField
             label="Payment Terms"
             onAdd={(v) => addLookup("kyc_payment_terms", v, (l) => set("paymentTerms", l))}
@@ -1525,7 +1525,7 @@ export function ClientKycForm({
             <select
               value={f.creditDays}
               onChange={(e) => set("creditDays", e.target.value)}
-              className="w-full rounded-lg h-11 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong appearance-none pr-8"
+              className="w-full rounded-lg h-9 max-md:h-10 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong appearance-none pr-8"
               style={{
                 borderColor: "var(--color-hairline-strong)",
                 backgroundImage:
@@ -1577,7 +1577,7 @@ export function ClientKycForm({
           </KycField>
         </div>
 
-        <div className="mt-5 grid gap-x-3 gap-y-5 grid-cols-1 lg:grid-cols-2">
+        <div className="mt-3.5 grid gap-x-3 gap-y-3.5 grid-cols-1 lg:grid-cols-2">
           <KycField label="Other References">
             <TextAreaControl
               value={f.otherReferences}
@@ -1601,7 +1601,7 @@ export function ClientKycForm({
         subtitle="One or more bank accounts for payments - flag one as primary."
       >
         {f.bankAccounts.map((b, i) => (
-          <div key={i} className={i > 0 ? "mt-6" : ""}>
+          <div key={i} className={i > 0 ? "mt-4" : ""}>
             <BlockHeader
               n={i + 1}
               label="Account"
@@ -1619,7 +1619,7 @@ export function ClientKycForm({
                 ) : undefined
               }
             />
-            <div className="grid gap-x-3 gap-y-5 grid-cols-1 lg:grid-cols-3">
+            <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 lg:grid-cols-3">
               <div>
                 <KycField label="Account Name">
                   <TextControl
@@ -1658,7 +1658,7 @@ export function ClientKycForm({
                 />
               </KycField>
             </div>
-            <div className="mt-5 grid gap-x-3 gap-y-5 grid-cols-1 lg:grid-cols-3">
+            <div className="mt-3.5 grid gap-x-3 gap-y-3.5 grid-cols-1 lg:grid-cols-3">
               <KycField label="IFSC / SWIFT Code">
                 <TextControl
                   value={b.ifscSwift}
@@ -1750,7 +1750,7 @@ export function ClientKycForm({
         title="Export Details"
         subtitle="Only for clients you export to - the IEC code, the currency you invoice them in, and where the goods go."
       >
-        <div className="grid gap-x-3 gap-y-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-3 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <KycField label="Export">
             <SelectControl
               value={f.exportClient}
@@ -1787,7 +1787,7 @@ export function ClientKycForm({
 
       {/* ── Action bar ──────────────────────────────────────────────────── */}
       <div
-        className="kyc-actions sticky-above-footer z-20 flex items-center justify-end gap-3 flex-wrap px-4 py-3 rounded-lg"
+        className="kyc-actions sticky-above-footer z-20 flex items-center justify-end gap-2 flex-wrap px-3 py-2 rounded-lg"
         style={{
           background: "var(--color-surface-card)",
           borderTop: "1px solid var(--color-hairline)",
@@ -1801,7 +1801,7 @@ export function ClientKycForm({
             throughout either way. */}
         {missingNow.length > 0 ? (
           <span
-            className="mr-auto flex items-center gap-1.5 min-w-0"
+            className="mr-auto flex items-center gap-1.5 min-w-0 md:basis-0 md:flex-1 max-md:basis-full"
             style={{ fontSize: 12, color: "var(--color-red-deep)" }}
           >
             <AlertCircle size={14} strokeWidth={2.4} className="shrink-0" />
@@ -1817,7 +1817,7 @@ export function ClientKycForm({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-lg px-4 h-10 font-bold text-ink-soft bg-surface-card"
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 h-9 whitespace-nowrap font-bold text-ink-soft bg-surface-card max-md:flex-1 max-md:justify-center max-md:px-2"
           style={{ fontSize: 13.5, border: "1px solid var(--color-hairline-strong)" }}
         >
           <FileText size={15} strokeWidth={2.3} />
@@ -1831,7 +1831,7 @@ export function ClientKycForm({
           type="button"
           onClick={saveToDraft}
           disabled={pending}
-          className="inline-flex items-center gap-1.5 rounded-lg px-4 h-10 font-bold text-ink-soft bg-surface-card disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 h-9 whitespace-nowrap font-bold text-ink-soft bg-surface-card max-md:flex-1 max-md:justify-center max-md:px-2 disabled:opacity-60"
           style={{ fontSize: 13.5, border: "1px solid var(--color-hairline-strong)" }}
         >
           <Save size={15} strokeWidth={2.3} />
@@ -1841,7 +1841,7 @@ export function ClientKycForm({
           type="button"
           onClick={onboard}
           disabled={pending}
-          className="rounded-lg px-6 h-10 text-white font-bold disabled:opacity-60"
+          className="rounded-lg px-4 h-9 whitespace-nowrap text-white font-bold max-md:flex-1 max-md:px-2 disabled:opacity-60"
           style={{ fontSize: 14, background: KYC_ACCENT }}
         >
           {pending ? "Saving…" : "Onboard Client"}
@@ -1872,7 +1872,7 @@ function PillRow({
   pending: boolean;
 }) {
   return (
-    <div className="mt-5">
+    <div className="mt-3.5">
       <h3 className="font-bold text-ink-strong mb-2" style={{ fontSize: 13 }}>
         {label}
       </h3>
@@ -1902,7 +1902,7 @@ function RosterSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-lg h-11 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong appearance-none pr-8"
+      className="w-full rounded-lg h-9 max-md:h-10 px-3 bg-surface-card border outline-none text-[14px] text-ink-strong appearance-none pr-8"
       style={{
         borderColor: "var(--color-hairline-strong)",
         backgroundImage:

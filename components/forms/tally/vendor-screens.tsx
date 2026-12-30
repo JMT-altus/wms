@@ -58,9 +58,9 @@ export async function loadVendorScreen({ viewer, id, base, eyebrow }: { viewer: 
           <KeyValues
             title="In the ledgers"
             items={[
-              ...v.documents.map((d) => [DOCUMENT_SECTIONS[d.type].label, <Link key={d.type} href={DOCUMENT_SECTIONS[d.type].href} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">{d.n.toLocaleString("en-IN")} · open ledger</Link>] as const),
+              ...v.documents.map((d) => [DOCUMENT_SECTIONS[d.type].label, <Link key={d.type} href={DOCUMENT_SECTIONS[d.type].href} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">{d.n.toLocaleString("en-IN")} · open ledger</Link>] as const),
               ...(v.documents.length === 0 ? ([["Documents", "None name this vendor yet."]] as const) : []),
-              ["Payable outstanding lines", v.outstandingLines > 0 ? <Link key="o" href={outstandingHref("payables")} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">{v.outstandingLines.toLocaleString("en-IN")} across all snapshots · open Payables</Link> : "None"],
+              ["Payable outstanding lines", v.outstandingLines > 0 ? <Link key="o" href={outstandingHref("payables")} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">{v.outstandingLines.toLocaleString("en-IN")} across all snapshots · open Payables</Link> : "None"],
             ]}
           />
         </div>

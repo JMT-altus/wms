@@ -19,10 +19,10 @@ export default function CollectionLoading() {
           <Skeleton key={i} className="h-8 w-40" />
         ))}
       </div>
-      <div className="overflow-hidden rounded-section border border-[color:var(--color-hairline,#e5e7eb)]">
+      <div className="overflow-hidden rounded-section border border-[color:var(--color-hairline,#e4e8eb)]">
         <Skeleton className="h-10 w-full rounded-none" />
         {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-12 w-full rounded-none border-t border-[color:var(--color-hairline,#e5e7eb)]" />
+          <Skeleton key={i} className="h-12 w-full rounded-none border-t border-[color:var(--color-hairline,#e4e8eb)]" />
         ))}
       </div>
       <PageBuffering label="Loading…" />

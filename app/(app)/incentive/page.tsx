@@ -19,7 +19,7 @@ const STATUS_CHIP: Record<string, { label: string; bg: string; fg: string }> = {
   open: { label: "PROVISIONAL", bg: "rgba(245,158,11,0.14)", fg: "#b45309" },
   computing: { label: "COMPUTING", bg: "rgba(245,158,11,0.14)", fg: "#b45309" },
   review: { label: "IN REVIEW", bg: "rgba(245,158,11,0.14)", fg: "#b45309" },
-  locked: { label: "LOCKED", bg: "rgba(10,108,255,0.12)", fg: "#0a47b3" },
+  locked: { label: "LOCKED", bg: "rgba(0,118,217,0.12)", fg: "#005096" },
   paid: { label: "PAID", bg: "rgba(34,181,99,0.14)", fg: "#15803d" },
 };
 
@@ -82,44 +82,44 @@ export default async function IncentiveOverviewPage({ searchParams }: PageProps)
   const nudge = newA ? null : goGet(monthlySales);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <PageHead
         eyebrow={`MY INCENTIVES · ${periodLabel(period)}`}
         title={`Hi, ${me.name.split(" ")[0] ?? me.name}`}
         sub="What you've earned this month, and what to chase next."
         right={
           <div className="flex items-center gap-2">
-            <a href={`/incentive/statement?period=${period}`} className="rounded-xl px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>Statement CSV</a>
+            <a href={`/incentive/statement?period=${period}`} className="rounded-xl px-4 py-2 text-[13px] font-bold" style={{ background: "rgba(10,24,42,0.05)", color: "#314155" }}>Statement CSV</a>
             <PeriodPicker current={period} options={recentPeriods()} />
           </div>
         }
       />
 
-      <section className="relative overflow-hidden rounded-[24px] p-8 max-md:p-6 mb-6" style={{ background: "radial-gradient(90% 140% at 12% 0%, rgba(10,108,255,0.10), transparent 60%),linear-gradient(135deg, #ffffff 0%, #f4f8ff 100%)", border: "1px solid rgba(15,23,42,0.07)", boxShadow: "0 30px 60px -30px rgba(10,108,255,0.3), 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9)" }}>
+      <section className="relative overflow-hidden rounded-[20px] px-5 py-4 mb-3" style={{ background: "radial-gradient(90% 140% at 12% 0%, rgba(0,118,217,0.10), transparent 60%),linear-gradient(135deg, #ffffff 0%, #f3f9ff 100%)", border: "1px solid rgba(10,24,42,0.07)", boxShadow: "0 30px 60px -30px rgba(0,118,217,0.3), 0 2px 8px rgba(10,24,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9)" }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="text-ink-subtle text-[12.5px] font-bold uppercase tracking-[0.18em]">Earned this month · {others}</div>
-            <div className="mt-1" style={{ fontFamily: "var(--font-display), sans-serif", fontWeight: 800, fontSize: 52, lineHeight: 1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(otherTotal)}</div>
+            <div className="mt-1" style={{ fontFamily: "var(--font-display), sans-serif", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(otherTotal)}</div>
             <div className="mt-1 text-ink-subtle text-[12px] font-semibold">{newA && newB ? "Categories A and B are shown separately below." : newA ? "Category A is shown separately below." : newB ? "Category B is shown separately below." : "Category A is the old engine's this month, counted here."}</div>
           </div>
           <span className="inline-flex items-center rounded-full px-3.5 py-1.5" style={{ background: chip.bg, color: chip.fg, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em" }}>{chip.label}</span>
         </div>
-        <div className="mt-6">
+        <div className="mt-3">
           <div className="flex justify-between text-[12.5px] font-semibold text-ink-muted mb-1.5">
             <span>Scheme ceiling {formatInrPaise(summary.schemeCapPaise)}</span>
             <span>{formatInrPaise(headroom)} headroom</span>
           </div>
-          <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(15,23,42,0.07)" }}>
-            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #0a6cff, #12b6a0)" }} />
+          <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(10,24,42,0.07)" }}>
+            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #0076d9, #12b6a0)" }} />
           </div>
         </div>
       </section>
 
       {nudge && (
-        <div className="rounded-[18px] p-5 mb-7 flex items-center gap-4 flex-wrap" style={{ background: "linear-gradient(120deg, #eef4ff 0%, #eafaf6 100%)", border: "1px solid rgba(10,108,255,0.14)" }}>
-          <span className="grid place-items-center rounded-xl shrink-0" style={{ width: 44, height: 44, background: "linear-gradient(135deg,#0a6cff,#12b6a0)", color: "#fff", fontSize: 20, fontWeight: 800 }}>↗</span>
+        <div className="rounded-[16px] px-4 py-3 mb-4 flex items-center gap-3 flex-wrap" style={{ background: "linear-gradient(120deg, #ecf4fe 0%, #eafaf6 100%)", border: "1px solid rgba(0,118,217,0.14)" }}>
+          <span className="grid place-items-center rounded-xl shrink-0" style={{ width: 34, height: 34, background: "linear-gradient(135deg,#0076d9,#12b6a0)", color: "#fff", fontSize: 20, fontWeight: 800 }}>↗</span>
           <div className="flex-1 min-w-[200px]">
-            <div className="font-bold text-ink-strong text-[16px]">{nudge.headline}</div>
+            <div className="font-bold text-ink-strong text-[14.5px]">{nudge.headline}</div>
             <div className="text-ink-muted text-[13px] mt-0.5">{nudge.sub}</div>
           </div>
           <span className="text-ink-subtle text-[12.5px] font-semibold">This month: {formatInrCompactPaise(monthlySales)} booked</span>
@@ -133,7 +133,7 @@ export default async function IncentiveOverviewPage({ searchParams }: PageProps)
       ))}
 
       {atRisk.length > 0 && (
-        <section className="mb-7">
+        <section className="mb-4">
           <div className="flex items-center gap-2 mb-3">
             <h2 className="text-display-xs text-ink-strong">At risk</h2>
             <span className="text-[11px] font-extrabold tracking-[0.14em] rounded-full px-2 py-0.5" style={{ background: "rgba(239,68,68,0.12)", color: "#b91c1c" }}>COLLECT TO KEEP</span>
@@ -145,16 +145,16 @@ export default async function IncentiveOverviewPage({ searchParams }: PageProps)
       )}
 
       <h2 className="text-display-xs text-ink-strong mb-3">{others} <span className="text-ink-subtle text-[13px] font-semibold">· tap a card to drill in</span></h2>
-      <div className="mb-7"><CategoryCards categories={summary.categories.filter((c) => !separate.has(c.code))} lines={otherLines} /></div>
+      <div className="mb-4"><CategoryCards categories={summary.categories.filter((c) => !separate.has(c.code))} lines={otherLines} /></div>
 
       <h2 className="text-display-xs text-ink-strong mb-3">Breakdown · {others}</h2>
       {otherLines.length === 0 ? (
         <EmptyState title="Nothing computed yet this month." sub="Submit activity or log a sale — it appears here as it lands." />
       ) : (
-        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.08)" }}>
+        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.08)" }}>
           {otherLines.map((l, i) => (
-            <div key={`${l.lineCode}-${i}`} className="flex items-start gap-4 px-5 py-4" style={{ background: i % 2 ? "rgba(15,23,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(15,23,42,0.06)" : undefined }}>
-              <span className="shrink-0 inline-flex items-center justify-center rounded-lg px-2.5 py-1 text-[12px] font-extrabold" style={{ background: "rgba(10,108,255,0.08)", color: "#0a47b3", fontVariantNumeric: "tabular-nums", minWidth: 44 }}>{l.lineCode}</span>
+            <div key={`${l.lineCode}-${i}`} className="flex items-start gap-3 px-4 py-2.5" style={{ background: i % 2 ? "rgba(10,24,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(10,24,42,0.06)" : undefined }}>
+              <span className="shrink-0 inline-flex items-center justify-center rounded-lg px-2.5 py-1 text-[12px] font-extrabold" style={{ background: "rgba(0,118,217,0.08)", color: "#005096", fontVariantNumeric: "tabular-nums", minWidth: 44 }}>{l.lineCode}</span>
               <p className="text-[13.5px] text-ink-muted leading-[1.5] flex-1">{l.explanation}</p>
               <span className="shrink-0 font-bold text-ink-strong text-[15px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(l.amountPaise)}</span>
             </div>
@@ -162,7 +162,7 @@ export default async function IncentiveOverviewPage({ searchParams }: PageProps)
         </div>
       )}
 
-      <h2 className="text-display-xs text-ink-strong mb-3 mt-8">Recent activity</h2>
+      <h2 className="text-display-xs text-ink-strong mb-2 mt-5">Recent activity</h2>
       <ActivityFeed rows={activity} />
     </main>
   );

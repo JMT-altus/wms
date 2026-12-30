@@ -39,6 +39,8 @@ export function accentVars(hex: string): Record<string, string> {
   const rgb = hexToRgb(hex);
   if (!rgb) return {};
   const { r, g, b } = rgb;
+  // The theme is blue throughout: an accent saved earlier in another colour falls back to the default.
+  if (b < r || b < g) return {};
   const dr = clampByte(r * DEEP_FACTOR);
   const dg = clampByte(g * DEEP_FACTOR);
   const db = clampByte(b * DEEP_FACTOR);
@@ -55,7 +57,7 @@ export function accentVars(hex: string): Record<string, string> {
 }
 
 /** The default JMT blue accent, used when the user hasn't set one. */
-export const DEFAULT_ACCENT = "#0A6CFF";
+export const DEFAULT_ACCENT = "#0076D9";
 
 /** Normalises a stored value to a valid accent hex (falls back to default). */
 export function resolveAccent(value: string | null | undefined): string {

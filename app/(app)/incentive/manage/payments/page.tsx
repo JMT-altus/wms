@@ -21,7 +21,7 @@ export default async function ReleasePaymentsPage({ searchParams }: { searchPara
   const rights = await incentiveCalcRights(me);
   if (!rights.approvals && !rights.payouts)
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageHeader section="payments" />
         <NoCalcAccess />
       </main>
@@ -34,7 +34,7 @@ export default async function ReleasePaymentsPage({ searchParams }: { searchPara
   const { rows, notReady } = await monthRowsFor(selected, rights);
   const paidOrApproved = rows.filter((r) => r.status === "approved" || r.status === "paid");
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <ManagePayments
         programs={programs}
         program={program}

@@ -2,6 +2,12 @@ import { z } from "zod";
 
 const money = z.number().min(0).max(99_999_999);
 
+/** A real calendar month, YYYY-MM. */
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Invalid month");
+const currentMonthIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
+/** A month salaries can be generated for: never one that has not started (the pages cap the picker the same way). */
+const payrollMonth = month.refine((m) => m <= currentMonthIST(), "Salaries can't be generated for a month that hasn't started.");
+
 export const SalaryProfileSchema = z
   .object({
     employeeId: z.string().uuid(),
@@ -21,7 +27,7 @@ export const SalaryProfileSchema = z
 export const SalaryAdvanceSchema = z
   .object({
     employeeId: z.string().uuid(),
-    month: z.string().regex(/^\d{4}-\d{2}$/),
+    month,
     amount: z.number().positive().max(99_999_999),
     note: z.string().max(300).optional(),
   })
@@ -40,7 +46,7 @@ export const BulkDisburseSchema = z.array(z.string().uuid()).min(1, "Select at l
 
 export const GenerateSalarySchema = z
   .object({
-    month: z.string().regex(/^\d{4}-\d{2}$/),
+    month: payrollMonth,
     /**
      * Also recompute runs already marked disbursed. Off by default: a paid
      * month's figures are never rewritten by a routine re-run.
@@ -52,7 +58,7 @@ export const GenerateSalarySchema = z
 /** Regenerate ONE employee's run for a month (admin). */
 export const RecalculateRunSchema = z
   .object({
-    month: z.string().regex(/^\d{4}-\d{2}$/),
+    month: payrollMonth,
     employeeId: z.string().uuid(),
   })
   .strict();

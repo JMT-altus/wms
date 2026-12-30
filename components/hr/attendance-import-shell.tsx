@@ -37,10 +37,10 @@ export interface ImportableEmployee {
 }
 
 const CARD = "rounded-xl bg-white p-4 max-md:p-3";
-const LINE = { border: "1px solid #DCE4F0" } as const;
+const LINE = { border: "1px solid #CDD7E3" } as const;
 const BTN =
   "inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-[13.5px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY = { background: "#0A6CFF", color: "#fff" } as const;
+const PRIMARY = { background: "#0076D9", color: "#fff" } as const;
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
@@ -49,7 +49,7 @@ function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
     <h2 className="flex items-center gap-2 text-[15px] font-bold text-ink-strong">
       <span
         className="inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold"
-        style={{ background: "#EEF4FF", color: "#0B4FB8" }}
+        style={{ background: "#ECF4FE", color: "#0055A1" }}
       >
         {n}
       </span>
@@ -59,9 +59,9 @@ function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
 }
 
 function Tile({ label, value, tone }: { label: string; value: number | string; tone?: "good" | "warn" | "bad" | "info" }) {
-  const color = tone === "good" ? "#047857" : tone === "warn" ? "#B45309" : tone === "bad" ? "#B91C1C" : tone === "info" ? "#0B4FB8" : "#1E293B";
+  const color = tone === "good" ? "#047857" : tone === "warn" ? "#B45309" : tone === "bad" ? "#B91C1C" : tone === "info" ? "#0055A1" : "#1B2A3A";
   return (
-    <div className="rounded-lg px-3 py-2" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+    <div className="rounded-lg px-3 py-2" style={{ border: "1px solid #E1E6EB", background: "#FAFDFF" }}>
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle">{label}</p>
       <p className="text-[20px] font-extrabold tabular-nums leading-tight" style={{ color }}>
         {value}
@@ -359,9 +359,9 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
         <label
           htmlFor="att-file"
           className="mt-3 flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3"
-          style={{ border: "1.5px dashed #BFD0EA", background: "#F8FAFF" }}
+          style={{ border: "1.5px dashed #BCD1E9", background: "#FAFDFF" }}
         >
-          <UploadCloud size={22} strokeWidth={1.8} className="shrink-0 text-[#0A6CFF]" aria-hidden />
+          <UploadCloud size={22} strokeWidth={1.8} className="shrink-0 text-[#0076D9]" aria-hidden />
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-bold text-ink-strong">{fileName ?? "Select a file"}</span>
             <span className="block text-[12.5px] text-ink-muted">Daily Attendance Report (.xlsx), or a table with employee, date, in and out columns</span>
@@ -413,8 +413,8 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                   <Tile label="Days with punches" value={withPunches} tone="info" />
                   <Tile label="Days without times" value={totalDays - withPunches} />
                 </div>
-                <div className="rounded-lg px-3 py-2.5" style={{ border: "1px solid #CFE0FA", background: "#F4F8FF" }}>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0B4FB8]">Dates found in the data</p>
+                <div className="rounded-lg px-3 py-2.5" style={{ border: "1px solid #CCE0F9", background: "#F3F9FF" }}>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0055A1]">Dates found in the data</p>
                   <p className="mt-0.5 text-[14px] font-bold text-ink-strong tabular-nums">
                     {dates.first ?? "—"} → {dates.last ?? "—"}
                     <span className="ml-2 font-semibold text-ink-soft">
@@ -440,7 +440,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                   </span>
                 </p>
                 {sample && (
-                  <details className="rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+                  <details className="rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
                     <summary className="cursor-pointer px-3 py-2 text-[13px] font-bold text-ink-soft">
                       Sample rows ({sample.code}
                       {sample.name ? ` · ${sample.name}` : ""})
@@ -458,7 +458,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                         </thead>
                         <tbody>
                           {sample.days.slice(0, 8).map((d) => (
-                            <tr key={d.rowNo} className="border-t border-[#EEF1F6]">
+                            <tr key={d.rowNo} className="border-t border-[#EEF2F6]">
                               <td className="px-3 py-1.5 tabular-nums">{d.date ?? d.dateRaw}</td>
                               <td className="px-3 py-1.5 tabular-nums">{d.inTime ?? "—"}</td>
                               <td className="px-3 py-1.5 tabular-nums">{d.outTime ?? "—"}</td>
@@ -492,10 +492,10 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
             Biometric codes are not JMT employee ids, and first names can repeat, so nothing is matched automatically. Pick the
             person for every row, or choose &ldquo;Don&rsquo;t import&rdquo;.
           </p>
-          <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
             <table className="w-full min-w-[640px] border-collapse text-[13px]">
               <thead>
-                <tr className="text-left" style={{ background: "#F5F7FB" }}>
+                <tr className="text-left" style={{ background: "#F5F8FC" }}>
                   <th className="px-3 py-2 font-bold text-ink-soft">Code</th>
                   <th className="px-3 py-2 font-bold text-ink-soft">Name in file</th>
                   <th className="px-3 py-2 font-bold text-ink-soft">Department</th>
@@ -510,7 +510,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                   const repeats = codeCount.get(e.key) ?? 1;
                   const sugg = chosen ? [] : suggestions(e, people);
                   return (
-                    <tr key={`${e.key}-${idx}`} className="border-t border-[#EEF1F6] align-top">
+                    <tr key={`${e.key}-${idx}`} className="border-t border-[#EEF2F6] align-top">
                       <td className="px-3 py-2 font-bold tabular-nums">
                         {e.code}
                         {repeats > 1 && (
@@ -573,8 +573,8 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                               <button
                                 key={p.id}
                                 type="button"
-                                className="rounded-full px-2 py-0.5 font-bold text-[#0B4FB8] hover:underline"
-                                style={{ background: "#EEF4FF" }}
+                                className="rounded-full px-2 py-0.5 font-bold text-[#0055A1] hover:underline"
+                                style={{ background: "#ECF4FE" }}
                                 onClick={() => {
                                   setMapping((m) => ({ ...m, [e.key]: p.id }));
                                   resetCheck();
@@ -603,7 +603,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
               <button
                 type="button"
                 className={BTN}
-                style={rememberable.length > 0 && mappedTwice.size === 0 ? { background: "#EEF4FF", color: "#0B4FB8" } : { background: "#EEF0F3", color: "#8A93A0" }}
+                style={rememberable.length > 0 && mappedTwice.size === 0 ? { background: "#ECF4FE", color: "#0055A1" } : { background: "#E8EEF4", color: "#88939F" }}
                 disabled={rememberable.length === 0 || mappedTwice.size > 0 || rememberBusy}
                 onClick={() => setRememberOpen((v) => !v)}
               >
@@ -625,7 +625,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
             )}
 
             {rememberOpen && (
-              <div className="mt-2 rounded-lg p-3" style={{ border: "1px solid #CFE0FA", background: "#F4F8FF" }}>
+              <div className="mt-2 rounded-lg p-3" style={{ border: "1px solid #CCE0F9", background: "#F3F9FF" }}>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[520px] border-collapse text-[12.5px]">
                     <thead>
@@ -642,7 +642,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                         const c = conflicts.find((x) => x.code === e.code);
                         return (
                           <React.Fragment key={e.key}>
-                            <tr className="border-t border-[#DCE7FA]">
+                            <tr className="border-t border-[#D9E8F9]">
                               <td className="px-2 py-1 font-bold tabular-nums">{e.code}</td>
                               <td className="px-2 py-1">{e.name || "—"}</td>
                               <td className="px-2 py-1 font-bold text-ink-strong">{p?.name ?? "—"}</td>
@@ -683,7 +683,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                 <button
                   type="button"
                   className={`${BTN} mt-2`}
-                  style={rememberOk && !rememberBusy ? PRIMARY : { background: "#EEF0F3", color: "#8A93A0" }}
+                  style={rememberOk && !rememberBusy ? PRIMARY : { background: "#E8EEF4", color: "#88939F" }}
                   disabled={!rememberOk || rememberBusy}
                   onClick={() => void saveMatches()}
                 >
@@ -705,7 +705,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
             <button
               type="button"
               className={BTN}
-              style={allDecided && mappedTwice.size === 0 ? PRIMARY : { background: "#EEF0F3", color: "#8A93A0" }}
+              style={allDecided && mappedTwice.size === 0 ? PRIMARY : { background: "#E8EEF4", color: "#88939F" }}
               disabled={!allDecided || mappedTwice.size > 0 || busy !== null}
               onClick={() => void check()}
             >
@@ -734,15 +734,15 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                     type="button"
                     onClick={() => setLevel(l)}
                     className="rounded-full px-2.5 py-0.5 font-bold"
-                    style={level === l ? { background: "#0A6CFF", color: "#fff" } : { background: "#EEF4FF", color: "#0B4FB8" }}
+                    style={level === l ? { background: "#0076D9", color: "#fff" } : { background: "#ECF4FE", color: "#0055A1" }}
                   >
                     {l === "info" ? "Already exist" : l === "error" ? "Rejected" : l === "warning" ? "Warnings" : "All"}
                   </button>
                 ))}
               </div>
-              <div className="mt-2 max-h-[300px] overflow-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+              <div className="mt-2 max-h-[300px] overflow-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
                 <table className="w-full min-w-[560px] border-collapse text-[12.5px]">
-                  <thead className="sticky top-0 bg-[#F5F7FB]">
+                  <thead className="sticky top-0 bg-[#F5F8FC]">
                     <tr className="text-left text-ink-soft">
                       <th className="px-3 py-1.5 font-bold">Employee</th>
                       <th className="px-3 py-1.5 font-bold">Date</th>
@@ -752,13 +752,13 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                   </thead>
                   <tbody>
                     {issues.slice(0, 500).map((i, ix) => (
-                      <tr key={ix} className="border-t border-[#EEF1F6] align-top">
+                      <tr key={ix} className="border-t border-[#EEF2F6] align-top">
                         <td className="px-3 py-1.5 font-semibold">{i.name || i.sourceKey}</td>
                         <td className="px-3 py-1.5 tabular-nums">{i.date ?? "—"}</td>
                         <td className="px-3 py-1.5 tabular-nums text-ink-subtle">{i.rowNo ?? "—"}</td>
                         <td
                           className="px-3 py-1.5 font-semibold"
-                          style={{ color: i.level === "error" ? "#B91C1C" : i.level === "warning" ? "#B45309" : "#0B4FB8" }}
+                          style={{ color: i.level === "error" ? "#B91C1C" : i.level === "warning" ? "#B45309" : "#0055A1" }}
                         >
                           {i.message}
                         </td>
@@ -780,10 +780,10 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
           </StepTitle>
 
           <h3 className="mt-3 text-[13px] font-bold text-ink-soft">Who will receive these punches</h3>
-          <div className="mt-1 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="mt-1 overflow-x-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
             <table className="w-full min-w-[720px] border-collapse text-[12.5px]">
               <thead>
-                <tr className="text-left text-ink-soft" style={{ background: "#F5F7FB" }}>
+                <tr className="text-left text-ink-soft" style={{ background: "#F5F8FC" }}>
                   <th className="px-3 py-1.5 font-bold">Code</th>
                   <th className="px-3 py-1.5 font-bold">Name in file</th>
                   <th className="px-3 py-1.5 font-bold">JMT employee</th>
@@ -798,7 +798,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
                 {preview.mapped.map((m) => {
                   const src = employees.find((e) => e.key === m.sourceKey);
                   return (
-                    <tr key={m.sourceKey} className="border-t border-[#EEF1F6]">
+                    <tr key={m.sourceKey} className="border-t border-[#EEF2F6]">
                       <td className="px-3 py-1.5 font-bold tabular-nums">{src?.code ?? m.sourceKey}</td>
                       <td className="px-3 py-1.5">{src?.name || "—"}</td>
                       <td className="px-3 py-1.5 font-bold text-ink-strong">{m.name}</td>
@@ -827,8 +827,8 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
             I have checked that every person in the table is the right JMT employee.
           </label>
 
-          <div className="mt-4 rounded-lg px-3 py-2.5" style={{ border: "1px solid #CFE0FA", background: "#F4F8FF" }}>
-            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0B4FB8]">Reporting period</p>
+          <div className="mt-4 rounded-lg px-3 py-2.5" style={{ border: "1px solid #CCE0F9", background: "#F3F9FF" }}>
+            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0055A1]">Reporting period</p>
             <p className="mt-0.5 text-[14px] font-bold text-ink-strong tabular-nums">
               {dates.first} → {dates.last}
               <span className="ml-2 font-semibold text-ink-soft">
@@ -869,7 +869,7 @@ export function AttendanceImportShell({ people = [] }: { people?: ImportableEmpl
             <button
               type="button"
               className={BTN}
-              style={canImport ? PRIMARY : { background: "#EEF0F3", color: "#8A93A0" }}
+              style={canImport ? PRIMARY : { background: "#E8EEF4", color: "#88939F" }}
               disabled={!canImport}
               onClick={() => void runImport()}
             >
@@ -929,10 +929,10 @@ function ResultBlock({ result }: { result: ImportRunResult }) {
       <p className="mt-1 text-[12px] text-ink-subtle tabular-nums">
         {result.inserted} + {result.skippedExisting} + {result.failed} = {result.inserted + result.skippedExisting + result.failed} of {result.planned} planned punches.
       </p>
-      <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+      <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
         <table className="w-full min-w-[520px] border-collapse text-[12.5px]">
           <thead>
-            <tr className="text-left text-ink-soft" style={{ background: "#F5F7FB" }}>
+            <tr className="text-left text-ink-soft" style={{ background: "#F5F8FC" }}>
               <th className="px-3 py-1.5 font-bold">Employee</th>
               <th className="px-3 py-1.5 text-center font-bold">In plan</th>
               <th className="px-3 py-1.5 text-center font-bold">Imported</th>
@@ -943,7 +943,7 @@ function ResultBlock({ result }: { result: ImportRunResult }) {
           </thead>
           <tbody>
             {result.perEmployee.map((r) => (
-              <tr key={r.sourceKey} className="border-t border-[#EEF1F6]">
+              <tr key={r.sourceKey} className="border-t border-[#EEF2F6]">
                 <td className="px-3 py-1.5 font-semibold">{r.name}</td>
                 <td className="px-3 py-1.5 text-center tabular-nums">{r.planned}</td>
                 <td className="px-3 py-1.5 text-center tabular-nums">{r.inserted}</td>

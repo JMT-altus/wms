@@ -19,7 +19,7 @@ The dashboard renders an empty-state welcome hero until at least one task or emp
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Next dev server (Turbopack) |
+| `pnpm dev` | Next dev server (Webpack) |
 | `pnpm build` | Production build |
 | `pnpm start` | Production server |
 | `pnpm lint` | ESLint |

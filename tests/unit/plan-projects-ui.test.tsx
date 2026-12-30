@@ -147,7 +147,7 @@ describe("Projects page — the workspace", () => {
     const { container } = open();
     const root = container.firstElementChild as HTMLElement;
     expect(root.hasAttribute("data-plan-calm")).toBe(true);
-    expect(root.style.getPropertyValue("--plan-ink")).toBe("#14336B");
+    expect(root.style.getPropertyValue("--plan-ink")).toBe("#003669");
     const frame = container.querySelector(".plan-table")!.parentElement as HTMLElement;
     expect(frame.style.border).toMatch(/^1px solid/);
     expect(frame.style.border).not.toMatch(/2px|table-edge/);

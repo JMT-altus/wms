@@ -62,7 +62,7 @@ export default async function MasterSetupOverviewPage() {
         lede="The reference data the business runs on — catalogue, libraries, permissions and ingestion. Separate from the Admin Panel, which handles people and org settings. Tally Data Import lives in the Forms module."
       />
 
-      <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
+      <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
         {cards.map((c) => {
           const Icon = c.icon;
           const nums = c.keys.map((k) => counts[k] ?? 0);
@@ -70,35 +70,35 @@ export default async function MasterSetupOverviewPage() {
             <Link
               key={c.href}
               href={c.href as Route}
-              className="group rounded-section bg-surface-card p-5 transition-transform hover:-translate-y-0.5"
+              className="group rounded-section bg-surface-card px-3.5 py-3 transition-transform hover:-translate-y-0.5"
               style={{
                 border: "1px solid var(--color-hairline)",
                 boxShadow:
-                  "0 14px 32px -20px rgba(245, 158, 11, 0.2), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+                  "0 14px 32px -20px rgba(245, 158, 11, 0.2), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
               }}
             >
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <span
                   aria-hidden
                   className="grid place-items-center rounded-xl shrink-0"
                   style={{
-                    width: 44,
-                    height: 44,
+                    width: 34,
+                    height: 34,
                     background: "color-mix(in srgb, var(--color-amber) 15%, transparent)",
                     color: "var(--color-amber-deep)",
                   }}
                 >
-                  <Icon size={21} strokeWidth={2.2} />
+                  <Icon size={17} strokeWidth={2.2} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-ink-strong" style={{ fontSize: 17 }}>
+                  <p className="font-bold text-ink-strong" style={{ fontSize: 15 }}>
                     {c.label}
                   </p>
-                  <p className="mt-1 text-ink-muted" style={{ fontSize: 13.5 }}>
+                  <p className="text-ink-muted leading-snug" style={{ fontSize: 12.5 }}>
                     {c.hint}
                   </p>
                   {nums.length > 0 && (
-                    <p className="mt-2.5 tabular-nums font-black text-ink-strong" style={{ fontSize: 20 }}>
+                    <p className="mt-1 tabular-nums font-black text-ink-strong" style={{ fontSize: 16 }}>
                       {nums.join(" · ")}
                       <span className="ml-2 font-semibold text-ink-subtle" style={{ fontSize: 12.5 }}>
                         {c.unit}

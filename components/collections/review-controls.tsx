@@ -116,7 +116,7 @@ export function ConfirmedAmountControl({
           className={`${SELECT} w-[150px] max-w-full tabular-nums placeholder:text-ink-subtle`}
         />
         {editable && dirty && !busy && (
-          <button type="submit" aria-label={`Save confirmed amount for ${companyName}`} className="h-8 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold text-white" style={{ background: "#0A6CFF" }}>
+          <button type="submit" aria-label={`Save confirmed amount for ${companyName}`} className="h-8 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold text-white" style={{ background: "#0076D9" }}>
             Save
           </button>
         )}
@@ -303,7 +303,7 @@ export function EscalateControl({
   return (
     <div>
       {open ? (
-        <p className="text-[12px] font-semibold text-[#0B4FB8]">
+        <p className="text-[12px] font-semibold text-[#0055A1]">
           Escalated
           <span className="block text-[11px] font-normal text-ink-subtle">
             {open.escalatedByName ? `${open.escalatedByName}, ` : ""}
@@ -319,13 +319,13 @@ export function EscalateControl({
               type="button"
               disabled={!storageReady}
               aria-label={`Escalate ${companyName}`}
-              className="h-8 whitespace-nowrap rounded-lg border border-hairline-strong px-2.5 text-[12.5px] font-semibold text-ink-strong hover:bg-[#F7F9FD] disabled:opacity-50"
+              className="h-8 whitespace-nowrap rounded-lg border border-hairline-strong px-2.5 text-[12.5px] font-semibold text-ink-strong hover:bg-[#F6FAFD] disabled:opacity-50"
             >
               {ESCALATE_LABEL}
             </button>
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.35)]" />
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(10,24,42,0.35)]" />
             <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-5 shadow-xl">
               <Dialog.Title className="text-[16px] font-bold text-ink-strong">{ESCALATE_LABEL}</Dialog.Title>
               <Dialog.Description className="mt-1 text-[13px] text-ink-subtle">
@@ -367,7 +367,7 @@ export function EscalateControl({
                     <button
                       type="button"
                       disabled={busy}
-                      className="h-9 rounded-lg border border-hairline-strong px-3.5 text-[13.5px] font-semibold text-ink-soft hover:bg-[#F8FAFD] disabled:opacity-50"
+                      className="h-9 rounded-lg border border-hairline-strong px-3.5 text-[13.5px] font-semibold text-ink-soft hover:bg-[#F7FAFE] disabled:opacity-50"
                     >
                       Cancel
                     </button>
@@ -376,7 +376,7 @@ export function EscalateControl({
                     type="submit"
                     disabled={busy}
                     className="h-9 rounded-lg px-4 text-[13.5px] font-semibold text-white disabled:opacity-50"
-                    style={{ background: "#0A6CFF" }}
+                    style={{ background: "#0076D9" }}
                   >
                     {busy ? "Submitting…" : "Submit"}
                   </button>

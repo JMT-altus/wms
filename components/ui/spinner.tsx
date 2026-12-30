@@ -30,11 +30,11 @@ export function Spinner({
           height: size,
           borderRadius: "50%",
           background:
-            "conic-gradient(from 90deg, rgba(76,154,255,0) 0deg, #4C9AFF 210deg, #38E5C6 320deg, rgba(56,229,198,0) 360deg)",
+            "conic-gradient(from 90deg, rgba(65,156,253,0) 0deg, #419CFD 210deg, #38E5C6 320deg, rgba(56,229,198,0) 360deg)",
           WebkitMask: `radial-gradient(farthest-side, #0000 calc(100% - ${strokeWidth + 1}px), #000 calc(100% - ${strokeWidth}px))`,
           mask: `radial-gradient(farthest-side, #0000 calc(100% - ${strokeWidth + 1}px), #000 calc(100% - ${strokeWidth}px))`,
           display: "block",
-          filter: "drop-shadow(0 0 6px rgba(10, 108, 255, 0.35))",
+          filter: "drop-shadow(0 0 6px rgba(0, 118, 217, 0.35))",
         }}
       />
     </span>

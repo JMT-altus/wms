@@ -7,7 +7,7 @@ import { describeValue, WEEKDAY_NAMES, type PolicyDef, type PolicyValue } from "
 import { saveAttendancePolicy } from "@/app/(admin)/admin/attendance-policy/actions";
 import { DateField } from "@/components/ui/date-field";
 
-const FIELD = "rounded-md border border-[#CBD5E1] px-3 py-2 text-[14px]";
+const FIELD = "rounded-md border border-[#CAD5E1] px-3 py-2 text-[14px]";
 
 /** One setting: its current value, whether it is confirmed, and a change form. */
 export function PolicyRow({
@@ -101,7 +101,7 @@ export function PolicyRow({
               disabled={pending || !reason.trim()}
               onClick={save}
               className="rounded-md px-4 py-2 text-[13.5px] font-semibold text-white disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+              style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
             >
               {pending ? "Saving…" : "Save change"}
             </button>

@@ -173,7 +173,7 @@ export function AgendaBoard({ todayYmd, days, tasks, isAdmin }: Props) {
               className="relative rounded-section overflow-hidden bg-white"
               style={{
                 border: "1px solid var(--color-hairline-strong)",
-                boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)",
+                boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)",
                 padding: "10px 12px",
               }}
             >
@@ -217,11 +217,11 @@ export function AgendaBoard({ todayYmd, days, tasks, isAdmin }: Props) {
             key={n}
             type="button"
             onClick={() => setDayCount(n)}
-            className="h-7 px-3 rounded-lg text-[12.5px] font-semibold transition-colors hover:border-[#9fb2d1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+            className="h-7 px-3 rounded-lg text-[12.5px] font-semibold transition-colors hover:border-[#9bb4d0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none"
             style={{
-              background: dayCount === n ? "#14336B" : "#ffffff",
+              background: dayCount === n ? "#003669" : "#ffffff",
               color: dayCount === n ? "#fff" : "var(--color-ink-soft)",
-              border: `1px solid ${dayCount === n ? "#14336B" : "var(--color-hairline-strong)"}`,
+              border: `1px solid ${dayCount === n ? "#003669" : "var(--color-hairline-strong)"}`,
             }}
           >
             {n} days
@@ -303,7 +303,7 @@ function Column({
       style={{
         background: isOver ? "var(--color-blue-bg)" : "#ffffff",
         border: `1px solid ${isOver ? "var(--color-blue)" : "var(--color-hairline-strong)"}`,
-        boxShadow: isOver ? "0 0 0 3px rgba(10, 108, 255, 0.14)" : "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)",
+        boxShadow: isOver ? "0 0 0 3px rgba(0, 118, 217, 0.14)" : "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)",
       }}
       onDragOver={
         droppable
@@ -356,7 +356,7 @@ function Column({
                     }
                   : undefined
               }
-              className={`rounded-lg bg-white border border-hairline-strong px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-200 hover:border-[#9fb2d1] hover:shadow-md block ${
+              className={`rounded-lg bg-white border border-hairline-strong px-3 py-2.5 shadow-[0_1px_2px_rgba(10,24,42,0.05)] transition-all duration-200 hover:border-[#9bb4d0] hover:shadow-md block ${
                 canReschedule ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
               }`}
             >

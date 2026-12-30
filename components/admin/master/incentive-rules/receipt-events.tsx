@@ -118,7 +118,7 @@ export function ReceiptEvents(p: ReceiptEventsProps) {
               return (
                 <tr key={r.id} className="border-t border-hairline align-top" aria-label={`Document ${r.documentNo}`}>
                   <td className="px-3 py-2 font-semibold">
-                    <Link href={`/forms/documents/${r.documentType}/${r.id}` as Route} className="text-[#0B4FB8] underline-offset-2 hover:underline">
+                    <Link href={`/forms/documents/${r.documentType}/${r.id}` as Route} className="text-[#0055A1] underline-offset-2 hover:underline">
                       {r.documentNo}
                     </Link>
                     <span className="block text-[11px] font-normal text-ink-subtle">{r.documentType === "credit-notes" ? "Credit Note" : "Customer Receipt"}</span>
@@ -185,7 +185,7 @@ export function ReceiptEvents(p: ReceiptEventsProps) {
                           </button>
                         </div>
                       ) : (
-                        <button type="button" className="mt-1 text-[12px] font-semibold text-[#0B4FB8]" onClick={() => open(r)}>
+                        <button type="button" className="mt-1 text-[12px] font-semibold text-[#0055A1]" onClick={() => open(r)}>
                           + Add event
                         </button>
                       ))}

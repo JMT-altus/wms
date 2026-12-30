@@ -104,12 +104,12 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[90] data-[state=open]:animate-in data-[state=open]:fade-in-0"
-          style={{ background: "rgba(15,23,42,0.40)", backdropFilter: "blur(3px)" }}
+          style={{ background: "rgba(10,24,42,0.40)", backdropFilter: "blur(3px)" }}
         />
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed left-1/2 top-[12vh] z-[100] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-section border border-hairline-strong bg-surface-card data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
-          style={{ boxShadow: "0 24px 60px -16px rgba(15,23,42,0.40)" }}
+          style={{ boxShadow: "0 24px 60px -16px rgba(10,24,42,0.40)" }}
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <Command shouldFilter={false} loop>

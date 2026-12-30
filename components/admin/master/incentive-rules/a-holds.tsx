@@ -72,7 +72,7 @@ export function AHeldItems({ items, canReview, ready }: { items: HeldItemView[];
       {items.length > 0 && (
         <ul className="mt-2 grid gap-2">
           {items.map((h, i) => (
-            <li key={`${h.documentId}|${h.code}|${i}`} className="rounded-lg border px-3 py-2" style={{ borderColor: "rgba(15,23,42,0.08)" }}>
+            <li key={`${h.documentId}|${h.code}|${i}`} className="rounded-lg border px-3 py-2" style={{ borderColor: "rgba(10,24,42,0.08)" }}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-[0.08em]" style={{ background: h.acknowledged ? "rgba(34,181,99,0.14)" : "var(--color-amber-bg)", color: h.acknowledged ? "#15803d" : "#92400e" }}>
                   {h.acknowledged ? "ACKNOWLEDGED" : "OPEN"}
@@ -155,7 +155,7 @@ export function ANegativeBalances({ programId, month, items, ready, canRequest, 
         {items.map((x) => {
           const pending = x.request && !x.decision;
           return (
-            <li key={x.employeeId} className="rounded-lg border px-3 py-2" style={{ borderColor: "rgba(15,23,42,0.08)" }}>
+            <li key={x.employeeId} className="rounded-lg border px-3 py-2" style={{ borderColor: "rgba(10,24,42,0.08)" }}>
               <div className="flex flex-wrap items-center gap-2">
                 <strong className="text-ink-strong">{x.name}</strong>
                 <span className="tabular-nums">{rs(x.amountPaise)}</span>

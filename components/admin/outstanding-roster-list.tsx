@@ -74,7 +74,7 @@ export function OutstandingRosterList({
         </div>
         <div
           className="rounded-section border border-dashed border-hairline-strong bg-surface-card px-6 py-14 text-center"
-          style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+          style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
         >
           <p
             className="font-serif text-ink-strong"
@@ -102,7 +102,7 @@ export function OutstandingRosterList({
       </div>
       <div
         className="overflow-hidden rounded-section border border-hairline bg-surface-card"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <div className="overflow-x-auto">
         <table className="w-full text-[15px]">
@@ -111,11 +111,11 @@ export function OutstandingRosterList({
               className="text-left text-[12px] uppercase tracking-[0.08em] text-ink-subtle font-bold border-b border-hairline"
               style={{ background: "var(--color-surface-soft)" }}
             >
-              <th className="px-5 py-4">Name</th>
-              <th className="px-5 py-4 tabular-nums">Sort</th>
-              <th className="px-5 py-4 tabular-nums">Usage</th>
-              <th className="px-5 py-4">Status</th>
-              <th className="px-5 py-4 text-right">
+              <th className="px-4 py-1.5">Name</th>
+              <th className="px-4 py-1.5 tabular-nums">Sort</th>
+              <th className="px-4 py-1.5 tabular-nums">Usage</th>
+              <th className="px-4 py-1.5">Status</th>
+              <th className="px-4 py-1.5 text-right">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -183,14 +183,14 @@ function RosterRow({
   return (
     <tr
       className="border-b border-hairline last:border-b-0 transition-colors hover:bg-surface-soft"
-      style={{ background: rowIndex % 2 === 1 ? "rgba(15, 23, 42, 0.012)" : undefined }}
+      style={{ background: rowIndex % 2 === 1 ? "rgba(10, 24, 42, 0.012)" : undefined }}
     >
-      <td className="px-5 py-4 text-ink-strong font-medium">{item.name}</td>
-      <td className="px-5 py-4 tabular-nums text-ink-soft">{item.sortOrder}</td>
-      <td className="px-5 py-4 tabular-nums text-ink-soft">
+      <td className="px-4 py-1.5 text-ink-strong font-medium">{item.name}</td>
+      <td className="px-4 py-1.5 tabular-nums text-ink-soft">{item.sortOrder}</td>
+      <td className="px-4 py-1.5 tabular-nums text-ink-soft">
         {item.usageCount} {usageLabel}
       </td>
-      <td className="px-5 py-4">
+      <td className="px-4 py-1.5">
         {item.isActive ? (
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
@@ -202,21 +202,21 @@ function RosterRow({
         ) : (
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
-            style={{ background: "rgba(15, 23, 42, 0.05)", color: "var(--color-ink-subtle)" }}
+            style={{ background: "rgba(10, 24, 42, 0.05)", color: "var(--color-ink-subtle)" }}
           >
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--color-ink-subtle)" }} />
             Inactive
           </span>
         )}
       </td>
-      <td className="px-5 py-4 text-right">
+      <td className="px-4 py-1.5 text-right">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               aria-label="Actions"
               disabled={pending}
-              className="inline-flex items-center justify-center size-9 rounded-lg border border-hairline text-ink-soft hover:border-hairline-strong hover:text-ink-strong transition-colors disabled:opacity-50 data-[state=open]:border-altus-red data-[state=open]:text-altus-red"
+              className="inline-flex items-center justify-center size-8 rounded-lg border border-hairline text-ink-soft hover:border-hairline-strong hover:text-ink-strong transition-colors disabled:opacity-50 data-[state=open]:border-altus-red data-[state=open]:text-altus-red"
             >
               <MoreHorizontal size={18} strokeWidth={2.2} />
             </button>
@@ -291,7 +291,7 @@ function CreateRosterDialog({
       <Dialog.Trigger asChild>
         <button
           className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white"
-          style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+          style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
         >
           + New {noun}
         </button>
@@ -299,10 +299,10 @@ function CreateRosterDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             New {noun}
           </Dialog.Title>
-          <Dialog.Description className="text-[15px] text-[#64748B] mb-4" style={{ lineHeight: 1.5 }}>
+          <Dialog.Description className="text-[15px] text-[#62758A] mb-4" style={{ lineHeight: 1.5 }}>
             This appears in the picker when anyone creates or edits an
             outstanding contract.
           </Dialog.Description>
@@ -314,7 +314,7 @@ function CreateRosterDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={120}
-                className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px]"
+                className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px]"
               />
             </RosterField>
             <RosterField
@@ -327,13 +327,13 @@ function CreateRosterDialog({
                 max={9999}
                 value={sortOrder}
                 onChange={(e) => setSortOrder(Number(e.target.value))}
-                className="w-28 rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] tabular-nums"
+                className="w-28 rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] tabular-nums"
               />
             </RosterField>
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
               >
                 {error}
               </div>
@@ -342,7 +342,7 @@ function CreateRosterDialog({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={pending}
                 >
                   Cancel
@@ -352,7 +352,7 @@ function CreateRosterDialog({
                 type="submit"
                 disabled={pending}
                 className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {pending ? "Creating…" : "Create"}
               </button>
@@ -420,10 +420,10 @@ function EditRosterDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Edit {noun}
           </Dialog.Title>
-          <Dialog.Description className="text-[15px] text-[#64748B] mb-4">
+          <Dialog.Description className="text-[15px] text-[#62758A] mb-4">
             Renaming updates the picker everywhere this {noun} is offered.
           </Dialog.Description>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -433,7 +433,7 @@ function EditRosterDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={120}
-                className="w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px]"
+                className="w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px]"
               />
             </RosterField>
             <RosterField label="Sort order">
@@ -443,13 +443,13 @@ function EditRosterDialog({
                 max={9999}
                 value={sortOrder}
                 onChange={(e) => setSortOrder(Number(e.target.value))}
-                className="w-28 rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] tabular-nums"
+                className="w-28 rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] tabular-nums"
               />
             </RosterField>
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
               >
                 {error}
               </div>
@@ -458,7 +458,7 @@ function EditRosterDialog({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={pending}
                 >
                   Cancel
@@ -468,7 +468,7 @@ function EditRosterDialog({
                 type="submit"
                 disabled={pending}
                 className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {pending ? "Saving…" : "Save"}
               </button>
@@ -491,11 +491,11 @@ function RosterField({
 }) {
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-[13px] text-[#94A3B8]">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[13px] text-[#93A4B8]">{hint}</p>}
     </div>
   );
 }

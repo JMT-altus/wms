@@ -13,10 +13,10 @@ const ACTION: Record<string, string> = {
 export function ActivityFeed({ rows }: { rows: FeedRow[] }) {
   if (rows.length === 0) return <p className="text-ink-muted text-[13.5px]">Nothing yet — logging a sale or a payment will show up here.</p>;
   return (
-    <div className="rounded-[16px] p-5 grid gap-3" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+    <div className="rounded-[16px] p-5 grid gap-3" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
       {rows.map((a, i) => (
         <div key={i} className="flex items-start gap-3 text-[13px]">
-          <span className="inline-block size-2 rounded-full mt-1.5 shrink-0" style={{ background: a.action === "recorded_payment" ? "#22b563" : a.action.includes("delete") || a.action.includes("reject") ? "#ef4444" : "#0a6cff" }} />
+          <span className="inline-block size-2 rounded-full mt-1.5 shrink-0" style={{ background: a.action === "recorded_payment" ? "#22b563" : a.action.includes("delete") || a.action.includes("reject") ? "#ef4444" : "#0076d9" }} />
           <div className="leading-[1.5]">
             <span className="font-bold text-ink-strong">{a.actor ?? "Someone"}</span> <span className="text-ink-muted">{ACTION[a.action] ?? a.action}</span>
             {typeof a.detail.amountPaise === "number" && <span className="text-ink-muted"> · {formatInrPaise(a.detail.amountPaise as number)}</span>}

@@ -76,7 +76,7 @@ export function PolicyUploadForm({ compact = false }: { compact?: boolean }) {
         type="submit"
         disabled={submitting}
         className="mt-5 inline-flex items-center gap-1.5 rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-        style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+        style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
       >
         <UploadCloud size={15} strokeWidth={2.2} />
         {submitting ? "Publishing…" : "Publish policy"}

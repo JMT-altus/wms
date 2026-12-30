@@ -50,7 +50,7 @@ export function Drawer({
         aria-label="Close"
         onClick={onClose}
         className="absolute inset-0"
-        style={{ background: "rgba(15,23,42,0.42)", backdropFilter: "blur(2px)" }}
+        style={{ background: "rgba(10,24,42,0.42)", backdropFilter: "blur(2px)" }}
       />
       <aside
         role="dialog"
@@ -60,7 +60,7 @@ export function Drawer({
         style={{
           width: `min(${width}px, 100vw)`,
           borderLeft: "1px solid var(--color-hairline)",
-          boxShadow: "-24px 0 60px -30px rgba(15,23,42,0.4)",
+          boxShadow: "-24px 0 60px -30px rgba(10,24,42,0.4)",
         }}
       >
         <header
@@ -267,7 +267,7 @@ export function Toggle({
 export function SaveButton({
   pending,
   children = "Save",
-  accent = "#0A6CFF",
+  accent = "#0076D9",
   form,
 }: {
   pending: boolean;

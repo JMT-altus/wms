@@ -60,7 +60,7 @@ export function WeeklyGoalsImport(props: Props) {
           setError(null);
           setResult(null);
         }}
-        className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-lg text-[13.5px] font-semibold border border-hairline-strong bg-white text-ink-strong transition-colors hover:border-[#9fb2d1] hover:bg-[#F8FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B]"
+        className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-lg text-[13.5px] font-semibold border border-hairline-strong bg-white text-ink-strong transition-colors hover:border-[#9bb4d0] hover:bg-[#F7FAFE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669]"
       >
         <Upload size={16} strokeWidth={2.4} />
         Import file
@@ -78,7 +78,7 @@ export function WeeklyGoalsImport(props: Props) {
             <span
               aria-hidden
               className="absolute inset-x-0 top-0 h-[3px]"
-              style={{ background: "linear-gradient(90deg, rgb(2, 99, 204), rgb(0, 66, 138))" }}
+              style={{ background: "linear-gradient(90deg, rgb(0, 102, 190), rgb(0, 68, 129))" }}
             />
             <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3">
               <div className="flex items-center gap-2">
@@ -88,7 +88,7 @@ export function WeeklyGoalsImport(props: Props) {
               <button
                 type="button"
                 onClick={() => !pending && setOpen(false)}
-                className="inline-flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                className="inline-flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
                 aria-label="Close"
               >
                 <X size={16} />
@@ -102,7 +102,7 @@ export function WeeklyGoalsImport(props: Props) {
               must be the column headers; every row after becomes a goal.
             </p>
 
-            <div className="mt-3 rounded-lg border border-hairline bg-[#F5F7FB] px-3 py-2.5">
+            <div className="mt-3 rounded-lg border border-hairline bg-[#F4F8FB] px-3 py-2.5">
               <p className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
                 Recognised headers
               </p>
@@ -160,7 +160,7 @@ export function WeeklyGoalsImport(props: Props) {
               <button
                 type="button"
                 onClick={() => !pending && setOpen(false)}
-                className="inline-flex h-9 items-center rounded-lg border border-[#D6DEEB] bg-white px-4 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-[#F5F8FE] hover:border-[#B8CCEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                className="inline-flex h-9 items-center rounded-lg border border-[#D4DEEA] bg-white px-4 text-[13px] font-semibold text-[#314155] transition-colors hover:bg-[#F4F9FE] hover:border-[#B3CDED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
               >
                 {result ? "Done" : "Cancel"}
               </button>
@@ -168,7 +168,7 @@ export function WeeklyGoalsImport(props: Props) {
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={pending}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0A6CFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#0858d6] active:bg-[#0749b3] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0076D9] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#0062b5] active:bg-[#005198] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
               >
                 {pending ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
                 {pending ? "Importing…" : "Choose file"}

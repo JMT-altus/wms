@@ -27,7 +27,7 @@ export const PopoverContent = React.forwardRef<
         "data-[state=open]:animate-in data-[state=open]:fade-in-0",
         className,
       )}
-      style={{ boxShadow: "0 12px 32px rgba(15, 23, 42, 0.10)" }}
+      style={{ boxShadow: "0 12px 32px rgba(10, 24, 42, 0.10)" }}
       {...props}
     />
   </PopoverPrimitive.Portal>

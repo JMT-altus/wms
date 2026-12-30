@@ -95,7 +95,7 @@ export function PartyDetailDialog({
   return (
     <Dialog.Root open={row !== null} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[90] bg-[#0F172A]/35" />
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-[#0A182A]/35" />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-[100] flex max-h-[calc(100dvh-24px)] w-[min(520px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-hairline bg-white shadow-xl"
           aria-describedby={undefined}
@@ -106,7 +106,7 @@ export function PartyDetailDialog({
             </Dialog.Title>
             <Dialog.Close
               aria-label="Close"
-              className="-mr-1 shrink-0 rounded-md p-1 text-ink-subtle hover:bg-[#EEF2F8] hover:text-ink-strong"
+              className="-mr-1 shrink-0 rounded-md p-1 text-ink-subtle hover:bg-[#EDF3F8] hover:text-ink-strong"
             >
               <X size={16} />
             </Dialog.Close>
@@ -114,7 +114,7 @@ export function PartyDetailDialog({
 
           {row && (
             <div className="min-h-0 overflow-y-auto px-4 pb-4 pt-3">
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg border border-hairline bg-[#F8FAFD] px-3 py-2.5 text-[13.5px] sm:grid-cols-3">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg border border-hairline bg-[#F7FAFE] px-3 py-2.5 text-[13.5px] sm:grid-cols-3">
                 <Fact label="Sales coordinator" value={row.coordinatorLabel ?? "Unassigned"} />
                 <Fact label="Payment terms" value={row.paymentTerms ?? "Not given"} />
                 <Fact label="Next follow-up" value={row.nextFollowupDate ? fmtDate(row.nextFollowupDate) : "Not set"} />
@@ -170,7 +170,7 @@ export function PartyDetailDialog({
                   </p>
                 )}
                 <div className="flex justify-end gap-2">
-                  <Dialog.Close className="h-8 rounded-lg border border-hairline-strong px-3 text-[13px] font-semibold text-ink-soft hover:bg-[#F8FAFD]">
+                  <Dialog.Close className="h-8 rounded-lg border border-hairline-strong px-3 text-[13px] font-semibold text-ink-soft hover:bg-[#F7FAFE]">
                     Close
                   </Dialog.Close>
                   <button
@@ -178,7 +178,7 @@ export function PartyDetailDialog({
                     onClick={save}
                     disabled={saving || !storageReady}
                     className="h-8 rounded-lg px-3.5 text-[13px] font-semibold text-white disabled:opacity-50"
-                    style={{ background: "#0A6CFF" }}
+                    style={{ background: "#0076D9" }}
                   >
                     {saving ? "Saving…" : "Save follow-up"}
                   </button>
@@ -193,7 +193,7 @@ export function PartyDetailDialog({
                 ) : (
                   <ul className="mt-1.5 grid max-h-[240px] gap-1.5 overflow-y-auto pr-0.5">
                     {row.history.map((h) => (
-                      <li key={h.id} className="rounded-lg border border-hairline bg-[#F8FAFD] px-2.5 py-1.5 text-[12.5px]">
+                      <li key={h.id} className="rounded-lg border border-hairline bg-[#F7FAFE] px-2.5 py-1.5 text-[12.5px]">
                         <CommentAudit entry={h} variant="full" />
                         {h.nextFollowupDate && <p className="mt-0.5 tabular-nums text-ink-subtle">Next follow-up: {fmtDate(h.nextFollowupDate)}</p>}
                       </li>
@@ -235,7 +235,7 @@ function Transactions({ row, today, source }: { row: PartyRow; today: string; so
         {list.map((t) => {
           const od = evaluateOverdue(t, today);
           return (
-            <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-lg border border-hairline bg-[#F8FAFD] px-2.5 py-1.5 text-[12.5px]">
+            <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-lg border border-hairline bg-[#F7FAFE] px-2.5 py-1.5 text-[12.5px]">
               <span className="font-semibold text-ink-strong">{t.reference ?? "No reference"}</span>
               <span className="tabular-nums">{money(t.amount)}</span>
               <span className="tabular-nums text-ink-soft">Outstanding {money(t.outstanding)}</span>

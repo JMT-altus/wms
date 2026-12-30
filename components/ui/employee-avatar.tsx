@@ -47,7 +47,7 @@ export function EmployeeAvatar({
         width: px,
         height: px,
         background:
-          background ?? "linear-gradient(135deg, #475569, #1f2937)",
+          background ?? "linear-gradient(135deg, #455569, #1e2936)",
         fontFamily: "var(--font-display), system-ui, sans-serif",
         fontWeight: 800,
         fontSize,

@@ -33,7 +33,7 @@ export function NotificationChannels({ current }: { current: Current }) {
 
   return (
     <fieldset className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-5">
-      <legend className="px-2 text-[13px] uppercase tracking-wide text-[#94A3B8] font-bold">
+      <legend className="px-2 text-[13px] uppercase tracking-wide text-[#93A4B8] font-bold">
         Notification channels
       </legend>
       <Row
@@ -97,9 +97,9 @@ function Row(props: {
         className="mt-1.5 h-4 w-4"
       />
       <span>
-        <span className="font-semibold text-[#0F172A]">{props.label}</span>
+        <span className="font-semibold text-[#0A182A]">{props.label}</span>
         {props.sub && (
-          <span className="block text-[13px] text-[#64748B] mt-0.5">{props.sub}</span>
+          <span className="block text-[13px] text-[#62758A] mt-0.5">{props.sub}</span>
         )}
       </span>
     </label>

@@ -130,7 +130,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
         onClick={goImport}
         title="Import tasks"
         aria-label="Import tasks"
-        className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF]/50 max-md:hidden"
+        className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0076D9]/50 max-md:hidden"
         style={{
           background: "var(--chrome-ctl-bg, rgba(255,255,255,0.08))",
           border: "1.5px solid var(--chrome-ctl-border, rgba(255,255,255,0.16))",
@@ -166,9 +166,9 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                   className="group relative inline-flex size-8 items-center justify-center rounded-lg text-white outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   style={{
                     background:
-                      "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                      "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                     boxShadow:
-                      "0 4px 12px rgba(10, 108, 255, 0.40), inset 0 0 0 1px rgba(255,255,255,0.20)",
+                      "0 4px 12px rgba(0, 118, 217, 0.40), inset 0 0 0 1px rgba(255,255,255,0.20)",
                     transition:
                       "transform 180ms ease, box-shadow 220ms ease, filter 180ms ease",
                     animation:
@@ -178,13 +178,13 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "scale(1.06)";
                     e.currentTarget.style.boxShadow =
-                      "0 8px 22px rgba(10, 108, 255, 0.55), 0 0 0 5px rgba(10, 108, 255, 0.14), inset 0 0 0 1px rgba(255,255,255,0.30)";
+                      "0 8px 22px rgba(0, 118, 217, 0.55), 0 0 0 5px rgba(0, 118, 217, 0.14), inset 0 0 0 1px rgba(255,255,255,0.30)";
                     e.currentTarget.style.filter = "brightness(1.06)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "";
                     e.currentTarget.style.boxShadow =
-                      "0 4px 12px rgba(10, 108, 255, 0.40), inset 0 0 0 1px rgba(255,255,255,0.20)";
+                      "0 4px 12px rgba(0, 118, 217, 0.40), inset 0 0 0 1px rgba(255,255,255,0.20)";
                     e.currentTarget.style.filter = "";
                   }}
                 >
@@ -209,7 +209,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                       fontSize: 9,
                       lineHeight: 1,
                       color: "#ffffff",
-                      background: "#0F172A",
+                      background: "#0A182A",
                       boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45)",
                     }}
                   >
@@ -224,13 +224,13 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                 sideOffset={10}
                 className="z-[80] rounded-md px-3 py-2 text-[13px] shadow-lg"
                 style={{
-                  background: "#0F172A",
+                  background: "#0A182A",
                   color: "#ffffff",
                   animation: "userMenuIn 140ms cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               >
                 Create a new task <span style={{ opacity: 0.7 }}>· press N</span>
-                <Tooltip.Arrow style={{ fill: "#0F172A" }} />
+                <Tooltip.Arrow style={{ fill: "#0A182A" }} />
               </Tooltip.Content>
             </Tooltip.Portal>
           </Tooltip.Root>
@@ -241,18 +241,18 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
             type="button"
             onClick={dismissHint}
             aria-label="Dismiss hint"
-            className="absolute right-0 top-full mt-3 z-40 text-left"
+            className="absolute right-0 top-full mt-3 z-40 text-left max-md:hidden"
             style={{
               minWidth: 240,
               maxWidth: 280,
               padding: "10px 12px",
               borderRadius: 12,
               background:
-                "linear-gradient(135deg, #ffffff 0%, #F0FBFF 100%)",
-              color: "#0F172A",
+                "linear-gradient(135deg, #ffffff 0%, #F4FAFF 100%)",
+              color: "#0A182A",
               boxShadow:
-                "0 18px 36px -10px rgba(10, 108, 255, 0.38), 0 4px 12px rgba(15, 23, 42, 0.10)",
-              border: "1px solid rgba(10, 108, 255, 0.22)",
+                "0 18px 36px -10px rgba(0, 118, 217, 0.38), 0 4px 12px rgba(10, 24, 42, 0.10)",
+              border: "1px solid rgba(0, 118, 217, 0.22)",
               animation:
                 "hintBalloonIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both",
               fontSize: 14,
@@ -270,30 +270,30 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                 width: 12,
                 height: 12,
                 background:
-                  "linear-gradient(135deg, #ffffff 0%, #F0FBFF 100%)",
-                borderTop: "1px solid rgba(10, 108, 255, 0.22)",
-                borderLeft: "1px solid rgba(10, 108, 255, 0.22)",
+                  "linear-gradient(135deg, #ffffff 0%, #F4FAFF 100%)",
+                borderTop: "1px solid rgba(0, 118, 217, 0.22)",
+                borderLeft: "1px solid rgba(0, 118, 217, 0.22)",
                 transform: "rotate(45deg)",
               }}
             />
-            <span className="block font-semibold" style={{ color: "#0F172A" }}>
+            <span className="block font-semibold" style={{ color: "#0A182A" }}>
               Start by creating your first task
-              <span style={{ color: "rgb(0, 66, 138)" }}> →</span>
+              <span style={{ color: "rgb(0, 68, 129)" }}> →</span>
             </span>
             <span
               className="block mt-0.5"
-              style={{ color: "#64748B", fontSize: 13 }}
+              style={{ color: "#62758A", fontSize: 13 }}
             >
               Click here or press <kbd
                 style={{
                   display: "inline-block",
                   padding: "0 4px",
                   borderRadius: 3,
-                  background: "rgba(15, 23, 42, 0.08)",
+                  background: "rgba(10, 24, 42, 0.08)",
                   fontFamily: "var(--font-mono)",
                   fontSize: 10.5,
                   fontWeight: 700,
-                  color: "#334155",
+                  color: "#314155",
                 }}
               >
                 N
@@ -306,19 +306,19 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[60]"
-          style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-[70] w-[min(1040px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-section border border-hairline bg-surface-card shadow-xl overflow-hidden"
+          className="fixed left-1/2 top-1/2 z-[70] w-[min(860px,calc(100vw-32px))] max-md:w-[calc(100vw-16px)] -translate-x-1/2 -translate-y-1/2 rounded-section border border-hairline bg-surface-card shadow-xl overflow-hidden"
           style={{ maxHeight: "calc(100vh - 32px)" }}
         >
           {/* Header — cyan brand bar + title */}
           <div
-            className="relative px-6 py-4 max-md:px-4 max-md:py-3"
+            className="relative px-5 py-2.5 max-md:px-3 max-md:py-2.5"
             style={{
               borderBottom: "1px solid var(--color-hairline)",
               background:
-                "linear-gradient(135deg, #ffffff 0%, #F0FBFF 100%)",
+                "linear-gradient(135deg, #ffffff 0%, #F4FAFF 100%)",
             }}
           >
             <span
@@ -327,7 +327,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
               style={{
                 height: 3,
                 background:
-                  "linear-gradient(90deg, rgb(2, 99, 204), rgb(0, 66, 138))",
+                  "linear-gradient(90deg, rgb(0, 102, 190), rgb(0, 68, 129))",
               }}
             />
             <Dialog.Title
@@ -357,7 +357,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                 type="button"
                 onClick={goQuickDump}
                 title="Dump tasks fast, unassigned — assign them later"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3E2FB] bg-[#EEF4FF] px-3 h-8 text-[13px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD] hover:border-[#B8CCEE] active:bg-[#D6E4FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] max-md:px-2.5"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFE3FA] bg-[#ECF4FE] px-3 h-8 text-[13px] font-semibold text-[#0055A1] transition-colors hover:bg-[#DEEDFC] hover:border-[#B3CDED] active:bg-[#D5E4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9] max-md:px-2.5"
               >
                 <Zap size={14} strokeWidth={2.4} />
                 <span className="max-md:hidden">Quick Dump</span>
@@ -367,9 +367,9 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                   type="button"
                   onClick={goImport}
                   title="Bulk-import tasks from CSV or Excel"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6DEEB] bg-white px-3 h-8 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-[#F5F8FE] hover:border-[#B8CCEE] active:bg-[#EAF0FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] max-md:px-2.5"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4DEEA] bg-white px-3 h-8 text-[13px] font-semibold text-[#314155] transition-colors hover:bg-[#F4F9FE] hover:border-[#B3CDED] active:bg-[#E8F0FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9] max-md:px-2.5"
                 >
-                  <Upload size={14} strokeWidth={2.2} className="text-[#0A6CFF]" />
+                  <Upload size={14} strokeWidth={2.2} className="text-[#0076D9]" />
                   <span className="max-md:hidden">Import</span>
                 </button>
               )}
@@ -394,7 +394,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
 
           {/* Scrollable body — fills the rectangle */}
           <div
-            className="px-6 py-4 max-md:px-4 max-md:py-3"
+            className="px-5 py-3 max-md:px-3 max-md:py-2.5"
             style={{
               maxHeight: "calc(100vh - 130px)",
               overflowY: "auto",
@@ -425,7 +425,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
         <Dialog.Portal>
           <Dialog.Overlay
             className="fixed inset-0 z-[60]"
-            style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+            style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
           />
           <Dialog.Content
             className="fixed left-1/2 top-1/2 z-[70] w-[min(920px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-hairline bg-surface-card shadow-xl overflow-hidden"
@@ -441,7 +441,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
               <span
                 aria-hidden
                 className="absolute inset-x-0 top-0"
-                style={{ height: 3, background: "linear-gradient(90deg, rgb(2, 99, 204), rgb(0, 66, 138))" }}
+                style={{ height: 3, background: "linear-gradient(90deg, rgb(0, 102, 190), rgb(0, 68, 129))" }}
               />
               <Dialog.Title
                 className="text-ink-strong inline-flex items-center gap-2.5"
@@ -454,7 +454,7 @@ export function NewTaskDialog({ employees, clients, subjects, projectNodes, depa
                 <button
                   type="button"
                   aria-label="Close"
-                  className="absolute top-2.5 right-4 inline-flex items-center justify-center rounded-full transition-all hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                  className="absolute top-2.5 right-4 inline-flex items-center justify-center rounded-full transition-all hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
                   style={{ width: 32, height: 32, border: "1px solid var(--color-hairline)", background: "#ffffff", color: "var(--color-ink-muted)" }}
                 >
                   <X size={16} strokeWidth={2.4} />

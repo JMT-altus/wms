@@ -136,7 +136,7 @@ export function SalesOrderPreClose({
                     </td>
                     <td className="whitespace-nowrap px-2 py-1 text-right">
                       {canPreClose && ready && !cancelled && s.open > 0 && (
-                        <button type="button" aria-label={`Pre-close delivery ${name}`} disabled={busy} onClick={() => start(d)} className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0B4FB8] hover:bg-[#EFF6FF] disabled:opacity-50">
+                        <button type="button" aria-label={`Pre-close delivery ${name}`} disabled={busy} onClick={() => start(d)} className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0055A1] hover:bg-[#EFF6FF] disabled:opacity-50">
                           Pre-close
                         </button>
                       )}
@@ -154,7 +154,7 @@ export function SalesOrderPreClose({
                   {open && open.d.lineNo === d.lineNo && open.d.allocationNo === d.allocationNo && (
                     <tr>
                       <td colSpan={7} className="px-2 pb-3">
-                        <div role="group" aria-label={`Pre-close delivery ${name}`} className="rounded-lg p-3" style={{ background: "#F6F8FB", border: "1px solid var(--color-hairline)" }}>
+                        <div role="group" aria-label={`Pre-close delivery ${name}`} className="rounded-lg p-3" style={{ background: "#F5F8FC", border: "1px solid var(--color-hairline)" }}>
                           <p className="mb-2 text-[12.5px] text-ink-muted">
                             {d.item}, due {fmtDay(d.dueDate)} · open {qty(s.open)} {d.ratePer}
                           </p>
@@ -187,7 +187,7 @@ export function SalesOrderPreClose({
                             <button type="button" onClick={() => setOpen(null)} disabled={busy} className="h-8 rounded-lg border border-hairline-strong bg-white px-3 text-[12.5px] font-semibold text-ink-strong">
                               Cancel
                             </button>
-                            <button type="button" onClick={() => void submit()} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-bold text-white disabled:opacity-50" style={{ background: "#0B4FB8" }}>
+                            <button type="button" onClick={() => void submit()} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-bold text-white disabled:opacity-50" style={{ background: "#0055A1" }}>
                               {busy && <Loader2 size={13} className="animate-spin" aria-hidden />}
                               Record pre-closure
                             </button>

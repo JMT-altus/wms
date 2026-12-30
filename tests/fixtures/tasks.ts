@@ -18,7 +18,7 @@ function profileV2Defaults() {
     digestFrequency: "daily" as const,
     theme: "system" as const,
     density: "cozy" as const,
-    accent: "#E10600",
+    accent: "#2862F9",
     oooStart: null as string | null,
     oooEnd: null as string | null,
     oooDelegateId: null as string | null,

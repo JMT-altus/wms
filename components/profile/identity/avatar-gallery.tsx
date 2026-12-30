@@ -100,10 +100,10 @@ export function AvatarGallery({ initialName, currentUrl, onPicked }: Props) {
                 padding: 0,
                 borderRadius: 16,
                 background: active
-                  ? "linear-gradient(135deg, rgba(10,108,255,0.12), rgba(168,4,0,0.08))"
-                  : "rgba(15, 23, 42, 0.03)",
+                  ? "linear-gradient(135deg, rgba(0,118,217,0.12), rgba(168,4,0,0.08))"
+                  : "rgba(10, 24, 42, 0.03)",
                 border: `2px solid ${
-                  active ? "#0A6CFF" : "rgba(15, 23, 42, 0.06)"
+                  active ? "#0076D9" : "rgba(10, 24, 42, 0.06)"
                 }`,
                 cursor: busy ? "wait" : "pointer",
                 overflow: "hidden",
@@ -113,14 +113,14 @@ export function AvatarGallery({ initialName, currentUrl, onPicked }: Props) {
                 if (!active && !busy) {
                   e.currentTarget.style.transform = "translateY(-2px)";
                   e.currentTarget.style.borderColor =
-                    "rgba(10, 108, 255, 0.35)";
+                    "rgba(0, 118, 217, 0.35)";
                 }
               }}
               onMouseLeave={(e) => {
                 if (!active && !busy) {
                   e.currentTarget.style.transform = "translateY(0)";
                   e.currentTarget.style.borderColor =
-                    "rgba(15, 23, 42, 0.06)";
+                    "rgba(10, 24, 42, 0.06)";
                 }
               }}
             >
@@ -147,13 +147,13 @@ export function AvatarGallery({ initialName, currentUrl, onPicked }: Props) {
                     width: 22,
                     height: 22,
                     borderRadius: 999,
-                    background: "#0A6CFF",
+                    background: "#0076D9",
                     color: "white",
                     display: "grid",
                     placeItems: "center",
                     fontSize: 13,
                     fontWeight: 700,
-                    boxShadow: "0 2px 6px rgba(10, 108, 255, 0.45)",
+                    boxShadow: "0 2px 6px rgba(0, 118, 217, 0.45)",
                   }}
                 >
                   ✓
@@ -165,7 +165,7 @@ export function AvatarGallery({ initialName, currentUrl, onPicked }: Props) {
                   style={{
                     position: "absolute",
                     inset: 0,
-                    background: "rgba(15, 23, 42, 0.55)",
+                    background: "rgba(10, 24, 42, 0.55)",
                     color: "white",
                     fontSize: 11,
                     fontWeight: 600,

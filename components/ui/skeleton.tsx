@@ -14,7 +14,7 @@ export function Skeleton({
     <div
       aria-hidden
       className={cn(
-        "animate-pulse rounded-md bg-[color:var(--color-fog,#e5e7eb)]/70",
+        "animate-pulse rounded-md bg-[color:var(--color-fog,#e4e8eb)]/70",
         className,
       )}
       {...props}

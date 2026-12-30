@@ -205,7 +205,7 @@ export function QuickDumpDialog({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[60]"
-          style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10, 24, 42, 0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[70] w-[min(600px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-hairline bg-surface-card p-5 shadow-xl max-sm:max-h-[90dvh] max-sm:overflow-y-auto">
           <div className="flex items-start justify-between gap-3 mb-3">
@@ -221,7 +221,7 @@ export function QuickDumpDialog({
               <button
                 type="button"
                 aria-label="Close"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-surface-soft text-ink-subtle hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-surface-soft text-ink-subtle hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
               >
                 <X size={16} />
               </button>
@@ -252,7 +252,7 @@ export function QuickDumpDialog({
                 onClick={() => toggle()}
                 aria-pressed={recording}
                 title={recording ? "Stop dictation" : "Dictate"}
-                className="inline-flex size-9 items-center justify-center rounded-lg shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                className="inline-flex size-9 items-center justify-center rounded-lg shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
                 style={{
                   color: recording ? "#ffffff" : "var(--color-ink-soft)",
                   background: recording ? "var(--color-red)" : "var(--color-surface-soft)",
@@ -272,10 +272,10 @@ export function QuickDumpDialog({
                   ? "Personal — only you will see these"
                   : "Everyone — the whole team will see these"
               }
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
               style={
                 personal
-                  ? { background: "rgba(15,23,42,0.86)", color: "#fff" }
+                  ? { background: "rgba(10,24,42,0.86)", color: "#fff" }
                   : {
                       background: "var(--color-surface-soft)",
                       color: "var(--color-ink-soft)",
@@ -293,7 +293,7 @@ export function QuickDumpDialog({
                 if (supported) start(); // Add → save + start capturing the next
               }}
               disabled={pending && displayValue.trim().length === 0}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 px-4 rounded-lg text-[13px] font-semibold text-white bg-[#0A6CFF] hover:bg-[#0858d6] active:bg-[#0749b3] transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 px-4 rounded-lg text-[13px] font-semibold text-white bg-[#0076D9] hover:bg-[#0062b5] active:bg-[#005198] transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
             >
               {pending ? <Loader2 size={16} className="animate-spin" /> : "Add"}
             </button>
@@ -365,7 +365,7 @@ export function QuickDumpDialog({
             <button
               type="button"
               onClick={done}
-              className="h-9 px-4 rounded-lg text-[13px] font-semibold text-white bg-[#0A6CFF] hover:bg-[#0858d6] active:bg-[#0749b3] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+              className="h-9 px-4 rounded-lg text-[13px] font-semibold text-white bg-[#0076D9] hover:bg-[#0062b5] active:bg-[#005198] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
             >
               {added.length > 0 ? `Done · ${added.length} added` : "Done"}
             </button>

@@ -109,8 +109,8 @@ describe("AttendanceWeeklyReport", () => {
     const colour = (status: string) => (document.querySelector(`tr[data-status="${status}"] td:nth-child(3) span`) as HTMLElement).style.color;
     expect(colour("present")).toBe("rgb(31, 122, 85)"); // green
     expect(colour("half")).toBe("rgb(169, 83, 26)"); // orange
-    expect(colour("holiday")).toBe("rgb(47, 95, 179)"); // blue
-    expect(colour("weekoff")).toBe("rgb(88, 102, 121)"); // grey
+    expect(colour("holiday")).toBe("rgb(18, 99, 177)"); // blue
+    expect(colour("weekoff")).toBe("rgb(89, 102, 117)"); // grey
     expect(colour("absent")).toBe("rgb(194, 64, 58)"); // red
     const upcoming = document.querySelector('tr[data-status="upcoming"]')!;
     expect(upcoming.textContent).toContain("Upcoming");

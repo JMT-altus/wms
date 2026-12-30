@@ -160,7 +160,7 @@ export function SetPasswordForm() {
         <div
           className="flex flex-col gap-2 text-center pt-2"
           style={{
-            borderTop: "1px solid rgba(15, 23, 42, 0.06)",
+            borderTop: "1px solid rgba(10, 24, 42, 0.06)",
             paddingTop: 16,
           }}
         >
@@ -195,12 +195,12 @@ export function SetPasswordForm() {
           transition={{ duration: 0.42, delay: 0.18 }}
           className="rounded-xl px-4 py-3 text-[14px]"
           style={{
-            background: "rgba(15, 23, 42, 0.04)",
-            border: "1px solid rgba(15, 23, 42, 0.06)",
+            background: "rgba(10, 24, 42, 0.04)",
+            border: "1px solid rgba(10, 24, 42, 0.06)",
           }}
         >
           <span style={{ color: "var(--color-ink-subtle)" }}>For </span>
-          <span className="font-semibold" style={{ color: "#0F172A" }}>
+          <span className="font-semibold" style={{ color: "#0A182A" }}>
             {email}
           </span>
         </motion.div>
@@ -287,7 +287,7 @@ export function SetPasswordForm() {
           <p
             className="mt-2 text-[13px] font-medium"
             style={{
-              color: "rgb(0, 66, 138)",
+              color: "rgb(0, 68, 129)",
               animation: "errorSlide 220ms ease both",
             }}
           >

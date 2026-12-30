@@ -46,11 +46,11 @@ export interface ApprovalsProps {
 
 /** A month's status (Incentive Approval — never the rules' approval). Shared with Incentive Management. */
 export const MONTH_STATUS: Record<string, { label: string; color: string; bg: string }> = {
-  open: { label: "Open", color: "#475569", bg: "#F1F5F9" },
-  locked: { label: "Locked", color: "#1E40AF", bg: "#EFF6FF" },
+  open: { label: "Open", color: "#455569", bg: "#F1F5F9" },
+  locked: { label: "Locked", color: "#004B8F", bg: "#EFF6FF" },
   submitted: { label: "Awaiting Incentive Approval", color: "#B45309", bg: "#FFFBEB" },
   approved: { label: "Approved", color: "#047857", bg: "#ECFDF5" },
-  paid: { label: "Paid", color: "#334155", bg: "#E2E8F0" },
+  paid: { label: "Paid", color: "#314155", bg: "#E2E8F0" },
   voided: { label: "Voided", color: "#B91C1C", bg: "#FEF2F2" },
 };
 const monthLabel = (m: string) => new Date(`${m}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });

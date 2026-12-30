@@ -22,7 +22,7 @@ export default async function IncentiveApprovalsQueuePage({ searchParams }: { se
   const rights = await incentiveCalcRights(me);
   if (!rights.approvals && !rights.payouts)
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageHeader section="approvals" />
         <NoCalcAccess />
       </main>
@@ -41,7 +41,7 @@ export default async function IncentiveApprovalsQueuePage({ searchParams }: { se
   const reviewMonth = month ?? `${today.slice(0, 7)}-01`;
   const [latest, f] = await Promise.all([reviewProgram ? latestRunsFor(reviewProgram.id, reviewMonth) : Promise.resolve({} as Awaited<ReturnType<typeof latestRunsFor>>), fPending()]);
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <ManageQueue
         programs={programs}
         program={program}

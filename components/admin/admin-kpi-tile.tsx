@@ -50,7 +50,7 @@ export function AdminKpiTile({
     const el = ref.current;
     if (!el) return;
     el.style.transform = "translateY(0)";
-    el.style.boxShadow = "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)";
+    el.style.boxShadow = "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)";
   }
 
   const inner = (
@@ -60,7 +60,7 @@ export function AdminKpiTile({
           {label}
         </div>
         <span
-          className="inline-flex items-center justify-center w-9 h-9 rounded-full shrink-0"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-full shrink-0"
           style={{
             background: c("-bg"),
             color: c("-deep"),
@@ -71,11 +71,11 @@ export function AdminKpiTile({
         </span>
       </div>
       <div
-        className="mt-2 font-serif tabular-nums leading-none"
+        className="mt-1 font-serif tabular-nums leading-none"
         style={{
           display: "inline-block",
           paddingRight: "0.08em",
-          fontSize: 44,
+          fontSize: 26,
           fontWeight: 500,
           letterSpacing: "-0.025em",
           background: `linear-gradient(135deg, ${c("")}, ${c("-deep")})`,
@@ -87,16 +87,16 @@ export function AdminKpiTile({
         {value}
       </div>
       {hint && (
-        <div className="mt-2 text-[13.5px] text-ink-subtle">{hint}</div>
+        <div className="mt-1 text-[12px] leading-snug text-ink-subtle">{hint}</div>
       )}
     </>
   );
 
   const baseClass =
-    "block rounded-kpi bg-surface-card p-5 transition-all w-full focus-visible:outline-2 focus-visible:outline-offset-2";
+    "block rounded-kpi bg-surface-card px-4 py-3 transition-all w-full focus-visible:outline-2 focus-visible:outline-offset-2";
   const baseStyle: React.CSSProperties = {
     border: `1px solid color-mix(in srgb, ${c("")} 18%, transparent)`,
-    boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+    boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
     outlineColor: c(""),
     opacity: 0,
     animation: "fadeUp 500ms ease-out forwards",

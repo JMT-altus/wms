@@ -107,13 +107,13 @@ export default async function DccPage({ searchParams }: PageProps) {
       <DashboardHeader generatedAt={new Date()} />
       {/* dcc-page: the WMS look for this page only (globals.css) — the shared employee tabs keep their look on DCC Dashboard. */}
       <main className="dcc-page mx-auto w-full max-w-[1480px] px-10 pb-10 pt-4 max-lg:px-6 max-md:px-4">
-        <h1 className="mb-1 text-[#0B1F44]">
+        <h1 className="mb-1 text-[#012143]">
           Daily Compliance Checklist
         </h1>
-        <p className="mb-2.5 text-[12.5px] text-[#5B6B85]">
+        <p className="mb-2.5 text-[12.5px] text-[#576C84]">
           {view === "grid"
-            ? "Each employee's KPI parameters, week by week. Fill a cell and it saves on its own; Weekly Actual and Deficit update as you go."
-            : "Mark every KPI due today. Weekly, monthly and ad-hoc items sit in their own trays and never count against your day."}
+            ? "Each employee's KPIs week by week; cells save as you fill them."
+            : "Mark every KPI due today; weekly and monthly items never count against your day."}
         </p>
 
         <div className="mb-2.5">

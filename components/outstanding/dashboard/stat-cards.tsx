@@ -110,7 +110,7 @@ function StatCard({
       className="group relative block bg-surface-card rounded-section overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-altus-red/40 cursor-pointer"
       style={{
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+        boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
         padding: "16px 18px 15px",
       }}
     >
@@ -143,17 +143,17 @@ function StatCard({
         {spec.label}
       </span>
       <span
-        className="block mt-2 leading-[0.9] tracking-[-0.035em] tabular-nums text-ink-strong"
+        className="block mt-1 leading-[0.9] tracking-[-0.035em] tabular-nums text-ink-strong"
         style={{
           fontFamily: "var(--font-display), system-ui, sans-serif",
           fontWeight: 900,
-          fontSize: "clamp(26px, 2vw, 36px)",
+          fontSize: "clamp(20px, 1.6vw, 26px)",
         }}
       >
         {value}
       </span>
       <span
-        className="block mt-2 font-bold leading-tight"
+        className="block mt-1 font-bold leading-tight"
         style={{ fontSize: 12, color: "var(--color-ink-soft)" }}
       >
         {spec.sublabel}

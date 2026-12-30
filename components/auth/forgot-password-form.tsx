@@ -90,7 +90,7 @@ export function ForgotPasswordForm() {
           </div>
 
           <h3
-            className="font-serif text-[22px] text-[#0F172A]"
+            className="font-serif text-[22px] text-[#0A182A]"
             style={{
               fontStyle: "italic",
               letterSpacing: "-0.015em",
@@ -103,7 +103,7 @@ export function ForgotPasswordForm() {
             className="mt-2 mx-auto max-w-[360px] text-[15px] leading-[1.55]"
             style={{ color: "var(--color-ink-subtle)" }}
           >
-            If <span className="font-semibold text-[#0F172A]">{email}</span>{" "}
+            If <span className="font-semibold text-[#0A182A]">{email}</span>{" "}
             matches an account, a reset link is on its way. Open it from the
             same browser, and you'll be back in within a minute.
           </p>

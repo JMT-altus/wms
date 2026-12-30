@@ -42,7 +42,7 @@ export function DueDateFilter({
               className="justify-between text-[13px] font-medium"
             >
               <span>{b.label}</span>
-              {value === b.value && <Check size={14} strokeWidth={2.4} className="text-[#0A6CFF]" />}
+              {value === b.value && <Check size={14} strokeWidth={2.4} className="text-[#0076D9]" />}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

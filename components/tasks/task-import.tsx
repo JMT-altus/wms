@@ -154,7 +154,7 @@ export function TaskImport({
         <button
           type="button"
           onClick={downloadTemplate}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6DEEB] bg-white px-3 h-8 text-[13px] font-semibold text-[#334155] hover:bg-[#F5F8FE] hover:border-[#B8CCEE] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4DEEA] bg-white px-3 h-8 text-[13px] font-semibold text-[#314155] hover:bg-[#F4F9FE] hover:border-[#B3CDED] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
         >
           <Download size={14} strokeWidth={2.2} />
           Download template
@@ -173,7 +173,7 @@ export function TaskImport({
           setDragging(false);
           onPick(e.dataTransfer.files?.[0] ?? null);
         }}
-        className="group flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-6 cursor-pointer transition-all hover:border-[#9fb2d1] hover:bg-[#F5F8FE]"
+        className="group flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-6 cursor-pointer transition-all hover:border-[#9bb4d0] hover:bg-[#F4F9FE]"
         style={{
           borderColor: dragging ? "var(--color-altus-red)" : "var(--color-hairline-strong)",
           background: dragging ? "var(--color-red-bg, #eff6ff)" : "var(--color-surface-soft)",
@@ -354,7 +354,7 @@ export function TaskImport({
                 onClick={commit}
                 disabled={committing || preview.validCount === 0}
                 className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-chip text-[15px] font-bold transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:translate-y-0"
-                style={{ background: "linear-gradient(135deg, rgb(2, 99, 204), rgb(0, 66, 138))", boxShadow: "0 4px 12px rgba(10,108,255,0.28)" }}
+                style={{ background: "linear-gradient(135deg, rgb(0, 102, 190), rgb(0, 68, 129))", boxShadow: "0 4px 12px rgba(0,118,217,0.28)" }}
               >
                 {committing ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} strokeWidth={2.4} />}
                 {committing ? "Importing…" : `Import ${preview.validCount} task${preview.validCount === 1 ? "" : "s"}`}

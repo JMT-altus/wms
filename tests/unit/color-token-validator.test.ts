@@ -9,7 +9,7 @@ describe("colorTokenSchema", () => {
     },
   );
 
-  it.each(["#a855f7", "#fff", "#FFAA00", "#1a2b3cff", "#ABCD"])(
+  it.each(["#4b75ff", "#fff", "#67C5FF", "#1b2a3cff", "#ACBACADD"])(
     "accepts hex %s",
     (t) => {
       expect(colorTokenSchema.safeParse(t).success).toBe(true);

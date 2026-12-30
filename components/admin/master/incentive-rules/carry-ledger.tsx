@@ -35,7 +35,7 @@ function WithReason({ label, action, tone = "plain", onSubmit }: { label: string
         type="button"
         disabled={busy || !reason.trim()}
         className={BTN}
-        style={{ background: bg ?? "#0B4FB8" }}
+        style={{ background: bg ?? "#0055A1" }}
         onClick={async () => {
           setBusy(true);
           const ok = await onSubmit(reason.trim());

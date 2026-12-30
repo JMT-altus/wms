@@ -233,7 +233,7 @@ export function FieldAccessManager({
           Super-admins and admins get rights automatically, except the rows marked <strong>Sensitive</strong>:
           those need an explicit grant, and only a super-admin can grant or revoke them — to a person or organisation-wide, never to a
           department. Module-level access (which workspaces someone can
-          open at all) lives in <a href="/admin/access" className="font-bold" style={{ color: "#0A6CFF" }}>Access</a>.
+          open at all) lives in <a href="/admin/access" className="font-bold" style={{ color: "#0076D9" }}>Access</a>.
         </p>
       </div>
 
@@ -267,9 +267,9 @@ export function FieldAccessManager({
                 className="text-left uppercase tracking-[0.08em] text-ink-subtle"
                 style={{ fontSize: 11, fontWeight: 700 }}
               >
-                <th className="px-4 py-3">Field</th>
-                <th className="px-4 py-3" style={{ width: 250 }}>Setting</th>
-                <th className="px-4 py-3">Effective</th>
+                <th className="px-3 py-2">Field</th>
+                <th className="px-3 py-2" style={{ width: 250 }}>Setting</th>
+                <th className="px-3 py-2">Effective</th>
               </tr>
             </thead>
             <tbody>
@@ -294,7 +294,7 @@ export function FieldAccessManager({
                     </tr>
                   )}
                   <tr className="border-t" style={{ borderColor: "var(--color-hairline)" }}>
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-1.5">
                       <p className="font-bold text-ink-strong" style={{ fontSize: 14.5 }}>
                         {f.label}
                         {f.sensitive && (
@@ -322,7 +322,7 @@ export function FieldAccessManager({
                         )
                       )}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-1.5">
                       <div className="inline-flex rounded-pill overflow-hidden" style={{ border: "1px solid var(--color-hairline)" }}>
                         {(
                           [
@@ -332,7 +332,7 @@ export function FieldAccessManager({
                           ] as [FieldAccessLevel, string, typeof Check][]
                         ).map(([lv, label, Icon]) => {
                           const on = level === lv;
-                          const tone = lv === "allow" ? "#15803d" : lv === "deny" ? "#b91c1c" : "#475569";
+                          const tone = lv === "allow" ? "#15803d" : lv === "deny" ? "#b91c1c" : "#455569";
                           return (
                             <button
                               key={lv}
@@ -346,7 +346,7 @@ export function FieldAccessManager({
                               onClick={() => apply(f.key, lv)}
                               aria-label={`${label}: ${f.label}`}
                               aria-pressed={on}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 font-bold disabled:opacity-45"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-bold disabled:opacity-45"
                               style={{
                                 fontSize: 13,
                                 background: on ? tone : "var(--color-surface-soft)",
@@ -360,7 +360,7 @@ export function FieldAccessManager({
                         })}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-1.5">
                       <span
                         className="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 font-bold"
                         style={{

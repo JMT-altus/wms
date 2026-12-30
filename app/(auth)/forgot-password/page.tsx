@@ -24,7 +24,7 @@ export default async function ForgotPasswordPage() {
         <div
           className="mt-5 pt-5 text-center text-[12px]"
           style={{
-            borderTop: "1px solid rgba(15, 23, 42, 0.06)",
+            borderTop: "1px solid rgba(10, 24, 42, 0.06)",
             color: "var(--color-ink-subtle)",
           }}
         >

@@ -110,7 +110,7 @@ function PeriodField({ action, values, month }: { action: string; values: Filter
     <div className="grid gap-0.5 text-[11.5px] font-semibold text-ink-muted">
       <span className="flex items-center gap-2">
         Period
-        <span role="group" aria-label="Period" className="inline-flex rounded-lg bg-[#EEF2F7] p-0.5">
+        <span role="group" aria-label="Period" className="inline-flex rounded-lg bg-[#EDF2F7] p-0.5">
           {seg("month", "Month")}
           {seg("range", "Date range")}
         </span>
@@ -230,7 +230,7 @@ export function FilterBar({
 }
 
 export function MonthStatus({ status }: { status: string }) {
-  const st = MONTH_STATUS[status] ?? { label: status, color: "#475569", bg: "#F1F5F9" };
+  const st = MONTH_STATUS[status] ?? { label: status, color: "#455569", bg: "#F1F5F9" };
   return (
     <span className="inline-flex whitespace-nowrap rounded px-1.5 py-0.5 text-[11.5px] font-bold" style={{ color: st.color, background: st.bg }}>
       {st.label}
@@ -258,7 +258,7 @@ export function CategoryName({ category }: { category: CalcCat }) {
   );
 }
 
-const TONE: Record<ActionTone, string> = { action: "#0B4FB8", wait: "#B45309", none: "#64748B", bad: "#B91C1C" };
+const TONE: Record<ActionTone, string> = { action: "#0055A1", wait: "#B45309", none: "#62758A", bad: "#B91C1C" };
 export function ActionText({ label, tone }: { label: string; tone: ActionTone }) {
   return (
     <span className="text-[12.5px] font-semibold" style={{ color: TONE[tone] }}>
@@ -273,7 +273,7 @@ const STATE_LABEL: Record<StageState, string> = { done: "done", blocked: "blocke
 export function StageMark({ stage, state, index, note }: { stage: StageKey; state: StageState; index: number; note?: string | null }) {
   const s = STAGES.find((x) => x.key === stage)!;
   const style: React.CSSProperties =
-    state === "done" ? { background: "#047857", color: "#fff" } : state === "blocked" ? { background: "#B91C1C", color: "#fff" } : state === "na" ? { background: "#F1F5F9", color: "#94A3B8" } : { background: "#fff", color: "#94A3B8", border: "1px solid #CBD5E1" };
+    state === "done" ? { background: "#047857", color: "#fff" } : state === "blocked" ? { background: "#B91C1C", color: "#fff" } : state === "na" ? { background: "#F1F5F9", color: "#93A4B8" } : { background: "#fff", color: "#93A4B8", border: "1px solid #CAD5E1" };
   return (
     <span className="inline-flex flex-col items-center gap-0.5" title={`${s.label}: ${STATE_LABEL[state]}. ${s.evidence}`}>
       <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full text-[10.5px] font-bold" style={style}>

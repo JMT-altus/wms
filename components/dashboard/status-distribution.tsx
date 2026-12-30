@@ -55,7 +55,7 @@ export function StatusDistributionChart({
     return (
       <section
         className="rounded-section bg-surface-card border border-hairline p-8 max-md:p-5"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <Header isAdmin={isAdmin} archived={summary.archived} />
         <p className="mt-3 text-body-lg text-ink-subtle">
@@ -69,7 +69,7 @@ export function StatusDistributionChart({
     <section
       className="rounded-section bg-white border border-hairline-strong p-4 max-md:p-3.5"
       style={{
-        boxShadow: "0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -16px rgba(15, 23, 42, 0.18)",
+        boxShadow: "0 1px 2px rgba(10, 24, 42, 0.06), 0 8px 24px -16px rgba(10, 24, 42, 0.18)",
         opacity: 0,
         animation: "fadeUp 500ms ease-out 500ms forwards",
       }}
@@ -88,7 +88,7 @@ export function StatusDistributionChart({
           height: 26,
           borderRadius: 8,
           background: "var(--color-surface-track)",
-          boxShadow: "inset 0 1px 2px rgba(15,23,42,0.06)",
+          boxShadow: "inset 0 1px 2px rgba(10,24,42,0.06)",
         }}
         role="img"
         aria-label={`Tasks by status: ${rows
@@ -124,7 +124,7 @@ export function StatusDistributionChart({
                   className="tabular-nums font-bold"
                   style={{
                     fontSize: 12,
-                    color: dark ? "#1f2937" : "#ffffff",
+                    color: dark ? "#1e2936" : "#ffffff",
                     textShadow: dark
                       ? "0 1px 1px rgba(255,255,255,0.4)"
                       : "0 1px 2px rgba(0,0,0,0.28)",
@@ -171,8 +171,8 @@ function Header({ isAdmin, archived }: { isAdmin: boolean; archived: number }) {
           aria-hidden
           className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full"
           style={{
-            background: "#EEF2F8",
-            color: "#14336B",
+            background: "#EDF3F8",
+            color: "#003669",
           }}
         >
           <PieChart size={18} strokeWidth={2.2} />
@@ -203,7 +203,7 @@ function Header({ isAdmin, archived }: { isAdmin: boolean; archived: number }) {
         <div className="shrink-0 flex items-center gap-2">
           <Link
             href={"/archived" as Route}
-            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-[#F1F5FB] hover:text-[#0B2250] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-[#F0F5FB] hover:text-[#00244C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none"
             style={{
               background: "#FFFFFF",
               border: "1px solid var(--color-hairline-strong)",
@@ -215,10 +215,10 @@ function Header({ isAdmin, archived }: { isAdmin: boolean; archived: number }) {
           </Link>
           <Link
             href={"/tasks/kanban" as Route}
-            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-lg text-[13.5px] font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none"
+            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-lg text-[13.5px] font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none"
             style={{
-              background: "#0A6CFF",
-              boxShadow: "0 1px 2px rgba(10, 108, 255, 0.3)",
+              background: "#0076D9",
+              boxShadow: "0 1px 2px rgba(0, 118, 217, 0.3)",
             }}
           >
             <LayoutGrid size={15} strokeWidth={2.4} />

@@ -24,7 +24,7 @@ const COLS: { key: Exclude<SortKey, "name">; label: string }[] = [
 const TITLE = "Sent-Back Work, by Person and by How Overdue";
 
 function Cell({ value, strong = false }: { value: number; strong?: boolean }) {
-  if (value === 0) return <span className="text-[14px] tabular-nums text-[#c3cad6]">0</span>;
+  if (value === 0) return <span className="text-[14px] tabular-nums text-[#c1cbd5]">0</span>;
   return (
     <span
       className="text-[15px] font-bold tabular-nums"
@@ -160,12 +160,12 @@ export function SentBackWork({ rows }: { rows: DashboardInsights["sentBack"] }) 
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {rows.length === 0 ? (
           <div className="mx-auto flex max-w-[460px] flex-col items-center px-4 py-10 text-center">
-            <span className="inline-flex size-12 items-center justify-center rounded-full bg-[#EEF1F6] text-ink-soft">
+            <span className="inline-flex size-12 items-center justify-center rounded-full bg-[#EDF2F6] text-ink-soft">
               <XCircle size={22} strokeWidth={2.2} aria-hidden />
             </span>
             <p className="mt-4 text-[17px] font-bold text-ink-strong">No tasks awaiting re-work</p>
@@ -178,7 +178,7 @@ export function SentBackWork({ rows }: { rows: DashboardInsights["sentBack"] }) 
           <>
             <div
               className="mb-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-xl p-1"
-              style={{ background: "#EEF3FB" }}
+              style={{ background: "#EDF3FB" }}
               role="tablist"
               aria-label="Teams"
             >
@@ -215,7 +215,7 @@ export function SentBackWork({ rows }: { rows: DashboardInsights["sentBack"] }) 
                   </thead>
                   <tbody>
                     {COLS.map((c) => (
-                      <tr key={c.key} className="border-b border-[#EEF1F6] last:border-b-0">
+                      <tr key={c.key} className="border-b border-[#EDF2F6] last:border-b-0">
                         <td className="px-3 py-1.5 text-[13px] font-bold whitespace-nowrap text-ink-strong">{c.label}</td>
                         {sorted.map((r) => (
                           <td key={r.employeeId} className="px-3 py-1.5 text-center">
@@ -258,7 +258,7 @@ export function SentBackWork({ rows }: { rows: DashboardInsights["sentBack"] }) 
                         }}
                         className="group cursor-pointer"
                       >
-                        <td className="rounded-l-xl bg-[#F6F8FC] px-3 py-1.5 whitespace-nowrap group-hover:bg-[#EEF3FB]">
+                        <td className="rounded-l-xl bg-[#F5F8FC] px-3 py-1.5 whitespace-nowrap group-hover:bg-[#EDF3FB]">
                           <span className="inline-flex items-center gap-3">
                             <EmployeeAvatar name={r.name} size="sm" />
                             <span className="leading-tight">
@@ -272,7 +272,7 @@ export function SentBackWork({ rows }: { rows: DashboardInsights["sentBack"] }) 
                         {COLS.map((c, i) => (
                           <td
                             key={c.key}
-                            className={`bg-[#F6F8FC] px-3 py-1.5 text-center group-hover:bg-[#EEF3FB] ${
+                            className={`bg-[#F5F8FC] px-3 py-1.5 text-center group-hover:bg-[#EDF3FB] ${
                               i === COLS.length - 1 ? "rounded-r-xl" : ""
                             }`}
                           >

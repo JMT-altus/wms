@@ -17,7 +17,7 @@ import {
 import type { AdminInstallmentRow } from "@/lib/queries/outstanding";
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD5E1] px-2.5 py-1.5 text-[14px] bg-white";
+  "w-full rounded-md border border-[#CAD5E1] px-2.5 py-1.5 text-[14px] bg-white";
 
 /**
  * Admin installment editor for a single contract. Lazy-loads the contract's
@@ -72,10 +72,10 @@ export function InstallmentEditor({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             Installments — {clientName}
           </Dialog.Title>
-          <Dialog.Description className="text-[15px] text-[#64748B] mb-4" style={{ lineHeight: 1.5 }}>
+          <Dialog.Description className="text-[15px] text-[#62758A] mb-4" style={{ lineHeight: 1.5 }}>
             Edit a due date or amount to override the auto-generated schedule.
             Override rows survive a re-materialization; engine rows are
             regenerated whenever the contract is saved.
@@ -84,23 +84,23 @@ export function InstallmentEditor({
           {loadError && (
             <div
               role="alert"
-              className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE] mb-4"
+              className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4] mb-4"
             >
               {loadError}
             </div>
           )}
 
           {rows === null ? (
-            <p className="text-[14px] text-[#94A3B8] py-6 text-center">Loading…</p>
+            <p className="text-[14px] text-[#93A4B8] py-6 text-center">Loading…</p>
           ) : rows.length === 0 ? (
-            <p className="text-[14px] text-[#94A3B8] py-6 text-center">
+            <p className="text-[14px] text-[#93A4B8] py-6 text-center">
               No installments yet.
             </p>
           ) : (
             <div className="overflow-hidden rounded-lg border border-[#E2E8F0] mb-4">
               <table className="w-full text-[14px]">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-[0.06em] text-[#64748B] font-bold border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                  <tr className="text-left text-[11px] uppercase tracking-[0.06em] text-[#62758A] font-bold border-b border-[#E2E8F0] bg-[#F7FAFE]">
                     <th className="px-3 py-2.5">Period</th>
                     <th className="px-3 py-2.5">Due date</th>
                     <th className="px-3 py-2.5 tabular-nums">Amount</th>
@@ -124,7 +124,7 @@ export function InstallmentEditor({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-md py-2.5 px-5 text-[14px] font-medium text-[#64748B]"
+                className="rounded-md py-2.5 px-5 text-[14px] font-medium text-[#62758A]"
               >
                 Done
               </button>
@@ -193,7 +193,7 @@ function InstallmentRow({
 
   return (
     <tr className="border-b border-[#E2E8F0] last:border-b-0">
-      <td className="px-3 py-2.5 text-[#0F172A]">
+      <td className="px-3 py-2.5 text-[#0A182A]">
         <span className="inline-flex items-center gap-1.5">
           {row.periodIndex === null ? "Ad-hoc" : `#${row.periodIndex + 1}`}
           {row.isOverride && (
@@ -214,7 +214,7 @@ function InstallmentRow({
             className={INPUT_CLASS}
           />
         ) : (
-          <span className="text-[#0F172A] tabular-nums">{fmtDate(row.dueDate) || row.dueDate}</span>
+          <span className="text-[#0A182A] tabular-nums">{fmtDate(row.dueDate) || row.dueDate}</span>
         )}
       </td>
       <td className="px-3 py-2.5 tabular-nums">
@@ -228,9 +228,9 @@ function InstallmentRow({
             className={INPUT_CLASS}
           />
         ) : (
-          <span className="text-[#0F172A]">{formatInr(row.amount)}</span>
+          <span className="text-[#0A182A]">{formatInr(row.amount)}</span>
         )}
-        {error && <p className="text-[12px] text-[#0751BE] mt-1">{error}</p>}
+        {error && <p className="text-[12px] text-[#0057A4] mt-1">{error}</p>}
       </td>
       <td className="px-3 py-2.5 text-right whitespace-nowrap">
         {editing ? (
@@ -255,7 +255,7 @@ function InstallmentRow({
               }}
               disabled={pending}
               aria-label="Cancel"
-              className="inline-flex items-center justify-center size-8 rounded-md border border-[#CBD5E1] text-[#64748B] disabled:opacity-50"
+              className="inline-flex items-center justify-center size-8 rounded-md border border-[#CAD5E1] text-[#62758A] disabled:opacity-50"
             >
               <X size={15} strokeWidth={2.4} />
             </button>
@@ -267,7 +267,7 @@ function InstallmentRow({
               onClick={() => setEditing(true)}
               disabled={pending}
               aria-label="Edit installment"
-              className="inline-flex items-center justify-center size-8 rounded-md border border-[#CBD5E1] text-[#64748B] hover:text-[#0F172A] disabled:opacity-50"
+              className="inline-flex items-center justify-center size-8 rounded-md border border-[#CAD5E1] text-[#62758A] hover:text-[#0A182A] disabled:opacity-50"
             >
               <Pencil size={15} strokeWidth={2.2} />
             </button>
@@ -276,7 +276,7 @@ function InstallmentRow({
               onClick={remove}
               disabled={pending}
               aria-label="Delete installment"
-              className="inline-flex items-center justify-center size-8 rounded-md border border-[#BFDBFE] text-[#0751BE] hover:bg-[#EFF6FF] disabled:opacity-50"
+              className="inline-flex items-center justify-center size-8 rounded-md border border-[#BFDBFE] text-[#0057A4] hover:bg-[#EFF6FF] disabled:opacity-50"
             >
               <Trash2 size={15} strokeWidth={2.2} />
             </button>
@@ -318,13 +318,13 @@ function AddAdhocRow({
   }
 
   return (
-    <div className="rounded-lg border border-dashed border-[#CBD5E1] p-3.5">
-      <p className="text-[13px] font-semibold uppercase tracking-wide text-[#64748B] mb-2.5">
+    <div className="rounded-lg border border-dashed border-[#CAD5E1] p-3.5">
+      <p className="text-[13px] font-semibold uppercase tracking-wide text-[#62758A] mb-2.5">
         Add ad-hoc installment
       </p>
       <div className="flex items-end gap-2.5 flex-wrap">
         <div>
-          <label className="block text-[12px] font-semibold text-[#0F172A] mb-1">
+          <label className="block text-[12px] font-semibold text-[#0A182A] mb-1">
             Due date
           </label>
           <DateField
@@ -334,7 +334,7 @@ function AddAdhocRow({
           />
         </div>
         <div>
-          <label className="block text-[12px] font-semibold text-[#0F172A] mb-1">
+          <label className="block text-[12px] font-semibold text-[#0A182A] mb-1">
             Amount (₹)
           </label>
           <input
@@ -352,13 +352,13 @@ function AddAdhocRow({
           onClick={add}
           disabled={pending}
           className="inline-flex items-center gap-1.5 rounded-md py-2 px-4 text-[14px] font-medium text-white disabled:opacity-50"
-          style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+          style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
         >
           <Plus size={15} strokeWidth={2.4} />
           {pending ? "Adding…" : "Add"}
         </button>
       </div>
-      {error && <p className="text-[13px] text-[#0751BE] mt-2">{error}</p>}
+      {error && <p className="text-[13px] text-[#0057A4] mt-2">{error}</p>}
     </div>
   );
 }

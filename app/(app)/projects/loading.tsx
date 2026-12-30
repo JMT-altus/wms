@@ -5,7 +5,7 @@ export default function ProjectsLoading() {
   return (
     <>
       <PageBuffering label="Loading projects…" />
-      <div className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-[color:var(--color-hairline,#e5e7eb)] bg-white/70 backdrop-blur" />
+      <div className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-[color:var(--color-hairline,#e4e8eb)] bg-white/70 backdrop-blur" />
       <main className="mx-auto max-w-[1480px] px-12 max-md:px-4 pt-10 pb-20 w-full">
         {/* Page header skeleton */}
         <div className="mb-10 flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
@@ -30,7 +30,7 @@ export default function ProjectsLoading() {
           {/* Detail card */}
           <article
             className="rounded-section bg-surface-card border border-hairline px-10 py-9 max-md:px-6 max-md:py-7"
-            style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
           >
             <div className="pb-6 mb-8 border-b border-hairline">
               <Skeleton className="h-3 w-16 mb-3" />

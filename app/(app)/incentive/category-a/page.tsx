@@ -18,7 +18,7 @@ export default async function TrackerCategoryAPage({ searchParams }: { searchPar
   const rights = await incentiveCalcRights(me);
   const sp = await searchParams;
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <CategoryBar category="A" view="calculation" program={sp.program} month={sp.month} />
       <CategoryACalculationScreen
         me={me}

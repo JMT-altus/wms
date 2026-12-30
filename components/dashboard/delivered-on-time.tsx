@@ -31,7 +31,7 @@ function Gauge({ pct }: { pct: number }) {
   return (
     <div className="relative mx-auto w-[240px]" role="img" aria-label={`${pct}% delivered on time`}>
       <svg viewBox="0 0 180 100" className="w-full">
-        <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#E8EAEE" strokeWidth="14" strokeLinecap="round" />
+        <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#E7EBEE" strokeWidth="14" strokeLinecap="round" />
         {pct > 0 && (
           <path
             d="M 20 90 A 70 70 0 0 1 160 90"
@@ -69,7 +69,7 @@ function StatCard({
   tone: "slate" | "green" | "red";
   emphasised?: boolean;
 }) {
-  const color = tone === "green" ? "#059669" : tone === "red" ? "#dc2626" : "#334155";
+  const color = tone === "green" ? "#059669" : tone === "red" ? "#dc2626" : "#314155";
   return (
     <div
       className="rounded-xl bg-white px-3.5 py-2.5"
@@ -166,7 +166,7 @@ export function DeliveredOnTime({
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {total === 0 ? (
@@ -237,7 +237,7 @@ export function DeliveredOnTime({
                               router.push(`/tasks/${t.id}` as Route);
                             }
                           }}
-                          className="cursor-pointer border-b border-[#EEF1F6] last:border-b-0 hover:bg-[#F7F9FD]"
+                          className="cursor-pointer border-b border-[#EDF2F6] last:border-b-0 hover:bg-[#F6FAFD]"
                         >
                           <td className="max-w-[360px] px-3 py-2">
                             <span className="block truncate text-[14px] font-bold text-ink-strong" title={t.title}>{t.title}</span>
@@ -257,7 +257,7 @@ export function DeliveredOnTime({
                   </table>
                 </div>
               )}
-              <p className="border-t border-hairline bg-[#F7F9FC] px-3 py-2 text-[11.5px] font-bold text-ink-subtle">
+              <p className="border-t border-hairline bg-[#F6FAFD] px-3 py-2 text-[11.5px] font-bold text-ink-subtle">
                 Showing {rows.length} of {late.tasks.length}
                 {hiddenNote}
               </p>

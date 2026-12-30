@@ -12,7 +12,7 @@ export default function TasksLoading() {
   return (
     <>
       {/* Header placeholder — height comes from --app-header-h so it always matches */}
-      <div className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-[color:var(--color-hairline,#e5e7eb)] bg-white/70 backdrop-blur" />
+      <div className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-[color:var(--color-hairline,#e4e8eb)] bg-white/70 backdrop-blur" />
 
       {/* Filter bar shell */}
       <div className="px-6 max-md:px-4 py-3 flex items-center gap-2 flex-wrap">
@@ -36,12 +36,12 @@ export default function TasksLoading() {
         </div>
 
         {/* Table rows */}
-        <div className="rounded-xl border border-[color:var(--color-hairline,#e5e7eb)] overflow-hidden">
+        <div className="rounded-xl border border-[color:var(--color-hairline,#e4e8eb)] overflow-hidden">
           <Skeleton className="h-10 w-full rounded-none" />
           {Array.from({ length: 12 }).map((_, i) => (
             <Skeleton
               key={i}
-              className="h-12 w-full rounded-none border-t border-[color:var(--color-hairline,#e5e7eb)]"
+              className="h-12 w-full rounded-none border-t border-[color:var(--color-hairline,#e4e8eb)]"
             />
           ))}
         </div>

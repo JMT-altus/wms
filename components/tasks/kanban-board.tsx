@@ -190,8 +190,8 @@ function accentFor(col: ColId, tones: Record<TaskStatus, StatusColorToken>) {
   const tone = isArchive ? null : tones[col as TaskStatus];
   return {
     isArchive,
-    accent: isArchive ? "#94a3b8" : `var(--color-${tone})`,
-    accentDeep: isArchive ? "#64748b" : `var(--color-${tone}-deep)`,
+    accent: isArchive ? "#93a4b8" : `var(--color-${tone})`,
+    accentDeep: isArchive ? "#62758a" : `var(--color-${tone}-deep)`,
     accentBgLight: isArchive ? "#f1f5f9" : `var(--color-${tone}-bg)`,
   };
 }
@@ -211,7 +211,7 @@ function accentFor(col: ColId, tones: Record<TaskStatus, StatusColorToken>) {
  * task module does not otherwise depend on the plan module and one shared
  * colour is not worth the edge between them. If either moves, move both.
  */
-const SIDE_TONE = { doer: "#0891B2", initiator: "#7C3AED" } as const;
+const SIDE_TONE = { doer: "#2E8EBB", initiator: "#7C3AED" } as const;
 
 export function KanbanBoard({
   tasks,
@@ -757,7 +757,7 @@ export function KanbanBoard({
           {/* No running total here — every column carries its own count badge,
               which is the number you actually want when scanning the board. */}
           <div
-            className="kanban-scroll flex items-stretch gap-2 overflow-x-auto overflow-y-hidden rounded-xl bg-[#F4F6FA] p-1.5 pb-2.5 max-sm:snap-x max-sm:snap-mandatory"
+            className="kanban-scroll flex items-stretch gap-2 overflow-x-auto overflow-y-hidden rounded-xl bg-[#F3F6FA] p-1.5 pb-2.5 max-sm:snap-x max-sm:snap-mandatory"
             style={{ height: "calc(100dvh - 232px)", minHeight: 360 }}
           >
             {/* Unassigned pool — pinned first, not reorderable and not a drop
@@ -818,7 +818,7 @@ function SideToggle({
     { key: "initiator", label: "Initiator" },
   ];
   return (
-    <div className="mb-2 flex items-center gap-2">
+    <div className="mb-1 flex items-center gap-2">
       <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">
         Status view
       </span>
@@ -836,8 +836,8 @@ function SideToggle({
               role="tab"
               aria-selected={active}
               onClick={() => onChange(o.key)}
-              className={`h-7 rounded-md px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none ${
-                active ? "bg-altus-red text-white" : "text-ink-soft hover:bg-[#EEF2F8] hover:text-ink-strong"
+              className={`h-7 rounded-md px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none ${
+                active ? "bg-altus-red text-white" : "text-ink-soft hover:bg-[#EDF3F8] hover:text-ink-strong"
               }`}
             >
               {o.label}
@@ -894,7 +894,7 @@ function KanbanColumn({
         border: `1px solid ${isCardOver ? accent : "var(--color-hairline-strong)"}`,
         borderTop: `2px solid ${accent}`,
         opacity: isDragging ? 0.5 : 1,
-        boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+        boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         touchAction: "manipulation",
       }}
     >
@@ -964,7 +964,7 @@ function UnassignedColumn({
         background: "#ffffff",
         border: "1px solid var(--color-hairline-strong)",
         borderTop: `2px solid ${accent}`,
-        boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+        boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
       }}
     >
       <div className="flex shrink-0 items-center gap-2 px-2.5 pt-2 pb-1.5">
@@ -1085,7 +1085,7 @@ function KanbanCard({
       <Tooltip.Root delayDuration={650}>
         <Tooltip.Trigger asChild>
           <div
-            className="group rounded-lg border border-hairline-strong bg-white px-1.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-200 hover:border-[#9fb2d1] hover:shadow-md"
+            className="group rounded-lg border border-hairline-strong bg-white px-1.5 py-1.5 shadow-[0_1px_2px_rgba(10,24,42,0.05)] transition-all duration-200 hover:border-[#9bb4d0] hover:shadow-md"
             style={{ borderLeft: `3px solid ${accent}` }}
           >
             <div className="flex items-start justify-between gap-2">
@@ -1112,7 +1112,7 @@ function KanbanCard({
                 things you triage by, in the order you read them. */}
             <div className="mt-1 flex items-center gap-1 flex-wrap">
               {t.taskNo != null && (
-                <span className="rounded-md bg-[#f1f4f9] px-1 py-px text-[10.5px] font-bold tabular-nums text-ink-soft">
+                <span className="rounded-md bg-[#f0f4f9] px-1 py-px text-[10.5px] font-bold tabular-nums text-ink-soft">
                   #{t.taskNo}
                 </span>
               )}
@@ -1223,7 +1223,7 @@ function GoalCard({ g }: { g: BoardGoal }) {
   return (
     <Link
       href={`/weekly-goals?week=${g.weekStart}&emp=${g.employeeId}` as Route}
-      className="block rounded-chip border border-hairline bg-white p-3 shadow-[0_4px_14px_-12px_rgba(15,23,42,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:border-altus-red/40 hover:shadow-lg"
+      className="block rounded-chip border border-hairline bg-white p-3 shadow-[0_4px_14px_-12px_rgba(10,24,42,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:border-altus-red/40 hover:shadow-lg"
       style={{ borderLeft: "3px solid var(--color-altus-red)" }}
     >
       <div className="flex items-center justify-between gap-2">
@@ -1259,7 +1259,7 @@ function GoalCard({ g }: { g: BoardGoal }) {
 
       <div
         className="mt-2.5 h-1.5 w-full overflow-hidden rounded-pill"
-        style={{ background: "#eef0f3" }}
+        style={{ background: "#edf1f4" }}
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
@@ -1356,7 +1356,7 @@ function TaskHoverCard({
         width: 320,
         maxWidth: "calc(100vw - 32px)",
         border: "1px solid var(--color-hairline-strong)",
-        boxShadow: "0 12px 32px -12px rgba(15,23,42,0.28), 0 2px 6px rgba(15,23,42,0.08)",
+        boxShadow: "0 12px 32px -12px rgba(10,24,42,0.28), 0 2px 6px rgba(10,24,42,0.08)",
       }}
     >
       <span

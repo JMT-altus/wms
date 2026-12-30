@@ -14,9 +14,9 @@ export function WelcomeHero() {
         className="rounded-section p-16 max-md:p-8 text-center"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(10, 108, 255, 0.10), transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)",
+            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0, 118, 217, 0.10), transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)",
           border: "1px solid var(--color-hairline)",
-          boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+          boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
         }}
       >
         <h1
@@ -48,8 +48,8 @@ export function WelcomeHero() {
             className="text-cta text-white px-6 py-3 rounded-chip inline-flex items-center gap-2"
             style={{
               background:
-                "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
-              boxShadow: "0 4px 12px rgba(10, 108, 255, 0.25)",
+                "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
+              boxShadow: "0 4px 12px rgba(0, 118, 217, 0.25)",
             }}
           >
             Open Supabase Studio →

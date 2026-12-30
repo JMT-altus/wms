@@ -30,15 +30,15 @@ export function AttachmentField({
 
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
         {label}
-        {required && <span className="text-[#0A6CFF] ml-0.5">*</span>}
+        {required && <span className="text-[#0076D9] ml-0.5">*</span>}
       </label>
 
       {file ? (
-        <div className="flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3.5 py-2.5">
-          <Paperclip size={16} className="shrink-0 text-[#64748B]" />
-          <span className="flex-1 truncate text-[15px] text-[#0F172A]">{file.name}</span>
+        <div className="flex items-center gap-2 rounded-md border border-[#CAD5E1] bg-white px-3.5 py-2.5">
+          <Paperclip size={16} className="shrink-0 text-[#62758A]" />
+          <span className="flex-1 truncate text-[15px] text-[#0A182A]">{file.name}</span>
           <button
             type="button"
             onClick={() => {
@@ -46,7 +46,7 @@ export function AttachmentField({
               if (inputRef.current) inputRef.current.value = "";
             }}
             aria-label="Remove file"
-            className="shrink-0 rounded p-1 text-[#64748B] hover:text-[#0751BE]"
+            className="shrink-0 rounded p-1 text-[#62758A] hover:text-[#0057A4]"
           >
             <X size={16} />
           </button>
@@ -67,15 +67,15 @@ export function AttachmentField({
           }}
           className={`flex w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed px-3.5 py-6 text-center transition-colors ${
             dragging
-              ? "border-[#0A6CFF] bg-[#EFF6FF]"
-              : "border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#94A3B8]"
+              ? "border-[#0076D9] bg-[#EFF6FF]"
+              : "border-[#CAD5E1] bg-[#F7FAFE] hover:border-[#93A4B8]"
           }`}
         >
-          <Paperclip size={18} className="text-[#94A3B8]" />
-          <span className="text-[14px] font-medium text-[#0F172A]">
+          <Paperclip size={18} className="text-[#93A4B8]" />
+          <span className="text-[14px] font-medium text-[#0A182A]">
             Click to upload or drag &amp; drop
           </span>
-          <span className="text-[13px] text-[#64748B]">Max 25 MB</span>
+          <span className="text-[13px] text-[#62758A]">Max 25 MB</span>
         </button>
       )}
 

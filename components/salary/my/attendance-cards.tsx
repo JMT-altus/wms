@@ -69,7 +69,7 @@ export function AttendanceSummaryCards({ a, error, scope = "me", employees, subj
   }
   return (
     <section aria-label="Attendance summary" className="grid gap-2.5" data-scope={scope}>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+      <div className="flex flex-wrap gap-3 max-sm:gap-2">
         <Card
           icon={<CalendarCheck size={16} aria-hidden />}
           tone={TONE.teal}
@@ -107,8 +107,8 @@ export function AttendanceSummaryCards({ a, error, scope = "me", employees, subj
 
 function Card({ icon, tone, label, value, sub, testId }: { icon: ReactNode; tone: ToneColors; label: string; value: ReactNode; sub: string; testId?: string }) {
   return (
-    <div className="flex min-h-[84px] items-start gap-3 px-3.5 py-3" style={SURFACE}>
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: tone.bg, color: tone.fg }}>
+    <div className="flex min-h-[88px] flex-1 basis-[180px] items-start gap-3 px-3.5 py-3 max-sm:basis-[140px] max-sm:flex-col max-sm:gap-2 max-sm:px-3" style={{ ...SURFACE, borderTop: `3px solid ${tone.solid}` }}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: tone.bg, color: tone.fg }}>
         {icon}
       </span>
       <div className="min-w-0">

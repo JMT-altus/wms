@@ -71,7 +71,7 @@ export function AttendanceWeeklyReport({
 
       <div
         className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-lg px-4 py-3 text-[13px] tabular-nums"
-        style={{ background: "#F3F6FA", color: SLATE }}
+        style={{ background: "#F2F6FA", color: SLATE }}
         aria-label="Month total"
       >
         <span className="font-bold uppercase tracking-[0.08em]" style={{ color: NAVY }}>
@@ -109,7 +109,7 @@ function WeekBlock({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={id}
-        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-4 py-3 text-left transition-colors hover:bg-[#F6F8FB] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0A6CFF]"
+        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-4 py-3 text-left transition-colors hover:bg-[#F5F8FC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0076D9]"
       >
         <span className="min-w-0">
           <span className="text-[13px] font-extrabold uppercase tracking-[0.06em]" style={{ color: NAVY }}>
@@ -182,7 +182,7 @@ function DayRowView({
               onClick={onSelect}
               aria-expanded={isSelected}
               aria-label={`Manage ${fmtDate(r.date)}`}
-              className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#0A6CFF]"
+              className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#0076D9]"
             >
               {fmtDate(r.date)}
             </button>
@@ -215,7 +215,7 @@ function DayRowView({
       </tr>
       {manageable && isSelected && (
         <tr style={{ borderTop: `1px solid ${BORDER_SOFT}` }}>
-          <td colSpan={REPORT_COLUMNS.length} className="px-2 py-2" style={{ background: "#F8FAFD" }}>
+          <td colSpan={REPORT_COLUMNS.length} className="px-2 py-2" style={{ background: "#F7FAFE" }}>
             {manage!(r, onSelect)}
           </td>
         </tr>

@@ -889,8 +889,8 @@ export function TaskTable({
           so drawing them on the same kind of surface says they belong to it
           rather than floating loose above the page. */}
       <div
-        className="tt-toolbar mb-2 flex items-center gap-2 flex-wrap rounded-section border border-hairline bg-surface-card px-2.5 py-1.5"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        className="tt-toolbar mb-1.5 flex items-center gap-2 flex-wrap rounded-section border border-hairline bg-surface-card px-2.5 py-1.5"
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <div className="flex items-center gap-3 flex-wrap min-w-0">
           <GroupByControl value={groupBy} onChange={setGroupBy} />
@@ -956,7 +956,7 @@ export function TaskTable({
         // Cap the table to the viewport and scroll it internally so the
         // sticky header row below stays frozen while you page through rows.
         className="tt-table table-scroll bg-surface-card rounded-section border border-hairline overflow-auto max-h-[calc(100vh-260px)] max-md:hidden"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
       <table className="min-w-full">
         <thead>
@@ -993,7 +993,7 @@ export function TaskTable({
                       color: "var(--color-ink-soft)",
                       ...(frz ? frozenStyle(frz) : null),
                       ...(isActions
-                        ? { boxShadow: "-10px 0 14px -10px rgba(15,23,42,0.14)" }
+                        ? { boxShadow: "-10px 0 14px -10px rgba(10,24,42,0.14)" }
                         : {}),
                     }}
                   >
@@ -1123,7 +1123,7 @@ export function TaskTable({
                       ...capStyle,
                       ...(frz ? frozenStyle(frz) : null),
                       ...(isActions
-                        ? { boxShadow: "-10px 0 14px -10px rgba(15,23,42,0.14)" }
+                        ? { boxShadow: "-10px 0 14px -10px rgba(10,24,42,0.14)" }
                         : null),
                     }}
                   >
@@ -1294,7 +1294,7 @@ function PageNav({
     setDraft(null);
   }
   const arrow =
-    "inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-surface-card text-ink-soft transition-colors enabled:hover:border-[#9fb2d1] enabled:hover:text-ink-strong disabled:opacity-40 disabled:cursor-not-allowed";
+    "inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-surface-card text-ink-soft transition-colors enabled:hover:border-[#9bb4d0] enabled:hover:text-ink-strong disabled:opacity-40 disabled:cursor-not-allowed";
   return (
     <nav className="flex items-center gap-1.5 max-md:hidden" aria-label="Task list pages">
       <button type="button" onClick={() => onGoto(pageIndex - 1)} disabled={!canPrev} aria-label="Previous page" className={arrow}>
@@ -1313,7 +1313,7 @@ function PageNav({
           if (e.key === "Escape") setDraft(null);
         }}
         aria-label="Page number"
-        className="h-8 w-12 rounded-lg border border-hairline-strong bg-surface-card text-center text-[12.5px] font-bold tabular-nums text-ink-strong outline-none focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20 disabled:opacity-60"
+        className="h-8 w-12 rounded-lg border border-hairline-strong bg-surface-card text-center text-[12.5px] font-bold tabular-nums text-ink-strong outline-none focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20 disabled:opacity-60"
       />
       <span className="text-[12.5px] font-semibold text-ink-soft tabular-nums">of {Math.max(1, pageCount)}</span>
       <button type="button" onClick={() => onGoto(pageIndex + 1)} disabled={!canNext} aria-label="Next page" className={arrow}>
@@ -1497,7 +1497,7 @@ function taskCellLabel(row: TaskListRow): string {
 function frozenStyle(f: { left: number; last: boolean }) {
   return {
     left: f.left,
-    ...(f.last ? { boxShadow: "10px 0 14px -10px rgba(15,23,42,0.18)" } : null),
+    ...(f.last ? { boxShadow: "10px 0 14px -10px rgba(10,24,42,0.18)" } : null),
   };
 }
 
@@ -1544,7 +1544,7 @@ function TaskTitleCell({ row }: { row: TaskListRow }) {
               background: "var(--color-surface-card)",
               border: "1px solid var(--color-hairline-strong)",
               borderRadius: 14,
-              boxShadow: "0 16px 40px rgba(15,23,42,0.18)",
+              boxShadow: "0 16px 40px rgba(10,24,42,0.18)",
               padding: 16,
             }}
           >
@@ -1696,7 +1696,7 @@ function TaskCard({
       className={`bg-surface-card rounded-section border p-4 transition-colors ${
         selected ? "border-altus-red" : "border-hairline"
       }`}
-      style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+      style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
@@ -1736,7 +1736,7 @@ function TaskCard({
 
       <Link
         href={`/tasks/${row.id}` as Route}
-        className="task-title-link mt-2 block text-body text-ink-strong line-clamp-2"
+        className="task-title-link mt-2 text-[14px] leading-snug text-ink-strong line-clamp-2"
         style={{ fontWeight: 700, lineHeight: 1.3 }}
       >
         {taskCellLabel(row)}

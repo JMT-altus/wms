@@ -115,7 +115,7 @@ export function ProfileTabs({ onChange }: Props) {
               padding: "16px 22px",
               fontSize: 16,
               fontWeight: isActive ? 700 : 500,
-              color: isActive ? "#0F172A" : "var(--color-ink-subtle)",
+              color: isActive ? "#0A182A" : "var(--color-ink-subtle)",
               background: "transparent",
               border: "none",
               cursor: "pointer",
@@ -125,7 +125,7 @@ export function ProfileTabs({ onChange }: Props) {
               letterSpacing: "-0.005em",
             }}
             onMouseEnter={(e) => {
-              if (!isActive) e.currentTarget.style.color = "#0F172A";
+              if (!isActive) e.currentTarget.style.color = "#0A182A";
             }}
             onMouseLeave={(e) => {
               if (!isActive)
@@ -143,7 +143,7 @@ export function ProfileTabs({ onChange }: Props) {
                   left: 16,
                   right: 16,
                   height: 3,
-                  background: "#0A6CFF",
+                  background: "#0076D9",
                   borderRadius: 3,
                 }}
               />

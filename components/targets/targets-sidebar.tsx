@@ -56,12 +56,12 @@ export function TargetsSidebar({ userName }: { userName: string }) {
 
   return (
     <aside
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       style={
         {
           width: collapsed ? RAIL_WIDTH_COLLAPSED : RAIL_WIDTH,
           "--module-accent-from": "#7C3AED",
-          "--module-accent-to": "#4F46E5",
+          "--module-accent-to": "#2C4FE5",
         } as CSSProperties
       }
     >
@@ -70,7 +70,7 @@ export function TargetsSidebar({ userName }: { userName: string }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 50% at 0% 0%, rgba(124, 58, 237, 0.26), transparent 70%), radial-gradient(ellipse 70% 60% at 100% 100%, rgba(79, 70, 229, 0.20), transparent 70%)",
+            "radial-gradient(ellipse 80% 50% at 0% 0%, rgba(124, 58, 237, 0.26), transparent 70%), radial-gradient(ellipse 70% 60% at 100% 100%, rgba(44, 79, 229, 0.20), transparent 70%)",
         }}
       />
 
@@ -100,7 +100,7 @@ export function TargetsSidebar({ userName }: { userName: string }) {
                 style={{ height: collapsed ? 22 : 30, width: "auto", display: "block" }}
               />
             </Link>
-            <RailToggle className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-3.5 z-10"} />
+            <RailToggle light className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-3.5 z-10"} />
           </div>
           {!collapsed && (
             <>
@@ -166,7 +166,7 @@ export function TargetsSidebar({ userName }: { userName: string }) {
         </nav>
 
         <div className="px-3 pb-6 pt-3 shrink-0" style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to Hub" : undefined}

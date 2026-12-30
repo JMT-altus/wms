@@ -16,12 +16,12 @@ import type { WaiverRecord } from "@/lib/queries/attendance-waivers";
  */
 
 const BTN = "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[13.5px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 max-sm:px-2.5 max-sm:text-[12.5px]";
-const PRIMARY = { background: "#3F3CB0", color: "#fff" } as const;
-const MUTED = { background: "#EEF0F3", color: "#8A93A0" } as const;
-const GHOST = { background: "#fff", color: "#172B4D", border: "1px solid #DCE4F0" } as const;
+const PRIMARY = { background: "#2541B0", color: "#fff" } as const;
+const MUTED = { background: "#E8EEF4", color: "#88939F" } as const;
+const GHOST = { background: "#fff", color: "#102C4C", border: "1px solid #CDD7E3" } as const;
 const AREA =
-  "min-h-[64px] w-full rounded-lg border border-hairline-strong bg-white px-3 py-2 text-[13.5px] text-ink-strong outline-none focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20";
-const ACCENT_BAR = "linear-gradient(90deg, #5B57D9 0%, #3F3CB0 100%)";
+  "min-h-[64px] w-full rounded-lg border border-hairline-strong bg-white px-3 py-2 text-[13.5px] text-ink-strong outline-none focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20";
+const ACCENT_BAR = "linear-gradient(90deg, #3A5FDA 0%, #2541B0 100%)";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -103,7 +103,7 @@ export function WaiveDialog({ employeeId, date, onClose, onDone }: { employeeId:
       )}
       {preview && c && (
         <div className="grid gap-3">
-          <dl className="grid grid-cols-2 gap-3 rounded-lg p-3 sm:grid-cols-4" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+          <dl className="grid grid-cols-2 gap-3 rounded-lg p-3 sm:grid-cols-4" style={{ border: "1px solid #E1E6EB", background: "#FAFDFF" }}>
             <Fact label="Employee">{preview.employee.name}</Fact>
             <Fact label="Date">{fmtDate(date)}</Fact>
             <Fact label="Status now">{c.label}{c.late && !c.lateWaived ? " · late" : ""}{c.leftEarly ? " · left early" : ""}</Fact>
@@ -112,7 +112,7 @@ export function WaiveDialog({ employeeId, date, onClose, onDone }: { employeeId:
               {c.inAt && c.outAt ? ` (${formatMinutes(c.workedMinutes)})` : ""}
             </Fact>
           </dl>
-          <div className="rounded-lg px-3 py-2.5 text-[13px]" style={{ background: "#EFEFFD", border: "1px solid #D5D4F7", color: "#2E2B8F" }}>
+          <div className="rounded-lg px-3 py-2.5 text-[13px]" style={{ background: "#E7F2FD", border: "1px solid #C9D7F8", color: "#192F8F" }}>
             <p className="font-bold">After the waiver: WAIVED</p>
             <ul className="mt-1 list-disc pl-5">
               <li>
@@ -189,7 +189,7 @@ export function ReverseWaiverDialog({ waiver, employeeName, onClose, onDone }: {
       }
     >
       <div className="grid gap-3">
-        <dl className="grid grid-cols-2 gap-3 rounded-lg p-3" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+        <dl className="grid grid-cols-2 gap-3 rounded-lg p-3" style={{ border: "1px solid #E1E6EB", background: "#FAFDFF" }}>
           <Fact label="Waived by">{waiver.waivedBy ?? "—"}</Fact>
           <Fact label="Waived on">{fmtDateTime(waiver.waivedAt)}</Fact>
           <div className="col-span-2">

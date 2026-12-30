@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { UserSearch } from "lucide-react";
+import { IndianRupee, UserSearch } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
+import { SectionIcon } from "@/components/salary/section-icon";
 import { SalaryImportDialog } from "@/components/salary/salary-import-dialog";
 import { GenerateButton } from "@/components/salary/admin/generate-button";
 import { PayrollCard } from "@/components/salary/admin/payroll-card";
@@ -10,7 +11,7 @@ import { SalaryRunsReport } from "@/components/salary/admin/salary-runs-report";
 import { PayrollHistoryCard } from "@/components/salary/admin/payroll-history-card";
 import { AttendanceSummaryCards } from "@/components/salary/my/attendance-cards";
 import { SalaryMonthPicker } from "@/components/salary/my/month-picker";
-import { PAGE_GROUND } from "@/components/attendance/overview/theme";
+import { SALARY_GROUND as PAGE_GROUND } from "@/components/salary/ui";
 import { BORDER, BTN, NAVY, SLATE } from "@/components/salary/ui";
 import { requireSalaryPage } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
@@ -25,7 +26,7 @@ interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const MONTH_RE = /^\d{4}-\d{2}$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /**
  * Salary — the administrators' view of one month's payroll, laid out like
@@ -61,14 +62,13 @@ export default async function SalaryPage({ searchParams }: PageProps) {
         {/* Full width after the sidebar: the same gutters as the header row above, no centred cap. */}
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page" data-testid="salary-admin-main">
           {/* The title: heading and subtitle on the left, the actions on the right — the same header as /my-salary. */}
-          <section aria-labelledby="salary-title" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3" data-testid="salary-title-panel">
-            <div className="min-w-[280px] flex-1">
-              <h1 id="salary-title" style={{ color: NAVY }}>
-                Salary
-              </h1>
-              <p className="mt-1 text-[12.5px]" style={{ color: SLATE }}>
-                Every employee&apos;s pay, deductions and attendance for the month — generated from attendance and each CTC profile.
-              </p>
+          <section aria-labelledby="salary-title" data-testid="salary-title-panel" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 print:hidden">
+            <div className="flex min-w-0 flex-1 basis-[320px] items-start gap-3">
+              <SectionIcon icon={IndianRupee} tone="amber" />
+              <div className="min-w-0">
+                <h1 id="salary-title" className="text-ink-strong">Salary</h1>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">Every employee's pay, deductions and attendance for the month — generated from attendance and each CTC profile.</p>
+              </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2 max-md:w-full" role="group" aria-label="Salary actions">
               <Link href={"/salary/employee" as Route} className={BTN} style={{ border: `1px solid ${BORDER}`, color: NAVY }}>
@@ -85,7 +85,7 @@ export default async function SalaryPage({ searchParams }: PageProps) {
 
           <AttendanceSummaryCards a={roster} error={attendance === null} scope="roster" employees={roster?.employees} />
 
-          {rows.length > 0 && <SalaryRunsReport rows={rows} stale={stale} summary={summary} monthTitle={title} />}
+          {rows.length > 0 && <SalaryRunsReport key={month} rows={rows} stale={stale} summary={summary} monthTitle={title} />}
 
           <PayrollHistoryCard history={history} current={month} />
         </main>

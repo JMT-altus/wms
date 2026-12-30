@@ -199,6 +199,11 @@ export async function setDisbursed(
   const run = await getRun(runId);
   if (!run) return { ok: false, error: "Run not found." };
 
+  // Paying more than the run owes is a typo, not a payment: the remainder carried forward would go negative.
+  if (disbursed && disbursedAmount !== undefined && Math.round(disbursedAmount * 100) > Math.round(run.netPayable * 100)) {
+    return { ok: false, error: "The disbursed amount can't be more than the net payable." };
+  }
+
   const amount = disbursed
     ? (disbursedAmount ?? run.netPayable).toFixed(2)
     : null;
@@ -219,6 +224,7 @@ export async function setDisbursed(
   }
 
   revalidatePath(PATH);
+  revalidatePath(MY_PATH);
   return { ok: true };
 }
 
@@ -293,7 +299,8 @@ async function upsertComputedRun(row: MonthInputRow, generatedById: string, incl
     .values({ employeeId: row.employeeId, ...computed, source: "generated", generatedById })
     .onConflictDoUpdate({
       target: [salaryRuns.employeeId, salaryRuns.month],
-      set: { ...computed, updatedAt: new Date() },
+      // A recomputed run is a generated one from here on: left marked "imported" it would skip the stale check and be deleted by Undo Last Import.
+      set: { ...computed, source: "generated", importBatchId: null, generatedById, updatedAt: new Date() },
       setWhere: includeDisbursed ? undefined : eq(salaryRuns.disbursed, false),
     })
     .returning({ id: salaryRuns.id });

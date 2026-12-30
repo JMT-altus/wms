@@ -26,13 +26,13 @@ function relTime(iso: string): string {
 }
 
 const KIND_COLOR: Record<ActivityRowProp["kind"], string> = {
-  task: "rgb(37, 99, 235)",
+  task: "rgb(0, 110, 202)",
   comment: "rgb(124, 58, 237)",
   document: "rgb(22, 163, 74)",
 };
 
 const KIND_BG: Record<ActivityRowProp["kind"], string> = {
-  task: "rgba(37, 99, 235, 0.12)",
+  task: "rgba(0, 110, 202, 0.12)",
   comment: "rgba(124, 58, 237, 0.12)",
   document: "rgba(22, 163, 74, 0.12)",
 };

@@ -90,7 +90,7 @@ export function UserMenu({
       }
     : {
         background:
-          tone === "light" ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.18)",
+          tone === "light" ? "rgba(10, 24, 42, 0.14)" : "rgba(255, 255, 255, 0.18)",
         padding: 1.5,
       };
 
@@ -111,7 +111,7 @@ export function UserMenu({
           transformOrigin: "var(--radix-dropdown-menu-content-transform-origin)",
           animation: "userMenuIn 180ms cubic-bezier(0.16, 1, 0.3, 1)",
           boxShadow:
-            "0 24px 48px -16px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.06)",
+            "0 24px 48px -16px rgba(10, 24, 42, 0.18), 0 4px 12px rgba(10, 24, 42, 0.06)",
         }}
       >
         {/* Identity header */}
@@ -126,7 +126,7 @@ export function UserMenu({
                         "linear-gradient(135deg, var(--color-altus-red), var(--color-rose))",
                       padding: 2,
                     }
-                  : { background: "rgba(15, 23, 42, 0.08)", padding: 1.5 }
+                  : { background: "rgba(10, 24, 42, 0.08)", padding: 1.5 }
               }
             >
               {avatarUrl ? (
@@ -141,7 +141,7 @@ export function UserMenu({
                   className="h-9 w-9 rounded-full flex items-center justify-center text-[13px] font-semibold text-white"
                   style={{
                     background:
-                      "linear-gradient(135deg, #475569, #1f2937)",
+                      "linear-gradient(135deg, #455569, #1e2936)",
                   }}
                 >
                   {initials}
@@ -149,10 +149,10 @@ export function UserMenu({
               )}
             </span>
             <div className="min-w-0">
-              <div className="font-semibold text-[#0F172A] truncate">
+              <div className="font-semibold text-[#0A182A] truncate">
                 {name}
               </div>
-              <div className="text-[13px] text-[#64748B] truncate">{email}</div>
+              <div className="text-[13px] text-[#62758A] truncate">{email}</div>
             </div>
           </div>
           <div className="mt-2.5">
@@ -161,8 +161,8 @@ export function UserMenu({
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold tracking-wide text-white"
                 style={{
                   background:
-                    "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
-                  boxShadow: "0 1px 4px rgba(10, 108, 255, 0.35)",
+                    "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
+                  boxShadow: "0 1px 4px rgba(0, 118, 217, 0.35)",
                 }}
               >
                 <Crown size={11} strokeWidth={2.4} />
@@ -172,8 +172,8 @@ export function UserMenu({
               <span
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold tracking-wide"
                 style={{
-                  background: "rgba(15, 23, 42, 0.06)",
-                  color: "#334155",
+                  background: "rgba(10, 24, 42, 0.06)",
+                  color: "#314155",
                 }}
               >
                 <UserIcon size={11} strokeWidth={2.4} />
@@ -191,8 +191,8 @@ export function UserMenu({
               className="mt-1 flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none"
               style={{
                 background:
-                  "linear-gradient(135deg, rgba(10, 108, 255, 0.06), rgba(244, 63, 94, 0.04))",
-                color: "#0F172A",
+                  "linear-gradient(135deg, rgba(0, 118, 217, 0.06), rgba(244, 63, 94, 0.04))",
+                color: "#0A182A",
               }}
             >
               <span className="inline-flex items-center gap-2">
@@ -206,37 +206,37 @@ export function UserMenu({
               <ChevronRight
                 size={14}
                 strokeWidth={2.2}
-                style={{ color: "#64748B" }}
+                style={{ color: "#62758A" }}
               />
             </Link>
           </DropdownMenu.Item>
         )}
 
         {/* Section: account */}
-        <DropdownMenu.Label className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-[#94A3B8] font-bold">
+        <DropdownMenu.Label className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-[#93A4B8] font-bold">
           Account
         </DropdownMenu.Label>
 
         <DropdownMenu.Item asChild>
           <Link
             href={"/profile" as Route}
-            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0F172A] data-[highlighted]:bg-[#F1F5F9]"
+            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0A182A] data-[highlighted]:bg-[#F1F5F9]"
           >
             <span className="inline-flex items-center gap-2">
-              <UserCog size={14} strokeWidth={2.2} style={{ color: "#475569" }} />
+              <UserCog size={14} strokeWidth={2.2} style={{ color: "#455569" }} />
               <span className="font-medium">Profile &amp; preferences</span>
             </span>
             <ChevronRight
               size={14}
               strokeWidth={2.2}
-              style={{ color: "#94A3B8" }}
+              style={{ color: "#93A4B8" }}
             />
           </Link>
         </DropdownMenu.Item>
 
         {/* Section: workspace — Documents / Inbox / Archived moved off the
             top nav into here. Inbox + Archived carry their live counts. */}
-        <DropdownMenu.Label className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-[#94A3B8] font-bold">
+        <DropdownMenu.Label className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-[#93A4B8] font-bold">
           Workspace
         </DropdownMenu.Label>
 
@@ -244,13 +244,13 @@ export function UserMenu({
         <DropdownMenu.Item asChild>
           <Link
             href={"/directory" as Route}
-            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0F172A] data-[highlighted]:bg-[#F1F5F9]"
+            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0A182A] data-[highlighted]:bg-[#F1F5F9]"
           >
             <span className="inline-flex items-center gap-2">
-              <LayoutGrid size={14} strokeWidth={2.2} style={{ color: "#475569" }} />
+              <LayoutGrid size={14} strokeWidth={2.2} style={{ color: "#455569" }} />
               <span className="font-medium">Index</span>
             </span>
-            <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#94A3B8" }} />
+            <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#93A4B8" }} />
           </Link>
         </DropdownMenu.Item>
 
@@ -262,13 +262,13 @@ export function UserMenu({
         <DropdownMenu.Item asChild>
           <Link
             href={"/documents" as Route}
-            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0F172A] data-[highlighted]:bg-[#F1F5F9]"
+            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0A182A] data-[highlighted]:bg-[#F1F5F9]"
           >
             <span className="inline-flex items-center gap-2">
-              <FileText size={14} strokeWidth={2.2} style={{ color: "#475569" }} />
+              <FileText size={14} strokeWidth={2.2} style={{ color: "#455569" }} />
               <span className="font-medium">Documents</span>
             </span>
-            <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#94A3B8" }} />
+            <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#93A4B8" }} />
           </Link>
         </DropdownMenu.Item>
         )}
@@ -277,15 +277,15 @@ export function UserMenu({
         <DropdownMenu.Item asChild>
           <Link
             href={"/inbox" as Route}
-            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0F172A] data-[highlighted]:bg-[#F1F5F9]"
+            className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0A182A] data-[highlighted]:bg-[#F1F5F9]"
           >
             <span className="inline-flex items-center gap-2">
-              <Inbox size={14} strokeWidth={2.2} style={{ color: "#475569" }} />
+              <Inbox size={14} strokeWidth={2.2} style={{ color: "#455569" }} />
               <span className="font-medium">Inbox</span>
             </span>
             <span className="inline-flex items-center gap-2">
               {inboxUnread > 0 && <MenuCount n={inboxUnread} tone="red" />}
-              <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#94A3B8" }} />
+              <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#93A4B8" }} />
             </span>
           </Link>
         </DropdownMenu.Item>
@@ -296,15 +296,15 @@ export function UserMenu({
           <DropdownMenu.Item asChild>
             <Link
               href={"/archived" as Route}
-              className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0F172A] data-[highlighted]:bg-[#F1F5F9]"
+              className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0A182A] data-[highlighted]:bg-[#F1F5F9]"
             >
               <span className="inline-flex items-center gap-2">
-                <Archive size={14} strokeWidth={2.2} style={{ color: "#475569" }} />
+                <Archive size={14} strokeWidth={2.2} style={{ color: "#455569" }} />
                 <span className="font-medium">Archived</span>
               </span>
               <span className="inline-flex items-center gap-2">
                 {archivedTasks > 0 && <MenuCount n={archivedTasks} tone="neutral" />}
-                <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#94A3B8" }} />
+                <ChevronRight size={14} strokeWidth={2.2} style={{ color: "#93A4B8" }} />
               </span>
             </Link>
           </DropdownMenu.Item>
@@ -314,9 +314,9 @@ export function UserMenu({
 
         <DropdownMenu.Item
           onSelect={handleSignOut}
-          className="flex items-center gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0751BE] data-[highlighted]:bg-[#EFF6FF]"
+          className="flex items-center gap-2.5 px-3.5 py-2.5 text-[15px] rounded-lg cursor-pointer outline-none text-[#0057A4] data-[highlighted]:bg-[#EFF6FF]"
         >
-          <LogOut size={14} strokeWidth={2.2} style={{ color: "#0751BE" }} />
+          <LogOut size={14} strokeWidth={2.2} style={{ color: "#0057A4" }} />
           <span className="font-medium">Sign out</span>
         </DropdownMenu.Item>
       </DropdownMenu.Content>
@@ -336,7 +336,7 @@ export function UserMenu({
             aria-label={
               inboxUnread > 0 ? `User menu — ${inboxUnread} unread` : "User menu"
             }
-            className={`group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors ${lightRail ? "hover:bg-[#EEF4FF]" : "hover:bg-white/[0.06]"} focus:outline-none focus:ring-2 focus:ring-[#0A6CFF]/40`}
+            className={`group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors ${lightRail ? "hover:bg-[#ECF4FE]" : "hover:bg-white/[0.06]"} focus:outline-none focus:ring-2 focus:ring-[#0076D9]/40`}
           >
             <span className="relative shrink-0">
               {showDot && (
@@ -346,7 +346,7 @@ export function UserMenu({
                   style={{
                     background: "var(--color-red)",
                     // Rings against the rail's navy, not a white header.
-                    "--tw-ring-color": lightRail ? "#ffffff" : "#012a58",
+                    "--tw-ring-color": lightRail ? "#ffffff" : "#002a56",
                   } as React.CSSProperties}
                 />
               )}
@@ -369,10 +369,10 @@ export function UserMenu({
               </span>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-semibold" style={{ color: lightRail ? "#0f172a" : "#ffffff" }}>
+              <span className="block truncate text-[13.5px] font-semibold" style={{ color: lightRail ? "#0a182a" : "#ffffff" }}>
                 {name}
               </span>
-              <span className="block truncate text-[11.5px]" style={{ color: lightRail ? "#64748b" : "rgba(255,255,255,0.55)" }}>
+              <span className="block truncate text-[11.5px]" style={{ color: lightRail ? "#62758a" : "rgba(255,255,255,0.55)" }}>
                 {isAdmin ? "Administrator" : "Team Member"}
               </span>
             </span>
@@ -380,7 +380,7 @@ export function UserMenu({
               size={15}
               strokeWidth={2.4}
               className="shrink-0 transition-opacity group-hover:opacity-80"
-              style={{ color: lightRail ? "#64748b" : "rgba(255,255,255,0.55)" }}
+              style={{ color: lightRail ? "#62758a" : "rgba(255,255,255,0.55)" }}
             />
           </button>
         </DropdownMenu.Trigger>
@@ -397,7 +397,7 @@ export function UserMenu({
             inboxUnread > 0 ? `User menu — ${inboxUnread} unread` : "User menu"
           }
           className={`group relative flex items-center gap-2 rounded-full focus:outline-none focus:ring-2 transition-transform ${
-            tone === "light" ? "focus:ring-[#0A6CFF]/45" : "focus:ring-white/40"
+            tone === "light" ? "focus:ring-[#0076D9]/45" : "focus:ring-white/40"
           }`}
           style={{ transition: "transform 200ms ease" }}
         >
@@ -429,7 +429,7 @@ export function UserMenu({
                 className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold text-white"
                 style={{
                   background:
-                    "linear-gradient(135deg, #475569, #1f2937)",
+                    "linear-gradient(135deg, #455569, #1e2936)",
                 }}
               >
                 {initials}
@@ -453,7 +453,7 @@ function MenuCount({ n, tone }: { n: number; tone: "red" | "neutral" }) {
       style={
         tone === "red"
           ? { background: "var(--color-altus-red)", color: "#fff" }
-          : { background: "#F1F5F9", color: "#475569" }
+          : { background: "#F1F5F9", color: "#455569" }
       }
     >
       {display}

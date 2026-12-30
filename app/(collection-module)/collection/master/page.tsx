@@ -58,7 +58,7 @@ export default async function CollectionMasterPage({
 
       {canImport && <CollectionMasterImport storageReady={list.storageReady} />}
 
-      <section className="rounded-xl bg-white p-4 max-md:p-3" style={{ border: "1px solid #DCE4F0" }} aria-labelledby="cm-list">
+      <section className="rounded-xl bg-white p-4 max-md:p-3" style={{ border: "1px solid #DAE5EF" }} aria-labelledby="cm-list">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="cm-list" className="text-[15px] font-bold text-ink-strong">
             Companies <span className="font-semibold text-ink-subtle tabular-nums">({list.total})</span>
@@ -76,7 +76,7 @@ export default async function CollectionMasterPage({
               <option value="all">All coordinators</option>
               <option value="unassigned">Unassigned only</option>
             </select>
-            <button type="submit" className="h-9 rounded-lg px-4 text-[13px] font-bold text-white" style={{ background: "#0A6CFF" }}>
+            <button type="submit" className="h-9 rounded-lg px-4 text-[13px] font-bold text-white" style={{ background: "#0076D9" }}>
               Search
             </button>
           </form>
@@ -87,9 +87,9 @@ export default async function CollectionMasterPage({
         ) : list.rows.length === 0 ? (
           <p className="mt-3 text-[13px] text-ink-muted">{q || coordinator !== "all" ? "No company matches this search." : "No companies yet. Upload the master file above."}</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="mt-3 overflow-x-auto rounded-lg" style={{ border: "1px solid #E5EDF5" }}>
             <table className="w-full min-w-[640px] border-collapse text-[13px]">
-              <thead style={{ background: "#F5F7FB" }}>
+              <thead style={{ background: "#F4F8FB" }}>
                 <tr className="text-left text-ink-soft">
                   <th className="px-3 py-2 font-bold">Company</th>
                   <th className="px-3 py-2 font-bold">Sales Coordinator</th>
@@ -100,9 +100,9 @@ export default async function CollectionMasterPage({
               </thead>
               <tbody>
                 {list.rows.map((r) => (
-                  <tr key={r.id} className="border-t border-[#EEF1F6]">
+                  <tr key={r.id} className="border-t border-[#EDF2F6]">
                     <td className="px-3 py-2 font-semibold">
-                      <Link href={`${BASE}/${r.id}` as Route} className="text-[#0B4FB8] hover:underline">
+                      <Link href={`${BASE}/${r.id}` as Route} className="text-[#0055A1] hover:underline">
                         {r.companyName}
                       </Link>
                     </td>
@@ -139,7 +139,7 @@ export default async function CollectionMasterPage({
       </section>
 
       {imports.length > 0 && (
-        <section className="rounded-xl bg-white p-4 max-md:p-3" style={{ border: "1px solid #DCE4F0" }} aria-labelledby="cm-history">
+        <section className="rounded-xl bg-white p-4 max-md:p-3" style={{ border: "1px solid #DAE5EF" }} aria-labelledby="cm-history">
           <h2 id="cm-history" className="text-[15px] font-bold text-ink-strong">
             Recent imports and changes
           </h2>

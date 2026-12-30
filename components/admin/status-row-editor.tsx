@@ -39,7 +39,7 @@ export function StatusRowEditor({ status, initial, isLast }: Props) {
   return (
     <div
       className={`grid grid-cols-[1fr_2fr_auto_auto] items-center gap-4 px-4 py-3 ${
-        isLast ? "" : "border-b border-[rgba(15,23,42,0.06)]"
+        isLast ? "" : "border-b border-[rgba(10,24,42,0.06)]"
       }`}
     >
       <span
@@ -60,7 +60,7 @@ export function StatusRowEditor({ status, initial, isLast }: Props) {
         type="text"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
-        className="rounded-md border border-[rgba(15,23,42,0.10)] bg-white px-3 py-1.5 text-sm"
+        className="rounded-md border border-[rgba(10,24,42,0.10)] bg-white px-3 py-1.5 text-sm"
         maxLength={32}
       />
 
@@ -70,7 +70,7 @@ export function StatusRowEditor({ status, initial, isLast }: Props) {
         type="button"
         onClick={onSave}
         disabled={!dirty || pending}
-        className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(15,23,42,0.10)] bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(10,24,42,0.10)] bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
       >
         {pending ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />

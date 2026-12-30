@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Route } from "next";
-import { AlertTriangle, ArrowRight, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, IndianRupee, Wallet } from "lucide-react";
 import type { SalaryRunRow } from "@/lib/queries/salary";
 import type { StaleCheck } from "@/lib/salary/stale";
 import { inr2, paymentStatusOf } from "@/lib/salary/money";
-import { BLUE, BLUE_LINE, BLUE_TEXT, BTN, BORDER_SOFT, NAVY, SECTION_HEAD, SLATE, SURFACE } from "@/components/salary/ui";
+import { BLUE, BLUE_LINE, BLUE_TEXT, BTN, BORDER_SOFT, HERO_AMOUNT, HERO_MEDALLION, HERO_WASH, NAVY, SECTION_HEAD, SLATE, SURFACE, WARM_GRADIENT } from "@/components/salary/ui";
 import { PaymentStatusPill } from "./status-pill";
 
 /**
@@ -48,17 +48,24 @@ export function NetPayCard({
         <div className="max-md:w-full">{selector}</div>
       </div>
 
-      <div className="px-4 py-3.5">
+      <div className="px-4 py-4 sm:px-5 sm:py-5" style={HERO_WASH}>
         {run ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             {/* The amount, and who it is for. */}
-            <div className="min-w-0">
-              <p className="text-[28px] font-bold leading-none tabular-nums tracking-[-0.01em]" style={{ color: NAVY }} data-testid="net-pay">
-                {inr2(run.netPayable)}
-              </p>
-              <p className="mt-1.5 text-[12.5px]" style={{ color: SLATE }}>
-                {role || " "}
-              </p>
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span aria-hidden className={HERO_MEDALLION} style={{ background: WARM_GRADIENT }}>
+                <IndianRupee size={22} />
+              </span>
+              <div className="min-w-0">
+                <p className={HERO_AMOUNT} style={{ color: NAVY }} data-testid="net-pay">
+                  {inr2(run.netPayable)}
+                </p>
+                {role && (
+                  <p className="mt-2 text-[12.5px] leading-snug" style={{ color: SLATE }}>
+                    {role}
+                  </p>
+                )}
+              </div>
             </div>
             {/* Whether it has been paid, and the way to the statement. */}
             <div className="flex flex-wrap items-center gap-2">
@@ -97,8 +104,14 @@ export function NetPayCard({
           <p role="status" className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-[12.5px] font-medium" style={{ background: "#FFFBEB", border: "1px solid #FCD9A0", color: "#92400E" }}>
             <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />
             <span>
-              {subjectName ? `${subjectName}'s` : "Your"} attendance for this month changed after this salary was calculated (payable days {stale.savedPayableDays} → {stale.nowPayableDays}
-              {stale.savedLateMarks !== stale.nowLateMarks ? `, late marks ${stale.savedLateMarks} → ${stale.nowLateMarks}` : ""}). The figure above is the saved one; HR recalculates it
+              {subjectName ? `${subjectName}'s` : "Your"} attendance for this month changed after this salary was calculated (
+              {[
+                stale.savedPayableDays !== stale.nowPayableDays ? `payable days ${stale.savedPayableDays} → ${stale.nowPayableDays}` : "",
+                stale.savedLateMarks !== stale.nowLateMarks ? `late marks ${stale.savedLateMarks} → ${stale.nowLateMarks}` : "",
+              ]
+                .filter(Boolean)
+                .join(", ") || `payable days ${stale.savedPayableDays} → ${stale.nowPayableDays}`}
+              ). The figure above is the saved one; HR recalculates it
               before payment.
             </span>
           </p>

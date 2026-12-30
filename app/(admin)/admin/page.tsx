@@ -118,7 +118,7 @@ export default async function AdminOverviewPage() {
   return (
     <div>
       {/* Page header */}
-      <header className="mb-8">
+      <header className="mb-4">
         <div className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle font-bold">
           Admin · Overview
         </div>
@@ -128,7 +128,7 @@ export default async function AdminOverviewPage() {
             fontFamily: "var(--font-serif)",
             fontStyle: "italic",
             fontWeight: 500,
-            fontSize: 44,
+            fontSize: 26,
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
           }}
@@ -142,7 +142,7 @@ export default async function AdminOverviewPage() {
       </header>
 
       {/* KPI tier */}
-      <section className="grid grid-cols-4 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-4">
+      <section className="grid grid-cols-4 max-lg:grid-cols-2 gap-3">
         {tiles.map((t, i) => (
           <AdminKpiTile
             key={t.label}
@@ -158,7 +158,7 @@ export default async function AdminOverviewPage() {
       </section>
 
       {/* Quick actions */}
-      <section className="mt-10">
+      <section className="mt-5">
         <h2 className="text-[10px] uppercase tracking-[0.12em] text-ink-subtle font-bold mb-3">
           Quick actions
         </h2>
@@ -172,7 +172,7 @@ export default async function AdminOverviewPage() {
                 href={q.href}
                 className="group flex items-start gap-3 rounded-xl px-4 py-3.5 bg-surface-card border border-hairline transition-all hover:-translate-y-px"
                 style={{
-                  boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+                  boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
                 }}
               >
                 <span
@@ -181,15 +181,15 @@ export default async function AdminOverviewPage() {
                     isAltus
                       ? {
                           background:
-                            "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                            "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
                           color: "#ffffff",
                           boxShadow:
-                            "0 4px 10px -4px rgba(10, 108, 255, 0.45)",
+                            "0 4px 10px -4px rgba(0, 118, 217, 0.45)",
                         }
                       : {
-                          background: "rgba(15, 23, 42, 0.04)",
+                          background: "rgba(10, 24, 42, 0.04)",
                           color: "var(--color-ink-strong)",
-                          border: "1px solid rgba(15, 23, 42, 0.06)",
+                          border: "1px solid rgba(10, 24, 42, 0.06)",
                         }
                   }
                 >
@@ -215,7 +215,7 @@ export default async function AdminOverviewPage() {
       </section>
 
       {/* Recent activity */}
-      <section className="mt-10">
+      <section className="mt-5">
         <AdminActivityPreview events={d.recentActivity} statusLabels={statusLabels} />
       </section>
     </div>

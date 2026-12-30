@@ -23,7 +23,7 @@ export function RecomputeButton() {
           })
         }
         className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60"
-        style={{ background: "linear-gradient(135deg, #6366F1, #4338CA)", boxShadow: "0 10px 22px -10px rgba(99,102,241,0.5)" }}
+        style={{ background: "linear-gradient(135deg, #446DF1, #2340CA)", boxShadow: "0 10px 22px -10px rgba(68,109,241,0.5)" }}
       >
         {pending ? "Computing…" : "Recompute this month"}
       </button>

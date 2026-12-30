@@ -20,7 +20,7 @@ import { DeleteProgrammeButton } from "./delete-programme";
  */
 
 const FIELD = "h-9 w-full rounded-lg border border-hairline-strong bg-white px-2.5 text-[13px] text-ink-strong";
-const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 
 export interface HomeVersion {
   id: string;
@@ -74,7 +74,7 @@ function RulesWorkflow() {
       <h2 className="text-[13px] font-bold text-ink-strong">How rules take effect</h2>
       <ol className="mt-2 grid gap-2 sm:grid-cols-5">
         {steps.map(([label, sub], i) => (
-          <li key={label} className="relative rounded-lg px-3 py-2" style={{ background: "#F5F8FF", border: "1px solid #DCE6FA" }}>
+          <li key={label} className="relative rounded-lg px-3 py-2" style={{ background: "#F3F9FE", border: "1px solid #D8E7F8" }}>
             <span className="text-[11px] font-bold tabular-nums" style={{ color: MASTERS_INK }}>
               {i + 1}
             </span>

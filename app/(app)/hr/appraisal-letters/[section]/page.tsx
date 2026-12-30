@@ -1,30 +1,22 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/current";
-import { HrSectionPlaceholder } from "@/components/hr/section-placeholder";
-import { APPRAISAL_LETTER_SECTIONS, findAppraisalLetterSection } from "@/lib/hr/appraisal-letters";
+import { LetterPage } from "@/components/hr/letter-page";
+import { LETTER_TEMPLATES } from "@/lib/hr/letters/templates";
+import { APPRAISAL_LETTER_SECTIONS } from "@/lib/hr/appraisal-letters";
+import { AppraisalPage } from "@/components/hr/self/appraisal";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return APPRAISAL_LETTER_SECTIONS.map((s) => ({ section: s.slug }));
-}
-
-/** Access is the HR module's own (the /hr prefix); nothing here touches employee data. */
-export default async function AppraisalLettersSectionPage({
+export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ section: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await requireUser();
   const { section } = await params;
-  const found = findAppraisalLetterSection(section);
-  if (!found) notFound();
-  return (
-    <HrSectionPlaceholder
-      group="Appraisal Letters"
-      label={found.label}
-      position={APPRAISAL_LETTER_SECTIONS.indexOf(found) + 1}
-      total={APPRAISAL_LETTER_SECTIONS.length}
-    />
-  );
+  if (!APPRAISAL_LETTER_SECTIONS.some((s) => s.slug === section)) notFound();
+  if (section === "appraisal") return <AppraisalPage searchParams={await searchParams} />;
+  const template = LETTER_TEMPLATES[section];
+  if (!template) notFound();
+  return <LetterPage template={template} group="Appraisal Letters" />;
 }

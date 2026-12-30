@@ -21,7 +21,7 @@ export function LoginMosaic() {
   );
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: "#0c0807" }}>
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: "#07090c" }}>
       <style>{`
         @keyframes mosaicUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
         @keyframes mosaicDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
@@ -73,14 +73,14 @@ export function LoginMosaic() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(58% 62% at 50% 50%, rgba(8,5,4,0.86), rgba(8,5,4,0.62) 55%, rgba(8,5,4,0.42) 100%), linear-gradient(180deg, rgba(8,5,4,0.55), rgba(8,5,4,0.30) 30%, rgba(8,5,4,0.55))",
+            "radial-gradient(58% 62% at 50% 50%, rgba(4,6,8,0.86), rgba(4,6,8,0.62) 55%, rgba(4,6,8,0.42) 100%), linear-gradient(180deg, rgba(4,6,8,0.55), rgba(4,6,8,0.30) 30%, rgba(4,6,8,0.55))",
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(70% 55% at 78% 92%, rgba(10,108,255,0.20), transparent 60%)",
+            "radial-gradient(70% 55% at 78% 92%, rgba(0,118,217,0.20), transparent 60%)",
           mixBlendMode: "screen",
         }}
       />

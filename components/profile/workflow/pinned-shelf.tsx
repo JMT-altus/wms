@@ -77,10 +77,10 @@ export function PinnedShelf({ initial }: Props) {
                 justifyContent: "space-between",
                 padding: "12px 16px",
                 background: p.exists
-                  ? "rgba(15, 23, 42, 0.025)"
-                  : "rgba(0, 66, 138, 0.04)",
+                  ? "rgba(10, 24, 42, 0.025)"
+                  : "rgba(0, 68, 129, 0.04)",
                 border: `1px solid ${
-                  p.exists ? "rgba(15, 23, 42, 0.06)" : "rgba(0, 66, 138, 0.18)"
+                  p.exists ? "rgba(10, 24, 42, 0.06)" : "rgba(0, 68, 129, 0.18)"
                 }`,
                 borderRadius: 10,
                 gap: 12,
@@ -130,7 +130,7 @@ export function PinnedShelf({ initial }: Props) {
                     style={{
                       fontSize: 15,
                       fontWeight: 500,
-                      color: "rgb(0, 66, 138)",
+                      color: "rgb(0, 68, 129)",
                     }}
                   >
                     {p.title}
@@ -147,7 +147,7 @@ export function PinnedShelf({ initial }: Props) {
                   fontWeight: 600,
                   color: "var(--color-ink-subtle)",
                   background: "transparent",
-                  border: "1px solid rgba(15, 23, 42, 0.12)",
+                  border: "1px solid rgba(10, 24, 42, 0.12)",
                   borderRadius: 8,
                   cursor: "pointer",
                 }}
@@ -163,12 +163,12 @@ export function PinnedShelf({ initial }: Props) {
 }
 
 function kindColor(k: PinRow["kind"]): string {
-  if (k === "task") return "rgb(30, 58, 138)";
+  if (k === "task") return "rgb(0, 64, 124)";
   if (k === "project") return "rgb(76, 29, 149)";
   return "rgb(20, 83, 45)";
 }
 function kindBg(k: PinRow["kind"]): string {
-  if (k === "task") return "rgba(37, 99, 235, 0.14)";
+  if (k === "task") return "rgba(0, 110, 202, 0.14)";
   if (k === "project") return "rgba(124, 58, 237, 0.14)";
   return "rgba(22, 163, 74, 0.14)";
 }

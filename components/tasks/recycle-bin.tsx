@@ -95,7 +95,7 @@ export function RecycleBin({ rows }: { rows: AbandonedTaskRow[] }) {
       {rows.length === 0 ? (
         <div
           className="rounded-xl border border-hairline bg-surface-card px-6 py-10 text-center"
-          style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+          style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
         >
           <p className="font-semibold text-ink-strong" style={{ fontSize: 15 }}>
             The bin is empty
@@ -111,8 +111,8 @@ export function RecycleBin({ rows }: { rows: AbandonedTaskRow[] }) {
             return (
               <li
                 key={row.id}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-surface-card px-4 py-2.5 hover:bg-[#F7F9FD] transition-colors"
-                style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-surface-card px-4 py-2.5 hover:bg-[#F6FAFD] transition-colors"
+                style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
               >
                 <span className="min-w-0 flex-1">
                   <Link
@@ -155,7 +155,7 @@ export function RecycleBin({ rows }: { rows: AbandonedTaskRow[] }) {
                     onClick={() => restore(row)}
                     disabled={busy}
                     aria-label={`Restore ${row.title}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D6DEEB] bg-white px-3 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-[#F5F8FE] hover:border-[#B8CCEE] disabled:opacity-50"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D4DEEA] bg-white px-3 text-[13px] font-semibold text-[#314155] transition-colors hover:bg-[#F4F9FE] hover:border-[#B3CDED] disabled:opacity-50"
                   >
                     {busy ? (
                       <Loader2 size={13} className="animate-spin" />

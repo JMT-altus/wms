@@ -8,6 +8,7 @@ import { days, inrPaise, signedPaise } from "@/lib/salary/money";
 import { fmtDate, fmtDateRange } from "@/lib/dates";
 import { TONE, type Tone } from "@/components/attendance/overview/theme";
 import { BLUE, BLUE_LINE, BLUE_SOFT, BORDER_SOFT, CONTROL, FAINT, HEAD_BG, NAVY, SECTION_HEAD, SECTION_TITLE, SLATE, SURFACE, TH } from "@/components/salary/ui";
+import { SectionIcon } from "@/components/salary/section-icon";
 
 const GROUP_TONE: Record<StatusGroup, Tone> = {
   present: "teal",
@@ -53,7 +54,7 @@ export function DailySalaryReport({ report, hasRun, today, perDayPaise }: { repo
       <div className={SECTION_HEAD}>
         <div className="min-w-0">
           <h2 id="dr-title" className={SECTION_TITLE}>
-            <ListChecks size={15} aria-hidden style={{ color: BLUE }} /> Daily salary report
+            <SectionIcon icon={ListChecks} tone="teal" /> Daily salary report
           </h2>
           <p className="mt-0.5 text-[12px]" style={{ color: SLATE }}>
             {perDayPaise !== null ? `${inrPaise(perDayPaise)} per day of pay · ` : ""}
@@ -76,12 +77,13 @@ export function DailySalaryReport({ report, hasRun, today, perDayPaise }: { repo
       </div>
 
       <div className="px-4 pb-4 pt-3">
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Hours worked" value={formatMinutes(t.workedMinutes)} hint="all punches this month" />
-          <Stat label="Payable days so far" value={days(t.dayValues)} hint="sum of day values" />
-          <Stat label="Earned by day" value={money(t.earnedPaise)} hint={hasRun ? "before deductions" : "no salary run for this month"} />
+        <div className="grid grid-cols-2 gap-2.5 max-sm:gap-2 lg:grid-cols-4">
+          <Stat label="Hours worked" value={formatMinutes(t.workedMinutes)} hint="all punches this month" accent="#0068C2" />
+          <Stat label="Payable days so far" value={days(t.dayValues)} hint="sum of day values" accent="#2D83AC" />
+          <Stat label="Earned by day" value={money(t.earnedPaise)} hint={hasRun ? "before deductions" : "no salary run for this month"} accent="#0CB0FB" />
           <Stat
             label="Late deduction"
+            accent="#5D8DF8"
             value={hasRun ? (t.lateDeductionPaise !== 0 ? signedPaise(t.lateDeductionPaise) : "None") : "—"}
             hint="every third un-waived late = ½ day"
             tone={t.lateDeductionPaise !== 0 ? TONE.coral.fg : undefined}
@@ -139,9 +141,9 @@ export function DailySalaryReport({ report, hasRun, today, perDayPaise }: { repo
   );
 }
 
-function Stat({ label, value, hint, tone }: { label: string; value: string; hint: string; tone?: string }) {
+function Stat({ label, value, hint, tone, accent }: { label: string; value: string; hint: string; tone?: string; accent: string }) {
   return (
-    <div className="rounded-lg px-3 py-2" style={{ background: HEAD_BG, border: `1px solid ${BORDER_SOFT}` }}>
+    <div className="rounded-xl px-3 py-2.5" style={{ background: HEAD_BG, border: `1px solid ${BORDER_SOFT}`, borderTop: `3px solid ${accent}` }}>
       <p className="text-[11.5px] font-semibold" style={{ color: SLATE }}>
         {label}
       </p>
@@ -163,13 +165,13 @@ function WeekBlock({ w, open, onToggle, filter, hasRun }: { w: DailyWeek; open: 
     .join(" · ");
   const id = `week-${w.index}-rows`;
   return (
-    <div className="overflow-hidden rounded-lg" style={{ border: "1px solid #E2E8F0" }}>
+    <div className="overflow-hidden rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={id}
-        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F9FF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[#0A6CFF]/20"
+        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F7FAFE] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[#0076D9]/20"
         style={open ? { background: HEAD_BG } : undefined}
       >
         <span className="min-w-0">
@@ -183,7 +185,7 @@ function WeekBlock({ w, open, onToggle, filter, hasRun }: { w: DailyWeek; open: 
             {summary}
           </span>
         </span>
-        <span className="flex items-center gap-4 text-[13px] tabular-nums" style={{ color: SLATE }}>
+        <span className="flex items-center gap-4 text-[13px] tabular-nums max-sm:w-full" style={{ color: SLATE }}>
           <span>
             <strong className="font-semibold" style={{ color: NAVY }}>{formatMinutes(w.workedMinutes)}</strong>
           </span>
@@ -191,7 +193,7 @@ function WeekBlock({ w, open, onToggle, filter, hasRun }: { w: DailyWeek; open: 
             <strong className="font-semibold" style={{ color: NAVY }}>{days(w.dayValues)}</strong> d
           </span>
           {hasRun && (
-            <span className="min-w-[90px] text-right font-semibold" style={{ color: NAVY }}>
+            <span className="min-w-[90px] text-right font-semibold max-sm:ml-auto" style={{ color: NAVY }}>
               {money(w.earnedPaise)}
             </span>
           )}
@@ -199,7 +201,7 @@ function WeekBlock({ w, open, onToggle, filter, hasRun }: { w: DailyWeek; open: 
         </span>
       </button>
       {open && (
-        <div id={id} className="overflow-x-auto border-t" style={{ borderColor: "#E2E8F0" }}>
+        <div id={id} className="overflow-x-auto border-t" style={{ borderColor: "#E1E6EB" }}>
           <table className="w-full min-w-[720px] border-collapse text-[13px]">
             <thead>
               <tr>

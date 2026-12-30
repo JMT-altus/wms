@@ -70,7 +70,7 @@ export function GoogleCalendarCard({
   return (
     <div
       className="rounded-section bg-surface-card p-6 max-md:p-5"
-      style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+      style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
     >
       <div className="flex items-start gap-3.5">
         <span

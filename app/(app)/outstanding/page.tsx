@@ -90,7 +90,7 @@ export default async function OutstandingPage({ searchParams }: PageProps) {
         <main className="mx-auto max-w-[1600px] px-12 max-md:px-4 pt-8 pb-16">
           <div
             className="bg-surface-card rounded-section border border-hairline p-10 text-center"
-            style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
           >
             <p
               className="font-bold"

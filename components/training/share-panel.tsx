@@ -184,7 +184,7 @@ function MyShare({
           style={{
             fontSize: 15,
             background: `linear-gradient(135deg, ${TRAINING_ACCENT_SOFT}, ${TRAINING_ACCENT})`,
-            boxShadow: "0 10px 22px -10px rgba(11,124,138,0.6)",
+            boxShadow: "0 10px 22px -10px rgba(48,120,156,0.6)",
           }}
         >
           <Video size={16} strokeWidth={2.4} />
@@ -296,7 +296,7 @@ function ColleagueShare({ share }: { share: ShareRow }) {
           className="mt-2.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-bold disabled:opacity-60"
           style={{
             fontSize: 14,
-            background: "rgba(15,23,42,0.05)",
+            background: "rgba(10,24,42,0.05)",
             color: "var(--color-ink-strong)",
             border: "1px solid var(--color-hairline)",
           }}

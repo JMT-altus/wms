@@ -42,7 +42,7 @@ export function WeeklyGoalsBand({ goals }: { goals: GoalBandRow[] }) {
         style={{
           borderColor: "var(--color-hairline-strong)",
           background: "#ffffff",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         <header
@@ -119,7 +119,7 @@ export function WeeklyGoalsBand({ goals }: { goals: GoalBandRow[] }) {
                 </span>
                 <span
                   className="hidden h-1.5 w-24 shrink-0 overflow-hidden rounded-pill sm:block"
-                  style={{ background: "#eef0f3" }}
+                  style={{ background: "#edf1f4" }}
                   role="progressbar"
                   aria-valuenow={pct}
                   aria-valuemin={0}

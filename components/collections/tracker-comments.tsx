@@ -48,7 +48,7 @@ export function TrackerComments({
             onClick={() => setOpen(true)}
             aria-label={`See all ${all.length} comments for ${companyName}`}
             aria-haspopup="dialog"
-            className="shrink-0 whitespace-nowrap rounded text-[11.5px] font-semibold text-[#0B4FB8] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#14336B]"
+            className="shrink-0 whitespace-nowrap rounded text-[11.5px] font-semibold text-[#0055A1] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#003669]"
           >
             See all comments →
           </button>
@@ -77,12 +77,12 @@ export function TrackerComments({
           title="All comments"
           subtitle={`${companyName} · ${all.length} comments, newest first`}
           onClose={() => setOpen(false)}
-          accentBar="linear-gradient(90deg, #0A6CFF 0%, #0B4FB8 100%)"
+          accentBar="linear-gradient(90deg, #0076D9 0%, #0055A1 100%)"
           footer={
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-9 rounded-lg border border-hairline-strong bg-white px-4 text-[13.5px] font-semibold text-ink-strong hover:bg-[#F7F9FD]"
+              className="h-9 rounded-lg border border-hairline-strong bg-white px-4 text-[13.5px] font-semibold text-ink-strong hover:bg-[#F6FAFD]"
             >
               Close
             </button>
@@ -90,7 +90,7 @@ export function TrackerComments({
         >
           <ol className="grid gap-2" aria-label={`All comments for ${companyName}, newest first`}>
             {all.map((h) => (
-              <li key={h.id} className="rounded-lg bg-[#F8FAFD] px-3 py-2 text-[13px]">
+              <li key={h.id} className="rounded-lg bg-[#F7FAFE] px-3 py-2 text-[13px]">
                 <CommentAudit entry={h} variant="full" />
                 {canEdit(h) && <EditComment entry={h} companyName={companyName} />}
               </li>
@@ -179,7 +179,7 @@ export function EditComment({
       <span className="flex items-center gap-3">
         <button
           type="button"
-          className="text-[11.5px] font-bold text-[#0B4FB8] underline-offset-2 hover:underline"
+          className="text-[11.5px] font-bold text-[#0055A1] underline-offset-2 hover:underline"
           aria-label={`Edit ${whose(entry, actions)} for ${companyName}`}
           onClick={() => {
             setText(original);
@@ -215,7 +215,7 @@ export function EditComment({
           type="button"
           onClick={save}
           disabled={busy || trimmed.length === 0 || unchanged}
-          className="h-7 rounded-md bg-[#0B4FB8] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+          className="h-7 rounded-md bg-[#0055A1] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
         >
           {busy ? "Saving…" : "Save"}
         </button>
@@ -305,7 +305,7 @@ function DeleteComment({ entry, companyName, actions }: { entry: CommentEntry; c
               type="button"
               onClick={() => setConfirming(false)}
               disabled={busy}
-              className="h-9 rounded-lg border border-hairline-strong bg-white px-4 text-[13.5px] font-semibold text-ink-strong hover:bg-[#F7F9FD] disabled:opacity-50"
+              className="h-9 rounded-lg border border-hairline-strong bg-white px-4 text-[13.5px] font-semibold text-ink-strong hover:bg-[#F6FAFD] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -326,7 +326,7 @@ function DeleteComment({ entry, companyName, actions }: { entry: CommentEntry; c
             User: <span className="font-semibold text-ink-soft">{commentAuthor(entry).name}</span> · Date &amp; Time: {commentDate(entry.createdAt)}, {commentTime(entry.createdAt)}
           </p>
         )}
-        <p className="mt-2 whitespace-pre-wrap rounded-lg bg-[#F8FAFD] px-3 py-2 text-[13px] text-ink-soft">{entry.note}</p>
+        <p className="mt-2 whitespace-pre-wrap rounded-lg bg-[#F7FAFE] px-3 py-2 text-[13px] text-ink-soft">{entry.note}</p>
         {error && (
           <p role="alert" className="mt-2 text-[13px] font-semibold text-[#B42318]">
             {error}

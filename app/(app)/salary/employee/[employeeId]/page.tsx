@@ -3,13 +3,14 @@ import type { Route } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
+import { PageBanner } from "@/components/hr/page-banner";
 import { requireSalaryPage } from "@/lib/auth/salary-access";
 import { localDateString } from "@/lib/format";
 import { loadMySalary } from "@/lib/salary/my-salary";
 import { getReportEmployee, listReportEmployees } from "@/lib/salary/employee-report";
 import { attendanceCards, buildBreakdown, buildDailyReport, monthTitle, shiftMonthKey } from "@/lib/salary/daily-report";
 import { MonthCalendar } from "@/components/attendance/overview/month-calendar";
-import { PAGE_GROUND } from "@/components/attendance/overview/theme";
+import { SALARY_GROUND as PAGE_GROUND } from "@/components/salary/ui";
 import { NAVY, SLATE } from "@/components/salary/ui";
 import { NetPayCard } from "@/components/salary/my/net-pay-card";
 import { BreakdownCard } from "@/components/salary/my/breakdown-card";
@@ -27,7 +28,7 @@ interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const MONTH_RE = /^\d{4}-\d{2}$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -75,24 +76,29 @@ export default async function EmployeeSalaryReportPage({ params, searchParams }:
       <DashboardHeader generatedAt={new Date()} title="HR and Salary ▸ Salary ▸ Employee report" fullWidth />
       <div style={{ background: PAGE_GROUND }}>
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4 emp-compact-page" data-testid="employee-salary-main">
-          <section aria-labelledby="emp-report-title" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            <div className="min-w-0">
-              <Link href={"/salary" as Route} className="inline-flex items-center gap-1 text-[12.5px] font-semibold hover:text-[#0B4FB8]" style={{ color: SLATE }}>
-                <ArrowLeft size={13} aria-hidden /> Salary
-              </Link>
-              <h1 id="emp-report-title" className="mt-0.5 break-words" style={{ color: NAVY }}>
+          <PageBanner
+            eyebrow="Employee salary report"
+            themeKey="salary"
+            headingId="emp-report-title"
+            title={
+              <>
                 {employee.name}
                 {employee.inactive && <span className="ml-2 align-middle text-[13px] font-semibold" style={{ color: SLATE }}>(inactive)</span>}
-              </h1>
-              <p className="mt-1 text-[12.5px]" style={{ color: SLATE }}>
-                Employee Salary Report · pay, deductions and day-by-day attendance for {title}.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-end gap-3 max-md:w-full">
-              <EmployeeReportPicker employees={people} selectedId={employee.id} month={month} />
-              {action}
-            </div>
-          </section>
+              </>
+            }
+            subtitle={<>Employee Salary Report · pay, deductions and day-by-day attendance for {title}.</>}
+            back={
+              <Link href={"/salary" as Route} className="mb-1 inline-flex items-center gap-1 text-[12.5px] font-semibold hover:text-[#0055A1]" style={{ color: SLATE }}>
+                <ArrowLeft size={13} aria-hidden /> Salary
+              </Link>
+            }
+            actions={
+              <div className="flex flex-wrap items-end gap-3 max-md:w-full">
+                <EmployeeReportPicker employees={people} selectedId={employee.id} month={month} />
+                {action}
+              </div>
+            }
+          />
 
           <NetPayCard
             run={data.run}
@@ -123,7 +129,7 @@ export default async function EmployeeSalaryReportPage({ params, searchParams }:
             <SalaryHistoryCard history={data.history} current={month} basePath={basePath} subjectName={employee.name} />
           </div>
 
-          {data.attendance && <DailySalaryReport report={report} hasRun={Boolean(data.run)} today={today} perDayPaise={breakdown?.detail.perDayPaise ?? null} />}
+          {data.attendance && <DailySalaryReport key={month} report={report} hasRun={Boolean(data.run)} today={today} perDayPaise={breakdown?.detail.perDayPaise ?? null} />}
         </main>
       </div>
     </>

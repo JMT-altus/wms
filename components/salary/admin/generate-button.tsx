@@ -49,8 +49,8 @@ export function GenerateButton({ month, monthLabel, rows, hero = false }: { mont
       type="button"
       onClick={onGenerate}
       disabled={generating}
-      className={`inline-flex items-center gap-1.5 rounded-lg font-semibold text-white transition-[filter,opacity] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/30 ${hero ? "h-10 px-4 text-[13.5px]" : "h-9 px-3.5 text-[13px]"}`}
-      style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)", boxShadow: "0 1px 2px rgba(10, 108, 255, 0.25)" }}
+      className={`inline-flex items-center gap-1.5 rounded-lg font-semibold text-white transition-[filter,opacity] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/30 ${hero ? "h-10 px-4 text-[13.5px]" : "h-9 px-3.5 text-[13px]"}`}
+      style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)", boxShadow: "0 1px 2px rgba(0, 118, 217, 0.25)" }}
       data-variant={hero ? "hero" : "default"}
     >
       {generating ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={14} strokeWidth={2.2} aria-hidden />}

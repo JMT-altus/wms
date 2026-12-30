@@ -20,7 +20,7 @@ import { useSyncExternalStore } from "react";
 
 const KEY = "jmt-rail-collapsed-v1";
 
-export const RAIL_WIDTH = 216;
+export const RAIL_WIDTH = 196;
 export const RAIL_WIDTH_COLLAPSED = 64;
 
 let collapsed = false;

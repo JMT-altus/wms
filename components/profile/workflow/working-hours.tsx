@@ -167,10 +167,10 @@ export function WorkingHours({ initial }: Props) {
                   fontWeight: 600,
                   color: on ? "white" : "var(--color-ink-soft)",
                   background: on
-                    ? "linear-gradient(135deg, #0A6CFF, #0751BE)"
-                    : "rgba(15, 23, 42, 0.04)",
+                    ? "linear-gradient(135deg, #0076D9, #0057A4)"
+                    : "rgba(10, 24, 42, 0.04)",
                   border: `1px solid ${
-                    on ? "transparent" : "rgba(15, 23, 42, 0.08)"
+                    on ? "transparent" : "rgba(10, 24, 42, 0.08)"
                   }`,
                   borderRadius: 10,
                   cursor: "pointer",

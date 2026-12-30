@@ -19,6 +19,7 @@ import {
   bigint,
   smallint,
   type AnyPgColumn,
+  serial,
 } from "drizzle-orm/pg-core";
 import type { SalesOrderDetails, SoAllocation, SoGst, SoHsn } from "@/lib/tally/sales-order-catalogue";
 import { sql } from "drizzle-orm";
@@ -5333,3 +5334,161 @@ export const collectionCompanyMarks = pgTable(
 );
 
 export type CollectionCompanyMark = typeof collectionCompanyMarks.$inferSelect;
+
+// ── HR module (migration 0147): candidates, filled forms and letters, files, help desk, policies, address book, assets.
+export const hrCandidates = pgTable("hr_candidates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull().default(""),
+  phone: text("phone"),
+  email: text("email"),
+  position: text("position"),
+  formData: jsonb("form_data").$type<Record<string, unknown>>().notNull().default({}),
+  formProgress: integer("form_progress").notNull().default(0),
+  formStatus: text("form_status").$type<"draft" | "complete">().notNull().default("draft"),
+  stage: text("stage").$type<"new" | "shortlisted" | "hired" | "rejected">().notNull().default("new"),
+  shareTokenHash: text("share_token_hash").unique(),
+  shareTokenExpiresAt: timestamp("share_token_expires_at", { withTimezone: true }),
+  evaluation: jsonb("evaluation").$type<Record<string, unknown>>().notNull().default({}),
+  management: jsonb("management").$type<Record<string, unknown>>().notNull().default({}),
+  createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+});
+
+/** One filled form or issued letter. `kind` names the form ("onboarding", "exit_interview", "letter:appointment"…). */
+export const hrRecords = pgTable(
+  "hr_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    employeeId: uuid("employee_id").references(() => employees.id, { onDelete: "cascade" }),
+    candidateId: uuid("candidate_id").references(() => hrCandidates.id, { onDelete: "cascade" }),
+    title: text("title").notNull().default(""),
+    status: text("status").$type<"draft" | "submitted">().notNull().default("draft"),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+    updatedById: uuid("updated_by_id").references(() => employees.id, { onDelete: "set null" }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("hr_records_kind_employee_idx").on(t.kind, t.employeeId), index("hr_records_candidate_idx").on(t.candidateId)],
+);
+
+export const hrFiles = pgTable(
+  "hr_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerKind: text("owner_kind").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    field: text("field").notNull(),
+    storagePath: text("storage_path").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    uploadedById: uuid("uploaded_by_id").references(() => employees.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("hr_files_owner_idx").on(t.ownerKind, t.ownerId)],
+);
+
+export const hrTickets = pgTable(
+  "hr_tickets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: serial("number").notNull(),
+    subject: text("subject").notNull(),
+    details: text("details").notNull().default(""),
+    category: text("category").notNull(),
+    priority: text("priority").$type<"low" | "normal" | "high" | "urgent">().notNull().default("normal"),
+    status: text("status").$type<"new" | "with_hr" | "waiting_employee" | "resolved">().notNull().default("new"),
+    requesterId: uuid("requester_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+    assigneeId: uuid("assignee_id").references(() => employees.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("hr_tickets_requester_idx").on(t.requesterId), index("hr_tickets_status_idx").on(t.status)],
+);
+
+export const hrTicketMessages = pgTable(
+  "hr_ticket_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ticketId: uuid("ticket_id").notNull().references(() => hrTickets.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => employees.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("hr_ticket_messages_ticket_idx").on(t.ticketId)],
+);
+
+export const hrPolicies = pgTable("hr_policies", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  body: text("body").notNull().default(""),
+  /** "firm" policies are read and signed; anything else is an uploaded file under that category name. */
+  category: text("category").notNull().default("firm"),
+  status: text("status").$type<"draft" | "published" | "archived">().notNull().default("draft"),
+  version: integer("version").notNull().default(1),
+  createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const hrPolicySignatures = pgTable(
+  "hr_policy_signatures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    policyId: uuid("policy_id").notNull().references(() => hrPolicies.id, { onDelete: "cascade" }),
+    employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    signedName: text("signed_name").notNull(),
+    signedAt: timestamp("signed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("hr_policy_signatures_once").on(t.policyId, t.employeeId, t.version)],
+);
+
+/** Address Book resources and Directory vendors / HR consultants. */
+export const hrContacts = pgTable("hr_contacts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  type: text("type").$type<"resource" | "vendor" | "consultant">().notNull().default("resource"),
+  companyName: text("company_name").notNull().default(""),
+  personName: text("person_name").notNull(),
+  service: text("service").notNull().default("Other"),
+  cellNo: text("cell_no").notNull().default(""),
+  alternateNo: text("alternate_no").notNull().default(""),
+  email: text("email").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  isArchived: boolean("is_archived").notNull().default(false),
+  createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const hrAssets = pgTable("hr_assets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  seq: serial("seq").notNull(),
+  code: text("code").notNull().unique(),
+  assetName: text("asset_name").notNull(),
+  make: text("make").notNull().default(""),
+  model: text("model").notNull().default(""),
+  serialNo: text("serial_no").notNull().default(""),
+  location: text("location").notNull().default(""),
+  description: text("description").notNull().default(""),
+  specifications: text("specifications").notNull().default(""),
+  warrantyTill: date("warranty_till"),
+  underAmc: boolean("under_amc").notNull().default(false),
+  vendorName: text("vendor_name").notNull().default(""),
+  issuedToId: uuid("issued_to_id").references(() => employees.id, { onDelete: "set null" }),
+  notes: text("notes").notNull().default(""),
+  username: text("username").notNull().default(""),
+  /** AES-256-GCM, never plain text (lib/hr/secret.ts). */
+  passwordEncrypted: text("password_encrypted"),
+  createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

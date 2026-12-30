@@ -17,7 +17,7 @@ const TINT: Record<PaymentStatus, { bg: string; fg: string; line: string }> = {
 export function PaymentStatusPill({ status, size = "md", variant = "tinted" }: { status: PaymentStatus; size?: "sm" | "md"; variant?: "tinted" | "neutral" }) {
   const Icon = status === "paid" ? CheckCircle2 : Clock;
   const t = TINT[status];
-  const style = variant === "neutral" ? { background: "#F3F6FA", color: "#0B1F44", border: "1px solid #DCE4F0" } : { background: t.bg, color: t.fg, border: `1px solid ${t.line}` };
+  const style = variant === "neutral" ? { background: "#EFF3F9", color: "#012143", border: "1px solid #E1E6EB" } : { background: t.bg, color: t.fg, border: `1px solid ${t.line}` };
   return (
     <span
       data-payment-status={status}

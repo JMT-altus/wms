@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { salaryPolicies, salaryPolicyConsents } from "@/db/schema";
 import { requireAdmin, requireUser } from "@/lib/auth/current";
@@ -46,6 +47,10 @@ export async function uploadSalaryPolicy(form: FormData): Promise<Result> {
     return { ok: false, error: "The policy must be a PDF." };
   }
   if (file.size > MAX_PDF_BYTES) return { ok: false, error: "File exceeds 25 MB." };
+
+  // Consents are recorded per version label, so a reused label would show the old document's signatures on the new one.
+  const [taken] = await db.select({ id: salaryPolicies.id }).from(salaryPolicies).where(eq(salaryPolicies.version, version)).limit(1);
+  if (taken) return { ok: false, error: "That version label is already used. Give this upload a new one." };
 
   const path = `salary-policies/${crypto.randomUUID()}.pdf`;
   const admin = getSupabaseAdmin();

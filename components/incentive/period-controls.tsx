@@ -34,8 +34,8 @@ export function PeriodControls({ status, period }: { status: string; /** The mon
             <span
               className="inline-flex items-center rounded-full px-3 py-1 text-[11.5px] font-extrabold tracking-[0.08em]"
               style={i <= currentIdx
-                ? { background: "linear-gradient(135deg, #0a6cff, #12b6a0)", color: "#fff" }
-                : { background: "rgba(15,23,42,0.06)", color: "#94a3b8" }}
+                ? { background: "linear-gradient(135deg, #0076d9, #12b6a0)", color: "#fff" }
+                : { background: "rgba(10,24,42,0.06)", color: "#93a4b8" }}
             >
               {s.label.toUpperCase()}
             </span>
@@ -55,8 +55,8 @@ export function PeriodControls({ status, period }: { status: string; /** The mon
 }
 
 function Btn({ pending, onClick, children }: { pending: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" disabled={pending} onClick={onClick} className="rounded-xl px-4 py-2 text-white text-[13.5px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #6366F1, #4338CA)" }}>{children}</button>;
+  return <button type="button" disabled={pending} onClick={onClick} className="rounded-xl px-4 py-2 text-white text-[13.5px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #446DF1, #2340CA)" }}>{children}</button>;
 }
 function GhostBtn({ pending, onClick, children }: { pending: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" disabled={pending} onClick={onClick} className="rounded-xl px-4 py-2 text-[13.5px] font-bold disabled:opacity-60" style={{ background: "rgba(15,23,42,0.05)", color: "#334155" }}>{children}</button>;
+  return <button type="button" disabled={pending} onClick={onClick} className="rounded-xl px-4 py-2 text-[13.5px] font-bold disabled:opacity-60" style={{ background: "rgba(10,24,42,0.05)", color: "#314155" }}>{children}</button>;
 }

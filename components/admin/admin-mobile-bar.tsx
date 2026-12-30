@@ -105,7 +105,7 @@ export function AdminMobileBar({ adminName, adminEmail }: Props) {
   return (
     <div className="md:hidden sticky top-0 z-40 h-14 flex items-center justify-between px-4"
       style={{
-        background: "rgba(15, 23, 42, 0.96)",
+        background: "rgba(10, 24, 42, 0.96)",
         borderBottom: "1px solid rgba(255, 255, 255, 0.10)",
         backdropFilter: "blur(20px) saturate(160%)",
       }}
@@ -127,7 +127,7 @@ export function AdminMobileBar({ adminName, adminEmail }: Props) {
           <Dialog.Overlay
             className="fixed inset-0 z-[60]"
             style={{
-              background: "rgba(15, 23, 42, 0.55)",
+              background: "rgba(10, 24, 42, 0.55)",
               animation: "fadeOverlayIn 200ms ease-out forwards",
             }}
           />
@@ -135,7 +135,7 @@ export function AdminMobileBar({ adminName, adminEmail }: Props) {
             className="fixed left-0 top-0 z-[61] h-dvh w-[82vw] max-w-[320px] flex flex-col text-white"
             style={{
               background:
-                "linear-gradient(180deg, rgba(15, 23, 42, 0.99), rgba(15, 23, 42, 0.96))",
+                "linear-gradient(180deg, rgba(10, 24, 42, 0.99), rgba(10, 24, 42, 0.96))",
               borderRight: "1px solid rgba(255, 255, 255, 0.10)",
               boxShadow: "0 20px 48px rgba(0, 0, 0, 0.35)",
               animation: "slideMenuIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
@@ -175,11 +175,11 @@ export function AdminMobileBar({ adminName, adminEmail }: Props) {
                     className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors"
                     style={{
                       background: active
-                        ? "rgba(10, 108, 255, 0.18)"
+                        ? "rgba(0, 118, 217, 0.18)"
                         : "transparent",
                       color: active ? "white" : "rgba(255, 255, 255, 0.78)",
                       border: active
-                        ? "1px solid rgba(10, 108, 255, 0.42)"
+                        ? "1px solid rgba(0, 118, 217, 0.42)"
                         : "1px solid transparent",
                     }}
                   >
@@ -200,7 +200,7 @@ export function AdminMobileBar({ adminName, adminEmail }: Props) {
                   className="size-9 rounded-full flex items-center justify-center text-white font-bold"
                   style={{
                     background:
-                      "linear-gradient(135deg, rgb(2, 99, 204), rgb(0, 66, 138))",
+                      "linear-gradient(135deg, rgb(0, 102, 190), rgb(0, 68, 129))",
                   }}
                 >
                   {initials}

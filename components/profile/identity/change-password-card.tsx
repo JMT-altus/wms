@@ -180,9 +180,9 @@ export function ChangePasswordCard({ email }: Props) {
               margin: 0,
               padding: "10px 12px",
               fontSize: 13,
-              color: "rgb(0, 66, 138)",
-              background: "rgba(10, 108, 255, 0.06)",
-              border: "1px solid rgba(10, 108, 255, 0.18)",
+              color: "rgb(0, 68, 129)",
+              background: "rgba(0, 118, 217, 0.06)",
+              border: "1px solid rgba(0, 118, 217, 0.18)",
               borderRadius: 8,
             }}
           >
@@ -209,8 +209,8 @@ export function ChangePasswordCard({ email }: Props) {
                 current.length === 0 ||
                 next.length === 0 ||
                 confirm.length === 0
-                  ? "rgba(15, 23, 42, 0.18)"
-                  : "linear-gradient(135deg, #0A6CFF, #0751BE)",
+                  ? "rgba(10, 24, 42, 0.18)"
+                  : "linear-gradient(135deg, #0076D9, #0057A4)",
               border: "none",
               borderRadius: 10,
               cursor:

@@ -53,7 +53,7 @@ export function TrackerBulkBar({
         background: "color-mix(in srgb, var(--color-surface-card) 82%, transparent)",
         backdropFilter: "blur(12px) saturate(1.4)",
         WebkitBackdropFilter: "blur(12px) saturate(1.4)",
-        boxShadow: "0 8px 26px -10px rgba(15,23,42,0.28)",
+        boxShadow: "0 8px 26px -10px rgba(10,24,42,0.28)",
       }}
     >
       {/* Brand accent rail — the one piece of colour marking the strip as a mode, not a row. */}

@@ -22,7 +22,7 @@ export default async function TrackerCategoryPage({ params, searchParams }: { pa
   const rights = await incentiveCalcRights(me);
   const sp = await searchParams;
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <CategoryBar category={category} view="calculation" program={sp.program} month={sp.month} />
       <CategoryACalculationScreen me={me} rights={rights} searchParams={sp} basePath={`/incentive/category/${category.toLowerCase()}`} variant="tracker" category={category} head={<PageHead eyebrow={`CATEGORY ${category} · ${CATEGORY_LABEL[category].toUpperCase()}`} title={`Category ${category}`} sub="Calculated from the published Incentive Rules for the month. Nothing applies until a complete configuration is approved and published." />} />
     </main>

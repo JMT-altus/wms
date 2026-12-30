@@ -42,7 +42,7 @@ export default async function DocumentLedgerPage({ params, searchParams }: { par
         right={
           type === "sales-orders" &&
           importHref && (
-            <Link href={importHref} className="inline-flex items-center gap-2 rounded-pill px-4 py-2.5 text-[13.5px] font-bold text-white" style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0B4FB8 100%)" }}>
+            <Link href={importHref} className="inline-flex items-center gap-2 rounded-pill px-4 py-2.5 text-[13.5px] font-bold text-white" style={{ background: "linear-gradient(135deg, #0076D9 0%, #0055A1 100%)" }}>
               <FileUp size={16} strokeWidth={2.3} aria-hidden /> Import Sales Orders
             </Link>
           )

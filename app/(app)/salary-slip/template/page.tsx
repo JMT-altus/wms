@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { Route } from "next";
 import { ArrowLeft, Lock } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/header";
+import { PageBanner } from "@/components/hr/page-banner";
 import { requireUser } from "@/lib/auth/current";
 import { getCapability } from "@/lib/auth/capability";
 import { localDateString } from "@/lib/format";
 import { getOrgSettings } from "@/lib/queries/org-settings";
 import { latestTemplate, listTemplateVersions, slipTemplatesReady } from "@/lib/queries/salary-slip-templates";
-import { PAGE_GROUND } from "@/components/attendance/overview/theme";
+import { SALARY_GROUND as PAGE_GROUND } from "@/components/salary/ui";
 import { NAVY, SLATE, SURFACE } from "@/components/salary/ui";
 import { SalarySlipTemplateEditor } from "@/components/salary/slip-template-editor";
 
@@ -37,7 +38,7 @@ export default async function SalarySlipTemplatePage() {
                 You don&apos;t have access to the salary slip template.
               </h1>
               <p className="mt-2 text-[14px]" style={{ color: SLATE }}>
-                Editing it needs the “Salary slip template — Edit and save” permission, which a super-admin grants to a person in Admin &amp; Master Setup → Field Permissions. Your own salary slips are on the Salary Slip page.
+                Editing needs the “Salary slip template — Edit and save” permission, granted in Field Permissions.
               </p>
               <Link href={"/salary-slip" as Route} className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold hover:underline" style={{ color: NAVY }}>
                 <ArrowLeft size={14} aria-hidden /> Back to Salary Slip
@@ -55,14 +56,7 @@ export default async function SalarySlipTemplatePage() {
       {head}
       <div style={{ background: PAGE_GROUND }}>
         <main className="w-full px-6 pt-4 pb-10 max-md:px-4 lg:px-8 grid grid-cols-[minmax(0,1fr)] gap-4">
-          <section aria-labelledby="tpl-title">
-            <h1 id="tpl-title" style={{ color: NAVY }}>
-              Salary slip template
-            </h1>
-            <p className="mt-1 max-w-[80ch] text-[12.5px]" style={{ color: SLATE }}>
-              How salary slips look in View slip and the downloaded PDF. Only the layout changes — every figure is always the salary run&apos;s own.
-            </p>
-          </section>
+          <PageBanner eyebrow="Payroll" title="Salary slip template" themeKey="template" headingId="tpl-title" subtitle="How salary slips look in View slip and the downloaded PDF. Only the layout changes — every figure is always the salary run's own." />
           <SalarySlipTemplateEditor
             initial={latest.template}
             savedVersionNo={latest.versionNo}

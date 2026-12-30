@@ -21,9 +21,9 @@ export default function FormsErrorBoundary({ error, reset }: { error: Error & { 
       role="alert"
       className="rounded-section w-full max-w-[640px] mx-auto p-14 max-md:p-8 text-center"
       style={{
-        background: `radial-gradient(ellipse 70% 50% at 50% 0%, ${forbidden ? "rgba(190, 18, 60, 0.08)" : "rgba(10, 108, 255, 0.10)"}, transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)`,
+        background: `radial-gradient(ellipse 70% 50% at 50% 0%, ${forbidden ? "rgba(190, 18, 60, 0.08)" : "rgba(0, 118, 217, 0.10)"}, transparent 70%), linear-gradient(180deg, var(--color-surface-card) 0%, var(--color-surface-soft) 100%)`,
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 14px 32px -20px rgba(190, 18, 60, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+        boxShadow: "0 14px 32px -20px rgba(190, 18, 60, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
       }}
     >
       <p className="text-ink-subtle" style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.10em", textTransform: "uppercase" }}>

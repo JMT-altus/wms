@@ -54,7 +54,7 @@ import { KYC_ACCENT, KYC_ACCENT_SOFT } from "./kyc/tokens";
 const CARD = "rounded-section bg-surface-card px-4 py-3.5 flex flex-col";
 const CARD_STYLE: React.CSSProperties = {
   border: "1px solid var(--color-hairline)",
-  boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
+  boxShadow: "0 1px 2px rgba(10,24,42,0.04)",
 };
 
 export function CustDropdownMaster({ lists }: { lists: ResolvedKycList[] }) {

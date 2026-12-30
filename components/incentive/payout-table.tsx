@@ -20,16 +20,16 @@ export function PayoutTable({ rows, ledgerByEmployee }: { rows: PayoutRow[]; led
   return (
     <>
       {rows.length > 6 && (
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search employee…" className="rounded-xl px-3.5 py-2 text-[13.5px] mb-3" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.14)", minWidth: 220 }} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search employee…" className="rounded-xl px-3.5 py-2 text-[13.5px] mb-3" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.14)", minWidth: 220 }} />
       )}
-      <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.07)" }}>
+      <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.07)" }}>
         {shown.map((r, i) => (
           <button
             key={r.employeeId}
             type="button"
             onClick={() => setOpen(r)}
-            className="group w-full text-left flex items-center justify-between px-4 py-2.5 transition-colors hover:bg-[rgba(10,108,255,0.04)]"
-            style={{ background: i % 2 ? "rgba(15,23,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(15,23,42,0.05)" : undefined }}
+            className="group w-full text-left flex items-center justify-between px-4 py-2.5 transition-colors hover:bg-[rgba(0,118,217,0.04)]"
+            style={{ background: i % 2 ? "rgba(10,24,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(10,24,42,0.05)" : undefined }}
           >
             <span className="text-[13.5px] font-semibold text-ink-strong group-hover:underline">{r.employeeName}</span>
             <span className="flex items-center gap-2">
@@ -43,19 +43,19 @@ export function PayoutTable({ rows, ledgerByEmployee }: { rows: PayoutRow[]; led
       <DetailDrawer open={!!open} onClose={() => setOpen(null)} eyebrow="EMPLOYEE PAYOUT" title={open?.employeeName ?? ""}>
         {open && (
           <>
-            <div className="rounded-[16px] p-5 mb-5" style={{ background: "linear-gradient(135deg,#f4f8ff,#ffffff)", border: "1px solid rgba(15,23,42,0.07)" }}>
+            <div className="rounded-[16px] p-5 mb-5" style={{ background: "linear-gradient(135deg,#f3f9ff,#ffffff)", border: "1px solid rgba(10,24,42,0.07)" }}>
               <div className="text-ink-subtle text-[11.5px] font-bold uppercase tracking-[0.14em]">Total payable</div>
               <div className="mt-1 font-bold text-ink-strong" style={{ fontFamily: "var(--font-display), sans-serif", fontSize: 34, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(open.totalPaise)}</div>
-              <Link href={`/incentive/admin/rep/${open.employeeId}` as Route} className="inline-block mt-2 text-[13px] font-semibold text-[#0a47b3]">View full profile →</Link>
+              <Link href={`/incentive/admin/rep/${open.employeeId}` as Route} className="inline-block mt-2 text-[13px] font-semibold text-[#005096]">View full profile →</Link>
             </div>
             {lines.length === 0 ? (
               <p className="text-ink-muted text-[14px]">No ledger lines.</p>
             ) : (
               <div className="grid gap-3">
                 {lines.map((l, i) => (
-                  <div key={i} className="rounded-[14px] p-4" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+                  <div key={i} className="rounded-[14px] p-4" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "rgba(10,108,255,0.08)", color: "#0a47b3" }}>{l.lineCode}</span>
+                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "rgba(0,118,217,0.08)", color: "#005096" }}>{l.lineCode}</span>
                       <span className="font-bold text-ink-strong text-[15px]" style={{ fontVariantNumeric: "tabular-nums" }}>{formatInrPaise(l.amountPaise)}</span>
                     </div>
                     <p className="text-[13px] text-ink-muted leading-[1.55]">{l.explanation}</p>

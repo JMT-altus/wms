@@ -358,7 +358,7 @@ export function RecordEditDialog({
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center p-4"
-      style={{ background: "rgba(15,23,42,0.45)" }}
+      style={{ background: "rgba(10,24,42,0.45)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
@@ -371,7 +371,7 @@ export function RecordEditDialog({
         className="w-full max-w-[820px] max-h-[86vh] flex flex-col rounded-section bg-surface-card"
         style={{
           border: "1px solid var(--color-ink-strong)",
-          boxShadow: `0 3px 0 0 ${KYC_ACCENT}, 0 30px 60px -20px rgba(15,23,42,0.4)`,
+          boxShadow: `0 3px 0 0 ${KYC_ACCENT}, 0 30px 60px -20px rgba(10,24,42,0.4)`,
         }}
       >
         <div className="flex items-center gap-3 px-6 pt-5 pb-4">

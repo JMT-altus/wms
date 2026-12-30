@@ -8,6 +8,9 @@ const PUBLIC_PATHS = [
   "/welcome",
   "/terms",
   "/privacy",
+  // A candidate's own interview form, opened from the link HR sends them. The page and its actions accept only an
+  // unexpired random token (lib/hr/candidate-token.ts); they never read the session.
+  "/interview",
 ];
 
 const PUBLIC_API = [

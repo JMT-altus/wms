@@ -57,7 +57,7 @@ export function Donut({
               fontSize: 12,
               borderRadius: 10,
               border: "1px solid var(--color-hairline)",
-              boxShadow: "0 4px 14px rgba(15,23,42,0.10)",
+              boxShadow: "0 4px 14px rgba(10,24,42,0.10)",
             }}
             formatter={(value, name) => [value as number, name as string]}
           />

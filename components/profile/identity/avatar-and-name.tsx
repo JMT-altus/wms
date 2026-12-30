@@ -126,7 +126,7 @@ export function AvatarAndName({ initialName, initialAvatarUrl }: Props) {
                 borderRadius: 999,
                 objectFit: "cover",
                 border: "3px solid white",
-                boxShadow: "0 12px 28px -12px rgba(15, 23, 42, 0.35)",
+                boxShadow: "0 12px 28px -12px rgba(10, 24, 42, 0.35)",
                 background: "var(--color-surface-stripe)",
               }}
             />
@@ -140,7 +140,7 @@ export function AvatarAndName({ initialName, initialAvatarUrl }: Props) {
                 display: "grid",
                 placeItems: "center",
                 background:
-                  "linear-gradient(135deg, #93C5FD 0%, #0A6CFF 60%, #0751BE 100%)",
+                  "linear-gradient(135deg, #94C4FD 0%, #0076D9 60%, #0057A4 100%)",
                 color: "white",
                 fontFamily:
                   "var(--font-mono-display, ui-monospace, monospace)",
@@ -148,7 +148,7 @@ export function AvatarAndName({ initialName, initialAvatarUrl }: Props) {
                 fontSize: 44,
                 letterSpacing: "0.05em",
                 border: "3px solid white",
-                boxShadow: "0 12px 28px -12px rgba(15, 23, 42, 0.35)",
+                boxShadow: "0 12px 28px -12px rgba(10, 24, 42, 0.35)",
               }}
             >
               {initials}
@@ -161,7 +161,7 @@ export function AvatarAndName({ initialName, initialAvatarUrl }: Props) {
                 position: "absolute",
                 inset: 0,
                 borderRadius: 999,
-                background: "rgba(15, 23, 42, 0.55)",
+                background: "rgba(10, 24, 42, 0.55)",
                 color: "white",
                 display: "grid",
                 placeItems: "center",
@@ -315,7 +315,7 @@ function btnStyle(kind: "primary" | "ghost"): React.CSSProperties {
       fontSize: 14,
       fontWeight: 600,
       color: "white",
-      background: "linear-gradient(135deg, #0A6CFF, #0751BE)",
+      background: "linear-gradient(135deg, #0076D9, #0057A4)",
       border: "none",
       borderRadius: 10,
       cursor: "pointer",
@@ -328,7 +328,7 @@ function btnStyle(kind: "primary" | "ghost"): React.CSSProperties {
     fontWeight: 600,
     color: "var(--color-ink-soft)",
     background: "transparent",
-    border: "1px solid rgba(15, 23, 42, 0.14)",
+    border: "1px solid rgba(10, 24, 42, 0.14)",
     borderRadius: 10,
     cursor: "pointer",
   };

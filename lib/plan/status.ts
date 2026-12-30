@@ -74,9 +74,9 @@ export const PLAN_STATUS_LABEL: Record<PlanStatusChoice, string> = {
 
 /** Chip tone per status — the working ramp, then the verdict ramp. */
 export const PLAN_STATUS_TONE: Record<PlanStatusChoice, string> = {
-  dont_know: "#94A3B8",
-  not_started: "#64748B",
-  initiated: "#0891B2",
+  dont_know: "#93A4B8",
+  not_started: "#62758A",
+  initiated: "#2E8EBB",
   follow_up: "#F59E0B",
   need_info: "#7C3AED",
   done: "#16A34A",

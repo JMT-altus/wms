@@ -1176,6 +1176,15 @@ export const PERMISSION_FIELDS = [
     defaultAllowed: false,
     group: "HR and Salary",
   },
+  // ── HR and Salary → HR management pages (candidates, employee letters, HR records, assets, KPI, backups). HR module
+  // access alone opens only the self-service pages; these hold other people's personal data. Guard: lib/hr/access.ts.
+  {
+    key: "hr.manage",
+    label: "HR and Salary — HR management",
+    hint: "Open and edit candidates and interviews, issue employee letters, HR records, exit paperwork, asset register, address book, KPI assignment and record downloads. The person also needs the HR and Salary module. Admins have it unless denied here; super-admins always have it.",
+    defaultAllowed: false,
+    group: "HR and Salary",
+  },
   // ── Tally Data Import. Writes accounting history, so it is an explicit grant
   // made by a super-admin, never implied by admin status.
   {

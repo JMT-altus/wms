@@ -13,14 +13,14 @@ import type { ReactNode } from "react";
  * varied masonry rhythm.
  */
 
-const TEAL = "#0A6CFF";
-const TEAL_DEEP = "#0751BE";
-const TEAL_LIGHT = "#4C9AFF";
+const TEAL = "#0076D9";
+const TEAL_DEEP = "#0057A4";
+const TEAL_LIGHT = "#419CFD";
 const INK = "#0F1512";
-const PAPER = "#F1F5F4";
+const PAPER = "#F1F5F8";
 const GREEN = "#16A34A";
 const AMBER = "#F59E0B";
-const BLUE = "#3B82F6";
+const BLUE = "#0A86F2";
 
 const DISPLAY = "var(--font-display), Georgia, serif";
 const SANS = "var(--font-sans), system-ui, sans-serif";
@@ -66,7 +66,7 @@ function Mark({ size = 40, glow = true }: { size?: number; glow?: boolean }) {
       height={size}
       style={{
         objectFit: "contain",
-        filter: glow ? "drop-shadow(0 4px 14px rgba(10,108,255,0.45))" : undefined,
+        filter: glow ? "drop-shadow(0 4px 14px rgba(0,118,217,0.45))" : undefined,
       }}
     />
   );
@@ -203,7 +203,7 @@ function StatGrowth() {
 
 function KanbanMock() {
   const cols: [string, string, number][] = [
-    ["TO DO", "#64748b", 3],
+    ["TO DO", "#62758a", 3],
     ["DOING", AMBER, 2],
     ["DONE", GREEN, 2],
   ];
@@ -261,7 +261,7 @@ function KpiCluster() {
     ["15", "URGENT", "#f97316"],
   ];
   return (
-    <Tile h={210} bg="#0e1310" pad={14}>
+    <Tile h={210} bg="#0f1316" pad={14}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
         {kpis.map(([n, l, tone]) => (
           <div key={l} style={{ background: "rgba(255,255,255,0.04)", borderRadius: 9, padding: "10px 11px", borderTop: `3px solid ${tone}` }}>

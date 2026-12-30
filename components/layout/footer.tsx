@@ -19,10 +19,10 @@
 export function DashboardFooter() {
   return (
     <footer
-      className="site-footer sticky bottom-0 z-[15] flex h-9 shrink-0 items-center justify-center border-t border-[#E2E8F0] bg-[#F7F9FC] px-6 text-center print:hidden max-md:px-4"
+      className="site-footer sticky bottom-0 z-[15] flex h-9 shrink-0 items-center justify-center border-t border-[#E2E8F0] bg-[#F6FAFD] px-6 text-center print:hidden max-md:px-4"
       data-testid="site-footer"
     >
-      <p className="text-[12px] text-[#64748B]">© Altus Corp 2025–2035 · All rights reserved</p>
+      <p className="text-[12px] text-[#62758A]">© Altus Corp 2025–2035 · All rights reserved</p>
     </footer>
   );
 }

@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, #FAFBFC 0%, #F5F5F7 60%, #EEF1F6 100%)",
+            "linear-gradient(180deg, #F8FCFF 0%, #F2F5F9 60%, #EDF2F6 100%)",
         }}
       />
       <div
@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute -top-[20%] -left-[10%] w-[70vw] h-[70vw] rounded-full"
         style={{
           background:
-            "radial-gradient(closest-side, rgba(10, 108, 255, 0.22), rgba(10, 108, 255, 0) 70%)",
+            "radial-gradient(closest-side, rgba(0, 118, 217, 0.22), rgba(0, 118, 217, 0) 70%)",
           filter: "blur(8px)",
           animation: "auraDriftA 18s ease-in-out infinite",
         }}
@@ -37,7 +37,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute top-[20%] right-[10%] w-[55vw] h-[55vw] rounded-full"
         style={{
           background:
-            "radial-gradient(closest-side, rgba(59, 130, 246, 0.16), rgba(59, 130, 246, 0) 70%)",
+            "radial-gradient(closest-side, rgba(10, 134, 242, 0.16), rgba(10, 134, 242, 0) 70%)",
           filter: "blur(10px)",
           animation: "auraDriftC 26s ease-in-out infinite",
         }}
@@ -59,7 +59,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0 opacity-[0.35]"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px)",
+            "radial-gradient(rgba(10, 24, 42, 0.08) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
           maskImage:
             "radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 75%)",
@@ -98,7 +98,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           fontWeight: 600,
           letterSpacing: "0.18em",
           textTransform: "uppercase",
-          color: "rgba(15, 23, 42, 0.32)",
+          color: "rgba(10, 24, 42, 0.32)",
         }}
       >
         JMT Drive Solutions

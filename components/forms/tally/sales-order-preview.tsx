@@ -26,19 +26,19 @@ export interface LinkOption {
   unit?: string | null;
 }
 
-const BLUE = "#0B4FB8";
-const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(11, 79, 184, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" };
+const BLUE = "#0055A1";
+const CARD: React.CSSProperties = { border: "1px solid var(--color-hairline)", boxShadow: "0 14px 32px -20px rgba(0, 85, 161, 0.22), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" };
 const TONE: Record<SalesOrderState, { label: string; bg: string; fg: string }> = {
   valid: { label: "Valid", bg: "#ECFDF5", fg: "#047857" },
   attention: { label: "Warning", bg: "#FFFBEB", fg: "#B45309" },
-  duplicate: { label: "Duplicate", bg: "#F1F5F9", fg: "#475569" },
+  duplicate: { label: "Duplicate", bg: "#F1F5F9", fg: "#455569" },
   invalid: { label: "Invalid", bg: "#FEF2F2", fg: "#B91C1C" },
 };
 const MAX_ORDERS = 300;
 
 function Tile({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="rounded-xl px-3 py-2" style={{ background: "#F6F8FB", border: "1px solid var(--color-hairline)" }}>
+    <div className="rounded-xl px-3 py-2" style={{ background: "#F5F8FC", border: "1px solid var(--color-hairline)" }}>
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle">{label}</p>
       <p className="text-[20px] font-extrabold tabular-nums leading-tight" style={{ color: tone ?? "var(--color-ink-strong)" }}>
         {value.toLocaleString("en-IN")}
@@ -176,7 +176,7 @@ export function SalesOrderPreview({
             <Tile label="Unmatched customers" value={unmatched(matches.customers)} tone={unmatched(matches.customers) ? "#B91C1C" : undefined} />
             <Tile label="Unmatched products" value={unmatched(matches.products)} tone={unmatched(matches.products) ? "#B91C1C" : undefined} />
             {ledgersUnchecked ? (
-              <div className="rounded-xl px-3 py-2" style={{ background: "#F6F8FB", border: "1px solid var(--color-hairline)" }}>
+              <div className="rounded-xl px-3 py-2" style={{ background: "#F5F8FC", border: "1px solid var(--color-hairline)" }}>
                 <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle">Unmatched ledgers</p>
                 <p className="text-[13px] font-semibold leading-tight text-ink-muted">Not checked — the Tally Ledgers list (Admin &amp; Master Setup → Libraries) is empty.</p>
               </div>
@@ -228,7 +228,7 @@ export function SalesOrderPreview({
             </>
           )}
           <div className="mt-3 flex items-center gap-3 flex-wrap">
-            <button type="button" disabled={!stale || busy} onClick={onRevalidate} className="inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-[13px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" style={{ background: "linear-gradient(135deg, #0A6CFF 0%, #0B4FB8 100%)" }}>
+            <button type="button" disabled={!stale || busy} onClick={onRevalidate} className="inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-[13px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" style={{ background: "linear-gradient(135deg, #0076D9 0%, #0055A1 100%)" }}>
               <RefreshCw size={14} strokeWidth={2.4} aria-hidden /> Validate again
             </button>
             <span role={stale ? "status" : undefined} className="text-[12.5px] text-ink-subtle">
@@ -251,7 +251,7 @@ export function SalesOrderPreview({
                 aria-pressed={filter === f.key}
                 onClick={() => setFilter(f.key)}
                 className="rounded-pill px-2.5 py-1 text-[12px] font-bold"
-                style={filter === f.key ? { background: BLUE, color: "#fff" } : { background: "#EEF1F6", color: "#172B4D" }}
+                style={filter === f.key ? { background: BLUE, color: "#fff" } : { background: "#EDF2F6", color: "#102C4C" }}
               >
                 {f.label} · {f.n}
               </button>
@@ -287,7 +287,7 @@ export function SalesOrderPreview({
                   <React.Fragment key={v.rowNo}>
                     <tr className="border-t border-hairline align-top">
                       <td className="px-1 py-1.5">
-                        <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} the lines of ${v.documentNo || `row ${v.rowNo}`}`} onClick={() => toggle(v.rowNo)} className="grid h-6 w-6 place-items-center rounded-md hover:bg-[#EEF1F6]" style={{ color: BLUE }}>
+                        <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} the lines of ${v.documentNo || `row ${v.rowNo}`}`} onClick={() => toggle(v.rowNo)} className="grid h-6 w-6 place-items-center rounded-md hover:bg-[#EDF2F6]" style={{ color: BLUE }}>
                           {isOpen ? <ChevronDown size={15} strokeWidth={2.4} /> : <ChevronRight size={15} strokeWidth={2.4} />}
                         </button>
                       </td>
@@ -314,7 +314,7 @@ export function SalesOrderPreview({
                         <td />
                         <td colSpan={7} className="px-2 pb-3">
                           {v.messages.length > 0 && (
-                            <ul className="mb-2 list-disc pl-5 text-[12.5px]" style={{ color: v.state === "invalid" ? "#B91C1C" : "#475569" }}>
+                            <ul className="mb-2 list-disc pl-5 text-[12.5px]" style={{ color: v.state === "invalid" ? "#B91C1C" : "#455569" }}>
                               {v.messages.map((m, i) => (
                                 <li key={i}>
                                   Row {m.rowNo}: {m.text}
@@ -335,7 +335,7 @@ export function SalesOrderPreview({
                           {v.lines.length === 0 ? (
                             <p className="text-[12.5px] text-ink-subtle">No product lines.</p>
                           ) : (
-                            <table aria-label={`Product lines of ${v.documentNo || `row ${v.rowNo}`}`} className="w-full text-[12.5px]" style={{ background: "#F6F8FB", borderRadius: 10 }}>
+                            <table aria-label={`Product lines of ${v.documentNo || `row ${v.rowNo}`}`} className="w-full text-[12.5px]" style={{ background: "#F5F8FC", borderRadius: 10 }}>
                               <thead>
                                 <tr className="text-left text-ink-subtle">
                                   <th className="px-2 py-1 font-semibold">Row</th>

@@ -128,8 +128,8 @@ export function RouteProgress() {
         style={{
           height: "100%",
           width: `${progress}%`,
-          background: "linear-gradient(90deg, var(--color-altus-red), #4C9AFF)",
-          boxShadow: "0 0 8px rgba(10, 108, 255, 0.55), 0 0 2px rgba(10, 108, 255, 0.9)",
+          background: "linear-gradient(90deg, var(--color-altus-red), #419CFD)",
+          boxShadow: "0 0 8px rgba(0, 118, 217, 0.55), 0 0 2px rgba(0, 118, 217, 0.9)",
           borderRadius: "0 2px 2px 0",
           opacity: active ? 1 : 0,
           transition: "width 180ms ease-out, opacity 260ms ease",

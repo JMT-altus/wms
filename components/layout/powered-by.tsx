@@ -15,7 +15,7 @@ export function PoweredByAltus({ light = false, collapsed = false, className = "
             fontSize: 10,
             fontWeight: 800,
             letterSpacing: "0.18em",
-            color: light ? "#64748B" : "rgba(255, 255, 255, 0.5)",
+            color: light ? "#62758A" : "rgba(255, 255, 255, 0.5)",
           }}
         >
           POWERED BY

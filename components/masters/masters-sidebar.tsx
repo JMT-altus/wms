@@ -57,7 +57,7 @@ export function MastersSidebar({ userName }: { userName: string }) {
   return (
     <aside
       // Same `module-rail` hook the Forms rail carries — see globals.css.
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       style={{ width: collapsed ? RAIL_WIDTH_COLLAPSED : RAIL_WIDTH }}
     >
 
@@ -86,7 +86,7 @@ export function MastersSidebar({ userName }: { userName: string }) {
                 style={{ height: collapsed ? 26 : 40, width: "auto", display: "block" }}
               />
             </Link>
-            <RailToggle className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"} />
+            <RailToggle light className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"} />
           </div>
           {!collapsed && (
             <>
@@ -117,7 +117,7 @@ export function MastersSidebar({ userName }: { userName: string }) {
                         background: ACCENT,
                         color: "#ffffff",
                         boxShadow:
-                          "0 8px 22px -10px rgba(14,165,183,0.55), inset 0 1px 0 rgba(255,255,255,0.14)",
+                          "0 8px 22px -10px rgba(65,159,207,0.55), inset 0 1px 0 rgba(255,255,255,0.14)",
                       }
                     : { color: "rgba(255,255,255,0.80)" }
                 }
@@ -152,7 +152,7 @@ export function MastersSidebar({ userName }: { userName: string }) {
         </nav>
 
         <div className="px-3 pb-4 pt-2.5 shrink-0" style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to Hub" : undefined}

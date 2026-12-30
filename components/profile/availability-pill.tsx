@@ -18,9 +18,9 @@ const PRESENTATION: Record<
   },
   focused: {
     label: "Focused",
-    dot: "#2563EB",
-    ring: "rgba(37, 99, 235, 0.18)",
-    text: "rgb(30, 58, 138)",
+    dot: "#006ECA",
+    ring: "rgba(0, 110, 202, 0.18)",
+    text: "rgb(0, 64, 124)",
   },
   heads_down: {
     label: "Heads-down",
@@ -30,8 +30,8 @@ const PRESENTATION: Record<
   },
   away: {
     label: "Away",
-    dot: "#94A3B8",
-    ring: "rgba(148, 163, 184, 0.22)",
+    dot: "#93A4B8",
+    ring: "rgba(147, 164, 184, 0.22)",
     text: "var(--color-ink-muted)",
   },
 };
@@ -140,7 +140,7 @@ export function AvailabilityPill({ initial, size = "md" }: Props) {
               borderRadius: 12,
               border: "1px solid var(--color-hairline-strong)",
               boxShadow:
-                "0 12px 32px -8px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06)",
+                "0 12px 32px -8px rgba(10, 24, 42, 0.18), 0 2px 6px rgba(10, 24, 42, 0.06)",
               padding: 6,
               zIndex: 40,
             }}
@@ -165,7 +165,7 @@ export function AvailabilityPill({ initial, size = "md" }: Props) {
                     fontSize: 14,
                     fontWeight: active ? 600 : 500,
                     color: "var(--color-ink-strong)",
-                    background: active ? "rgba(15, 23, 42, 0.045)" : "transparent",
+                    background: active ? "rgba(10, 24, 42, 0.045)" : "transparent",
                     border: "none",
                     cursor: "pointer",
                     textAlign: "left",
@@ -173,11 +173,11 @@ export function AvailabilityPill({ initial, size = "md" }: Props) {
                   }}
                   onMouseEnter={(e) =>
                     ((e.currentTarget.style.background =
-                      "rgba(15, 23, 42, 0.045)"))
+                      "rgba(10, 24, 42, 0.045)"))
                   }
                   onMouseLeave={(e) =>
                     ((e.currentTarget.style.background = active
-                      ? "rgba(15, 23, 42, 0.045)"
+                      ? "rgba(10, 24, 42, 0.045)"
                       : "transparent"))
                   }
                 >

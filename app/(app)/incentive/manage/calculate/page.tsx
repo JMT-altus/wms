@@ -22,7 +22,7 @@ export default async function CalculateIncentivesPage({ searchParams }: { search
   const rights = await incentiveCalcRights(me);
   if (!rights.view)
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageHeader section="calculate" />
         <NoCalcAccess />
       </main>
@@ -38,14 +38,14 @@ export default async function CalculateIncentivesPage({ searchParams }: { search
   if (period.kind === "range") {
     const months = program ? await rangeMonthSummaries(program, period.range.months, rights) : [];
     return (
-      <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+      <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
         <ManageCalculate programs={programs} programId={program?.id ?? null} month={month} today={today} {...filters} categories={[]} range={{ range: period.range, months: months as { month: string; categories: OverviewCategory[] }[] }} />
       </main>
     );
   }
   const categories = program ? await monthSummaries(program, month, rights) : [];
   return (
-    <main className="mx-auto max-w-[1280px] px-10 max-md:px-4 pt-8 pb-16">
+    <main className="mx-auto max-w-[1280px] px-6 max-md:px-4 pt-4 pb-8">
       <ManageCalculate programs={programs} programId={program?.id ?? null} month={month} today={today} {...filters} categories={categories} periodError={period.kind === "invalid" ? period.error : null} />
     </main>
   );

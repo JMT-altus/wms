@@ -184,7 +184,7 @@ export function TaskRowActions({ row, employees, me }: Props) {
         <button
           type="button"
           aria-label={`Actions for ${row.title}`}
-          className="size-9 inline-flex items-center justify-center rounded-full hover:bg-surface-soft text-ink-subtle hover:text-ink-strong transition-colors disabled:opacity-50"
+          className="size-8 inline-flex items-center justify-center rounded-full hover:bg-surface-soft text-ink-subtle hover:text-ink-strong transition-colors disabled:opacity-50"
           disabled={isPending}
         >
           <MoreHorizontal size={18} strokeWidth={2.2} />

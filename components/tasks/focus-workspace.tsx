@@ -213,7 +213,7 @@ function BackgroundFX() {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(ellipse 100% 80% at 85% 110%, rgba(10, 108, 255, 0.45), transparent 55%), radial-gradient(ellipse 60% 60% at 10% 0%, rgba(0, 66, 138, 0.18), transparent 60%), radial-gradient(ellipse 60% 50% at 50% 50%, rgba(168, 85, 247, 0.08), transparent 70%), linear-gradient(135deg, #0E0B0A 0%, #1A0F0C 50%, #0B0708 100%)",
+            "radial-gradient(ellipse 100% 80% at 85% 110%, rgba(0, 118, 217, 0.45), transparent 55%), radial-gradient(ellipse 60% 60% at 10% 0%, rgba(0, 68, 129, 0.18), transparent 60%), radial-gradient(ellipse 60% 50% at 50% 50%, rgba(168, 85, 247, 0.08), transparent 70%), linear-gradient(135deg, #090C0E 0%, #1A0F0C 50%, #06080B 100%)",
         }}
       />
 
@@ -259,7 +259,7 @@ function BackgroundFX() {
           width: "440px",
           height: "440px",
           background:
-            "radial-gradient(circle, rgba(10, 108, 255, 0.25) 0%, transparent 60%)",
+            "radial-gradient(circle, rgba(0, 118, 217, 0.25) 0%, transparent 60%)",
           filter: "blur(40px)",
         }}
       />
@@ -348,8 +348,8 @@ function TopBar({
             aria-hidden
             className="inline-block size-1.5 rounded-full"
             style={{
-              background: "#0A6CFF",
-              boxShadow: "0 0 8px rgba(10, 108, 255, 0.75)",
+              background: "#0076D9",
+              boxShadow: "0 0 8px rgba(0, 118, 217, 0.75)",
             }}
           />
           Focus mode
@@ -524,11 +524,11 @@ function Chip({
     <span
       className="inline-flex items-center rounded-full px-3 py-1.5"
       style={{
-        background: muted ? "rgba(255,255,255,0.05)" : "rgba(10, 108, 255, 0.12)",
+        background: muted ? "rgba(255,255,255,0.05)" : "rgba(0, 118, 217, 0.12)",
         color: muted ? "rgba(255,255,255,0.78)" : "rgba(255, 184, 184, 0.95)",
         border: muted
           ? "1px solid rgba(255,255,255,0.12)"
-          : "1px solid rgba(10, 108, 255, 0.32)",
+          : "1px solid rgba(0, 118, 217, 0.32)",
         fontSize: 12.5,
         fontWeight: 700,
         letterSpacing: "0.04em",
@@ -673,7 +673,7 @@ function FocusTimer() {
     totalRef.current = preset.minutes * 60;
   }
 
-  const accent = preset.kind === "break" ? "#10b981" : "#0A6CFF";
+  const accent = preset.kind === "break" ? "#10b981" : "#0076D9";
 
   return (
     <div
@@ -1074,9 +1074,9 @@ function QuickActions({
             style={{
               background: commentSent
                 ? "linear-gradient(135deg, #10b981, #047857)"
-                : "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
+                : "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
               color: "#fff",
-              boxShadow: "0 6px 18px -8px rgba(10, 108, 255, 0.45)",
+              boxShadow: "0 6px 18px -8px rgba(0, 118, 217, 0.45)",
             }}
           >
             {commentSent ? (

@@ -321,7 +321,7 @@ export function OutstandingFormDialog({
         {trigger ?? (
           <button
             className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white"
-            style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+            style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
           >
             + Outstanding
           </button>
@@ -330,11 +330,11 @@ export function OutstandingFormDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[90]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto">
-          <Dialog.Title className="font-serif text-xl text-[#0F172A] mb-1">
+          <Dialog.Title className="font-serif text-xl text-[#0A182A] mb-1">
             New outstanding contract
           </Dialog.Title>
           <Dialog.Description
-            className="text-[15px] text-[#64748B] mb-4"
+            className="text-[15px] text-[#62758A] mb-4"
             style={{ lineHeight: 1.5 }}
           >
             Record a receivable. Pick the payment cycle, fill its details, then
@@ -577,7 +577,7 @@ export function OutstandingFormDialog({
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]"
+                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]"
               >
                 {error}
               </div>
@@ -586,7 +586,7 @@ export function OutstandingFormDialog({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="px-4 py-2.5 text-[14px] font-medium text-[#64748B]"
+                  className="px-4 py-2.5 text-[14px] font-medium text-[#62758A]"
                   disabled={pending}
                 >
                   Cancel
@@ -596,7 +596,7 @@ export function OutstandingFormDialog({
                 type="submit"
                 disabled={pending || !confirmed}
                 className="rounded-md py-2.5 px-5 text-[14px] font-medium text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}
               >
                 {pending ? "Saving…" : "Create contract"}
               </button>
@@ -761,7 +761,7 @@ function CycleSubForm(p: SubFormProps) {
       body = (
         <div className="space-y-2">
           <RowsEditor rows={p.rows} total={p.total} onChange={p.setRows} />
-          <p className="text-[13px] text-[#64748B]">
+          <p className="text-[13px] text-[#62758A]">
             Row amounts must sum to the total {p.totalLabel}.
           </p>
         </div>
@@ -770,7 +770,7 @@ function CycleSubForm(p: SubFormProps) {
   }
 
   return (
-    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-3">
+    <div className="rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] p-3.5 space-y-3">
       {body}
       <ConfirmButton
         label={`Confirm ${label}`}
@@ -814,7 +814,7 @@ function ConfirmButton({
       className="w-full rounded-md py-2.5 px-4 text-[14px] font-semibold text-white transition-colors"
       style={{
         background: enabled
-          ? "linear-gradient(135deg, #0A6CFF, #0751BE)"
+          ? "linear-gradient(135deg, #0076D9, #0057A4)"
           : "#FBCFE8",
         cursor: enabled ? "pointer" : "not-allowed",
         color: enabled ? "#FFFFFF" : "#9D174D",
@@ -826,12 +826,12 @@ function ConfirmButton({
 }
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD5E1] px-3.5 py-2.5 text-[15px] bg-white";
+  "w-full rounded-md border border-[#CAD5E1] px-3.5 py-2.5 text-[15px] bg-white";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="text-[13px] font-semibold uppercase tracking-wide text-[#64748B]">
+      <legend className="text-[13px] font-semibold uppercase tracking-wide text-[#62758A]">
         {title}
       </legend>
       {children}
@@ -850,9 +850,9 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-[14px] font-semibold text-[#0F172A] mb-1.5">
+      <label className="block text-[14px] font-semibold text-[#0A182A] mb-1.5">
         {label}
-        {required && <span className="text-[#0A6CFF] ml-0.5">*</span>}
+        {required && <span className="text-[#0076D9] ml-0.5">*</span>}
       </label>
       {children}
     </div>

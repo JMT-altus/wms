@@ -63,7 +63,7 @@ export function MainNavPill({ href, label, Icon, active, count, badge, grow, var
             alignItems: "center",
             justifyContent: "center",
             background:
-              "linear-gradient(135deg, #4C9AFF, var(--color-altus-red))",
+              "linear-gradient(135deg, #419CFD, var(--color-altus-red))",
             color: "#ffffff",
             fontFamily: "var(--font-mono)",
             fontSize: 10,
@@ -71,7 +71,7 @@ export function MainNavPill({ href, label, Icon, active, count, badge, grow, var
             lineHeight: 1,
             letterSpacing: 0,
             boxShadow:
-              "0 0 0 2px rgba(15, 23, 42, 0.82), 0 4px 10px rgba(10, 108, 255, 0.45)",
+              "0 0 0 2px rgba(10, 24, 42, 0.82), 0 4px 10px rgba(0, 118, 217, 0.45)",
             animation: "navPillBadgePulse 2.4s ease-in-out infinite",
           }}
         >

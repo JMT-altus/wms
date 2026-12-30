@@ -59,7 +59,7 @@ export default async function TallyBatchPage({ params, searchParams }: { params:
           items={[
             ["Batch", <span key="id" className="font-mono text-[12.5px]">{b.id}</span>],
             ["Category", category?.label ?? b.category],
-            ["Destination", <Link key="d" href={section.href} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">{section.label}</Link>],
+            ["Destination", <Link key="d" href={section.href} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">{section.label}</Link>],
             ["File", `${b.fileName}${b.sheetName ? ` · sheet ${b.sheetName}` : ""}`],
             ["Uploaded by", b.uploadedBy],
             ["Uploaded", fmtWhen(b.createdAt)],

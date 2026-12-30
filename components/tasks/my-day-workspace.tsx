@@ -113,7 +113,7 @@ export function MyDayWorkspace({
       ) : rows.length === 0 ? (
         <div
           className="bg-white rounded-section border border-hairline-strong p-8 text-center"
-          style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14)" }}
+          style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.14)" }}
         >
           <p className="font-bold" style={{ fontSize: 16, color: "var(--color-ink-strong)" }}>
             No tasks match the current filter.
@@ -150,7 +150,7 @@ function ViewToggle({ view, onPick }: { view: View; onPick: (v: View) => void })
   return (
     <div
       className="inline-flex items-center rounded-lg border border-hairline-strong bg-white p-0.5 shrink-0"
-      style={{ boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05)" }}
+      style={{ boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05)" }}
       role="tablist"
       aria-label="My Day view"
     >
@@ -164,8 +164,8 @@ function ViewToggle({ view, onPick }: { view: View; onPick: (v: View) => void })
             role="tab"
             aria-selected={active}
             onClick={() => onPick(o.key)}
-            className={`inline-flex items-center gap-1.5 px-3.5 h-8 rounded-md text-[13.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14336B] motion-reduce:transition-none ${
-              active ? "bg-altus-red text-white" : "text-ink-soft hover:bg-[#EEF2F8] hover:text-ink-strong"
+            className={`inline-flex items-center gap-1.5 px-3.5 h-8 rounded-md text-[13.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003669] motion-reduce:transition-none ${
+              active ? "bg-altus-red text-white" : "text-ink-soft hover:bg-[#EDF3F8] hover:text-ink-strong"
             }`}
           >
             <Icon size={15} strokeWidth={2.3} />

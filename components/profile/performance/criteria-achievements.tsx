@@ -92,8 +92,8 @@ function BadgeCard({ name, metric }: { name: string; metric: Metric }) {
       style={{
         padding: 16,
         borderRadius: 12,
-        background: "linear-gradient(135deg, rgba(10, 108, 255, 0.06), rgba(0, 66, 138, 0.04))",
-        border: "1px solid rgba(10, 108, 255, 0.18)",
+        background: "linear-gradient(135deg, rgba(0, 118, 217, 0.06), rgba(0, 68, 129, 0.04))",
+        border: "1px solid rgba(0, 118, 217, 0.18)",
         position: "relative",
       }}
     >
@@ -116,12 +116,12 @@ function BadgeCard({ name, metric }: { name: string; metric: Metric }) {
 
       {metric.kind === "progress" ? (
         <div>
-          <div style={{ height: 5, background: "rgba(15, 23, 42, 0.06)", borderRadius: 999, overflow: "hidden" }}>
+          <div style={{ height: 5, background: "rgba(10, 24, 42, 0.06)", borderRadius: 999, overflow: "hidden" }}>
             <div
               style={{
                 width: `${pct}%`,
                 height: "100%",
-                background: "linear-gradient(90deg, #0A6CFF, #0751BE)",
+                background: "linear-gradient(90deg, #0076D9, #0057A4)",
                 transition: "width 0.4s ease",
               }}
             />
@@ -171,7 +171,7 @@ function BadgeCard({ name, metric }: { name: string; metric: Metric }) {
             fontSize: 11,
             fontWeight: 800,
             color: "var(--color-ink-subtle)",
-            background: "rgba(15, 23, 42, 0.05)",
+            background: "rgba(10, 24, 42, 0.05)",
             padding: "3px 9px",
             borderRadius: 999,
             display: "inline-block",

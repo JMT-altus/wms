@@ -16,7 +16,7 @@ const CATS: { code: "A" | "B" | "C" | "N" | "I" | "R" | "V"; label: string }[] =
 ];
 
 const field = "rounded-lg px-3 py-2 text-[14px] w-full";
-const fieldStyle = { background: "#fff", border: "1px solid rgba(15,23,42,0.14)" } as const;
+const fieldStyle = { background: "#fff", border: "1px solid rgba(10,24,42,0.14)" } as const;
 const lblText = "text-[12px] font-bold text-ink-subtle";
 
 export function LogSale() {
@@ -50,14 +50,14 @@ export function LogSale() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold" style={{ background: "linear-gradient(135deg, #0A6CFF, #0047B3)", boxShadow: "0 10px 22px -10px rgba(10,108,255,0.5)" }}>
+      <button type="button" onClick={() => setOpen(true)} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold" style={{ background: "linear-gradient(135deg, #0076D9, #004F94)", boxShadow: "0 10px 22px -10px rgba(0,118,217,0.5)" }}>
         + Log a sale
       </button>
     );
   }
 
   return (
-    <section className="rounded-[18px] p-5 mb-5" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)", boxShadow: "0 12px 26px -18px rgba(15,23,42,0.16)" }}>
+    <section className="rounded-[18px] p-5 mb-5" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)", boxShadow: "0 12px 26px -18px rgba(10,24,42,0.16)" }}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-[15px] font-bold text-ink-strong">Log a sale</h3>
         <button type="button" onClick={() => setOpen(false)} className="text-ink-subtle text-[13px] font-semibold">Close</button>
@@ -75,7 +75,7 @@ export function LogSale() {
         <label><span className={lblText}>Paid date</span><DateField value={paidDate} onChange={setPaidDate} className={field} style={fieldStyle} /></label>
         <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-muted pt-5"><input type="checkbox" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} /> New customer</label>
         <div className="col-span-3 max-md:col-span-1 flex items-center gap-3">
-          <button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #0A6CFF, #0047B3)" }}>{pending ? "Saving…" : "Log sale"}</button>
+          <button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #0076D9, #004F94)" }}>{pending ? "Saving…" : "Log sale"}</button>
           {msg && <span className="text-[13px] font-semibold" style={{ color: msg.ok ? "#15803d" : "#b91c1c" }}>{msg.text}</span>}
         </div>
       </form>

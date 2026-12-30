@@ -16,7 +16,7 @@ export function TeamDatePicker({ date }: { date: string }) {
           router.push(`/attendance?date=${v}` as Route);
         }
       }}
-      className="rounded-md border border-[#CBD5E1] px-3 py-2 text-[14px] bg-white tabular-nums"
+      className="rounded-md border border-[#CAD5E1] px-3 py-2 text-[14px] bg-white tabular-nums"
     />
   );
 }

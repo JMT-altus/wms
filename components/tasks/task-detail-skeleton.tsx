@@ -105,7 +105,7 @@ function Block({ w, h, pill, circle }: BlockProps) {
         height: typeof h === "number" ? `${h}px` : h,
         borderRadius: radius,
         background:
-          "linear-gradient(90deg, rgba(15,23,42,0.05) 0%, rgba(15,23,42,0.09) 50%, rgba(15,23,42,0.05) 100%)",
+          "linear-gradient(90deg, rgba(10,24,42,0.05) 0%, rgba(10,24,42,0.09) 50%, rgba(10,24,42,0.05) 100%)",
         backgroundSize: "200% 100%",
         animation: "skeletonShimmer 1.4s ease-in-out infinite",
       }}

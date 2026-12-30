@@ -28,12 +28,12 @@ import {
  */
 
 const FIELD =
-  "h-9 w-full rounded-lg border border-hairline-strong bg-white px-3 text-[13.5px] font-semibold text-ink-strong outline-none focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20";
+  "h-9 w-full rounded-lg border border-hairline-strong bg-white px-3 text-[13.5px] font-semibold text-ink-strong outline-none focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20";
 const BTN =
   "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[13.5px] font-bold max-sm:px-2.5 max-sm:text-[12.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY = { background: "#0A6CFF", color: "#fff" } as const;
-const MUTED = { background: "#EEF0F3", color: "#8A93A0" } as const;
-const GHOST = { background: "#fff", color: "#172B4D", border: "1px solid #DCE4F0" } as const;
+const PRIMARY = { background: "#0076D9", color: "#fff" } as const;
+const MUTED = { background: "#E8EEF4", color: "#88939F" } as const;
+const GHOST = { background: "#fff", color: "#102C4C", border: "1px solid #CDD7E3" } as const;
 const SOURCE_LABEL: Record<string, string> = { self: "punched by the employee", admin: "entered by an admin" };
 
 function Original({ p }: { p: PunchView | null }) {
@@ -145,7 +145,7 @@ export function AttendanceCorrectionEditor({
       subtitle={subtitle}
       onClose={onClose}
       width={640}
-      accentBar="linear-gradient(90deg, #0A6CFF 0%, #14336B 100%)"
+      accentBar="linear-gradient(90deg, #0076D9 0%, #003669 100%)"
       footer={
         <>
           <button type="button" className={BTN} style={GHOST} onClick={onClose}>
@@ -183,19 +183,19 @@ export function AttendanceCorrectionEditor({
       {day && (
         <div className="grid gap-4">
           {/* Original (stored) next to Corrected (what HR enters). */}
-          <div className="overflow-x-auto rounded-lg" style={{ border: "1px solid #E6ECF5" }}>
+          <div className="overflow-x-auto rounded-lg" style={{ border: "1px solid #E1E6EB" }}>
             <table className="w-full min-w-[300px] border-collapse text-[13px]">
               <thead>
-                <tr className="text-left text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle" style={{ background: "#F5F7FB" }}>
+                <tr className="text-left text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle" style={{ background: "#F5F8FC" }}>
                   <th className="w-[84px] px-3 py-2 max-sm:px-2 sm:w-[110px]" />
                   <th className="px-3 py-2">Original (stored)</th>
-                  <th className="px-3 py-2" style={{ color: "#0B4FB8" }}>
+                  <th className="px-3 py-2" style={{ color: "#0055A1" }}>
                     Corrected
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t border-[#EEF1F6] align-top">
+                <tr className="border-t border-[#EEF2F6] align-top">
                   <th scope="row" className="px-3 py-2.5 text-left font-bold text-ink-soft max-sm:px-2">
                     Check-in
                   </th>
@@ -215,7 +215,7 @@ export function AttendanceCorrectionEditor({
                     />
                   </td>
                 </tr>
-                <tr className="border-t border-[#EEF1F6] align-top">
+                <tr className="border-t border-[#EEF2F6] align-top">
                   <th scope="row" className="px-3 py-2.5 text-left font-bold text-ink-soft max-sm:px-2">
                     Check-out
                   </th>
@@ -235,7 +235,7 @@ export function AttendanceCorrectionEditor({
                     />
                   </td>
                 </tr>
-                <tr className="border-t border-[#EEF1F6]">
+                <tr className="border-t border-[#EEF2F6]">
                   <th scope="row" className="px-3 py-2.5 text-left font-bold text-ink-soft max-sm:px-2">
                     Work hours
                   </th>
@@ -285,7 +285,7 @@ export function AttendanceCorrectionEditor({
                 Explanation (required){reason === "other" ? " — say exactly what happened" : ""}
               </span>
               <textarea
-                className="min-h-[64px] w-full rounded-lg border border-hairline-strong bg-white px-3 py-2 text-[13.5px] text-ink-strong outline-none focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20"
+                className="min-h-[64px] w-full rounded-lg border border-hairline-strong bg-white px-3 py-2 text-[13.5px] text-ink-strong outline-none focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20"
                 value={explanation}
                 maxLength={EXPLANATION_MAX}
                 aria-label="Explanation"
@@ -305,7 +305,7 @@ export function AttendanceCorrectionEditor({
       )}
 
       {review && (
-        <section className="mt-4 rounded-lg p-3" style={{ border: "1px solid #CFE0FA", background: "#F7FAFF" }} aria-labelledby="ac-review">
+        <section className="mt-4 rounded-lg p-3" style={{ border: "1px solid #CCE0F9", background: "#FAFDFF" }} aria-labelledby="ac-review">
           <h3 id="ac-review" className="text-[14px] font-bold text-ink-strong">
             Review and confirm
           </h3>

@@ -34,14 +34,14 @@ export interface CorrectionPerson {
   email: string;
 }
 
-const NAVY = "#172B4D";
-const SLATE = "#64748B";
-const LINE = "#E3E9F2";
+const NAVY = "#102C4C";
+const SLATE = "#62758A";
+const LINE = "#E1E6EB";
 const CARD = "rounded-xl bg-white";
 const ICON_BTN =
-  "grid size-9 place-items-center rounded-lg border bg-white transition-colors hover:bg-[#F3F6FA] hover:text-[#0B4FB8] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20";
+  "grid size-9 place-items-center rounded-lg border bg-white transition-colors hover:bg-[#F2F5FA] hover:text-[#0055A1] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20";
 const ROW_BTN =
-  "inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20";
+  "inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20";
 
 // Subtle status colours: present green, absent light red, holiday light blue, weekly off grey, half day light orange, waived indigo.
 const GROUP_TONE: Record<StatusGroup, Tone> = {
@@ -195,7 +195,7 @@ export function AttendanceCorrectionPanel({ people = [], currentMonth }: { peopl
               </button>
               <input
                 type="month"
-                className="h-9 w-[150px] rounded-lg border bg-white px-2.5 text-[13.5px] font-semibold tabular-nums outline-none focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20"
+                className="h-9 w-[150px] rounded-lg border bg-white px-2.5 text-[13.5px] font-semibold tabular-nums outline-none focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20"
                 style={{ borderColor: LINE, color: NAVY }}
                 value={month}
                 max={currentMonth}
@@ -244,7 +244,7 @@ export function AttendanceCorrectionPanel({ people = [], currentMonth }: { peopl
       )}
 
       {notice && (
-        <section className="flex items-start gap-2.5 rounded-xl px-4 py-3 text-[13px]" style={{ background: WAIVED.bg, border: "1px solid #D5D4F7", color: NAVY }} role="status" aria-live="polite">
+        <section className="flex items-start gap-2.5 rounded-xl px-4 py-3 text-[13px]" style={{ background: WAIVED.bg, border: "1px solid #C9D7F8", color: NAVY }} role="status" aria-live="polite">
           <ShieldCheck size={17} className="mt-0.5 shrink-0" style={{ color: WAIVED.fg }} aria-hidden />
           <p className="min-w-0 font-semibold">{notice} Week and month totals below are updated.</p>
           <button type="button" className="ml-auto shrink-0 text-[12px] font-bold hover:underline" style={{ color: SLATE }} onClick={() => setNotice(null)}>
@@ -344,7 +344,7 @@ export function AttendanceCorrectionPanel({ people = [], currentMonth }: { peopl
 function Figure({ label, value, tone, band, hint }: { label: string; value: number | string; tone?: Tone; band?: HoursBand; hint?: string }) {
   const t = band ? { bg: BAND_STYLE[band].bg, fg: BAND_STYLE[band].fg } : tone ? TONE[tone] : null;
   return (
-    <div className="min-w-0 rounded-lg px-3 py-2" style={{ background: t ? t.bg : "#F6F8FB", border: `1px solid ${LINE}` }} title={hint}>
+    <div className="min-w-0 rounded-lg px-3 py-2" style={{ background: t ? t.bg : "#F5F8FC", border: `1px solid ${LINE}` }} title={hint}>
       <dt className="truncate text-[10.5px] font-bold uppercase tracking-[0.03em]" style={{ color: SLATE }}>
         {label}
       </dt>
@@ -367,7 +367,7 @@ function Week({ w, open, onToggle, ctx }: { w: AttendanceReportWeek; open: boole
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={id}
-        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-2.5 text-left transition-colors hover:bg-[#F6F8FB] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0A6CFF]"
+        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-2.5 text-left transition-colors hover:bg-[#F5F8FC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0076D9]"
       >
         <span className="min-w-0">
           <span className="text-[12.5px] font-extrabold uppercase tracking-[0.06em]" style={{ color: NAVY }}>
@@ -452,7 +452,7 @@ function Day({ r, ctx }: { r: AttendanceReportRow; ctx: RowCtx }) {
   return (
     <tr
       className="tabular-nums"
-      style={{ borderTop: `1px solid #EEF2F7`, color: NAVY, background: bs?.bg, boxShadow: waived ? `inset 3px 0 0 ${WAIVED.solid}` : undefined }}
+      style={{ borderTop: `1px solid #EEF2F6`, color: NAVY, background: bs?.bg, boxShadow: waived ? `inset 3px 0 0 ${WAIVED.solid}` : undefined }}
       aria-current={r.isToday ? "date" : undefined}
       data-status={r.group ?? (r.future ? "upcoming" : "none")}
       data-hours={band ?? "normal"}
@@ -464,7 +464,7 @@ function Day({ r, ctx }: { r: AttendanceReportRow; ctx: RowCtx }) {
       <td className="px-2 py-1.5">
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-bold ${waived ? "uppercase tracking-[0.04em]" : ""}`}
-          style={tone ? { background: waived ? "#E2E1FB" : tone.bg, color: tone.fg } : { background: "#F6F8FB", color: SLATE }}
+          style={tone ? { background: waived ? "#D9E3FC" : tone.bg, color: tone.fg } : { background: "#F5F8FC", color: SLATE }}
           title={waiver ? `Waived by ${waiver.waivedBy ?? "—"} on ${fmtDateTime(waiver.waivedAt)}: ${waiver.reason}` : undefined}
         >
           {tone && <span aria-hidden className="inline-block rounded-full" style={{ width: 6, height: 6, background: tone.solid }} />}
@@ -490,23 +490,23 @@ function Day({ r, ctx }: { r: AttendanceReportRow; ctx: RowCtx }) {
               type="button"
               onClick={() => ctx.onEdit(r.date)}
               aria-label={`Edit ${fmtDate(r.date)}`}
-              className={`${ROW_BTN} bg-white hover:bg-[#EEF4FF]`}
-              style={{ color: flag ? TONE.amber.fg : "#0B4FB8", border: `1px solid ${flag ? "#F0D9A8" : "#D6E3F7"}` }}
+              className={`${ROW_BTN} bg-white hover:bg-[#ECF4FE]`}
+              style={{ color: flag ? TONE.amber.fg : "#0055A1", border: `1px solid ${flag ? "#F0D9A8" : "#D4E4F4"}` }}
             >
               <Pencil size={12} aria-hidden /> Edit
             </button>
           ) : (
-            <span className="text-[12px]" style={{ color: "#A0AABB" }}>
+            <span className="text-[12px]" style={{ color: "#9DABBA" }}>
               —
             </span>
           )}
           {ctx.canWaive && waived && waiver && (
-            <button type="button" onClick={() => ctx.onReverse(waiver)} aria-label={`Reverse waiver ${fmtDate(r.date)}`} className={`${ROW_BTN} bg-white hover:bg-[#F3F2FE]`} style={{ color: WAIVED.fg, border: "1px solid #D5D4F7" }}>
+            <button type="button" onClick={() => ctx.onReverse(waiver)} aria-label={`Reverse waiver ${fmtDate(r.date)}`} className={`${ROW_BTN} bg-white hover:bg-[#ECF5FE]`} style={{ color: WAIVED.fg, border: "1px solid #C9D7F8" }}>
               <Undo2 size={12} aria-hidden /> Reverse
             </button>
           )}
           {ctx.canWaive && !waived && offerWaive(r) && (
-            <button type="button" onClick={() => ctx.onWaive(r.date)} aria-label={`Waive ${fmtDate(r.date)}`} className={`${ROW_BTN} bg-white hover:bg-[#F3F2FE]`} style={{ color: WAIVED.fg, border: "1px solid #D5D4F7" }}>
+            <button type="button" onClick={() => ctx.onWaive(r.date)} aria-label={`Waive ${fmtDate(r.date)}`} className={`${ROW_BTN} bg-white hover:bg-[#ECF5FE]`} style={{ color: WAIVED.fg, border: "1px solid #C9D7F8" }}>
               <ShieldCheck size={12} aria-hidden /> Waive
             </button>
           )}
@@ -554,10 +554,10 @@ function WaiverHistory({ waivers }: { waivers: WaiverRecord[] }) {
             </thead>
             <tbody>
               {waivers.map((w) => (
-                <tr key={w.id} className="align-top" style={{ borderTop: "1px solid #EEF2F7", color: NAVY }}>
+                <tr key={w.id} className="align-top" style={{ borderTop: "1px solid #EEF2F6", color: NAVY }}>
                   <td className="whitespace-nowrap px-2 py-1.5 font-semibold tabular-nums">{fmtDate(w.date)}</td>
                   <td className="px-2 py-1.5">
-                    <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={w.reversedAt ? { background: "#F3F5F8", color: SLATE } : { background: "#E2E1FB", color: WAIVED.fg }}>
+                    <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={w.reversedAt ? { background: "#F2F5FA", color: SLATE } : { background: "#D9E3FC", color: WAIVED.fg }}>
                       {w.reversedAt ? "Reversed" : "Active"}
                     </span>
                   </td>

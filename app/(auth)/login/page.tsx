@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
   const reason = firstString(sp["reason"]);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden" style={{ background: "#0c0807" }}>
+    <div className="fixed inset-0 z-50 overflow-hidden" style={{ background: "#07090c" }}>
       {/* Layer 1 — drifting poster wall */}
       <LoginMosaic />
 
@@ -51,7 +51,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
               height: 38,
               width: "auto",
               display: "block",
-              filter: "drop-shadow(0 0 10px rgba(10, 108, 255, 0.55))",
+              filter: "drop-shadow(0 0 10px rgba(0, 118, 217, 0.55))",
             }}
           />
           <span style={{ fontSize: 11, letterSpacing: "0.24em", color: "rgba(255,255,255,0.85)", fontFamily: "var(--font-mono-display)", fontWeight: 700 }}>
@@ -72,7 +72,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
             border: "1px solid rgba(255,255,255,0.09)",
             borderRadius: 22,
             boxShadow:
-              "0 50px 120px -30px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.08) inset, 0 -30px 80px -50px rgba(10,108,255,0.35) inset",
+              "0 50px 120px -30px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.08) inset, 0 -30px 80px -50px rgba(0,118,217,0.35) inset",
           }}
         >
           {reason === "idle" && (

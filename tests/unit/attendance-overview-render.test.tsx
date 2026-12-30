@@ -175,7 +175,7 @@ describe("MonthCalendar", () => {
     expect(band.getAttribute("aria-hidden")).toBe("true");
     const cell = band.firstElementChild as HTMLElement;
     expect(cell.style.gridColumn).toBe("7");
-    expect(cell.style.background).toMatch(/#F1F3F5|rgb\(241, 243, 245\)/i);
+    expect(cell.style.background).toMatch(/#F0F3F7|rgb\(240, 243, 247\)/i);
     // One band is the same grid template the rows use, so it lines up with them.
     expect(band.style.gridTemplateColumns).toBe("repeat(7, minmax(0, 1fr))"); // seven day columns: no hours column
     // It sits behind the header and the weeks.
@@ -202,7 +202,7 @@ describe("MonthCalendar", () => {
     expect(cellFor("2026-10-11").title).toMatch(/Worked on off day/);
     // …and an absence is still the absent tint, never the grey.
     expect(cellFor("2026-10-03").title).toMatch(/Absent/);
-    expect(cellFor("2026-10-03").style.background).not.toMatch(/F1F3F5|241, 243, 245/i);
+    expect(cellFor("2026-10-03").style.background).not.toMatch(/F0F3F7|240, 243, 247/i);
   });
 
   it("disables an arrow when there is no month in that direction", () => {

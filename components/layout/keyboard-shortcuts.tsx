@@ -86,7 +86,7 @@ export function KeyboardShortcuts() {
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-[90]"
-          style={{ background: "rgba(15,23,42,0.45)", backdropFilter: "blur(4px)" }}
+          style={{ background: "rgba(10,24,42,0.45)", backdropFilter: "blur(4px)" }}
         />
         <Dialog.Content
           aria-describedby={undefined}
@@ -146,10 +146,10 @@ export function Kbd({ children }: { children: React.ReactNode }) {
         fontSize: 12.5,
         fontWeight: 700,
         color: "var(--color-ink-strong)",
-        background: "rgba(15,23,42,0.06)",
-        border: "1px solid rgba(15,23,42,0.14)",
+        background: "rgba(10,24,42,0.06)",
+        border: "1px solid rgba(10,24,42,0.14)",
         borderRadius: 6,
-        boxShadow: "0 1px 0 rgba(15,23,42,0.08)",
+        boxShadow: "0 1px 0 rgba(10,24,42,0.08)",
       }}
     >
       {children}

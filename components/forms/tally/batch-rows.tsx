@@ -58,7 +58,7 @@ export function BatchRows({ detail, page, params }: { detail: BatchDetail; page:
                     </td>
                     <td className="whitespace-nowrap px-2 py-1.5">
                       {href ? (
-                        <Link href={href} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+                        <Link href={href} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
                           {section.label} →
                         </Link>
                       ) : r.status === "skipped" && r.targetId ? (

@@ -38,7 +38,7 @@ export function Avatar({
     fontSize: Math.max(10, Math.round(size * 0.38)),
     background: gradient,
     boxShadow:
-      "inset 0 0 0 1px rgba(255,255,255,0.18), 0 1px 2px rgba(15,23,42,0.10)",
+      "inset 0 0 0 1px rgba(255,255,255,0.18), 0 1px 2px rgba(10,24,42,0.10)",
   };
   if (avatarUrl) {
     return (
@@ -69,14 +69,14 @@ export function Avatar({
 function gradientFor(name: string): string {
   // 8 hand-picked gradients tuned to the Light Vibrant palette.
   const palette = [
-    "linear-gradient(135deg, #0A6CFF, #0751BE)",     // altus red
+    "linear-gradient(135deg, #0076D9, #0057A4)",     // altus red
     "linear-gradient(135deg, #f43f5e, #be123c)",     // rose
     "linear-gradient(135deg, #a855f7, #7c3aed)",     // purple
-    "linear-gradient(135deg, #3b82f6, #1d4ed8)",     // blue
+    "linear-gradient(135deg, #0a86f2, #005cac)",     // blue
     "linear-gradient(135deg, #22c55e, #15803d)",     // green
     "linear-gradient(135deg, #f59e0b, #b45309)",     // amber
-    "linear-gradient(135deg, #475569, #1f2937)",     // slate
-    "linear-gradient(135deg, #06b6d4, #0e7490)",     // teal
+    "linear-gradient(135deg, #455569, #1e2936)",     // slate
+    "linear-gradient(135deg, #42b0e7, #247297)",     // teal
   ];
   let h = 0;
   for (let i = 0; i < name.length; i++) {

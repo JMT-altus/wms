@@ -163,7 +163,7 @@ export function NotificationRow({ row, statusLabels, statusTones }: Props) {
         type="button"
         onClick={onActivate}
         disabled={isPending}
-        className="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[#F5F8FE] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0A6CFF] disabled:opacity-70"
+        className="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[#F4F9FE] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0076D9] disabled:opacity-70"
         style={{
           background: unread
             ? "color-mix(in srgb, var(--color-altus-red) 4%, transparent)"
@@ -177,7 +177,7 @@ export function NotificationRow({ row, statusLabels, statusTones }: Props) {
           ) : (
             <span
               className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white"
-              style={{ background: "linear-gradient(135deg, #475569, #1f2937)" }}
+              style={{ background: "linear-gradient(135deg, #455569, #1e2936)" }}
             >
               <Bell size={14} strokeWidth={2.4} />
             </span>

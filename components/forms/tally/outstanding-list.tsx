@@ -48,7 +48,7 @@ export function OutstandingList({ view, page, params }: { view: OutstandingView;
             </p>
             <p>
               <span className="text-ink-subtle font-semibold">Batch</span>{" "}
-              <Link href={`/forms/tally-import/batches/${snap.id}` as Route} className="font-mono text-[12.5px] font-bold text-[#0B4FB8] underline-offset-2 hover:underline">
+              <Link href={`/forms/tally-import/batches/${snap.id}` as Route} className="font-mono text-[12.5px] font-bold text-[#0055A1] underline-offset-2 hover:underline">
                 {shortId(snap.id)}
               </Link>
             </p>

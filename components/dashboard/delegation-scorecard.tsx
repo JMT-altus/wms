@@ -29,7 +29,7 @@ function Figure({ value, of, tone }: { value: number; of?: number; tone?: "red" 
     <span className="inline-flex items-baseline gap-0.5 tabular-nums" style={MONO}>
       <span
         className="text-[16px] font-bold"
-        style={{ color: value === 0 ? "#b4bcc9" : tone === "red" ? "#dc2626" : "var(--color-ink-strong)" }}
+        style={{ color: value === 0 ? "#b2bdc8" : tone === "red" ? "#dc2626" : "var(--color-ink-strong)" }}
       >
         {value}
       </span>
@@ -129,7 +129,7 @@ export function DelegationScorecard({ rows }: { rows: DashboardInsights["delegat
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {sorted.length === 0 ? (
@@ -154,7 +154,7 @@ export function DelegationScorecard({ rows }: { rows: DashboardInsights["delegat
               </thead>
               <tbody>
                 {COLS.map((c) => (
-                  <tr key={c.key} className="border-b border-[#EEF1F6] last:border-b-0">
+                  <tr key={c.key} className="border-b border-[#EDF2F6] last:border-b-0">
                     <td className="px-3 py-2 text-[13px] font-bold whitespace-nowrap text-ink-strong">{c.label}</td>
                     {sorted.map((r) => (
                       <td key={r.employeeId} className="px-3 py-2 text-center">{cellFor(r, c.key)}</td>
@@ -193,7 +193,7 @@ export function DelegationScorecard({ rows }: { rows: DashboardInsights["delegat
                         open(r.employeeId);
                       }
                     }}
-                    className="cursor-pointer border-b border-[#EEF1F6] last:border-b-0 hover:bg-[#F7F9FD]"
+                    className="cursor-pointer border-b border-[#EDF2F6] last:border-b-0 hover:bg-[#F6FAFD]"
                   >
                     <td className="px-4 py-2 whitespace-nowrap">
                       <span className="inline-flex items-center gap-3">

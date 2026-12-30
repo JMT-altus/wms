@@ -117,12 +117,12 @@ export function MonthCalendar({
   }
   const title = fmtMonth(`${year}-${String(month).padStart(2, "0")}`, "long");
   const navBtn =
-    "grid place-items-center rounded-lg size-9 transition-colors duration-150 hover:bg-[#F3F6FA] hover:text-[#172B4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] active:bg-[#E9EEF5] motion-reduce:transition-none";
+    "grid place-items-center rounded-lg size-9 transition-colors duration-150 hover:bg-[#F2F6FA] hover:text-[#102C4C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9] active:bg-[#E8EFF5] motion-reduce:transition-none";
   const navOff = "grid place-items-center rounded-lg size-9 opacity-35 cursor-not-allowed";
 
   return (
     <section
-      className="rounded-xl p-6 max-md:p-4"
+      className="rounded-xl p-4 max-md:p-3"
       style={CARD}
       aria-label="Monthly attendance calendar"
     >
@@ -167,7 +167,7 @@ export function MonthCalendar({
           <Link
             href={todayHref as Route}
             scroll={false}
-            className="ml-1 rounded-lg px-3 h-9 inline-flex items-center text-[13px] font-semibold transition-colors duration-150 hover:bg-[#F3F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF] active:bg-[#E9EEF5] motion-reduce:transition-none"
+            className="ml-1 rounded-lg px-3 h-9 inline-flex items-center text-[13px] font-semibold transition-colors duration-150 hover:bg-[#F2F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9] active:bg-[#E8EFF5] motion-reduce:transition-none"
             style={{ color: ACCENT_TEXT, border: `1px solid ${BORDER}` }}
           >
             Today
@@ -229,7 +229,7 @@ function DayCell({ cell, detail }: { cell: CalendarCell; detail?: DayDetail }) {
       <div
         aria-hidden
         className="rounded-md px-2 py-1.5 min-h-[56px] max-md:min-h-[46px] text-[13px] tabular-nums"
-        style={{ color: "#BAC4D1" }}
+        style={{ color: "#B9C5D1" }}
       >
         {cell.day}
       </div>
@@ -290,7 +290,7 @@ function DayCell({ cell, detail }: { cell: CalendarCell; detail?: DayDetail }) {
       <DayDetailsTrigger
         detail={detail}
         ariaCurrent={cell.isToday ? "date" : undefined}
-        className={`${cellClass} w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0A6CFF]`}
+        className={`${cellClass} w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0076D9]`}
         style={cellStyle}
       >
         {content}

@@ -88,7 +88,7 @@ export default async function TaskTimeReportPage({ searchParams }: PageProps) {
           {!me.isAdmin ? (
             <div
               className="rounded-xl border border-hairline bg-surface-card px-6 py-10 text-center"
-              style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+              style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
             >
               <p
                 className="font-semibold text-ink-strong"
@@ -112,7 +112,7 @@ export default async function TaskTimeReportPage({ searchParams }: PageProps) {
                       key={r.slug}
                       href={`/tasks/time?range=${r.slug}` as Route}
                       aria-current={on ? "page" : undefined}
-                      className="inline-flex h-8 items-center rounded-lg border px-3 text-[13px] font-semibold transition-colors hover:bg-[#F5F8FE]"
+                      className="inline-flex h-8 items-center rounded-lg border px-3 text-[13px] font-semibold transition-colors hover:bg-[#F4F9FE]"
                       style={{
                         borderColor: on
                           ? "var(--color-altus-red)"
@@ -140,7 +140,7 @@ export default async function TaskTimeReportPage({ searchParams }: PageProps) {
               {rows.length === 0 ? (
                 <div
                   className="rounded-xl border border-hairline bg-surface-card px-6 py-10 text-center"
-                  style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+                  style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
                 >
                   <p
                     className="font-semibold text-ink-strong"
@@ -155,11 +155,11 @@ export default async function TaskTimeReportPage({ searchParams }: PageProps) {
               ) : (
                 <div
                   className="overflow-x-auto rounded-xl border border-hairline bg-surface-card"
-                  style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+                  style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
                 >
                   <table className="w-full" style={{ borderCollapse: "collapse" }}>
                     <thead>
-                      <tr className="border-b border-hairline bg-[#F5F7FB]">
+                      <tr className="border-b border-hairline bg-[#F4F8FB]">
                         {["Person", "Total", "Sessions", "Tasks"].map((h, i) => (
                           <th
                             key={h}
@@ -178,7 +178,7 @@ export default async function TaskTimeReportPage({ searchParams }: PageProps) {
                       {rows.map((r) => (
                         <tr
                           key={r.employeeId}
-                          className="border-b border-hairline last:border-b-0 hover:bg-[#F7F9FD]"
+                          className="border-b border-hairline last:border-b-0 hover:bg-[#F6FAFD]"
                         >
                           <td
                             className="px-4 py-2 font-semibold text-ink-strong"

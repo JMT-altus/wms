@@ -178,13 +178,13 @@ export function StatusTable({
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {/* Team tabs */}
         <div
           className="mb-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-xl p-1"
-          style={{ background: "#EEF3FB" }}
+          style={{ background: "#EDF3FB" }}
           role="tablist"
           aria-label="Teams"
         >
@@ -378,14 +378,14 @@ export function TeamTab({
       style={{
         background: active ? "#ffffff" : "transparent",
         color: active ? "var(--color-ink-strong)" : "var(--color-ink-soft)",
-        boxShadow: active ? "0 1px 3px rgba(15,23,42,0.12)" : "none",
+        boxShadow: active ? "0 1px 3px rgba(10,24,42,0.12)" : "none",
       }}
     >
       {label}
       <span
         className="inline-flex min-w-5 items-center justify-center rounded-pill px-1.5 py-0.5 text-[11.5px] font-bold tabular-nums"
         style={{
-          background: active ? "#eef0f3" : "rgba(15,23,42,0.06)",
+          background: active ? "#edf1f4" : "rgba(10,24,42,0.06)",
           color: "var(--color-ink-soft)",
         }}
       >

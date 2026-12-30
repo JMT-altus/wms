@@ -82,16 +82,16 @@ export function FormEditorDialog({
     });
   }
 
-  const lbl = wms ? "block text-[11.5px] font-semibold text-[#5B6B85] mb-1" : "block text-[11px] font-bold uppercase tracking-wide text-ink-muted mb-1";
+  const lbl = wms ? "block text-[11.5px] font-semibold text-[#576C84] mb-1" : "block text-[11px] font-bold uppercase tracking-wide text-ink-muted mb-1";
   const inp = wms
-    ? "w-full rounded-lg border border-[#D6DEEB] bg-white px-2.5 py-1.5 text-[13px] text-[#0B1F44] outline-none focus:border-[#0A6CFF] focus:ring-[3px] focus:ring-[#0A6CFF]/15"
+    ? "w-full rounded-lg border border-[#D4DEEA] bg-white px-2.5 py-1.5 text-[13px] text-[#012143] outline-none focus:border-[#0076D9] focus:ring-[3px] focus:ring-[#0076D9]/15"
     : "w-full rounded-md border border-hairline px-2.5 py-1.5 text-[13px] outline-none focus:border-altus-red/60 bg-white";
 
   return (
     <Dialog.Root open={open} onOpenChange={(o) => { setOpen(o); if (o) reseed(); }}>
       <Dialog.Trigger asChild>
         {wms ? (
-          <button className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4F0] bg-white px-3.5 text-[13px] font-semibold text-[#0B1F44] transition-colors hover:bg-[#F5F8FC] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20">
+          <button className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DAE5EF] bg-white px-3.5 text-[13px] font-semibold text-[#012143] transition-colors hover:bg-[#F4F8FC] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20">
             <Pencil size={13} /> {triggerLabel}
           </button>
         ) : (
@@ -105,18 +105,18 @@ export function FormEditorDialog({
         <Dialog.Content
           className={
             wms
-              ? "fixed left-1/2 top-1/2 z-[100] w-[calc(100vw-32px)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-[#DCE4F0] bg-white p-5 shadow-[0_18px_40px_-16px_rgba(11,31,68,0.3)] max-h-[calc(100dvh-32px)]"
+              ? "fixed left-1/2 top-1/2 z-[100] w-[calc(100vw-32px)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-[#DAE5EF] bg-white p-5 shadow-[0_18px_40px_-16px_rgba(1,33,67,0.3)] max-h-[calc(100dvh-32px)]"
               : "fixed left-1/2 top-1/2 z-[100] -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl rounded-xl bg-white border border-[#E2E8F0] p-6 shadow-lg max-h-[calc(100dvh-32px)] overflow-y-auto"
           }
         >
-          <Dialog.Title className={wms ? "mb-0.5 text-[17px] font-semibold text-[#0B1F44]" : "font-serif text-xl text-[#0F172A] mb-1"}>Edit form — {formName}</Dialog.Title>
-          <Dialog.Description className={wms ? "mb-4 text-[13px] text-[#5B6B85]" : "text-[14px] text-[#64748B] mb-4"}>
+          <Dialog.Title className={wms ? "mb-0.5 text-[17px] font-semibold text-[#012143]" : "font-serif text-xl text-[#0A182A] mb-1"}>Edit form — {formName}</Dialog.Title>
+          <Dialog.Description className={wms ? "mb-4 text-[13px] text-[#576C84]" : "text-[14px] text-[#62758A] mb-4"}>
             Add, reorder, rename or remove fields. For dropdowns, put one option per line.
           </Dialog.Description>
 
           <div className="space-y-3">
             {list.map((f, i) => (
-              <div key={i} className={wms ? "rounded-lg border border-[#E2E8F0] bg-[#F8FAFD] p-3" : "rounded-xl border border-hairline p-3 bg-black/[0.015]"}>
+              <div key={i} className={wms ? "rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] p-3" : "rounded-xl border border-hairline p-3 bg-black/[0.015]"}>
                 <div className="grid grid-cols-12 gap-2 items-end">
                   <div className="col-span-4">
                     <span className={lbl}>Label</span>
@@ -153,7 +153,7 @@ export function FormEditorDialog({
                 <div className="mt-2 flex items-center gap-1.5">
                   <button type="button" onClick={() => move(i, -1)} className="rounded-md p-1.5 text-ink-soft hover:bg-surface-soft"><ArrowUp size={14} /></button>
                   <button type="button" onClick={() => move(i, 1)} className="rounded-md p-1.5 text-ink-soft hover:bg-surface-soft"><ArrowDown size={14} /></button>
-                  <button type="button" onClick={() => remove(i)} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[12px] font-bold text-[#0751BE] hover:bg-[#EFF6FF]"><Trash2 size={13} /> Remove</button>
+                  <button type="button" onClick={() => remove(i)} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[12px] font-bold text-[#0057A4] hover:bg-[#EFF6FF]"><Trash2 size={13} /> Remove</button>
                 </div>
               </div>
             ))}
@@ -163,27 +163,27 @@ export function FormEditorDialog({
             <Plus size={14} /> Add field
           </button>
 
-          {error && <div role="alert" className="mt-3 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0751BE]">{error}</div>}
+          {error && <div role="alert" className="mt-3 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[14px] text-[#0057A4]">{error}</div>}
 
           {wms ? (
-            <div className="-mx-5 mt-4 flex items-center gap-2 border-t border-[#E6ECF5] px-5 pt-3.5">
+            <div className="-mx-5 mt-4 flex items-center gap-2 border-t border-[#E5EDF5] px-5 pt-3.5">
               <button type="button" onClick={save} disabled={pending}
-                className="h-9 rounded-lg bg-[#0A6CFF] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(10,108,255,0.25)] hover:bg-[#0058D6] disabled:opacity-50">
+                className="h-9 rounded-lg bg-[#0076D9] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,118,217,0.25)] hover:bg-[#0060B4] disabled:opacity-50">
                 {pending ? "Saving…" : "Save form"}
               </button>
               <button type="button" onClick={reset} disabled={pending}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4F0] bg-white px-3.5 text-[13px] font-semibold text-[#334155] hover:bg-[#F5F8FC]">
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DAE5EF] bg-white px-3.5 text-[13px] font-semibold text-[#314155] hover:bg-[#F4F8FC]">
                 <RotateCcw size={13} /> Reset to default
               </button>
               <Dialog.Close asChild>
-                <button type="button" className="ml-auto h-9 rounded-lg px-3.5 text-[13px] font-semibold text-[#5B6B85] hover:bg-[#F5F8FC]" disabled={pending}>Cancel</button>
+                <button type="button" className="ml-auto h-9 rounded-lg px-3.5 text-[13px] font-semibold text-[#576C84] hover:bg-[#F4F8FC]" disabled={pending}>Cancel</button>
               </Dialog.Close>
             </div>
           ) : (
             <div className="mt-5 flex items-center gap-2">
               <button type="button" onClick={save} disabled={pending}
                 className="rounded-md py-2.5 px-5 text-[14px] font-bold text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}>
+                style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}>
                 {pending ? "Saving…" : "Save form"}
               </button>
               <button type="button" onClick={reset} disabled={pending}
@@ -191,7 +191,7 @@ export function FormEditorDialog({
                 <RotateCcw size={14} /> Reset to default
               </button>
               <Dialog.Close asChild>
-                <button type="button" className="ml-auto px-4 py-2.5 text-[14px] font-medium text-[#64748B]" disabled={pending}>Cancel</button>
+                <button type="button" className="ml-auto px-4 py-2.5 text-[14px] font-medium text-[#62758A]" disabled={pending}>Cancel</button>
               </Dialog.Close>
             </div>
           )}

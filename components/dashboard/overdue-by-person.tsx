@@ -25,9 +25,9 @@ const TITLE = "Overdue Tasks by Person";
 
 /** The on-time bar: JMT blue, switching to the warning red when most finished work was late. */
 function rateTone(pct: number | null) {
-  if (pct == null) return { fill: "#cbd5e1", text: "var(--color-ink-subtle)" };
+  if (pct == null) return { fill: "#cad5e1", text: "var(--color-ink-subtle)" };
   if (pct < 50) return { fill: "#b91c1c", text: "#b91c1c" };
-  return { fill: "#0A6CFF", text: "#0B4FB8" };
+  return { fill: "#0076D9", text: "#0055A1" };
 }
 
 /** Search as an icon button that opens into the usual search box. */
@@ -54,7 +54,7 @@ function SearchToggle({ value, onChange }: { value: string; onChange: (v: string
 }
 
 function Cell({ value, strong = false }: { value: number; strong?: boolean }) {
-  if (value === 0) return <span className="text-[14px] tabular-nums text-[#c3cad6]">0</span>;
+  if (value === 0) return <span className="text-[14px] tabular-nums text-[#c1cbd5]">0</span>;
   return (
     <span
       className="text-[15px] font-bold tabular-nums"
@@ -173,12 +173,12 @@ export function OverdueByPerson({ rows }: { rows: DashboardInsights["overdueByPe
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         <div
           className="mb-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-xl p-1"
-          style={{ background: "#EEF3FB" }}
+          style={{ background: "#EDF3FB" }}
           role="tablist"
           aria-label="Teams"
         >
@@ -242,7 +242,7 @@ export function OverdueByPerson({ rows }: { rows: DashboardInsights["overdueByPe
                       }}
                       className="group cursor-pointer"
                     >
-                      <td className="rounded-l-xl bg-[#F6F8FC] px-3 py-1.5 whitespace-nowrap group-hover:bg-[#EEF3FB]">
+                      <td className="rounded-l-xl bg-[#F5F8FC] px-3 py-1.5 whitespace-nowrap group-hover:bg-[#EDF3FB]">
                         <span className="inline-flex items-center gap-3">
                           <EmployeeAvatar name={r.name} size="sm" />
                           <span className="leading-tight">
@@ -251,9 +251,9 @@ export function OverdueByPerson({ rows }: { rows: DashboardInsights["overdueByPe
                           </span>
                         </span>
                       </td>
-                      <td className="bg-[#F6F8FC] px-3 py-1.5 group-hover:bg-[#EEF3FB]">
+                      <td className="bg-[#F5F8FC] px-3 py-1.5 group-hover:bg-[#EDF3FB]">
                         <div className="flex items-center gap-3">
-                          <div className="h-2.5 min-w-[160px] flex-1 overflow-hidden rounded-full" style={{ background: "#DCE6F5" }}>
+                          <div className="h-2.5 min-w-[160px] flex-1 overflow-hidden rounded-full" style={{ background: "#DAE7F4" }}>
                             <div
                               className="h-full rounded-full"
                               style={{ width: `${r.onTimePct ?? 0}%`, background: tone.fill }}
@@ -264,11 +264,11 @@ export function OverdueByPerson({ rows }: { rows: DashboardInsights["overdueByPe
                           </span>
                         </div>
                       </td>
-                      <td className="bg-[#F6F8FC] px-3 py-1.5 text-center group-hover:bg-[#EEF3FB]"><Cell value={r.b15} /></td>
-                      <td className="bg-[#F6F8FC] px-3 py-1.5 text-center group-hover:bg-[#EEF3FB]"><Cell value={r.b8} /></td>
-                      <td className="bg-[#F6F8FC] px-3 py-1.5 text-center group-hover:bg-[#EEF3FB]"><Cell value={r.b4} /></td>
-                      <td className="bg-[#F6F8FC] px-3 py-1.5 text-center group-hover:bg-[#EEF3FB]"><Cell value={r.b1} /></td>
-                      <td className="rounded-r-xl bg-[#F6F8FC] px-3 py-1.5 text-center group-hover:bg-[#EEF3FB]"><Cell value={r.overdue} strong /></td>
+                      <td className="bg-[#F5F8FC] px-3 py-1.5 text-center group-hover:bg-[#EDF3FB]"><Cell value={r.b15} /></td>
+                      <td className="bg-[#F5F8FC] px-3 py-1.5 text-center group-hover:bg-[#EDF3FB]"><Cell value={r.b8} /></td>
+                      <td className="bg-[#F5F8FC] px-3 py-1.5 text-center group-hover:bg-[#EDF3FB]"><Cell value={r.b4} /></td>
+                      <td className="bg-[#F5F8FC] px-3 py-1.5 text-center group-hover:bg-[#EDF3FB]"><Cell value={r.b1} /></td>
+                      <td className="rounded-r-xl bg-[#F5F8FC] px-3 py-1.5 text-center group-hover:bg-[#EDF3FB]"><Cell value={r.overdue} strong /></td>
                     </tr>
                   );
                 })}
@@ -316,7 +316,7 @@ function TransposedOverdue({ rows, onOpen }: { rows: Row[]; onOpen: (id: string)
         </thead>
         <tbody>
           {measures.map((m) => (
-            <tr key={m.label} className="border-b border-[#EEF1F6] last:border-b-0">
+            <tr key={m.label} className="border-b border-[#EDF2F6] last:border-b-0">
               <td className="px-3 py-1.5 text-[13px] font-bold whitespace-nowrap text-ink-strong">{m.label}</td>
               {rows.map((r) => (
                 <td key={r.employeeId} className="px-3 py-1.5 text-center">{m.render(r)}</td>

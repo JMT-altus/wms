@@ -21,7 +21,7 @@ const PENDING_STYLE = { bg: "rgba(245,158,11,0.12)", fg: "#B45309" };
 const STATUS_STYLE: Record<string, { bg: string; fg: string }> = {
   pending: PENDING_STYLE,
   approved: { bg: "rgba(22,163,74,0.12)", fg: "#15803D" },
-  rejected: { bg: "rgba(10,108,255,0.10)", fg: "#0751BE" },
+  rejected: { bg: "rgba(0,118,217,0.10)", fg: "#0057A4" },
 };
 
 export function ModuleList({
@@ -95,7 +95,7 @@ function Card({
   const adminPairs = fieldPairs(adminFields, row.adminFields);
 
   return (
-    <li className="rounded-section bg-surface-card p-5 max-md:p-4" style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}>
+    <li className="rounded-section bg-surface-card p-5 max-md:p-4" style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}>
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -115,7 +115,7 @@ function Card({
           )}
           {isAdmin && row.status !== "rejected" && (
             <button type="button" disabled={pending} onClick={() => decide("rejected")}
-              className="rounded-md px-3.5 py-2 text-[13px] font-semibold disabled:opacity-50" style={{ background: "rgba(10,108,255,0.08)", color: "#0751BE", border: "1px solid rgba(10,108,255,0.25)" }}>
+              className="rounded-md px-3.5 py-2 text-[13px] font-semibold disabled:opacity-50" style={{ background: "rgba(0,118,217,0.08)", color: "#0057A4", border: "1px solid rgba(0,118,217,0.25)" }}>
               Reject
             </button>
           )}
@@ -177,7 +177,7 @@ const WMS_STATUS: Record<string, { bg: string; fg: string; line: string }> = {
   approved: { bg: "#EAF7EF", fg: "#15803D", line: "#BFE5CD" },
   rejected: { bg: "#FDEEEE", fg: "#B91C1C", line: "#F5C2C2" },
 };
-const TH_CLS = "whitespace-nowrap px-3 py-2 text-left text-[12px] font-semibold text-[#334155]";
+const TH_CLS = "whitespace-nowrap px-3 py-2 text-left text-[12px] font-semibold text-[#314155]";
 
 /** An amount as entered, shown in rupees when it is a number (display only — nothing is recalculated). */
 function money(v: string | undefined): string {
@@ -210,10 +210,10 @@ function SubmissionTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-xl border border-[#DCE4F0] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(11,31,68,0.05)]" data-testid="module-empty">
-        <ReceiptText size={26} className="mx-auto mb-2 text-[#94A3B8]" aria-hidden />
-        <p className="text-[14px] font-semibold text-[#0B1F44]">{view === "archived" ? "Nothing archived." : "No submissions yet."}</p>
-        <p className="mx-auto mt-1 max-w-[56ch] text-[12.5px] text-[#64748B]">
+      <div className="rounded-xl border border-[#DAE5EF] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(1,33,67,0.05)]" data-testid="module-empty">
+        <ReceiptText size={26} className="mx-auto mb-2 text-[#93A4B8]" aria-hidden />
+        <p className="text-[14px] font-semibold text-[#012143]">{view === "archived" ? "Nothing archived." : "No submissions yet."}</p>
+        <p className="mx-auto mt-1 max-w-[56ch] text-[12.5px] text-[#62758A]">
           {view === "archived"
             ? "Archived submissions appear here; restore or delete them from the ⋯ menu."
             : "Raise an expense with Request Reimbursement — it appears here with its amount, dates and approval status."}
@@ -223,10 +223,10 @@ function SubmissionTable({
   }
   const cols = isAdmin ? 8 : 7;
   return (
-    <div className="rounded-xl border border-[#DCE4F0] bg-white shadow-[0_1px_2px_rgba(11,31,68,0.05)] max-md:overflow-x-auto">
+    <div className="rounded-xl border border-[#DAE5EF] bg-white shadow-[0_1px_2px_rgba(1,33,67,0.05)] max-md:overflow-x-auto">
       <table className="w-full border-collapse text-[13px] max-md:min-w-[860px]" aria-label="Submissions">
         <thead>
-          <tr style={{ background: "#F5F7FB" }}>
+          <tr style={{ background: "#F4F8FB" }}>
             <th scope="col" className={`${TH_CLS} rounded-tl-xl`}>Expense</th>
             {isAdmin && <th scope="col" className={TH_CLS}>Employee</th>}
             <th scope="col" className={TH_CLS}>Expense date</th>
@@ -276,16 +276,16 @@ function SubmissionRow({
 
   return (
     <>
-      <tr className="border-t border-[#EEF2F7]" style={expanded ? { background: "#F8FAFF" } : undefined}>
+      <tr className="border-t border-[#EDF2F7]" style={expanded ? { background: "#F7FBFF" } : undefined}>
         <td className={`${cell} max-w-[300px]`}>
-          <span className="block break-words font-semibold text-[#0B1F44]">{headline}</span>
-          {row.fields.product && <span className="block text-[11.5px] text-[#64748B]">{row.fields.product}</span>}
+          <span className="block break-words font-semibold text-[#012143]">{headline}</span>
+          {row.fields.product && <span className="block text-[11.5px] text-[#62758A]">{row.fields.product}</span>}
         </td>
-        {isAdmin && <td className={`${cell} max-w-[200px] break-words text-[#334155]`}>{row.employeeName}</td>}
-        <td className={`${cell} whitespace-nowrap tabular-nums text-[#334155]`}>{day(row.fields.expense_date)}</td>
-        <td className={`${cell} whitespace-nowrap text-right font-semibold tabular-nums text-[#0B1F44]`}>{money(row.fields.amount)}</td>
-        <td className={`${cell} text-[#334155]`}>{row.adminFields?.expense_head || <span className="text-[#94A3B8]">—</span>}</td>
-        <td className={`${cell} whitespace-nowrap tabular-nums text-[#334155]`}>{formatDate(row.createdAt)}</td>
+        {isAdmin && <td className={`${cell} max-w-[200px] break-words text-[#314155]`}>{row.employeeName}</td>}
+        <td className={`${cell} whitespace-nowrap tabular-nums text-[#314155]`}>{day(row.fields.expense_date)}</td>
+        <td className={`${cell} whitespace-nowrap text-right font-semibold tabular-nums text-[#012143]`}>{money(row.fields.amount)}</td>
+        <td className={`${cell} text-[#314155]`}>{row.adminFields?.expense_head || <span className="text-[#93A4B8]">—</span>}</td>
+        <td className={`${cell} whitespace-nowrap tabular-nums text-[#314155]`}>{formatDate(row.createdAt)}</td>
         <td className={cell}>
           <span className="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[11.5px] font-semibold" style={{ background: tone.bg, color: tone.fg, borderColor: tone.line }}>
             {statusText}
@@ -306,7 +306,7 @@ function SubmissionRow({
               </button>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} aria-controls={detailsId}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#DCE4F0] bg-white px-2.5 text-[12.5px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#F5F8FC]">
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#DAE5EF] bg-white px-2.5 text-[12.5px] font-semibold text-[#0055A1] transition-colors hover:bg-[#F4F8FC]">
               {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />} Details
             </button>
             {isAdmin && <CardMenu row={row} view={view} look="wms" />}
@@ -314,31 +314,31 @@ function SubmissionRow({
         </td>
       </tr>
       {expanded && (
-        <tr id={detailsId} style={{ background: "#F8FAFF" }}>
+        <tr id={detailsId} style={{ background: "#F7FBFF" }}>
           <td colSpan={cols} className="px-3 pb-3.5 pt-0">
             <div className="rounded-lg border border-[#E2E8F0] bg-white p-3.5">
               <dl className="grid grid-cols-3 gap-x-6 gap-y-2.5 max-lg:grid-cols-2 max-md:grid-cols-1">
                 {pairs.map(([label, value]) => (
                   <div key={label} className="min-w-0">
-                    <dt className="text-[11.5px] font-semibold text-[#5B6B85]">{label}</dt>
-                    <dd className="mt-0.5 break-words text-[13px] text-[#0B1F44]">{value}</dd>
+                    <dt className="text-[11.5px] font-semibold text-[#576C84]">{label}</dt>
+                    <dd className="mt-0.5 break-words text-[13px] text-[#012143]">{value}</dd>
                   </div>
                 ))}
               </dl>
               {row.status !== "pending" && row.decidedAt && (
-                <p className="mt-3 border-t border-[#EEF2F7] pt-2.5 text-[12px] text-[#64748B]">
+                <p className="mt-3 border-t border-[#EDF2F7] pt-2.5 text-[12px] text-[#62758A]">
                   {statusText}
                   {row.decidedByName ? ` by ${row.decidedByName}` : ""} on {formatDate(row.decidedAt)}
                 </p>
               )}
               {!isAdmin && adminPairs.length > 0 && (
-                <div className="mt-3 border-t border-[#EEF2F7] pt-2.5">
-                  <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0B4FB8]">Admin response</p>
+                <div className="mt-3 border-t border-[#EDF2F7] pt-2.5">
+                  <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0055A1]">Admin response</p>
                   <dl className="grid grid-cols-3 gap-x-6 gap-y-2.5 max-lg:grid-cols-2 max-md:grid-cols-1">
                     {adminPairs.map(([label, value]) => (
                       <div key={label} className="min-w-0">
-                        <dt className="text-[11.5px] font-semibold text-[#5B6B85]">{label}</dt>
-                        <dd className="mt-0.5 break-words text-[13px] text-[#0B1F44]">{value}</dd>
+                        <dt className="text-[11.5px] font-semibold text-[#576C84]">{label}</dt>
+                        <dd className="mt-0.5 break-words text-[13px] text-[#012143]">{value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -371,8 +371,8 @@ function AdminPanel({ row, adminFields, productOptions, look }: { row: ModuleSub
 
   if (look === "wms") {
     return (
-      <div className="wms-form mt-3 border-t border-[#EEF2F7] pt-3">
-        <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0B4FB8]">Admin response</p>
+      <div className="wms-form mt-3 border-t border-[#EDF2F7] pt-3">
+        <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0055A1]">Admin response</p>
         <div className="grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-md:grid-cols-1">
           {visible.map((f) => (
             <Field key={f.key} label={f.label} required={f.required}>
@@ -383,7 +383,7 @@ function AdminPanel({ row, adminFields, productOptions, look }: { row: ModuleSub
         {error && <div role="alert" className="mt-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[13px] text-[#B91C1C]">{error}</div>}
         <div className="mt-3 flex justify-end">
           <button type="button" onClick={save} disabled={pending}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0A6CFF] px-3.5 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(10,108,255,0.25)] transition-colors hover:bg-[#0058D6] disabled:opacity-50">
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0076D9] px-3.5 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,118,217,0.25)] transition-colors hover:bg-[#0060B4] disabled:opacity-50">
             <Check size={14} /> {pending ? "Saving…" : "Save response"}
           </button>
         </div>
@@ -400,10 +400,10 @@ function AdminPanel({ row, adminFields, productOptions, look }: { row: ModuleSub
           </Field>
         ))}
       </div>
-      {error && <div role="alert" className="mt-3 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#0751BE]">{error}</div>}
+      {error && <div role="alert" className="mt-3 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#0057A4]">{error}</div>}
       <button type="button" onClick={save} disabled={pending}
         className="mt-3 inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-bold text-white disabled:opacity-50"
-        style={{ background: "linear-gradient(135deg, #0A6CFF, #0751BE)" }}>
+        style={{ background: "linear-gradient(135deg, #0076D9, #0057A4)" }}>
         <Check size={14} /> {pending ? "Saving…" : "Save response"}
       </button>
     </div>
@@ -434,20 +434,20 @@ function CardMenu({ row, view, look }: { row: ModuleSubmissionRow; view: "active
     <div className="relative">
       <button type="button" disabled={pending} onClick={() => setOpen((v) => !v)} aria-label="More actions"
         className={look === "wms"
-          ? "inline-flex size-8 items-center justify-center rounded-lg border border-[#DCE4F0] bg-white text-[#475569] transition-colors hover:bg-[#F5F8FC] disabled:opacity-50"
+          ? "inline-flex size-8 items-center justify-center rounded-lg border border-[#DAE5EF] bg-white text-[#455569] transition-colors hover:bg-[#F4F8FC] disabled:opacity-50"
           : "inline-flex items-center justify-center size-9 rounded-md text-ink-soft hover:bg-surface-soft disabled:opacity-50"}>
         <MoreHorizontal size={16} />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full z-30 mt-1 min-w-[160px] rounded-xl border border-hairline bg-white p-1.5 shadow-xl" style={{ boxShadow: "0 12px 28px -10px rgba(15,23,42,0.22)" }}>
+          <div className="absolute right-0 top-full z-30 mt-1 min-w-[160px] rounded-xl border border-hairline bg-white p-1.5 shadow-xl" style={{ boxShadow: "0 12px 28px -10px rgba(10,24,42,0.22)" }}>
             {view === "archived" ? (
               <button type="button" onClick={() => archive(false)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-ink-strong hover:bg-surface-soft"><ArchiveRestore size={15} /> Restore</button>
             ) : (
               <button type="button" onClick={() => archive(true)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-ink-strong hover:bg-surface-soft"><Archive size={15} /> Archive</button>
             )}
-            <button type="button" onClick={remove} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-[#0751BE] hover:bg-[#EFF6FF]"><Trash2 size={15} /> Delete</button>
+            <button type="button" onClick={remove} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium text-[#0057A4] hover:bg-[#EFF6FF]"><Trash2 size={15} /> Delete</button>
           </div>
         </>
       )}

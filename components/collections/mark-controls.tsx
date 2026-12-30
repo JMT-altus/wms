@@ -108,14 +108,14 @@ function ConfirmDoneDialog({
       title={origin === "commitments" ? "Mark payment done?" : "Mark collection done?"}
       subtitle={n === 1 ? targets[0]!.name : `${n.toLocaleString("en-IN")} companies`}
       onClose={() => !busy && onCancel()}
-      accentBar="linear-gradient(90deg, #475569 0%, #1E293B 100%)"
+      accentBar="linear-gradient(90deg, #455569 0%, #1B2A3A 100%)"
       width={520}
       footer={
         <>
-          <button type="button" disabled={busy} onClick={onCancel} className="h-9 rounded-lg border border-hairline-strong bg-white px-3.5 text-[13.5px] font-semibold text-ink-soft hover:bg-[#F8FAFD] disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={onCancel} className="h-9 rounded-lg border border-hairline-strong bg-white px-3.5 text-[13.5px] font-semibold text-ink-soft hover:bg-[#F7FAFE] disabled:opacity-50">
             Cancel
           </button>
-          <button type="button" disabled={busy} onClick={onConfirm} className="h-9 rounded-lg px-4 text-[13.5px] font-semibold text-white disabled:opacity-50" style={{ background: "#1E293B" }}>
+          <button type="button" disabled={busy} onClick={onConfirm} className="h-9 rounded-lg px-4 text-[13.5px] font-semibold text-white disabled:opacity-50" style={{ background: "#1B2A3A" }}>
             {busy ? "Saving…" : one ? "Yes, move to Collection Logs" : `Yes, move ${n.toLocaleString("en-IN")} to Collection Logs`}
           </button>
         </>
@@ -185,7 +185,7 @@ export function MarkMenu({
           disabled={pending || !storageReady}
           aria-label={`Actions for ${target.name}`}
           title={storageReady ? "Priority / Collection done" : MARKS_NOT_READY}
-          className="inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-white text-ink-soft hover:border-[#9fb2d1] hover:text-ink-strong disabled:opacity-50"
+          className="inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-white text-ink-soft hover:border-[#9bb4d0] hover:text-ink-strong disabled:opacity-50"
         >
           <MoreHorizontal size={15} strokeWidth={2.4} />
         </button>
@@ -214,7 +214,7 @@ export function MarkBadge({ marks }: { marks: CompanyMarks | null | undefined })
       data-mark={state}
       title={title}
       className="ml-2 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 align-middle text-[11px] font-bold"
-      style={state === "done" ? { background: "#E2E8F0", color: "#334155" } : { background: "#FDE68A", color: "#713F12" }}
+      style={state === "done" ? { background: "#E2E8F0", color: "#314155" } : { background: "#FDE68A", color: "#713F12" }}
     >
       {state === "done" ? <CheckCircle2 size={11} aria-hidden /> : <Flag size={11} aria-hidden />}
       {STATE_LABELS[state]}
@@ -230,6 +230,6 @@ export function MarkBadge({ marks }: { marks: CompanyMarks | null | undefined })
  */
 export function markRowStyle(state: MarkState): React.CSSProperties | undefined {
   if (state === "priority") return { background: "#FEF9C3", boxShadow: "inset 3px 0 0 #CA8A04" };
-  if (state === "done") return { background: "#F8FAFC", opacity: 0.6, filter: "grayscale(0.5)" };
+  if (state === "done") return { background: "#F7FAFE", opacity: 0.6, filter: "grayscale(0.5)" };
   return undefined;
 }

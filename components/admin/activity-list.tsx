@@ -59,7 +59,7 @@ export function ActivityList({ events, hasMore, loadOlderHref, statusLabels }: P
     return (
       <div
         className="text-center py-16 rounded-section border border-hairline bg-surface-card"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <p className="text-[15px] text-ink-subtle italic">No activity yet.</p>
       </div>
@@ -76,7 +76,7 @@ export function ActivityList({ events, hasMore, loadOlderHref, statusLabels }: P
             className="text-table-head sticky -mx-1 px-1 py-2 z-10 max-md:!top-32"
             style={{
               top: 88,
-              backgroundColor: "rgba(250, 251, 252, 0.85)",
+              backgroundColor: "rgba(248, 252, 255, 0.85)",
               backdropFilter: "blur(12px) saturate(150%)",
               WebkitBackdropFilter: "blur(12px) saturate(150%)",
             }}
@@ -92,7 +92,7 @@ export function ActivityList({ events, hasMore, loadOlderHref, statusLabels }: P
           <ul
             className="rounded-section bg-surface-card border border-hairline overflow-hidden divide-y"
             style={{
-              boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+              boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
               borderColor: "transparent",
             }}
           >
@@ -108,7 +108,7 @@ export function ActivityList({ events, hasMore, loadOlderHref, statusLabels }: P
           <Link
             href={loadOlderHref as Route}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-chip bg-surface-card border border-hairline-strong text-chip text-ink-strong hover:border-ink-subtle transition-colors"
-            style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+            style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
           >
             Load older
             <span aria-hidden>↓</span>
@@ -137,7 +137,7 @@ function ActivityListItem({
 
   return (
     <li
-      className="flex items-start gap-3 px-5 py-4 border-t border-hairline first:border-t-0 hover:bg-[rgba(15,23,42,0.015)] transition-colors"
+      className="flex items-start gap-3 px-5 py-4 border-t border-hairline first:border-t-0 hover:bg-[rgba(10,24,42,0.015)] transition-colors"
     >
       <ActorBlock row={row} />
 

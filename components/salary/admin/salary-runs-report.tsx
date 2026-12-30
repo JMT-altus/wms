@@ -137,21 +137,22 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
       </div>
 
       <div className="px-4 pb-4 pt-3">
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Gross salaries" value={inrPaise(summary.grossPaise)} hint="before deductions" />
-          <Stat label="Deductions" value={summary.deductionsPaise === 0 ? inrPaise(0) : signedPaise(-summary.deductionsPaise)} hint="PT, TDS and advances" tone={summary.deductionsPaise !== 0 ? TONE.coral.fg : undefined} />
-          <Stat label="Net payable" value={inrPaise(summary.netPaise)} hint={summary.pendingInPaise !== 0 ? `includes ${signedPaise(summary.pendingInPaise)} carried in` : "what the month owes"} />
-          <Stat label="Paid so far" value={inrPaise(summary.paidPaise)} hint={`${n(summary.disbursed)} of ${n(summary.included)} runs disbursed`} tone={summary.paidPaise > 0 ? TONE.teal.fg : undefined} />
+        <div className="grid grid-cols-2 gap-2.5 max-sm:gap-2 lg:grid-cols-4">
+          <Stat label="Gross salaries" value={inrPaise(summary.grossPaise)} hint="before deductions" accent={TONE.blue.solid} />
+          <Stat label="Deductions" accent={TONE.coral.solid} value={summary.deductionsPaise === 0 ? inrPaise(0) : signedPaise(-summary.deductionsPaise)} hint="PT, TDS and advances" tone={summary.deductionsPaise !== 0 ? TONE.coral.fg : undefined} />
+          <Stat label="Net payable" accent="#0CB0FB" value={inrPaise(summary.netPaise)} hint={summary.pendingInPaise !== 0 ? `includes ${signedPaise(summary.pendingInPaise)} carried in` : "what the month owes"} />
+          <Stat label="Paid so far" accent={TONE.teal.solid} value={inrPaise(summary.paidPaise)} hint={`${n(summary.disbursed)} of ${n(summary.included)} runs disbursed`} tone={summary.paidPaise > 0 ? TONE.teal.fg : undefined} />
         </div>
 
         {/* Toolbar: filters and search on the left, the sort on the right. */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-2" style={{ background: HEAD_BG, border: `1px solid ${BORDER_SOFT}` }}>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-2 py-2" style={{ background: HEAD_BG, border: `1px solid ${BORDER_SOFT}` }}>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 max-sm:[&_select]:w-full max-sm:[&>label]:w-full">
             <label>
               <span className="sr-only">Filter runs by status</span>
               <select value={status} onChange={(e) => setStatus(e.target.value as RunStatusFilter)} className={CONTROL} aria-label="Filter runs by status">
                 {(Object.keys(RUN_STATUS_FILTER_LABEL) as RunStatusFilter[])
-                  .filter((k) => k === "all" || statusesPresent.has(k))
+                  // The chosen status stays listed even when no run has it any more, so the select never shows one thing while filtering by another.
+                  .filter((k) => k === "all" || k === status || statusesPresent.has(k))
                   .map((k) => (
                     <option key={k} value={k}>
                       {RUN_STATUS_FILTER_LABEL[k]}
@@ -169,15 +170,15 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
                 ))}
               </select>
             )}
-            <label className="relative block w-[260px] max-w-full">
+            <label className="relative block w-[260px] max-w-full max-sm:!w-full">
               <span className="sr-only">Search employees</span>
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden style={{ color: FAINT }} />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search employee, designation…" className={`${CONTROL} w-full pl-8`} />
             </label>
           </div>
-          <label className="flex items-center gap-1.5 text-[12.5px] font-semibold" style={{ color: SLATE }}>
+          <label className="flex items-center gap-1.5 text-[12.5px] font-semibold max-sm:w-full" style={{ color: SLATE }}>
             <span aria-hidden>Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as RunSort)} className={CONTROL} aria-label="Sort runs">
+            <select value={sort} onChange={(e) => setSort(e.target.value as RunSort)} className={`${CONTROL} max-sm:min-w-0 max-sm:flex-1`} aria-label="Sort runs">
               {(Object.keys(RUN_SORT_LABEL) as RunSort[]).map((k) => (
                 <option key={k} value={k}>
                   {RUN_SORT_LABEL[k]}
@@ -204,8 +205,8 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
         )}
 
         <div
-          className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-lg px-4 py-2.5 text-[13px] tabular-nums"
-          style={{ background: BLUE_SOFT, border: `1px solid ${BLUE_LINE}`, color: SLATE }}
+          className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 rounded-xl px-4 py-3 text-[13px] tabular-nums max-sm:flex-col max-sm:items-stretch max-sm:[&>span]:flex max-sm:[&>span]:justify-between"
+          style={{ background: "linear-gradient(115deg, #EFF7FF 0%, #FFFFFF 44%, #ECF4FE 100%)", border: `1px solid ${BLUE_LINE}`, color: SLATE }}
         >
           <span className="font-semibold" style={{ color: NAVY }}>
             Month total
@@ -241,7 +242,7 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
             onClick={() => setExplain((o) => !o)}
             aria-expanded={explain}
             aria-controls="sr-explain"
-            className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13px] font-semibold transition-colors hover:bg-[#F6F9FF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[#0A6CFF]/20"
+            className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13px] font-semibold transition-colors hover:bg-[#F7FAFE] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[#0076D9]/20"
             style={{ color: NAVY }}
           >
             How these runs add up to {inrPaise(summary.netPaise)}
@@ -269,8 +270,8 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
           <div
             role="region"
             aria-label="Selected salaries"
-            className="fixed bottom-4 left-1/2 z-40 flex w-[min(560px,calc(100vw-32px))] -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5"
-            style={{ border: `1px solid ${BLUE_LINE}`, boxShadow: "0 8px 28px rgba(11, 31, 68, 0.18)" }}
+            className="fixed left-1/2 z-40 flex w-[min(560px,calc(100vw-24px))] -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 motion-safe:animate-[fadeUp_240ms_ease-out_both]"
+            style={{ bottom: "calc(var(--site-footer-h, 0px) + env(safe-area-inset-bottom, 0px) + 14px)", border: `1px solid ${BLUE_LINE}`, boxShadow: "0 12px 34px rgba(1, 33, 67, 0.22)" }}
           >
             <p className="text-[13px] font-semibold tabular-nums" style={{ color: NAVY }} aria-live="polite">
               {n(picked.length)} selected · {inrPaise(pickedPaise)}
@@ -283,7 +284,7 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
                 type="button"
                 onClick={disbursePicked}
                 disabled={paying}
-                className="inline-flex h-8 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-white hover:brightness-105 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/30"
+                className="inline-flex h-8 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-white shadow-[0_8px_16px_-10px_rgba(0,118,217,0.9)] transition-[filter,transform] hover:brightness-110 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/30"
                 style={{ background: BLUE }}
               >
                 {paying ? "Marking…" : "Mark as disbursed"}
@@ -296,13 +297,13 @@ export function SalaryRunsReport({ rows, stale = {}, summary, monthTitle }: { ro
   );
 }
 
-function Stat({ label, value, hint, tone }: { label: string; value: string; hint: string; tone?: string }) {
+function Stat({ label, value, hint, tone, accent }: { label: string; value: string; hint: string; tone?: string; accent: string }) {
   return (
-    <div className="rounded-lg px-3 py-2" style={{ background: HEAD_BG, border: `1px solid ${BORDER_SOFT}` }}>
+    <div className="min-w-0 rounded-xl bg-white px-3.5 py-2.5" style={{ border: `1px solid ${BORDER_SOFT}`, borderLeft: `3px solid ${accent}` }}>
       <p className="text-[11.5px] font-semibold" style={{ color: SLATE }}>
         {label}
       </p>
-      <p className="mt-0.5 text-[16px] font-bold tabular-nums" style={{ color: tone ?? NAVY }}>
+      <p className="mt-0.5 text-[17px] font-bold tabular-nums [overflow-wrap:anywhere]" style={{ color: tone ?? NAVY }}>
         {value}
       </p>
       <p className="text-[11.5px]" style={{ color: SLATE }}>
@@ -320,13 +321,13 @@ function GroupBlock({ g, open, onToggle, stale, ticked, onSelect, busy }: { g: R
   const summary = [g.paid > 0 ? `${n(g.paid)} paid` : "", g.partial > 0 ? `${n(g.partial)} partly paid` : "", pending > 0 ? `${n(pending)} pending` : ""].filter(Boolean).join(" · ");
   const review = g.rows.filter((r) => stale[r.employeeId]?.status === "stale").length;
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg" style={{ border: "1px solid #E2E8F0" }} data-testid="run-group">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-white" style={{ border: "1px solid #E1E6EB" }} data-testid="run-group">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={id}
-        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F9FF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[#0A6CFF]/20"
+        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F7FAFE] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[#0076D9]/20"
       >
         <span className="min-w-0">
           <span className="text-[13.5px] font-semibold" style={{ color: NAVY }}>
@@ -340,25 +341,25 @@ function GroupBlock({ g, open, onToggle, stale, ticked, onSelect, busy }: { g: R
             {review > 0 ? ` · ${n(review)} needs review` : ""}
           </span>
         </span>
-        <span className="flex items-center gap-4 text-[13px] tabular-nums" style={{ color: SLATE }}>
-          <span>
+        <span className="flex items-center gap-4 text-[13px] tabular-nums max-sm:w-full max-sm:justify-between" style={{ color: SLATE }}>
+          <span className="max-[420px]:hidden">
             Gross <strong className="font-semibold" style={{ color: NAVY }}>{inrPaise(g.grossPaise)}</strong>
           </span>
-          <span className="min-w-[110px] text-right font-semibold" style={{ color: NAVY }}>
+          <span className="min-w-[110px] text-right text-[14px] font-bold max-sm:min-w-0 max-sm:flex-1 max-sm:text-left" style={{ color: NAVY }}>
             {inrPaise(g.netPaise)}
           </span>
           {open ? <ChevronUp size={15} aria-hidden style={{ color: FAINT }} /> : <ChevronDown size={15} aria-hidden style={{ color: FAINT }} />}
         </span>
       </button>
       {open && (
-        <div id={id} className="relative overflow-x-auto border-t" style={{ borderColor: "#E2E8F0" }}>
+        <div id={id} className="table-scroll relative overflow-x-auto border-t" style={{ borderColor: "#E1E6EB" }}>
           <table className="salary-runs-table w-full min-w-[940px] border-collapse text-[12.5px]">
             <thead>
               <tr>
                 <th className={`${TH} w-8`} scope="col">
                   <input
                     type="checkbox"
-                    className="size-4 cursor-pointer accent-[#0A6CFF] disabled:cursor-not-allowed"
+                    className="size-4 cursor-pointer accent-[#0076D9] disabled:cursor-not-allowed"
                     aria-label={`Select all pending in ${g.label}`}
                     checked={payable.length > 0 && chosen === payable.length}
                     ref={(el) => {
@@ -434,7 +435,7 @@ function StaleBadge({ check }: { check: StaleCheck | undefined }) {
   }
   if (check?.status === "unknown") {
     return (
-      <span className="ml-2 rounded-full px-2 py-px text-[11px] font-semibold" style={{ background: "#F1F5F9", color: "#475569", border: `1px solid ${BORDER}` }}>
+      <span className="ml-2 rounded-full px-2 py-px text-[11px] font-semibold" style={{ background: "#EEF2F6", color: "#455569", border: `1px solid ${BORDER}` }}>
         Not checked
       </span>
     );
@@ -468,12 +469,12 @@ function RunRow({ row, check, selected, onSelect, busy }: { row: SalaryRunRow; c
   }
 
   return (
-    <tr className="tabular-nums" style={{ color: NAVY, background: selected && !row.disbursed ? BLUE_SOFT : undefined }} data-payment-status={status}>
+    <tr className={`tabular-nums transition-colors ${selected && !row.disbursed ? "" : "hover:bg-[#FAFDFF]"}`} style={{ color: NAVY, background: selected && !row.disbursed ? BLUE_SOFT : undefined, boxShadow: `inset 0 1px 0 ${BORDER_SOFT}` }} data-payment-status={status}>
       <td className="w-8 px-3 py-2">
         {!row.disbursed && (
           <input
             type="checkbox"
-            className="size-4 cursor-pointer accent-[#0A6CFF]"
+            className="size-4 cursor-pointer accent-[#0076D9]"
             aria-label={`Select ${row.employeeName}`}
             checked={selected}
             disabled={busy}
@@ -483,12 +484,14 @@ function RunRow({ row, check, selected, onSelect, busy }: { row: SalaryRunRow; c
       </td>
       <td className="min-w-[108px] max-w-[170px] px-2 py-2 font-semibold leading-snug">
         {/* The name opens this employee's Employee Salary Report for this month (admin page, same access as this one). */}
-        <Link href={`/salary/employee/${row.employeeId}?month=${row.month}` as Route} className="underline-offset-2 hover:text-[#0B4FB8] hover:underline" title={`Open ${row.employeeName}'s salary report`}>
+        <Link href={`/salary/employee/${row.employeeId}?month=${row.month}` as Route} className="underline-offset-2 hover:text-[#0055A1] hover:underline" title={`Open ${row.employeeName}'s salary report`}>
           {row.employeeName}
         </Link>
         <StaleBadge check={check} />
+        {/* The Net column is off to the right on a phone, so it is repeated under the name there. */}
+        <span aria-hidden data-net={`Net ${inr2(row.netPayable)}${row.disbursed ? " · paid" : ""}`} className="block text-[12px] before:content-[attr(data-net)] sm:hidden" style={{ color: SLATE }} />
         {row.source !== "generated" && (
-          <span className="ml-2 rounded-full px-1.5 py-px text-[10.5px] font-semibold" style={{ background: "#F1F5F9", color: "#475569", border: `1px solid ${BORDER}` }}>
+          <span className="ml-2 rounded-full px-1.5 py-px text-[10.5px] font-semibold" style={{ background: "#EEF2F6", color: "#455569", border: `1px solid ${BORDER}` }}>
             imported
           </span>
         )}
@@ -528,7 +531,7 @@ function RunRow({ row, check, selected, onSelect, busy }: { row: SalaryRunRow; c
             onClick={undoDisbursed}
             disabled={pending}
             aria-label={`Undo disbursement for ${row.employeeName}`}
-            className="ml-2 text-[11.5px] font-semibold underline underline-offset-2 hover:text-[#0B4FB8] disabled:opacity-50"
+            className="ml-2 text-[11.5px] font-semibold underline underline-offset-2 hover:text-[#0055A1] disabled:opacity-50"
             style={{ color: SLATE }}
           >
             Undo
@@ -540,9 +543,9 @@ function RunRow({ row, check, selected, onSelect, busy }: { row: SalaryRunRow; c
         <Link href={`/my-salary/statement/${row.id}` as Route} prefetch={false} className={`${BTN_SM} mr-1 !w-7 !px-0`} style={{ border: `1px solid ${BORDER}`, color: BLUE_TEXT }} aria-label="Statement" title="Salary statement">
           <Receipt size={13} strokeWidth={2.2} aria-hidden />
         </Link>
-        <Link href={`/salary/payslip/${row.id}` as Route} prefetch={false} className={`${BTN_SM} !w-7 !px-0`} style={{ border: `1px solid ${BORDER}`, color: BLUE_TEXT }} aria-label="Payslip" title="Payslip (PDF)">
+        <a href={`/salary/payslip/${row.id}`} className={`${BTN_SM} !w-7 !px-0`} style={{ border: `1px solid ${BORDER}`, color: BLUE_TEXT }} aria-label="Payslip" title="Payslip (PDF)">
           <FileText size={13} strokeWidth={2.2} aria-hidden />
-        </Link>
+        </a>
       </td>
     </tr>
   );

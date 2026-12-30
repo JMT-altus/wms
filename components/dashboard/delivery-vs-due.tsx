@@ -16,9 +16,9 @@ const TONES: Record<string, { fill: string; chip: string; chipText: string; outl
   o8: { fill: "#dc2626", chip: "#dc2626", chipText: "#fff" },
   o4: { fill: "#f97316", chip: "#f97316", chipText: "#fff" },
   o1: { fill: "#fbbf24", chip: "#fbbf24", chipText: "#422006" },
-  today: { fill: "#ffffff", chip: "#ffffff", chipText: "#0f172a", outline: true },
-  b1: { fill: "#38bdf8", chip: "#38bdf8", chipText: "#fff" },
-  b4: { fill: "#2563eb", chip: "#2563eb", chipText: "#fff" },
+  today: { fill: "#ffffff", chip: "#ffffff", chipText: "#0a182a", outline: true },
+  b1: { fill: "#74b5ff", chip: "#74b5ff", chipText: "#fff" },
+  b4: { fill: "#006eca", chip: "#006eca", chipText: "#fff" },
   b8: { fill: "#059669", chip: "#059669", chipText: "#fff" },
 };
 
@@ -30,13 +30,13 @@ function BucketRow({ bucket, max }: { bucket: Bucket; max: number }) {
       <span className="truncate text-[13px] font-bold text-ink-strong" title={bucket.label}>
         {bucket.label}
       </span>
-      <div className="h-3 overflow-hidden rounded-full bg-[#F1F3F7]" style={t.outline ? { boxShadow: "inset 0 0 0 1px #d6dbe4" } : undefined}>
+      <div className="h-3 overflow-hidden rounded-full bg-[#F0F3F7]" style={t.outline ? { boxShadow: "inset 0 0 0 1px #d4dbe3" } : undefined}>
         <div
           className="h-full rounded-full"
           style={{
             width: `${width}%`,
             background: t.fill,
-            boxShadow: t.outline ? "inset 0 0 0 1px #c3cad6" : undefined,
+            boxShadow: t.outline ? "inset 0 0 0 1px #c1cbd5" : undefined,
           }}
         />
       </div>
@@ -45,7 +45,7 @@ function BucketRow({ bucket, max }: { bucket: Bucket; max: number }) {
         style={{
           background: t.chip,
           color: t.chipText,
-          boxShadow: t.outline ? "inset 0 0 0 1px #c3cad6" : undefined,
+          boxShadow: t.outline ? "inset 0 0 0 1px #c1cbd5" : undefined,
         }}
       >
         {bucket.count}
@@ -90,7 +90,7 @@ export function DeliveryVsDue({ data }: { data: Delivery }) {
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {comparable === 0 ? (
@@ -105,7 +105,7 @@ export function DeliveryVsDue({ data }: { data: Delivery }) {
               </span>
               <div
                 className="inline-flex items-center gap-2.5 rounded-lg border border-hairline bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-subtle"
-                style={{ boxShadow: "0 1px 3px rgba(15,23,42,0.06)" }}
+                style={{ boxShadow: "0 1px 3px rgba(10,24,42,0.06)" }}
               >
                 <span><span className="text-[15px] font-bold tabular-nums text-[#059669]">{data.onTimePct}%</span> on time</span>
                 <span aria-hidden>•</span>

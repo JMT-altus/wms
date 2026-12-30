@@ -48,11 +48,11 @@ export default async function OutstandingLinePage({ params }: { params: Promise<
                 "Linked to",
                 party ? (
                   party.kind === "vendor" ? (
-                    <Link href={vendorHref(party.id)} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+                    <Link href={vendorHref(party.id)} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
                       {party.name} (Vendor Master)
                     </Link>
                   ) : (
-                    <Link href={FORMS_ROUTES.customerMaster} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">
+                    <Link href={FORMS_ROUTES.customerMaster} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">
                       {party.name} (Customer Master)
                     </Link>
                   )
@@ -61,7 +61,7 @@ export default async function OutstandingLinePage({ params }: { params: Promise<
                 ),
               ],
               ...(l.direction === "receivable"
-                ? ([["Collection Master company", collectionCompany ? <Link key="c" href={"/collection/master" as Route} className="font-semibold text-[#0B4FB8] underline-offset-2 hover:underline">{collectionCompany.name}</Link> : "Not matched by name"]] as const)
+                ? ([["Collection Master company", collectionCompany ? <Link key="c" href={"/collection/master" as Route} className="font-semibold text-[#0055A1] underline-offset-2 hover:underline">{collectionCompany.name}</Link> : "Not matched by name"]] as const)
                 : []),
             ]}
           />

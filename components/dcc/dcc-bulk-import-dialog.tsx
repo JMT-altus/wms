@@ -10,7 +10,7 @@ import { DCC_INPUT_TYPE_LABELS } from "@/lib/dcc/util";
 import { parseBulkImport, countLines } from "@/lib/dcc/bulk-import";
 import type { DccTabPerson } from "@/components/dcc/dcc-tabs";
 
-const FIELD = "w-full rounded-[10px] border border-hairline bg-surface-input px-3 py-2 text-[13px] text-ink-strong outline-none transition focus:border-[#0A6CFF]";
+const FIELD = "w-full rounded-[10px] border border-hairline bg-surface-input px-3 py-2 text-[13px] text-ink-strong outline-none transition focus:border-[#0076D9]";
 const LABEL = "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle";
 
 const PLACEHOLDER = `# Sheet tab label, e.g. "BH – Bhavisha"
@@ -107,7 +107,7 @@ export function DccBulkImportDialog({ open, onClose, people }: DccBulkImportDial
       <div role="dialog" aria-modal="true" aria-label="Bulk KPI setup" className="my-auto w-full max-w-[1040px] rounded-[22px] border border-hairline bg-surface-card shadow-2xl">
         <header className="flex items-center justify-between border-b border-hairline px-6 py-4">
           <div>
-            <h2 className="text-[18px] font-bold text-[#0B1F44]">
+            <h2 className="text-[18px] font-bold text-[#012143]">
               Bulk KPI setup
             </h2>
             <p className="text-[12.5px] text-ink-subtle">Paste one group per sheet tab, one KPI per line: Sr No | Title | Frequency | Input type. Preview, map each tab to a person, then apply once.</p>
@@ -128,7 +128,7 @@ export function DccBulkImportDialog({ open, onClose, people }: DccBulkImportDial
                   <button
                     type="button"
                     onClick={downloadSample}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#C9DAFB] bg-white px-3 text-[12.5px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#EEF4FF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/20"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#C3DBF9] bg-white px-3 text-[12.5px] font-semibold text-[#0055A1] transition-colors hover:bg-[#ECF4FE] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/20"
                     title="A paste-ready sample in the format below"
                   >
                     <Download size={14} aria-hidden /> Download sample
@@ -151,15 +151,15 @@ export function DccBulkImportDialog({ open, onClose, people }: DccBulkImportDial
                     {local.invalid > 0 && <span className="text-red-deep"> · {local.invalid} with problems</span>}
                   </p>
                 )}
-                <details className="group mt-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFD] text-[12px]">
-                  <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3 py-1.5 font-semibold text-[#334155] [&::-webkit-details-marker]:hidden">
+                <details className="group mt-2 rounded-lg border border-[#E2E8F0] bg-[#F7FAFE] text-[12px]">
+                  <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3 py-1.5 font-semibold text-[#314155] [&::-webkit-details-marker]:hidden">
                     <ChevronRight size={13} aria-hidden className="transition-transform group-open:rotate-90" /> Format guide
                   </summary>
                   <dl className="grid gap-x-4 gap-y-1 border-t border-[#E2E8F0] px-3 py-2 sm:grid-cols-[130px_minmax(0,1fr)]">
                     {DCC_BULK_FORMAT_GUIDE.map((g) => (
                       <React.Fragment key={g.rule}>
-                        <dt className="font-semibold text-[#0B1F44]">{g.rule}</dt>
-                        <dd className="text-[#475569]">{g.detail}</dd>
+                        <dt className="font-semibold text-[#012143]">{g.rule}</dt>
+                        <dd className="text-[#455569]">{g.detail}</dd>
                       </React.Fragment>
                     ))}
                   </dl>
@@ -176,7 +176,7 @@ export function DccBulkImportDialog({ open, onClose, people }: DccBulkImportDial
                   {busy === "preview" ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />} Preview
                 </button>
                 <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-ink-soft">
-                  <input type="checkbox" className="size-4 accent-[#0A6CFF]" checked={updateDiffering} onChange={(e) => setUpdateDiffering(e.target.checked)} />
+                  <input type="checkbox" className="size-4 accent-[#0076D9]" checked={updateDiffering} onChange={(e) => setUpdateDiffering(e.target.checked)} />
                   Update existing KPIs whose frequency, type or code differs (titles are never changed; nothing is removed)
                 </label>
               </div>
@@ -199,7 +199,7 @@ export function DccBulkImportDialog({ open, onClose, people }: DccBulkImportDial
                           Goes to
                           <select
                             aria-label={`Employee for ${g.label}`}
-                            className="rounded-[8px] border border-hairline bg-surface-input px-2 py-1 text-[12.5px] font-semibold text-ink-strong outline-none focus:border-[#0A6CFF]"
+                            className="rounded-[8px] border border-hairline bg-surface-input px-2 py-1 text-[12.5px] font-semibold text-ink-strong outline-none focus:border-[#0076D9]"
                             value={mapping[g.label] ?? ""}
                             onChange={(e) => {
                               const m = { ...mapping, [g.label]: e.target.value || null };
@@ -292,7 +292,7 @@ export function DccBulkImportDialog({ open, onClose, people }: DccBulkImportDial
               type="button"
               onClick={runApply}
               disabled={!canApply}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0A6CFF] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(10,108,255,0.25)] transition-colors hover:bg-[#0058D6] disabled:cursor-not-allowed disabled:bg-[#5B9BFF]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0076D9] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,118,217,0.25)] transition-colors hover:bg-[#0060B4] disabled:cursor-not-allowed disabled:bg-[#489EFD]"
             >
               {busy === "apply" ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Apply
             </button>

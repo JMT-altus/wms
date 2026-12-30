@@ -1,6 +1,8 @@
 import { CheckCircle2, FileText, FileX } from "lucide-react";
-import { DashboardHeader } from "@/components/layout/header";
+import { HrPage } from "@/components/hr/page-shell";
+import { badge, badgeTone, btnSecondary, card, td, th } from "@/components/hr/ui";
 import { PolicyUploadForm } from "@/components/salary/policy-upload-form";
+import { PolicyHub } from "@/components/hr/admin/policy-hub";
 import { PolicyLibrary, type PolicyCardData } from "@/components/hr/policy-library";
 import { SignaturePad } from "@/components/salary/signature-pad";
 import { requireUser } from "@/lib/auth/current";
@@ -10,13 +12,12 @@ import {
   getMyConsent,
   listConsentStatus,
 } from "@/lib/queries/salary-policy";
+import { canManageHr } from "@/lib/hr/access";
+import { loadPolicyHub } from "@/lib/hr/admin/policies";
+import { hrSchemaReady } from "@/lib/hr/schema-ready";
 
 export const dynamic = "force-dynamic";
 
-/** The warm off-white the reference page sits on, and the border its cards share. */
-const GROUND = "#F7F6F3";
-const LINE = "#E8E5DF";
-const SURFACE = "rounded-2xl bg-white";
 
 export default async function SalaryPolicyPage() {
   const me = await requireUser();
@@ -27,9 +28,13 @@ export default async function SalaryPolicyPage() {
     policy && me.isAdmin ? listConsentStatus(policy.version) : Promise.resolve([]),
   ]);
 
-  // The library lists what really exists: today that is the one current salary
-  // policy, with the viewer's own acknowledgement of it. No other policy record
-  // exists to show, so none is made up.
+  const canManage = await canManageHr(me);
+  // Firm policies and uploaded files live in the 0147 tables; until those exist the salary policy still works.
+  const hubReady = await hrSchemaReady();
+  const hub = hubReady ? await loadPolicyHub(me.id, canManage) : null;
+
+  // The current salary policy, with the viewer's own acknowledgement of it,
+  // leads the firm policy cards.
   const cards: PolicyCardData[] = policy
     ? [
         {
@@ -46,14 +51,9 @@ export default async function SalaryPolicyPage() {
     : [];
 
   return (
-    <>
-      <DashboardHeader generatedAt={new Date()} />
-      <div style={{ background: GROUND }}>
-        <main className="mx-auto max-w-[1180px] px-8 max-md:px-4 pt-6 pb-10 max-md:pb-8 grid gap-6">
-          {/* The page's heading for assistive tech; the listing below carries the visible one. */}
-          <h1 className="sr-only">Policies</h1>
+    <HrPage title="Policies" subtitle="Read the firm's policies, sign the ones that need your acknowledgement, and find the files that go with them.">
 
-          <PolicyLibrary policies={cards} />
+          {hub ? <PolicyHub salary={cards} canManage={canManage} {...hub} /> : <PolicyLibrary policies={cards} />}
 
           {/* The one publishing entry point, admins only. The server action
               re-checks admin on every call; this only decides who sees the form. */}
@@ -61,23 +61,20 @@ export default async function SalaryPolicyPage() {
 
           {!policy ? (
             // Nothing published yet: say so, in the document area's own place.
-            <section
-              className={`${SURFACE} px-6 py-20 max-md:py-14 text-center`}
-              style={{ border: `1px solid ${LINE}`, minHeight: 360 }}
-            >
-              <FileX size={34} strokeWidth={1.6} aria-hidden className="mx-auto text-ink-subtle" />
+            <section className={`${card} px-6 py-16 text-center max-md:py-12`}>
+              <span aria-hidden className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#E3F1FF] text-[#2441BA]"><FileX size={28} strokeWidth={1.7} /></span>
               <h2 className="mt-3 text-[16px] font-bold text-ink-strong">No policy documents available</h2>
               <p className="mt-1 text-[13.5px] text-ink-muted">
                 Select a policy to read it here. Nothing has been published yet.
               </p>
             </section>
           ) : (
-            <div id="policy-document" className="flex flex-col gap-5 scroll-mt-6">
+            <div id="policy-document" className="flex flex-col gap-5 scroll-mt-[calc(var(--app-header-h)+16px)]">
               {/* The policy document */}
-              <section className={`${SURFACE} p-6 max-md:p-4`} style={{ border: `1px solid ${LINE}` }}>
+              <section className={`${card} p-4 sm:p-6`}>
                 <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
                   <div className="flex items-center gap-2">
-                    <FileText size={18} strokeWidth={2.2} className="text-ink-soft" />
+                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#E3F1FF] text-[#2441BA]"><FileText size={17} strokeWidth={2.2} /></span>
                     <h2 className="text-[16px] font-bold text-ink-strong">
                       Policy document · {policy.version}
                     </h2>
@@ -87,7 +84,7 @@ export default async function SalaryPolicyPage() {
                       href={policy.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface-card py-2 px-4 text-[14px] font-medium text-ink-strong hover:border-hairline-strong transition-colors"
+                      className={btnSecondary}
                     >
                       Open PDF
                     </a>
@@ -99,19 +96,16 @@ export default async function SalaryPolicyPage() {
                   <iframe
                     src={policy.url}
                     title={`Salary policy ${policy.version}`}
-                    className="w-full rounded-md border border-hairline"
-                    style={{ height: 560 }}
+                    className="w-full rounded-xl border border-[#E1E6EB] bg-[#F5F8FC]"
+                    style={{ height: "min(640px, 72dvh)" }}
                   />
                 ) : null}
               </section>
 
               {/* Consent status / sign */}
               {myConsent ? (
-                <div
-                  className={`${SURFACE} p-6 max-md:p-4 flex items-center gap-3`}
-                  style={{ border: `1px solid ${LINE}` }}
-                >
-                  <CheckCircle2 size={22} strokeWidth={2.2} style={{ color: "var(--color-green)" }} />
+                <div className="flex items-center gap-3 rounded-2xl border border-[#B8E0F3] bg-[#F2F9FF] p-4 sm:p-5">
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-[#DFEFFF] text-[#00617E]"><CheckCircle2 size={22} strokeWidth={2.2} /></span>
                   <div>
                     <p className="text-[15px] font-bold text-ink-strong">
                       You have acknowledged this policy
@@ -128,49 +122,41 @@ export default async function SalaryPolicyPage() {
               {/* Admin tools */}
               {me.isAdmin ? (
                 <>
-                  <section
-                    className={`${SURFACE} overflow-hidden`}
-                    style={{ border: `1px solid ${LINE}` }}
-                  >
-                    <div className="px-6 py-4 border-b border-hairline">
+                  <section className={`${card} overflow-hidden`}>
+                    <div className="border-b border-[#E1E6EB] px-4 py-4 sm:px-6">
                       <h2 className="text-[16px] font-bold text-ink-strong">Consent overview</h2>
                       <p className="text-[13px] text-ink-subtle mt-0.5">
                         {consentStatus.filter((r) => r.consented).length} of {consentStatus.length}{" "}
                         active employees have acknowledged {policy.version}.
                       </p>
+                      <div
+                        role="progressbar"
+                        aria-label="Employees who have acknowledged this policy"
+                        aria-valuemin={0}
+                        aria-valuemax={consentStatus.length}
+                        aria-valuenow={consentStatus.filter((r) => r.consented).length}
+                        className="mt-3 h-2 overflow-hidden rounded-full bg-[#E8EEF4]"
+                      >
+                        <div className="h-full rounded-full bg-[#009CC8]" style={{ width: `${consentStatus.length ? (consentStatus.filter((r) => r.consented).length / consentStatus.length) * 100 : 0}%` }} />
+                      </div>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-[14px]">
+                      <table className="w-full min-w-[420px]">
                         <thead>
-                          <tr
-                            className="text-left text-[12px] uppercase tracking-[0.08em] text-ink-subtle font-bold border-b border-hairline"
-                            style={{ background: "var(--color-surface-soft)" }}
-                          >
-                            <th className="px-6 py-3.5">Employee</th>
-                            <th className="px-6 py-3.5 text-center">Consented</th>
-                            <th className="px-6 py-3.5 text-right">Signed at</th>
+                          <tr>
+                            <th scope="col" className={`${th} !rounded-none sm:!px-6`}>Employee</th>
+                            <th scope="col" className={`${th} !rounded-none`}>Status</th>
+                            <th scope="col" className={`${th} !rounded-none !text-right sm:!px-6`}>Signed at</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {consentStatus.map((r, i) => (
-                            <tr
-                              key={r.employeeId}
-                              className="border-b border-hairline last:border-b-0"
-                              style={{
-                                background: i % 2 === 1 ? "rgba(15, 23, 42, 0.012)" : undefined,
-                              }}
-                            >
-                              <td className="px-6 py-3 text-ink-strong font-medium">{r.name}</td>
-                              <td className="px-6 py-3 text-center">
-                                {r.consented ? (
-                                  <span className="font-bold" style={{ color: "var(--color-green)" }}>
-                                    ✓
-                                  </span>
-                                ) : (
-                                  <span className="text-ink-subtle">—</span>
-                                )}
+                          {consentStatus.map((r) => (
+                            <tr key={r.employeeId} className="transition-colors hover:bg-[#F8FCFF]">
+                              <td className={`${td} font-medium sm:!px-6`}>{r.name}</td>
+                              <td className={td}>
+                                <span className={`${badge} ${r.consented ? badgeTone.green : badgeTone.amber}`}>{r.consented ? "Signed" : "Pending"}</span>
                               </td>
-                              <td className="px-6 py-3 text-right tabular-nums text-ink-soft">
+                              <td className={`${td} text-right tabular-nums !text-ink-soft sm:!px-6`}>
                                 {r.signedAt ? fmtDateTime(r.signedAt) : "—"}
                               </td>
                             </tr>
@@ -183,8 +169,6 @@ export default async function SalaryPolicyPage() {
               ) : null}
             </div>
           )}
-        </main>
-      </div>
-    </>
+    </HrPage>
   );
 }

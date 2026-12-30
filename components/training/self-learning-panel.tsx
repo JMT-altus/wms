@@ -222,7 +222,7 @@ export function SelfLearningPanel({
               style={{
                 fontSize: 15,
                 background: `linear-gradient(135deg, ${TRAINING_ACCENT_SOFT}, ${TRAINING_ACCENT})`,
-                boxShadow: "0 10px 22px -10px rgba(11,124,138,0.6)",
+                boxShadow: "0 10px 22px -10px rgba(48,120,156,0.6)",
               }}
             >
               {pending ? "Saving…" : "＋ Log Learning"}

@@ -32,7 +32,7 @@ export const DropdownMenuContent = React.forwardRef<
         "data-[state=open]:animate-in data-[state=open]:fade-in-0",
         className,
       )}
-      style={{ boxShadow: "0 16px 40px rgba(15, 23, 42, 0.12)" }}
+      style={{ boxShadow: "0 16px 40px rgba(10, 24, 42, 0.12)" }}
       {...props}
     />
   </DropdownMenuPrimitive.Portal>
@@ -125,7 +125,7 @@ export const DropdownMenuSubContent = React.forwardRef<
       "data-[state=open]:animate-in data-[state=open]:fade-in-0",
       className,
     )}
-    style={{ boxShadow: "0 16px 40px rgba(15, 23, 42, 0.12)" }}
+    style={{ boxShadow: "0 16px 40px rgba(10, 24, 42, 0.12)" }}
     {...props}
   />
 ));

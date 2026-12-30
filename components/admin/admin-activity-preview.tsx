@@ -50,7 +50,7 @@ export function AdminActivityPreview({ events, statusLabels }: Props) {
   return (
     <section
       className="rounded-section bg-surface-card border border-hairline overflow-hidden"
-      style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+      style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
     >
       <header className="flex items-center justify-between px-5 py-4 border-b border-hairline">
         <div>
@@ -109,7 +109,7 @@ function PreviewItem({
   const relative = formatDistanceToNow(row.createdAt, { addSuffix: true });
 
   return (
-    <li className="flex items-start gap-3 px-5 py-3.5 hover:bg-[rgba(15,23,42,0.015)] transition-colors">
+    <li className="flex items-start gap-3 px-5 py-3.5 hover:bg-[rgba(10,24,42,0.015)] transition-colors">
       <PreviewActorBlock row={row} />
 
       <div className="flex-1 min-w-0">

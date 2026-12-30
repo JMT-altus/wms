@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
  * hub tile, the nav pill and these headers all read as one module.
  */
 
-export const TRAINING_ACCENT = "#0B7C8A";
-export const TRAINING_ACCENT_SOFT = "#0EA5B7";
+export const TRAINING_ACCENT = "#30789C";
+export const TRAINING_ACCENT_SOFT = "#419FCF";
 
 export function PageHead({
   eyebrow,
@@ -21,7 +21,7 @@ export function PageHead({
   right?: ReactNode;
 }) {
   return (
-    <header className="mb-7 flex items-start justify-between gap-4 flex-wrap">
+    <header className="mb-3 flex items-start justify-between gap-3 flex-wrap">
       <div className="min-w-0">
         <span
           className="inline-flex items-center rounded-pill px-3 py-1"
@@ -36,9 +36,9 @@ export function PageHead({
         >
           {eyebrow}
         </span>
-        <h1 className="mt-3 text-ink-strong">{title}</h1>
+        <h1 className="mt-1.5 text-ink-strong">{title}</h1>
         {sub && (
-          <p className="mt-2 text-ink-muted font-semibold" style={{ fontSize: 16.5 }}>
+          <p className="mt-0.5 text-ink-muted font-semibold" style={{ fontSize: 13.5 }}>
             {sub}
           </p>
         )}
@@ -57,11 +57,11 @@ export function Panel({
 }) {
   return (
     <section
-      className={`rounded-section bg-surface-card p-6 max-md:p-4 ${className}`}
+      className={`rounded-section bg-surface-card p-4 max-md:p-3 ${className}`}
       style={{
         border: "1px solid var(--color-hairline)",
         boxShadow:
-          "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)",
+          "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)",
       }}
     >
       {children}
@@ -84,10 +84,10 @@ export function StatCard({
 }) {
   return (
     <div
-      className="relative overflow-hidden rounded-chip bg-surface-card p-5"
+      className="relative overflow-hidden rounded-chip bg-surface-card px-3.5 py-3"
       style={{
         border: "1px solid var(--color-hairline)",
-        boxShadow: "0 10px 24px -18px rgba(15,23,42,0.28), 0 1px 2px rgba(15,23,42,0.04)",
+        boxShadow: "0 10px 24px -18px rgba(10,24,42,0.28), 0 1px 2px rgba(10,24,42,0.04)",
       }}
     >
       <span
@@ -108,13 +108,13 @@ export function StatCard({
         {icon && <span style={{ color: `var(--color-${tone}-deep)` }}>{icon}</span>}
       </div>
       <div
-        className="relative mt-2.5 tabular-nums font-black text-ink-strong leading-none"
-        style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: 38 }}
+        className="relative mt-1 tabular-nums font-black text-ink-strong leading-none"
+        style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: 24 }}
       >
         {value}
       </div>
       {hint && (
-        <p className="relative mt-2 text-ink-subtle font-semibold" style={{ fontSize: 12.5 }}>
+        <p className="relative mt-1 text-ink-subtle font-semibold" style={{ fontSize: 12.5 }}>
           {hint}
         </p>
       )}
@@ -176,7 +176,7 @@ export function Stars({ value, size = 16 }: { value: number | null; size?: numbe
         <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden>
           <path
             d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95L12 2.6z"
-            fill={i <= Math.round(value) ? "#f59e0b" : "rgba(15,23,42,0.14)"}
+            fill={i <= Math.round(value) ? "#f59e0b" : "rgba(10,24,42,0.14)"}
           />
         </svg>
       ))}

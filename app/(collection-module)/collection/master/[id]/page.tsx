@@ -13,7 +13,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg px-3 py-2.5" style={{ border: "1px solid #E6ECF5", background: "#FAFCFF" }}>
+    <div className="rounded-lg px-3 py-2.5" style={{ border: "1px solid #E5EDF5", background: "#F9FCFF" }}>
       <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-subtle">{label}</dt>
       <dd className="mt-0.5 text-[14px] font-semibold text-ink-strong">{children}</dd>
     </div>
@@ -31,7 +31,7 @@ export default async function CollectionMasterCompanyPage({ params }: { params: 
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <Link href={"/collection/master" as Route} className="inline-flex w-fit items-center gap-1.5 text-[13px] font-bold text-[#0B4FB8]">
+      <Link href={"/collection/master" as Route} className="inline-flex w-fit items-center gap-1.5 text-[13px] font-bold text-[#0055A1]">
         <ArrowLeft size={14} aria-hidden /> Collection Master
       </Link>
       <header>

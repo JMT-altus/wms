@@ -1,34 +1,24 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/current";
-import { HrSectionPlaceholder } from "@/components/hr/section-placeholder";
-import {
-  DURING_EMPLOYMENT_SECTIONS,
-  findDuringEmploymentSection,
-} from "@/lib/hr/during-employment";
+import { LetterPage } from "@/components/hr/letter-page";
+import { LETTER_TEMPLATES } from "@/lib/hr/letters/templates";
+import { DURING_EMPLOYMENT_SECTIONS } from "@/lib/hr/during-employment";
+import { DeclarationStatusPage } from "@/components/hr/self/declaration-status";
+import { InductionPage } from "@/components/hr/self/induction";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return DURING_EMPLOYMENT_SECTIONS.map((s) => ({ section: s.slug }));
-}
-
-/** Access is the HR module's own (the /hr prefix); nothing here touches employee data. */
-export default async function DuringEmploymentSectionPage({
+export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ section: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await requireUser();
   const { section } = await params;
-  const found = findDuringEmploymentSection(section);
-  if (!found) notFound();
-  return (
-    <HrSectionPlaceholder
-      group="During Employment"
-      label={found.label}
-      position={DURING_EMPLOYMENT_SECTIONS.indexOf(found) + 1}
-      total={DURING_EMPLOYMENT_SECTIONS.length}
-      existingHref={found.existingHref}
-    />
-  );
+  if (!DURING_EMPLOYMENT_SECTIONS.some((s) => s.slug === section)) notFound();
+  if (section === "declaration-status") return <DeclarationStatusPage searchParams={await searchParams} />;
+  if (section === "induction") return <InductionPage searchParams={await searchParams} />;
+  const template = LETTER_TEMPLATES[section];
+  if (!template) notFound();
+  return <LetterPage template={template} group="During Employment" />;
 }

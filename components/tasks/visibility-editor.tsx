@@ -119,7 +119,7 @@ export function VisibilityEditor({
   return (
     <section
       className="rounded-section border border-hairline bg-surface-card px-5 py-4"
-      style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+      style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
     >
       <div className="flex items-center justify-between gap-2">
         <h2
@@ -201,7 +201,7 @@ export function VisibilityEditor({
               onClick={save}
               disabled={pending}
               className="rounded-chip px-3 h-8 text-[12.5px] font-bold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #0A6CFF, #0047B3)" }}
+              style={{ background: "linear-gradient(135deg, #0076D9, #004F94)" }}
             >
               {pending ? "Saving…" : "Save"}
             </button>

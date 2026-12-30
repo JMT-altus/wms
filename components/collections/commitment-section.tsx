@@ -160,7 +160,7 @@ export function CommitmentSection({
               {/* Only the newest record is shown; every earlier one stays stored (append-only) for auditing. */}
               <ol className="mt-0.5 grid gap-1" aria-label={`Commitment history for ${companyName}: the latest record`}>
                 {state.history.slice(0, 1).map((h) => (
-                  <li key={h.id} className="rounded-lg border border-hairline bg-[#F8FAFD] px-2.5 py-1.5 text-[12.5px]" data-current="true">
+                  <li key={h.id} className="rounded-lg border border-hairline bg-[#F7FAFE] px-2.5 py-1.5 text-[12.5px]" data-current="true">
                     <LatestCommitment record={h} />
                   </li>
                 ))}
@@ -198,7 +198,7 @@ export function CommitmentSection({
             onClick={save}
             disabled={saving}
             className="h-8 rounded-lg px-3.5 text-[13px] font-semibold text-white disabled:opacity-50"
-            style={{ background: "#0A6CFF" }}
+            style={{ background: "#0076D9" }}
           >
             {saving ? "Saving…" : "Record"}
           </button>

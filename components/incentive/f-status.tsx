@@ -7,8 +7,8 @@ import type { MyFStatus, MyFTestimonial } from "@/lib/queries/incentive-f-review
  */
 const KIND: Record<MyFTestimonial["kind"], string> = { google_review: "F.1 Google review", email: "F.2 Email testimonial", letterhead: "F.3 Letterhead testimonial" };
 const STATUS: Record<MyFStatus, { label: string; bg: string; fg: string }> = {
-  submitted: { label: "SUBMITTED", bg: "rgba(10,108,255,0.08)", fg: "#0a47b3" },
-  duplicate: { label: "DUPLICATE", bg: "rgba(100,116,139,0.14)", fg: "#475569" },
+  submitted: { label: "SUBMITTED", bg: "rgba(0,118,217,0.08)", fg: "#005096" },
+  duplicate: { label: "DUPLICATE", bg: "rgba(98,117,138,0.14)", fg: "#455569" },
   "under-review": { label: "UNDER REVIEW", bg: "rgba(245,158,11,0.16)", fg: "#b45309" },
   "on-hold": { label: "ON HOLD", bg: "rgba(245,158,11,0.16)", fg: "#b45309" },
   verified: { label: "VERIFIED", bg: "rgba(34,181,99,0.14)", fg: "#15803d" },
@@ -21,13 +21,13 @@ export function MyTestimonialStatus({ rows }: { rows: MyFTestimonial[] }) {
   return (
     <section aria-label="My testimonials — verification" className="mt-8">
       <h2 className="text-display-xs text-ink-strong mb-1">Reviews and testimonials — verification</h2>
-      <p className="mb-3 text-[12.5px] text-ink-muted">Each Google review, email or letterhead testimonial you submit is checked against its original by an authorised verifier — never by you — and earns only once it is verified, in the month of its own date.</p>
+      <p className="mb-3 text-[12.5px] text-ink-muted">Each review or testimonial you submit earns only after an authorised verifier checks it.</p>
       {rows.length === 0 ? (
         <p className="text-[13px] text-ink-subtle">No reviews or testimonials submitted yet.</p>
       ) : (
-        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.08)" }}>
+        <div className="rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.08)" }}>
           {rows.map((r, i) => (
-            <div key={r.submissionId} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3.5" style={{ background: i % 2 ? "rgba(15,23,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(15,23,42,0.06)" : undefined }}>
+            <div key={r.submissionId} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3.5" style={{ background: i % 2 ? "rgba(10,24,42,0.015)" : "#fff", borderTop: i ? "1px solid rgba(10,24,42,0.06)" : undefined }}>
               <div className="min-w-0 flex-1">
                 <span className="text-ink-strong text-[13.5px] font-semibold">{KIND[r.kind]}</span>{" "}
                 <span className="text-ink-subtle text-[12px]">

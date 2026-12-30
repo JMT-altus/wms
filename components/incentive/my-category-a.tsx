@@ -14,12 +14,12 @@ const formatInrPaise = (p: number) => `₹${(p / 100).toLocaleString("en-IN", { 
 
 const fmtMonth = (m: string) => new Date(`${m.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 const fmtDay = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—");
-const CARD = { border: "1px solid rgba(15,23,42,0.08)", background: "#fff" } as const;
+const CARD = { border: "1px solid rgba(10,24,42,0.08)", background: "#fff" } as const;
 
 function Status({ m }: { m: MyCategoryAMonth }) {
   const paid = m.status === "paid";
   return (
-    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.1em]" style={{ background: paid ? "rgba(34,181,99,0.14)" : "rgba(10,108,255,0.12)", color: paid ? "#15803d" : "#0a47b3" }}>
+    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.1em]" style={{ background: paid ? "rgba(34,181,99,0.14)" : "rgba(0,118,217,0.12)", color: paid ? "#15803d" : "#005096" }}>
       {paid ? "PAID" : "APPROVED"}
     </span>
   );
@@ -43,7 +43,7 @@ export function MyCategoryA({ period, ready, months, awaiting, historical, categ
       <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
         <div className="rounded-[18px] p-5" style={CARD} aria-label={`New Category ${C}`}>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-extrabold tracking-[0.14em] rounded-full px-2 py-0.5" style={{ background: "rgba(10,108,255,0.10)", color: "#0a47b3" }}>
+            <span className="text-[11px] font-extrabold tracking-[0.14em] rounded-full px-2 py-0.5" style={{ background: "rgba(0,118,217,0.10)", color: "#005096" }}>
               NEW · AUTHORITATIVE
             </span>
             <span className="text-ink-subtle text-[12.5px] font-semibold">{fmtMonth(period)}</span>
@@ -80,7 +80,7 @@ export function MyCategoryA({ period, ready, months, awaiting, historical, categ
         </div>
         <div className="rounded-[18px] p-5" style={CARD} aria-label={`Historical Category ${C}`}>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-extrabold tracking-[0.14em] rounded-full px-2 py-0.5" style={{ background: "rgba(15,23,42,0.06)", color: "#475569" }}>
+            <span className="text-[11px] font-extrabold tracking-[0.14em] rounded-full px-2 py-0.5" style={{ background: "rgba(10,24,42,0.06)", color: "#455569" }}>
               HISTORICAL · OLD ENGINE
             </span>
             <span className="text-ink-subtle text-[12.5px] font-semibold">{fmtMonth(period)}</span>
@@ -105,10 +105,10 @@ export function MyCategoryA({ period, ready, months, awaiting, historical, categ
         </div>
       </div>
       {ready && months.length > 0 && (
-        <div className="mt-4 rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(15,23,42,0.08)" }}>
+        <div className="mt-4 rounded-[18px] overflow-hidden" style={{ border: "1px solid rgba(10,24,42,0.08)" }}>
           <table className="w-full text-[13px]" aria-label={`Category ${C} history`}>
             <thead>
-              <tr className="text-left text-ink-subtle" style={{ background: "rgba(15,23,42,0.02)" }}>
+              <tr className="text-left text-ink-subtle" style={{ background: "rgba(10,24,42,0.02)" }}>
                 {["Month", "Programme", "Amount", "Status", "Released / paid"].map((h) => (
                   <th key={h} className="px-4 py-2 font-semibold">
                     {h}
@@ -118,7 +118,7 @@ export function MyCategoryA({ period, ready, months, awaiting, historical, categ
             </thead>
             <tbody>
               {months.map((m) => (
-                <tr key={`${m.programCode}-${m.month}`} className="border-t" style={{ borderColor: "rgba(15,23,42,0.06)" }}>
+                <tr key={`${m.programCode}-${m.month}`} className="border-t" style={{ borderColor: "rgba(10,24,42,0.06)" }}>
                   <td className="px-4 py-2 font-semibold text-ink-strong">{fmtMonth(m.month)}</td>
                   <td className="px-4 py-2">{m.programName}</td>
                   <td className="px-4 py-2 font-bold" style={{ fontVariantNumeric: "tabular-nums" }}>

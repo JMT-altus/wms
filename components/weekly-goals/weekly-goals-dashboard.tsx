@@ -60,7 +60,7 @@ export function WeeklyGoalsDashboard(props: Props) {
         </div>
         <Link
           href={"/weekly-goals" as Route}
-          className="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold border border-[#D6DEEB] bg-white text-[#334155] hover:bg-[#F5F8FE] hover:border-[#B8CCEE] transition-colors"
+          className="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold border border-[#D4DEEA] bg-white text-[#314155] hover:bg-[#F4F9FE] hover:border-[#B3CDED] transition-colors"
         >
           <ArrowLeft size={14} strokeWidth={2.4} />
           Back to Weekly Goals
@@ -247,7 +247,7 @@ function PerformerCard({
   return (
     <div
       className="relative bg-surface-card rounded-xl overflow-hidden px-4 pb-3.5 pt-4 pr-14"
-      style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}
+      style={{ border: "1px solid var(--color-hairline)", boxShadow: "0 1px 3px rgba(10,24,42,0.04)" }}
     >
       <span
         aria-hidden
@@ -400,11 +400,11 @@ function StarOfMonth({ star }: { star: GlobalRanking | null }) {
   const [open, setOpen] = React.useState(false);
   return (
     <section className="mb-5 rounded-xl overflow-hidden border border-hairline"
-      style={{ background: "linear-gradient(135deg, #0B2250 0%, #0A3F9E 55%, #0A6CFF 100%)", boxShadow: "0 8px 20px -12px rgba(10,63,158,0.45)" }}>
+      style={{ background: "linear-gradient(135deg, #00244C 0%, #004686 55%, #0076D9 100%)", boxShadow: "0 8px 20px -12px rgba(0,70,134,0.45)" }}>
       <div className="px-5 py-3.5 max-md:p-4 flex items-center justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 mb-1" style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, letterSpacing: "0.16em", fontWeight: 800, textTransform: "uppercase" }}>
-            <Crown size={15} style={{ color: "#CFE1FF" }} /> Star of the Month
+            <Crown size={15} style={{ color: "#CBE3FE" }} /> Star of the Month
           </div>
           {star ? (
             <>
@@ -430,13 +430,13 @@ function StarOfMonth({ star }: { star: GlobalRanking | null }) {
       {open && (
         <div className="px-7 max-md:px-5 pb-7"
           style={{ borderTop: "1px solid rgba(255,255,255,0.10)", paddingTop: 20 }}>
-          <div className="mb-2 text-[11px] font-black uppercase tracking-[0.08em]" style={{ color: "#CFE1FF" }}>Purpose</div>
+          <div className="mb-2 text-[11px] font-black uppercase tracking-[0.08em]" style={{ color: "#CBE3FE" }}>Purpose</div>
           <p className="mb-6 text-[13.5px] max-w-3xl" style={{ color: "rgba(255,255,255,0.82)", lineHeight: 1.55 }}>{STAR_PURPOSE}</p>
 
           <div className="grid grid-cols-2 max-md:grid-cols-1 gap-5">
             {STAR_FRAMEWORK.map((s) => (
               <div key={s.title}>
-                <h4 className="text-[12px] font-black uppercase tracking-[0.08em] mb-2" style={{ color: "#CFE1FF" }}>{s.title}</h4>
+                <h4 className="text-[12px] font-black uppercase tracking-[0.08em] mb-2" style={{ color: "#CBE3FE" }}>{s.title}</h4>
                 <ul className="space-y-1">
                   {s.points.map((p, i) => (
                     <li key={i} className="text-[13px]" style={{ color: "rgba(255,255,255,0.82)" }}>• {p}</li>
@@ -447,7 +447,7 @@ function StarOfMonth({ star }: { star: GlobalRanking | null }) {
           </div>
 
           <div className="mt-7 pt-5" style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-            <h4 className="text-[12px] font-black uppercase tracking-[0.08em] mb-3" style={{ color: "#CFE1FF" }}>Department-specific considerations</h4>
+            <h4 className="text-[12px] font-black uppercase tracking-[0.08em] mb-3" style={{ color: "#CBE3FE" }}>Department-specific considerations</h4>
             <div className="grid grid-cols-3 max-md:grid-cols-1 gap-x-5 gap-y-4">
               {STAR_DEPARTMENTS.map((d) => (
                 <div key={d.dept}>

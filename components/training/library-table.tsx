@@ -84,7 +84,7 @@ export function LibraryTable({
       {/* Filter row */}
       <div className="flex items-center gap-3 flex-wrap mb-5">
         <div
-          className="inline-flex items-center gap-2 rounded-pill px-4 h-11 bg-surface-card border border-hairline"
+          className="inline-flex items-center gap-2 rounded-pill px-3.5 h-9 bg-surface-card border border-hairline"
           style={{ minWidth: 300 }}
         >
           <Search size={17} strokeWidth={2.2} className="text-ink-subtle shrink-0" />
@@ -99,7 +99,7 @@ export function LibraryTable({
         <select
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="rounded-pill px-4 h-11 bg-surface-card border border-hairline text-[15px] font-semibold text-ink-soft outline-none"
+          className="rounded-pill px-3.5 h-9 bg-surface-card border border-hairline text-[15px] font-semibold text-ink-soft outline-none"
         >
           <option value="">All Subjects</option>
           {subjects.map((s) => (
@@ -113,7 +113,7 @@ export function LibraryTable({
           type="button"
           onClick={() => setInductionOnly((v) => !v)}
           aria-pressed={inductionOnly}
-          className="inline-flex items-center gap-2 rounded-pill px-4 h-11 text-[15px] font-semibold transition-colors"
+          className="inline-flex items-center gap-2 rounded-pill px-3.5 h-9 text-[13.5px] font-semibold transition-colors"
           style={
             inductionOnly
               ? {
@@ -149,11 +149,11 @@ export function LibraryTable({
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-white font-bold transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[13.5px] text-white font-bold transition-transform hover:-translate-y-0.5"
               style={{
                 background: `linear-gradient(135deg, ${TRAINING_ACCENT_SOFT}, ${TRAINING_ACCENT})`,
                 fontSize: 15,
-                boxShadow: "0 10px 22px -10px rgba(11,124,138,0.6)",
+                boxShadow: "0 10px 22px -10px rgba(48,120,156,0.6)",
               }}
             >
               <Plus size={17} strokeWidth={2.6} />
@@ -172,20 +172,20 @@ export function LibraryTable({
                 className="text-left uppercase tracking-[0.08em] text-ink-subtle"
                 style={{ fontSize: 11.5, fontWeight: 700 }}
               >
-                <th className="px-5 py-3.5">Added</th>
-                <th className="px-5 py-3.5">Subject</th>
-                <th className="px-5 py-3.5">Material</th>
-                <th className="px-5 py-3.5">Type</th>
-                <th className="px-5 py-3.5">Created by</th>
-                <th className="px-5 py-3.5">Induction</th>
-                <th className="px-5 py-3.5">Watched</th>
-                <th className="px-5 py-3.5 text-right">{canCurate ? "Manage" : ""}</th>
+                <th className="px-3.5 py-2">Added</th>
+                <th className="px-3.5 py-2">Subject</th>
+                <th className="px-3.5 py-2">Material</th>
+                <th className="px-3.5 py-2">Type</th>
+                <th className="px-3.5 py-2">Created by</th>
+                <th className="px-3.5 py-2">Induction</th>
+                <th className="px-3.5 py-2">Watched</th>
+                <th className="px-3.5 py-2 text-right">{canCurate ? "Manage" : ""}</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-5 py-16 text-center text-ink-muted" style={{ fontSize: 15 }}>
+                  <td colSpan={8} className="px-4 py-8 text-center text-ink-muted" style={{ fontSize: 15 }}>
                     {rows.length === 0
                       ? "No materials yet."
                       : "Nothing matches those filters."}
@@ -201,13 +201,13 @@ export function LibraryTable({
                     className="border-t"
                     style={{ borderColor: "var(--color-hairline)" }}
                   >
-                    <td className="px-5 py-4 text-ink-soft whitespace-nowrap" style={{ fontSize: 14 }}>
+                    <td className="px-3.5 py-2 text-ink-soft whitespace-nowrap" style={{ fontSize: 14 }}>
                       {fmtDate(r.createdAt)}
                     </td>
-                    <td className="px-5 py-4 font-bold text-ink-strong" style={{ fontSize: 14 }}>
+                    <td className="px-3.5 py-2 font-bold text-ink-strong" style={{ fontSize: 14 }}>
                       {r.subject || <span className="text-ink-subtle font-normal">—</span>}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3.5 py-2">
                       {r.url ? (
                         <a
                           href={r.url}
@@ -225,16 +225,16 @@ export function LibraryTable({
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-ink-soft" style={{ fontSize: 14 }}>
+                    <td className="px-3.5 py-2 text-ink-soft" style={{ fontSize: 14 }}>
                       <span className="inline-flex items-center gap-1.5">
                         <Icon size={15} strokeWidth={2.2} className="text-ink-subtle" />
                         {TRAINING_MATERIAL_KIND_LABELS[r.kind]}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-ink-soft" style={{ fontSize: 14 }}>
+                    <td className="px-3.5 py-2 text-ink-soft" style={{ fontSize: 14 }}>
                       {r.createdByName ?? "—"}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3.5 py-2">
                       {r.isInduction ? (
                         <Tag>
                           <GraduationCap size={12} strokeWidth={2.6} />
@@ -244,7 +244,7 @@ export function LibraryTable({
                         <span className="text-ink-subtle">—</span>
                       )}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3.5 py-2">
                       <button
                         type="button"
                         disabled={pending}
@@ -265,7 +265,7 @@ export function LibraryTable({
                               }
                             : {
                                 fontSize: 12,
-                                background: "rgba(15,23,42,0.04)",
+                                background: "rgba(10,24,42,0.04)",
                                 color: "var(--color-ink-muted)",
                                 border: "1px solid var(--color-hairline)",
                               }
@@ -278,7 +278,7 @@ export function LibraryTable({
                         )}
                       </button>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3.5 py-2">
                       {canCurate && (
                         <div className="flex items-center justify-end gap-1.5">
                           <IconBtn
@@ -410,7 +410,7 @@ function AddMaterialForm({
             onChange={(e) => setTitle(e.target.value)}
             required
             placeholder="e.g. How to create a Zoom link"
-            className="w-full rounded-chip px-3.5 h-11 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
+            className="w-full rounded-chip px-3.5 h-9 max-md:h-10 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
           />
         </Field>
         <Field label="Subject">
@@ -419,7 +419,7 @@ function AddMaterialForm({
             onChange={(e) => setSubject(e.target.value)}
             list="training-subjects"
             placeholder="e.g. Back Office"
-            className="w-full rounded-chip px-3.5 h-11 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
+            className="w-full rounded-chip px-3.5 h-9 max-md:h-10 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
           />
           <datalist id="training-subjects">
             {subjects.map((s) => (
@@ -431,7 +431,7 @@ function AddMaterialForm({
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as TrainingMaterialKind)}
-            className="w-full rounded-chip px-3.5 h-11 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
+            className="w-full rounded-chip px-3.5 h-9 max-md:h-10 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
           >
             {TRAINING_MATERIAL_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -445,7 +445,7 @@ function AddMaterialForm({
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://… (Drive, Loom, YouTube)"
-            className="w-full rounded-chip px-3.5 h-11 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
+            className="w-full rounded-chip px-3.5 h-9 max-md:h-10 bg-surface-soft border border-hairline outline-none text-[15px] text-ink-strong"
           />
         </Field>
       </div>

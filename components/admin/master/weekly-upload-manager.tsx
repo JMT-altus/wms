@@ -21,8 +21,8 @@ const FIELD = "h-10 rounded-lg border border-hairline-strong bg-white px-3 text-
 const DOWS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 const STATE_TONE: Record<WeeklyTaskState, { bg: string; fg: string }> = {
-  pending: { bg: "#EEF4FF", fg: "#0B4FB8" },
-  in_progress: { bg: "#EEF4FF", fg: "#0B4FB8" },
+  pending: { bg: "#ECF4FE", fg: "#0055A1" },
+  in_progress: { bg: "#ECF4FE", fg: "#0055A1" },
   completed: { bg: "#ECFDF5", fg: "#047857" },
   overdue: { bg: "#FEF2F2", fg: "#B91C1C" },
 };
@@ -184,7 +184,7 @@ export function WeeklyUploadManager({ overview, now }: { overview: WeeklyUploadO
             <strong className="text-ink-strong">none recorded yet</strong>
           )}
           {" · "}
-          <Link href={TRACKER_PATH as Route} className="inline-flex items-center gap-1 font-bold" style={{ color: "#0A6CFF" }}>
+          <Link href={TRACKER_PATH as Route} className="inline-flex items-center gap-1 font-bold" style={{ color: "#0076D9" }}>
             Open the Collection Tracker <ExternalLink size={12} aria-hidden />
           </Link>
         </p>
@@ -230,7 +230,7 @@ export function WeeklyUploadManager({ overview, now }: { overview: WeeklyUploadO
                     )}
                   </td>
                   <td className="px-4 py-2.5">
-                    <Link href={`/tasks/${w.taskId}` as Route} className="font-bold" style={{ color: "#0A6CFF" }}>
+                    <Link href={`/tasks/${w.taskId}` as Route} className="font-bold" style={{ color: "#0076D9" }}>
                       Open task
                     </Link>
                   </td>
@@ -263,7 +263,7 @@ function WeekSummary({ week }: { week: WeeklyUploadWeekView }) {
         <dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">Status</dt>
         <dd>
           <StatePill state={week.state} />{" "}
-          <Link href={`/tasks/${week.taskId}` as Route} className="ml-1 text-[12.5px] font-bold" style={{ color: "#0A6CFF" }}>
+          <Link href={`/tasks/${week.taskId}` as Route} className="ml-1 text-[12.5px] font-bold" style={{ color: "#0076D9" }}>
             Open task
           </Link>
         </dd>

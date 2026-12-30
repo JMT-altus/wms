@@ -105,9 +105,9 @@ export function VisibilityPicker({
               style={
                 active
                   ? {
-                      background: "rgba(10,108,255,0.07)",
-                      border: "1.5px solid rgba(10,108,255,0.55)",
-                      boxShadow: "0 10px 24px -14px rgba(10,108,255,0.5)",
+                      background: "rgba(0,118,217,0.07)",
+                      border: "1.5px solid rgba(0,118,217,0.55)",
+                      boxShadow: "0 10px 24px -14px rgba(0,118,217,0.5)",
                     }
                   : {
                       background: "var(--color-surface-card)",
@@ -119,16 +119,16 @@ export function VisibilityPicker({
                 <Icon
                   size={15}
                   strokeWidth={2.3}
-                  style={{ color: active ? "#0A6CFF" : "var(--color-ink-subtle)" }}
+                  style={{ color: active ? "#0076D9" : "var(--color-ink-subtle)" }}
                 />
                 <span
                   className="text-[14px] font-bold"
-                  style={{ color: active ? "#0A47B3" : "var(--color-ink-strong)" }}
+                  style={{ color: active ? "#005096" : "var(--color-ink-strong)" }}
                 >
                   {VISIBILITY_LABEL[level]}
                 </span>
                 {active && (
-                  <Check size={14} strokeWidth={3} style={{ color: "#0A6CFF", marginLeft: "auto" }} />
+                  <Check size={14} strokeWidth={3} style={{ color: "#0076D9", marginLeft: "auto" }} />
                 )}
               </span>
               <span
@@ -156,7 +156,7 @@ export function VisibilityPicker({
               checked={includesManagement}
               disabled={disabled}
               onChange={(e) => setAudience({ management: e.target.checked })}
-              className="size-4 accent-[#0A6CFF]"
+              className="size-4 accent-[#0076D9]"
             />
             <span className="text-[14px] font-semibold text-ink-strong">
               Anyone in management

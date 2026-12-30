@@ -36,7 +36,7 @@ export function AttendanceOverview({
   error?: boolean;
 }) {
   return (
-    <section className="rounded-xl p-6 max-md:p-4" style={CARD} aria-label="Attendance overview">
+    <section className="rounded-xl p-4 max-md:p-3" style={CARD} aria-label="Attendance overview">
       <div className="flex items-center justify-between gap-x-4 gap-y-3 flex-wrap mb-5">
         <div className="flex items-center gap-3 min-w-0">
           <BarChart3 size={20} strokeWidth={2} aria-hidden style={{ color: ACCENT }} className="shrink-0" />
@@ -89,7 +89,7 @@ function KpiGrid({ kpis }: { kpis: OverviewKpis }) {
 
   return (
     // Four tinted cards, each in its own metric colour (the reference look); the figures are unchanged.
-    <div className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-md:gap-3">
+    <div className="grid auto-rows-fr grid-cols-2 lg:grid-cols-4 gap-3 max-md:gap-2">
       <Kpi
         icon={<IndianRupee size={18} strokeWidth={2} />}
         tint="coral"
@@ -160,34 +160,34 @@ function Kpi({
   return (
     <article
       title={title}
-      className="att-kpi rounded-xl p-5 max-sm:p-4 min-w-0 flex gap-3.5 transition-shadow duration-150 hover:shadow-md motion-reduce:transition-none"
+      className="att-kpi rounded-xl px-3 py-2.5 min-w-0 flex gap-2.5 transition-shadow duration-150 hover:shadow-md motion-reduce:transition-none"
       style={{ background: family.bg, border: `1px solid ${family.solid}33` }}
     >
       {/* icon chip */}
       <span
         aria-hidden
-        className="grid shrink-0 place-items-center rounded-xl"
-        style={{ width: 40, height: 40, background: "#FFFFFF", color: tone ? tone.fg : family.fg, boxShadow: `0 0 0 1px ${family.solid}26` }}
+        className="grid shrink-0 place-items-center rounded-lg max-sm:hidden"
+        style={{ width: 30, height: 30, background: "#FFFFFF", color: tone ? tone.fg : family.fg, boxShadow: `0 0 0 1px ${family.solid}26` }}
       >
         {icon}
       </span>
       <div className="min-w-0 flex-1 flex flex-col">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="text-[13px] font-semibold tracking-[0.01em] truncate" style={{ color: "#334155" }}>
+        <span className="text-[13px] font-semibold tracking-[0.01em] truncate" style={{ color: "#314155" }}>
           {label}
         </span>
       </div>
       <div
-        className="mt-2 text-[30px] max-sm:text-[27px] font-bold tabular-nums leading-none tracking-[-0.025em] break-words"
+        className="mt-1 text-[22px] font-bold tabular-nums leading-none tracking-[-0.025em] break-words"
         style={{ color: tone ? tone.fg : NAVY }}
       >
         {value}
       </div>
-      <div className="mt-2.5 text-[13px] leading-snug" style={{ color: SLATE }}>
+      <div className="mt-1 text-[12px] leading-snug" style={{ color: SLATE }}>
         {sub}
       </div>
       {fill != null && (
-        <div className="mt-auto pt-3">
+        <div className="mt-auto pt-1.5">
           <div
             className="h-1.5 rounded-full overflow-hidden"
             style={{ background: BORDER_SOFT }}

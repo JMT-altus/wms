@@ -19,11 +19,11 @@ import { saveGrace, saveHoursHighlight, saveWorkShifts } from "@/app/(admin)/adm
  * validation, effective-date limits); this only collects and shows.
  */
 
-const NAVY = "#172B4D";
-const SLATE = "#64748B";
-const LINE = "#E3E9F2";
+const NAVY = "#102C4C";
+const SLATE = "#62758A";
+const LINE = "#E2E9F2";
 const FIELD =
-  "h-9 w-full rounded-lg border bg-white px-2.5 text-[13.5px] font-semibold text-ink-strong outline-none focus:border-[#14336b] focus:ring-2 focus:ring-[#14336b]/20";
+  "h-9 w-full rounded-lg border bg-white px-2.5 text-[13.5px] font-semibold text-ink-strong outline-none focus:border-[#003669] focus:ring-2 focus:ring-[#003669]/20";
 const LABEL = "mb-1 block text-[11.5px] font-bold uppercase tracking-[0.04em]";
 const BTN = "inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-[13.5px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -49,7 +49,7 @@ function Card({ icon, title, lede, children }: { icon: React.ReactNode; title: s
   return (
     <section className="rounded-xl bg-white p-4 max-md:p-3" style={{ border: `1px solid ${LINE}` }} aria-label={title}>
       <div className="mb-3 flex items-start gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: "#EEF4FF", color: "#0B4FB8" }} aria-hidden>
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: "#ECF4FE", color: "#0055A1" }} aria-hidden>
           {icon}
         </span>
         <div className="min-w-0">
@@ -74,8 +74,8 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0A6CFF]/25"
-      style={{ background: checked ? "#0A6CFF" : "#CBD5E1" }}
+      className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#0076D9]/25"
+      style={{ background: checked ? "#0076D9" : "#CAD5E1" }}
     >
       <span className="inline-block size-5 rounded-full bg-white shadow transition-transform" style={{ transform: `translateX(${checked ? 22 : 2}px)` }} />
     </button>
@@ -116,7 +116,7 @@ function SaveBar({
         </span>
         <input className={FIELD} style={{ borderColor: LINE }} value={reason} maxLength={500} placeholder="e.g. New store timings from next month" onChange={(e) => setReason(e.target.value)} aria-label={`${id} reason`} />
       </label>
-      <button type="button" className={BTN} style={{ background: "#0A6CFF", color: "#fff" }} disabled={busy} onClick={onSave}>
+      <button type="button" className={BTN} style={{ background: "#0076D9", color: "#fff" }} disabled={busy} onClick={onSave}>
         {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
         Save changes
       </button>
@@ -227,7 +227,7 @@ export function AttendanceSettingsPanel({
         </p>
       )}
 
-      <p className="flex items-start gap-2 rounded-xl px-4 py-2.5 text-[12.5px]" style={{ background: "#F5F8FD", border: `1px solid ${LINE}`, color: SLATE }}>
+      <p className="flex items-start gap-2 rounded-xl px-4 py-2.5 text-[12.5px]" style={{ background: "#F4F9FD", border: `1px solid ${LINE}`, color: SLATE }}>
         <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
         <span>
           Without a shift, attendance uses the company times: late after <strong className="tabular-nums">{legacy.lateAfter}</strong>, early before{" "}
@@ -247,7 +247,7 @@ export function AttendanceSettingsPanel({
             {shifts.map((s, i) => {
               const span = s.start && s.end ? toMinutes(s.end) - toMinutes(s.start) : 0;
               return (
-                <div key={s.id} className="rounded-lg p-3" style={{ border: `1px solid ${LINE}`, background: s.active ? "#FFFFFF" : "#F8FAFC" }} data-testid="shift-row">
+                <div key={s.id} className="rounded-lg p-3" style={{ border: `1px solid ${LINE}`, background: s.active ? "#FFFFFF" : "#F7FAFE" }} data-testid="shift-row">
                   <div className="grid items-end gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_110px_110px_110px_auto]">
                     <label className="block min-w-0">
                       <span className={LABEL} style={{ color: SLATE }}>
@@ -328,7 +328,7 @@ export function AttendanceSettingsPanel({
             })}
           </div>
         )}
-        <button type="button" className={`${BTN} mt-2.5`} style={{ background: "#fff", color: "#0B4FB8", border: "1px solid #CFE0FA" }} onClick={addShift} disabled={shifts.length >= 20}>
+        <button type="button" className={`${BTN} mt-2.5`} style={{ background: "#fff", color: "#0055A1", border: "1px solid #CCE0F9" }} onClick={addShift} disabled={shifts.length >= 20}>
           <Plus size={15} aria-hidden /> Add shift
         </button>
         <SaveBar
@@ -472,7 +472,7 @@ export function AttendanceSettingsPanel({
               </thead>
               <tbody>
                 {history.map((h) => (
-                  <tr key={h.id} className="align-top" style={{ borderTop: "1px solid #EEF2F7", color: NAVY }}>
+                  <tr key={h.id} className="align-top" style={{ borderTop: "1px solid #EDF2F7", color: NAVY }}>
                     <td className="whitespace-nowrap px-2 py-1.5 font-semibold">{h.label}</td>
                     <td className="px-2 py-1.5" style={{ color: SLATE }}>
                       {h.from}

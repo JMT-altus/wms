@@ -108,8 +108,8 @@ export function navFor(showCommitments: boolean, showCollection: boolean, showLo
 
 /* The module's own teal — the Collection tile's accent on the hub and in
    nav-modules.ts, so the rail and the front door agree. */
-const ACCENT_FROM = "#0EA5B7";
-const ACCENT_TO = "#0B6B8A";
+const ACCENT_FROM = "#419FCF";
+const ACCENT_TO = "#3A6597";
 const ACCENT = `linear-gradient(135deg, ${ACCENT_FROM} 0%, ${ACCENT_TO} 100%)`;
 
 export function CollectionSidebar({
@@ -134,7 +134,7 @@ export function CollectionSidebar({
     <aside
       // `module-rail` is the hook globals.css uses to fold this away in
       // full screen — see the [data-app-fullscreen] rule there.
-      className="module-rail header-dark rail-navy sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
+      className="module-rail chrome-light rail-navy rail-light rail-module sticky top-0 self-start h-screen max-h-screen relative shrink-0 flex flex-col max-md:hidden transition-[width] duration-200"
       style={
         {
           width: collapsed ? RAIL_WIDTH_COLLAPSED : RAIL_WIDTH,
@@ -152,7 +152,7 @@ export function CollectionSidebar({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-mark.png" alt="JMT Drive Solutions" style={{ height: collapsed ? 26 : 40, width: "auto", display: "block" }} />
             </Link>
-            <RailToggle className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"} />
+            <RailToggle light className={collapsed ? "mt-2" : "rail-toggle-in-band absolute right-4 z-10"} />
           </div>
           {!collapsed && (
             <>
@@ -183,7 +183,7 @@ export function CollectionSidebar({
                   className={`group relative flex gap-2.5 py-2.5 rounded-lg transition-all ${collapsed ? "items-center justify-center px-0" : "items-center px-3"}`}
                   style={
                     active
-                      ? { background: ACCENT, color: "#ffffff", boxShadow: "0 8px 22px -10px rgba(14,165,183,0.55), inset 0 1px 0 rgba(255,255,255,0.14)" }
+                      ? { background: ACCENT, color: "#ffffff", boxShadow: "0 8px 22px -10px rgba(65,159,207,0.55), inset 0 1px 0 rgba(255,255,255,0.14)" }
                       : { color: "rgba(255,255,255,0.80)" }
                   }
                 >
@@ -197,7 +197,7 @@ export function CollectionSidebar({
         </nav>
 
         <div className="px-3 pb-4 pt-2.5 shrink-0" style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-          <PoweredByAltus collapsed={collapsed} />
+          <PoweredByAltus light collapsed={collapsed} />
           <Link
             href={"/hub" as Route}
             title={collapsed ? "Back to Hub" : undefined}

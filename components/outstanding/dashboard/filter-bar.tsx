@@ -122,7 +122,7 @@ export function OutstandingFilterBar({ employees, entities, modes, cycles }: Pro
     <div
       className="sticky top-[var(--app-header-h)] z-40 border-b border-hairline print:hidden"
       style={{
-        backgroundColor: "rgba(250, 251, 252, 0.82)",
+        backgroundColor: "rgba(248, 252, 255, 0.82)",
         backdropFilter: "blur(20px) saturate(150%)",
         WebkitBackdropFilter: "blur(20px) saturate(150%)",
       }}

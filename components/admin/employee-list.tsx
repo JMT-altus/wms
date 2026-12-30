@@ -37,11 +37,11 @@ function DepartmentCell({
           className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold ring-1 ring-inset"
           style={{
             background: m.isPrimary ? "#EFF6FF" : "#F1F5F9",
-            color: m.isPrimary ? "#0751BE" : "#334155",
-            boxShadow: `inset 0 0 0 1px ${m.isPrimary ? "#BFDBFE" : "#CBD5E1"}`,
+            color: m.isPrimary ? "#0057A4" : "#314155",
+            boxShadow: `inset 0 0 0 1px ${m.isPrimary ? "#BFDBFE" : "#CAD5E1"}`,
           }}
         >
-          {m.isPrimary && <Star size={11} strokeWidth={2.4} fill="#0751BE" />}
+          {m.isPrimary && <Star size={11} strokeWidth={2.4} fill="#0057A4" />}
           {m.name}
         </span>
       ))}
@@ -53,9 +53,9 @@ const ROLE_CHIP: Record<
   "doer" | "initiator" | "both",
   { bg: string; fg: string; ring: string; label: string }
 > = {
-  doer:      { bg: "#EFF6FF", fg: "#1D4ED8", ring: "#BFDBFE", label: "Doer" },
+  doer:      { bg: "#EFF6FF", fg: "#005CAC", ring: "#BFDBFE", label: "Doer" },
   initiator: { bg: "#F5F3FF", fg: "#6D28D9", ring: "#DDD6FE", label: "Initiator" },
-  both:      { bg: "#F1F5F9", fg: "#334155", ring: "#CBD5E1", label: "Both" },
+  both:      { bg: "#F1F5F9", fg: "#314155", ring: "#CAD5E1", label: "Both" },
 };
 
 function RoleChip({ role }: { role: "doer" | "initiator" | "both" }) {
@@ -78,8 +78,8 @@ function AdminCell({ isAdmin }: { isAdmin: boolean }) {
     <span
       className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold text-white"
       style={{
-        background: "linear-gradient(135deg, #0A6CFF 0%, #0A6CFF 42%, #17B6A0 100%)",
-        boxShadow: "0 1px 4px rgba(10, 108, 255, 0.30)",
+        background: "linear-gradient(135deg, #0076D9 0%, #0076D9 42%, #17B6A0 100%)",
+        boxShadow: "0 1px 4px rgba(0, 118, 217, 0.30)",
       }}
     >
       <Crown size={12} strokeWidth={2.4} />
@@ -176,7 +176,7 @@ export function EmployeeList({
     return (
       <div
         className="rounded-section border border-dashed border-hairline-strong bg-surface-card px-6 py-14 text-center"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <p
           className="font-serif text-ink-strong"
@@ -214,7 +214,7 @@ export function EmployeeList({
             aria-label="Search employees"
             className="w-full pl-10 pr-3.5 py-3 text-[15px] rounded-chip bg-surface-card border border-hairline focus:border-altus-red focus:outline-none transition-colors"
             style={{
-              boxShadow: "0 1px 2px rgba(15, 23, 42, 0.03)",
+              boxShadow: "0 1px 2px rgba(10, 24, 42, 0.03)",
             }}
           />
         </div>
@@ -226,7 +226,7 @@ export function EmployeeList({
       {/* Table */}
       <div
         className="rounded-section border border-hairline bg-surface-card overflow-x-auto"
-        style={{ boxShadow: "0 14px 32px -20px rgba(10, 108, 255, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06)" }}
+        style={{ boxShadow: "0 14px 32px -20px rgba(0, 118, 217, 0.16), 0 2px 6px -2px rgba(10, 24, 42, 0.06)" }}
       >
         <table className="w-full min-w-[720px] text-[15px]">
           <thead>
@@ -234,13 +234,13 @@ export function EmployeeList({
               className="text-left text-[12px] uppercase tracking-[0.08em] text-ink-subtle font-bold border-b border-hairline"
               style={{ background: "var(--color-surface-soft)" }}
             >
-              <th className="px-5 py-4">Name</th>
-              <th className="px-5 py-4">Email</th>
-              <th className="px-5 py-4">Role</th>
-              <th className="px-5 py-4">Department</th>
-              <th className="px-5 py-4">Admin</th>
-              <th className="px-5 py-4">Status</th>
-              <th className="px-5 py-4 w-12 text-right">
+              <th className="px-4 py-1.5">Name</th>
+              <th className="px-4 py-1.5">Email</th>
+              <th className="px-4 py-1.5">Role</th>
+              <th className="px-4 py-1.5">Department</th>
+              <th className="px-4 py-1.5">Admin</th>
+              <th className="px-4 py-1.5">Status</th>
+              <th className="px-4 py-1.5 w-12 text-right">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -259,28 +259,28 @@ export function EmployeeList({
                   className="border-b border-hairline last:border-b-0 transition-colors hover:bg-surface-soft"
                   style={{
                     background:
-                      i % 2 === 1 ? "rgba(15, 23, 42, 0.012)" : undefined,
+                      i % 2 === 1 ? "rgba(10, 24, 42, 0.012)" : undefined,
                   }}
                 >
-                  <td className="px-5 py-4 text-ink-strong font-medium max-w-[24ch] truncate" title={e.name}>
+                  <td className="px-4 py-1.5 text-ink-strong font-medium max-w-[24ch] truncate" title={e.name}>
                     {e.name}
                   </td>
-                  <td className="px-5 py-4 text-ink-soft max-w-[32ch] truncate" title={e.email}>{e.email}</td>
-                  <td className="px-5 py-4">
+                  <td className="px-4 py-1.5 text-ink-soft max-w-[32ch] truncate" title={e.email}>{e.email}</td>
+                  <td className="px-4 py-1.5">
                     <RoleChip role={e.role} />
                   </td>
-                  <td className="px-5 py-4 text-ink-soft">
+                  <td className="px-4 py-1.5 text-ink-soft">
                     <DepartmentCell
                       memberships={membershipsByEmployee[e.id] ?? []}
                     />
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-4 py-1.5">
                     <AdminCell isAdmin={e.isAdmin} />
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-4 py-1.5">
                     <StatusPill isActive={e.isActive} joinedAt={e.joinedAt} />
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="px-4 py-1.5 text-right">
                     <EmployeeRowActions
                       employee={{
                         id: e.id,

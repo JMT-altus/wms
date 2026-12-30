@@ -15,7 +15,7 @@ const CARDS: { key: VendorCardKey; label: string; hint: string; tone: string; ti
 /** The Vendor Master's summary cards. Each count covers every vendor, not only the page or the search; a click filters to it. */
 export function VendorCards({ counts, active, onPick, accent }: { counts: Record<VendorCardKey, number>; active: VendorCardKey | null; onPick: (key: VendorCardKey) => void; accent: string }) {
   return (
-    <div className="grid gap-2.5 mb-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+    <div className="grid gap-2 mb-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
       {CARDS.map((c) => {
         const on = active === c.key;
         return (
@@ -25,13 +25,13 @@ export function VendorCards({ counts, active, onPick, accent }: { counts: Record
             aria-pressed={on}
             title={c.hint}
             onClick={() => onPick(c.key)}
-            className="text-left rounded-section px-4 py-3 bg-surface-card border transition-colors hover:border-hairline-strong"
+            className="text-left rounded-section px-3 py-1.5 bg-surface-card border transition-colors hover:border-hairline-strong"
             style={{ borderColor: on ? accent : "var(--color-hairline)", boxShadow: on ? `0 0 0 1px ${accent}` : undefined, background: on ? c.tint : undefined }}
           >
             <span className="block text-ink-muted font-semibold" style={{ fontSize: 12.5 }}>
               {c.label}
             </span>
-            <span className="block font-black tabular-nums" style={{ fontSize: 24, lineHeight: 1.2, color: counts[c.key] > 0 || c.key === "total" ? c.tone : "var(--color-ink-muted)" }}>
+            <span className="block font-black tabular-nums" style={{ fontSize: 18, lineHeight: 1.2, color: counts[c.key] > 0 || c.key === "total" ? c.tone : "var(--color-ink-muted)" }}>
               {counts[c.key].toLocaleString("en-IN")}
             </span>
           </button>

@@ -24,15 +24,15 @@ export function SectionHeading({
       <div className="flex items-start gap-3 min-w-0">
         <span
           aria-hidden
-          className="mt-1.5 h-7 w-[3px] shrink-0 rounded-full"
+          className="mt-0.5 h-5 w-[3px] shrink-0 rounded-full"
           style={{
             background: `linear-gradient(180deg, var(--color-${tone}), var(--color-${tone}-deep))`,
           }}
         />
         <div className="min-w-0">
-          <h2 className="text-display-lg text-ink-strong">{title}</h2>
+          <h2 className="text-[18px] font-bold leading-tight text-ink-strong">{title}</h2>
           {description && (
-            <p className="text-body-lg text-ink-subtle mt-0.5">{description}</p>
+            <p className="text-[13px] text-ink-subtle">{description}</p>
           )}
         </div>
       </div>

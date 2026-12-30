@@ -17,7 +17,7 @@ const CATS: { code: "A" | "B" | "C" | "N" | "I" | "R" | "V"; label: string }[] =
 ];
 
 const field = "rounded-lg px-3 py-2 text-[14px] w-full";
-const fieldStyle = { background: "#fff", border: "1px solid rgba(15,23,42,0.14)" } as const;
+const fieldStyle = { background: "#fff", border: "1px solid rgba(10,24,42,0.14)" } as const;
 const lbl = "block";
 const lblText = "text-[12px] font-bold text-ink-subtle";
 
@@ -56,7 +56,7 @@ export function DataEntry({ employees }: { employees: EmployeeOption[] }) {
   return (
     <div className="grid grid-cols-3 max-lg:grid-cols-1 gap-4">
       {/* Record a sale */}
-      <section className="col-span-2 max-lg:col-span-1 rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+      <section className="col-span-2 max-lg:col-span-1 rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
         <h3 className="text-[15px] font-bold text-ink-strong mb-3">Record a sale</h3>
         <form
           onSubmit={(e) => { e.preventDefault(); go(() => recordSale({ customerName: customer, ownerEmployeeId: owner, categoryCode: cat, amountRupees: Number(amount), invoiceNo: invNo, invoiceDate: invDate, termsDays: Number(terms), isNewCustomer: isNew, paidAmountRupees: Number(paid) || 0, paidDate }), "Sale recorded."); }}
@@ -80,12 +80,12 @@ export function DataEntry({ employees }: { employees: EmployeeOption[] }) {
           <label className={lbl}><span className={lblText}>Paid now (₹)</span><input value={paid} onChange={(e) => setPaid(e.target.value)} type="number" min={0} className={field} style={fieldStyle} placeholder="0" /></label>
           <label className={lbl}><span className={lblText}>Paid date</span><DateField value={paidDate} onChange={setPaidDate} className={field} style={fieldStyle} /></label>
           <label className="col-span-2 flex items-center gap-2 text-[13px] font-semibold text-ink-muted"><input type="checkbox" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} /> New customer (credit acquisition to owner)</label>
-          <div className="col-span-2"><button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #0A6CFF, #0047B3)" }}>{pending ? "Saving…" : "Record sale"}</button></div>
+          <div className="col-span-2"><button type="submit" disabled={pending} className="rounded-xl px-5 py-2.5 text-white text-[14px] font-bold disabled:opacity-60" style={{ background: "linear-gradient(135deg, #0076D9, #004F94)" }}>{pending ? "Saving…" : "Record sale"}</button></div>
         </form>
       </section>
 
       {/* Record a collection */}
-      <section className="rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(15,23,42,0.08)" }}>
+      <section className="rounded-[18px] p-5" style={{ background: "#fff", border: "1px solid rgba(10,24,42,0.08)" }}>
         <h3 className="text-[15px] font-bold text-ink-strong mb-3">Record a collection</h3>
         <form
           onSubmit={(e) => { e.preventDefault(); go(() => recordReceipt({ invoiceNo: rInvNo, amountRupees: Number(rAmount), receivedAt: rDate }), "Collection recorded."); }}

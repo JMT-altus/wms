@@ -36,8 +36,8 @@ export default async function LeaveApprovalsPage() {
       <main className="emp-compact-page mx-auto w-full max-w-[1480px] px-10 max-lg:px-6 max-md:px-4 pt-4 pb-12">
         <header className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="min-w-0">
-            <h1 className="text-[#0B1F44]">Leave Approvals</h1>
-            <p className="mt-1 text-[12.5px] text-[#5B6B85]">Leave requests waiting for your decision.</p>
+            <h1 className="text-[#012143]">Leave Approvals</h1>
+            <p className="mt-1 text-[12.5px] text-[#576C84]">Leave requests waiting for your decision.</p>
           </div>
           {!failed && rows.length > 0 && (
             <span className="rounded-full border border-[#F6DDA6] bg-[#FFF7E6] px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-[#B45309]">
@@ -46,7 +46,7 @@ export default async function LeaveApprovalsPage() {
           )}
         </header>
         {!failed && caps.decide === null && (
-          <p className="mb-3 rounded-lg border border-[#DCE4F0] bg-[#F5F8FC] px-3 py-2 text-[12.5px] text-[#475569]">
+          <p className="mb-3 rounded-lg border border-[#DAE5EF] bg-[#F4F8FC] px-3 py-2 text-[12.5px] text-[#455569]">
             You can view these requests but not approve or reject them.
           </p>
         )}

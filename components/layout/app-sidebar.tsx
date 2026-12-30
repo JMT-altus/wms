@@ -9,7 +9,7 @@ import {
   LayoutDashboard, ListTodo, CalendarDays, FolderKanban, SquareKanban, Target,
   CalendarCheck, CalendarRange, Award, IndianRupee, Wallet, Receipt, CalendarOff,
   Contact, Sparkles, GraduationCap, LayoutGrid, Users, ScrollText,
-  BookOpen, Share2, Gauge, ListChecks, MessageSquare, Settings, ArrowLeft, Archive,
+  BookOpen, Share2, Gauge, ListChecks, MessageSquare, Settings, ArrowLeft, Plus, Archive,
 } from "lucide-react";
 import { moduleForPath, type ModuleNavItem } from "@/lib/nav-modules";
 import { RAIL_WIDTH, RAIL_WIDTH_COLLAPSED, useRailCollapsed } from "./rail-collapse";
@@ -69,7 +69,12 @@ export function AppSidebar({
   // White-and-blue shell for WMS; the other modules keep the navy rail.
   const light = isLightChrome(pathname);
   const accent = `linear-gradient(135deg, ${mod.accent.from} 0%, ${mod.accent.to} 100%)`;
-  const items = mod.items.filter((i) => (!i.adminOnly || isAdmin) && (!i.requires || capabilities.includes(i.requires)));
+  const allowed = (i: { adminOnly?: boolean; requires?: string }) => (!i.adminOnly || isAdmin) && (!i.requires || capabilities.includes(i.requires));
+  // A group shows only the children the person may open, and disappears when there are none.
+  const items = mod.items
+    .filter(allowed)
+    .map((i) => (i.children ? { ...i, children: i.children.filter(allowed) } : i))
+    .filter((i) => !i.children || i.children.length > 0);
 
   function isActive(item: ModuleNavItem): boolean {
     if (item.href === "/") return pathname === "/";
@@ -191,8 +196,8 @@ export function AppSidebar({
                 style={
                   light
                     ? active
-                      ? { background: "#0A6CFF", color: "#ffffff", boxShadow: "0 4px 10px -4px rgba(10,108,255,0.55)" }
-                      : { color: "#334155" }
+                      ? { background: "#0076D9", color: "#ffffff", boxShadow: "0 4px 10px -4px rgba(0,118,217,0.55)" }
+                      : { color: "#314155" }
                     : active
                       ? {
                           background: "rgba(255,255,255,0.12)",
@@ -206,7 +211,7 @@ export function AppSidebar({
                   <span
                     aria-hidden
                     className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                    style={{ background: light ? "#EEF4FF" : "rgba(255,255,255,0.06)" }}
+                    style={{ background: light ? "#ECF4FE" : "rgba(255,255,255,0.06)" }}
                   />
                 )}
                 <Icon
@@ -215,7 +220,7 @@ export function AppSidebar({
                   className="relative shrink-0"
                   style={{
                     color: light
-                      ? active ? "#ffffff" : "#64748b"
+                      ? active ? "#ffffff" : "#62758a"
                       : active ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.65)",
                   }}
                 />
@@ -237,8 +242,8 @@ export function AppSidebar({
                     style={
                       light
                         ? {
-                            background: active ? "rgba(255,255,255,0.25)" : "#E8EFFB",
-                            color: active ? "#fff" : "#0B4FB8",
+                            background: active ? "rgba(255,255,255,0.25)" : "#E6EFFA",
+                            color: active ? "#fff" : "#0055A1",
                           }
                         : {
                             background: active ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.16)",
@@ -253,6 +258,20 @@ export function AppSidebar({
             );
           })}
         </nav>
+
+        {mod.id === "hr" && (
+          <div className="px-2.5 pt-2 shrink-0">
+            <Link
+              href={"/hr/help-desk?new=1" as Route}
+              title="New Request"
+              className="flex h-9 items-center justify-center gap-1.5 rounded-lg text-[13.5px] font-semibold text-white"
+              style={{ background: "linear-gradient(180deg, #1583e6 0%, #0b69c7 100%)" }}
+            >
+              <Plus size={16} strokeWidth={2.4} aria-hidden />
+              {!collapsed && "New Request"}
+            </Link>
+          </div>
+        )}
 
         {/* Foot of the rail — who is signed in. This replaced a "Back to Hub"
             link, which was a second door to the destination the mark at the
@@ -269,7 +288,7 @@ export function AppSidebar({
               title="Back to Hub"
               className={`group flex items-center gap-2.5 py-2.5 rounded-lg text-[14px] transition-colors ${
                 light
-                  ? "text-slate-600 hover:text-slate-900 hover:bg-[#EEF4FF]"
+                  ? "text-slate-600 hover:text-slate-900 hover:bg-[#ECF4FE]"
                   : "text-white/75 hover:text-white hover:bg-white/[0.06]"
               } ${collapsed ? "px-0 justify-center" : "px-3.5"}`}
             >

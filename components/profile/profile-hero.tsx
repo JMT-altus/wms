@@ -48,7 +48,7 @@ export function ProfileHero({
         borderRadius: 20,
         border: "1px solid var(--color-hairline)",
         boxShadow:
-          "0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 14px 32px -20px rgba(15, 23, 42, 0.18)",
+          "0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 14px 32px -20px rgba(10, 24, 42, 0.18)",
         padding: 36,
         display: "grid",
         gridTemplateColumns: "auto 1fr auto",
@@ -70,7 +70,7 @@ export function ProfileHero({
               borderRadius: 999,
               objectFit: "cover",
               border: "3px solid white",
-              boxShadow: "0 12px 28px -12px rgba(15, 23, 42, 0.35)",
+              boxShadow: "0 12px 28px -12px rgba(10, 24, 42, 0.35)",
               background: "var(--color-surface-stripe)",
             }}
           />
@@ -84,14 +84,14 @@ export function ProfileHero({
               display: "grid",
               placeItems: "center",
               background:
-                "linear-gradient(135deg, #93C5FD 0%, #0A6CFF 60%, #0751BE 100%)",
+                "linear-gradient(135deg, #94C4FD 0%, #0076D9 60%, #0057A4 100%)",
               color: "white",
               fontFamily: "var(--font-mono-display, ui-monospace, monospace)",
               fontWeight: 700,
               fontSize: 40,
               letterSpacing: "0.05em",
               border: "3px solid white",
-              boxShadow: "0 12px 28px -12px rgba(15, 23, 42, 0.35)",
+              boxShadow: "0 12px 28px -12px rgba(10, 24, 42, 0.35)",
             }}
           >
             {initials}
@@ -155,7 +155,7 @@ export function ProfileHero({
           alignSelf: "center",
         }}
       >
-        <Stat label="Open tasks" value={stats.openCount} accent="#0F172A" />
+        <Stat label="Open tasks" value={stats.openCount} accent="#0A182A" />
         <Stat
           label="Done this week"
           value={stats.completedThisWeek}
@@ -165,7 +165,7 @@ export function ProfileHero({
           label="Day streak"
           value={stats.streakDays}
           suffix={stats.streakDays >= 3 ? " 🔥" : ""}
-          accent="#0A6CFF"
+          accent="#0076D9"
         />
       </div>
 
@@ -180,9 +180,13 @@ export function ProfileHero({
         }
         @media (max-width: 640px) {
           .profile-hero {
-            grid-template-columns: 1fr !important;
+            grid-template-columns: minmax(0, 1fr) !important;
             padding: 24px !important;
             gap: 20px !important;
+          }
+          .profile-hero-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 8px !important;
           }
           .profile-hero h1 {
             font-size: 26px !important;
@@ -208,7 +212,7 @@ function Stat({
     <div
       style={{
         background: "var(--color-surface-stripe)",
-        border: "1px solid rgba(15, 23, 42, 0.05)",
+        border: "1px solid rgba(10, 24, 42, 0.05)",
         borderRadius: 12,
         padding: "16px 18px",
       }}

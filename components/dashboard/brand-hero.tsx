@@ -37,9 +37,9 @@ export function BrandHero({ companyName = "JMT DRIVE SOLUTIONS" }: { companyName
       className="relative w-full overflow-hidden"
       style={{
         background:
-          "radial-gradient(90% 120% at 18% 0%, rgba(10,108,255,0.38), transparent 55%)," +
+          "radial-gradient(90% 120% at 18% 0%, rgba(0,118,217,0.38), transparent 55%)," +
           "radial-gradient(80% 140% at 86% 8%, rgba(56,229,198,0.20), transparent 55%)," +
-          "linear-gradient(115deg, #001836 0%, #012a58 52%, #01345f 100%)",
+          "linear-gradient(115deg, #001835 0%, #002a56 52%, #073360 100%)",
         borderBottom: "1px solid rgba(255,255,255,0.08)",
       }}
     >
@@ -94,7 +94,7 @@ export function BrandHero({ companyName = "JMT DRIVE SOLUTIONS" }: { companyName
             <span
               aria-hidden
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-              style={{ width: 128, height: 128, background: "radial-gradient(circle, rgba(120,220,255,0.42), transparent 66%)", filter: "blur(6px)" }}
+              style={{ width: 128, height: 128, background: "radial-gradient(circle, rgba(146,216,255,0.42), transparent 66%)", filter: "blur(6px)" }}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -106,7 +106,7 @@ export function BrandHero({ companyName = "JMT DRIVE SOLUTIONS" }: { companyName
                 width: "auto",
                 display: "block",
                 filter:
-                  "drop-shadow(0 0 18px rgba(120,220,255,0.5)) drop-shadow(0 0 2px rgba(255,255,255,0.5)) drop-shadow(0 3px 8px rgba(0,0,0,0.55))",
+                  "drop-shadow(0 0 18px rgba(146,216,255,0.5)) drop-shadow(0 0 2px rgba(255,255,255,0.5)) drop-shadow(0 3px 8px rgba(0,0,0,0.55))",
               }}
             />
             {/* glossy sheen — a light streak masked to the logo shape */}

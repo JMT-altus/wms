@@ -112,8 +112,8 @@ function ReschedulePicker({
 
 function TaskTag({ daily }: { daily: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#E3E7EE] bg-[#F5F7FA] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-ink-soft">
-      <span aria-hidden className={`size-1.5 rounded-full ${daily ? "bg-[#10b981]" : "bg-[#0A6CFF]"}`} />
+    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#E2E8EE] bg-[#F4F8FB] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-ink-soft">
+      <span aria-hidden className={`size-1.5 rounded-full ${daily ? "bg-[#10b981]" : "bg-[#0076D9]"}`} />
       {daily ? "Daily commitment" : "WMS task"}
     </span>
   );
@@ -317,7 +317,7 @@ export function DailyCommitments({
       <button
         type="button"
         onClick={() => setMode("review")}
-        className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#BBD3F7] bg-[#EEF4FF] px-3 text-[13px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+        className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#B7D4F6] bg-[#ECF4FE] px-3 text-[13px] font-semibold text-[#0055A1] transition-colors hover:bg-[#DEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
       >
         <ClipboardCheck size={15} strokeWidth={2.2} aria-hidden />
         Review My Day
@@ -354,7 +354,7 @@ export function DailyCommitments({
           <button
             type="button"
             onClick={() => setMode("plan")}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline-strong bg-white px-3 text-[13px] font-semibold text-ink-strong transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline-strong bg-white px-3 text-[13px] font-semibold text-ink-strong transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
           >
             <ArrowLeft size={14} strokeWidth={2.4} aria-hidden />
             Your day
@@ -406,7 +406,7 @@ export function DailyCommitments({
                   aria-selected={on}
                   onClick={() => goDay(d)}
                   className="flex min-w-[58px] flex-col items-center rounded-lg px-2 py-0.5 text-center leading-tight transition-colors"
-                  style={{ background: on ? "#0A6CFF" : "transparent", color: on ? "#ffffff" : "var(--color-ink-strong)" }}
+                  style={{ background: on ? "#0076D9" : "transparent", color: on ? "#ffffff" : "var(--color-ink-strong)" }}
                 >
                   <span className="text-[11.5px] font-bold">{label(d)}</span>
                   <span className="text-[8.5px] font-semibold uppercase opacity-80">{sub(d)}</span>
@@ -431,7 +431,7 @@ export function DailyCommitments({
               goDay(todayYmd);
             }}
             disabled={dayYmd === todayYmd && windowStart === todayYmd}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#BBD3F7] bg-[#EEF4FF] px-3 text-[12.5px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD] disabled:cursor-not-allowed disabled:border-hairline-strong disabled:bg-white disabled:text-ink-subtle disabled:opacity-60"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#B7D4F6] bg-[#ECF4FE] px-3 text-[12.5px] font-semibold text-[#0055A1] transition-colors hover:bg-[#DEEDFC] disabled:cursor-not-allowed disabled:border-hairline-strong disabled:bg-white disabled:text-ink-subtle disabled:opacity-60"
           >
             <CalendarCheck size={14} aria-hidden />
             Today
@@ -461,7 +461,7 @@ export function DailyCommitments({
 
         <section aria-label="Review today">
           <div className="mb-3 flex items-center gap-3">
-            <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#0A6CFF] text-white">
+            <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#0076D9] text-white">
               <ClipboardCheck size={19} aria-hidden />
             </span>
             <div role="heading" aria-level={1} className="text-[22px] font-extrabold text-ink-strong" style={{ fontFamily: "var(--font-display), system-ui, sans-serif" }}>
@@ -489,7 +489,7 @@ export function DailyCommitments({
                 const out = outcomes[t.id];
                 const isDone = out === "done" || t.status === "done" || t.status === "approved";
                 return (
-                  <li key={t.id} className="flex flex-wrap items-center gap-4 rounded-md border border-[#E3E7EE] bg-white px-4 py-2.5 transition-colors hover:border-[#c9d3e3]">
+                  <li key={t.id} className="flex flex-wrap items-center gap-4 rounded-md border border-[#E2E8EE] bg-white px-4 py-2.5 transition-colors hover:border-[#c6d4e2]">
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/tasks/${t.id}` as Route}
@@ -534,7 +534,7 @@ export function DailyCommitments({
                         onClick={() => pushOut(t, 2)}
                         disabled={!canEdit || isDone || busy === t.id}
                         title={canEdit ? "Move two days ahead" : "Only an admin can reschedule tasks"}
-                        className={`${actionBtn} border-[#93b4f5] bg-[#EEF4FF] text-[#1d4ed8] hover:bg-[#DBE7FF]`}
+                        className={`${actionBtn} border-[#85b8f3] bg-[#ECF4FE] text-[#005cac] hover:bg-[#D7E9FE]`}
                       >
                         Day After
                       </button>
@@ -573,7 +573,7 @@ export function DailyCommitments({
                         onClick={() => setDismissed((cur) => new Set(cur).add(t.id))}
                         title="Hide from this review (the task is not changed)"
                         aria-label={`Hide ${t.title} from this review`}
-                        className="inline-flex size-7 items-center justify-center rounded-md border border-[#E3E7EE] bg-white text-ink-subtle transition-colors hover:bg-surface-soft hover:text-ink-strong"
+                        className="inline-flex size-7 items-center justify-center rounded-md border border-[#E2E8EE] bg-white text-ink-subtle transition-colors hover:bg-surface-soft hover:text-ink-strong"
                       >
                         <X size={13} aria-hidden />
                       </button>
@@ -598,7 +598,7 @@ export function DailyCommitments({
           <button
             type="button"
             onClick={finishDay}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#0A6CFF] px-5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0858d6]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#0076D9] px-5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0062b5]"
           >
             <CheckCircle2 size={15} aria-hidden />
             Finish day
@@ -637,7 +637,7 @@ export function DailyCommitments({
             type="button"
             onClick={() => setMode("plan")}
             title="Back to your day"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-hairline-strong bg-white px-3 text-[13px] font-semibold text-ink-strong transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-hairline-strong bg-white px-3 text-[13px] font-semibold text-ink-strong transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
           >
             <ArrowLeft size={14} strokeWidth={2.4} aria-hidden />
             Your day
@@ -663,7 +663,7 @@ export function DailyCommitments({
                   aria-selected={on}
                   onClick={() => setDay(d)}
                   className="flex min-w-[58px] flex-col items-center rounded-lg px-2 py-0.5 text-center leading-tight transition-colors"
-                  style={{ background: on ? "#0A6CFF" : "transparent", color: on ? "#ffffff" : "var(--color-ink-strong)" }}
+                  style={{ background: on ? "#0076D9" : "transparent", color: on ? "#ffffff" : "var(--color-ink-strong)" }}
                 >
                   <span className="text-[11.5px] font-bold">{label(d)}</span>
                   <span className="text-[8.5px] font-semibold uppercase opacity-80">{sub(d)}</span>
@@ -689,7 +689,7 @@ export function DailyCommitments({
               setWindowStart(todayYmd);
             }}
             disabled={day === todayYmd && windowStart === todayYmd}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#BBD3F7] bg-[#EEF4FF] px-3 text-[12.5px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD] disabled:cursor-not-allowed disabled:border-hairline-strong disabled:bg-white disabled:text-ink-subtle disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#B7D4F6] bg-[#ECF4FE] px-3 text-[12.5px] font-semibold text-[#0055A1] transition-colors hover:bg-[#DEEDFC] disabled:cursor-not-allowed disabled:border-hairline-strong disabled:bg-white disabled:text-ink-subtle disabled:opacity-60"
           >
             <CalendarCheck size={14} aria-hidden />
             Today
@@ -697,7 +697,7 @@ export function DailyCommitments({
           <button
             type="button"
             onClick={() => setMode("review")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#BBD3F7] bg-[#EEF4FF] px-3 text-[12.5px] font-semibold text-[#0B4FB8] transition-colors hover:bg-[#E2ECFD]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#B7D4F6] bg-[#ECF4FE] px-3 text-[12.5px] font-semibold text-[#0055A1] transition-colors hover:bg-[#DEEDFC]"
           >
             <ClipboardCheck size={14} aria-hidden />
             Review My Day
@@ -735,7 +735,7 @@ export function DailyCommitments({
           {/* Left: what could be brought into the day */}
           <section className={card} aria-label="Tasks to bring in">
             <div className="border-b border-hairline p-2.5">
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#EEF3FB] p-1" role="tablist">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#EDF3FB] p-1" role="tablist">
                 {(
                   [
                     ["todo", "WMS To-Do", before.length, ListChecks],
@@ -751,7 +751,7 @@ export function DailyCommitments({
                       aria-selected={on}
                       onClick={() => setTab(key)}
                       className="inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-bold transition-colors"
-                      style={{ background: on ? "#0A6CFF" : "transparent", color: on ? "#ffffff" : "var(--color-ink-soft)" }}
+                      style={{ background: on ? "#0076D9" : "transparent", color: on ? "#ffffff" : "var(--color-ink-soft)" }}
                     >
                       <Icon size={14} aria-hidden />
                       {text}
@@ -768,7 +768,7 @@ export function DailyCommitments({
             </div>
             <div className="flex items-center justify-between px-3.5 pt-2.5 pb-1.5">
               <span className="text-[12.5px] font-bold text-ink-strong">{tab === "todo" ? "Your Due Tasks" : "Coming Up"}</span>
-              <span className={`${countChip} bg-[#F1F4F9] text-ink-soft`}>{list.length}</span>
+              <span className={`${countChip} bg-[#F0F4F9] text-ink-soft`}>{list.length}</span>
             </div>
             {list.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-4 pb-6 text-center">
@@ -780,7 +780,7 @@ export function DailyCommitments({
             ) : (
               <div className="kanban-scroll mx-2.5 mb-2.5 max-h-[420px] overflow-auto rounded-lg border border-hairline">
                 <table className="w-full border-collapse text-[12.5px]">
-                  <thead className="sticky top-0 z-10 bg-[#F5F7FB] text-left text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+                  <thead className="sticky top-0 z-10 bg-[#F4F8FB] text-left text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
                     <tr>
                       <th className="px-3 py-2">{tab === "todo" ? "Overdue date" : "Due date"}</th>
                       <th className="px-3 py-2">Subject</th>
@@ -791,7 +791,7 @@ export function DailyCommitments({
                     {list.map((t) => {
                       const gap = daysBetween(t.dueYmd, day);
                       return (
-                        <tr key={t.id} className="border-t border-[#EEF1F6] align-top hover:bg-[#F7F9FD]">
+                        <tr key={t.id} className="border-t border-[#EDF2F6] align-top hover:bg-[#F6FAFD]">
                           <td className="px-3 py-2 whitespace-nowrap font-semibold tabular-nums text-ink-soft" style={MONO}>
                             {fmtDay(t.dueYmd)}
                           </td>
@@ -804,7 +804,7 @@ export function DailyCommitments({
                                 disabled={!canEdit || busy === t.id}
                                 aria-label={`Add ${t.title} to ${fmtDay(day)}`}
                                 title={canEdit ? `Plan this for ${fmtDay(day)}` : "Only an admin can change the plan"}
-                                className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#0A6CFF] text-white transition-colors hover:bg-[#0858d6] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#0076D9] text-white transition-colors hover:bg-[#0062b5] disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <Plus size={13} strokeWidth={3} />
                               </button>
@@ -833,13 +833,13 @@ export function DailyCommitments({
           {/* Right: the plan for the chosen day */}
           <section className={card} aria-label={`Plan for ${fmtDay(day)}`}>
             <div className="flex items-center gap-2 border-b border-hairline px-3.5 py-3">
-              <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0A6CFF]">
+              <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#ECF4FE] text-[#0076D9]">
                 <CalendarCheck size={15} aria-hidden />
               </span>
               <span className="text-[13.5px] font-bold text-ink-strong">
                 Plan for {day === todayYmd ? "today" : fmtDay(day)}
               </span>
-              <span className={`${countChip} bg-[#EEF4FF] text-[#0B4FB8]`}>{planned.length} to do</span>
+              <span className={`${countChip} bg-[#ECF4FE] text-[#0055A1]`}>{planned.length} to do</span>
             </div>
             {planned.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
@@ -850,7 +850,7 @@ export function DailyCommitments({
             ) : (
               <ul className="kanban-scroll grid max-h-[460px] gap-2 overflow-auto p-2.5">
                 {planned.map((t) => (
-                  <li key={t.id} className="flex items-start gap-2 rounded-lg border border-[#E3E7EE] bg-white px-3 py-2 transition-colors hover:border-[#c9d3e3]">
+                  <li key={t.id} className="flex items-start gap-2 rounded-lg border border-[#E2E8EE] bg-white px-3 py-2 transition-colors hover:border-[#c6d4e2]">
                     <div className="min-w-0 flex-1">
                       <Link href={`/tasks/${t.id}` as Route} className="block text-[13.5px] font-semibold leading-snug text-ink-strong hover:underline">
                         {t.title}
@@ -892,24 +892,24 @@ export function DailyCommitments({
         {/* This week's goals */}
         <section className="mt-4 overflow-hidden rounded-xl border border-hairline-strong bg-white" aria-label="This week's goals">
           <header className="flex items-center gap-2 border-b border-hairline px-3.5 py-3">
-            <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0A6CFF]">
+            <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#ECF4FE] text-[#0076D9]">
               <Target size={15} aria-hidden />
             </span>
             <h2 className="text-[13.5px] font-bold text-ink-strong">This Week&apos;s Goals</h2>
-            <span className={`${countChip} bg-[#EEF4FF] text-[#0B4FB8]`}>{goals.length}</span>
+            <span className={`${countChip} bg-[#ECF4FE] text-[#0055A1]`}>{goals.length}</span>
           </header>
           {goals.length === 0 ? (
             <p className="px-4 py-5 text-center text-[13px] font-medium text-ink-subtle">No goals set for this week.</p>
           ) : (
             <ul>
               {goals.map((g) => (
-                <li key={g.id} className="flex items-center gap-3 border-b border-[#EEF1F6] px-4 py-2 last:border-b-0">
-                  <span aria-hidden className="h-5 w-0.5 shrink-0 rounded-full bg-[#0A6CFF]" />
+                <li key={g.id} className="flex items-center gap-3 border-b border-[#EDF2F6] px-4 py-2 last:border-b-0">
+                  <span aria-hidden className="h-5 w-0.5 shrink-0 rounded-full bg-[#0076D9]" />
                   <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-strong" title={g.title}>
                     {g.title}
                   </span>
-                  <span className="h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-[#E8EDF5] max-sm:hidden">
-                    <span className="block h-full rounded-full bg-[#0A6CFF]" style={{ width: `${g.pctDone}%` }} />
+                  <span className="h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-[#E7EDF5] max-sm:hidden">
+                    <span className="block h-full rounded-full bg-[#0076D9]" style={{ width: `${g.pctDone}%` }} />
                   </span>
                   <span className="w-10 shrink-0 text-right text-[12px] font-bold tabular-nums text-ink-soft" style={MONO}>
                     {g.pctDone}%
@@ -933,12 +933,12 @@ export function DailyCommitments({
         aria-label="Your day"
         aria-busy={loading}
         className="rounded-2xl p-4 max-md:p-3"
-        style={{ background: "#F3F8FF", border: "1px solid #CFE0FB", opacity: loading ? 0.7 : 1 }}
+        style={{ background: "#F2F9FF", border: "1px solid #CBE1FA", opacity: loading ? 0.7 : 1 }}
       >
         <div className="mb-3 flex items-center justify-center gap-3">
           <span
             className="inline-flex size-11 items-center justify-center rounded-xl text-white"
-            style={{ background: "#0A6CFF", boxShadow: "0 5px 12px -6px rgba(10,108,255,0.6)" }}
+            style={{ background: "#0076D9", boxShadow: "0 5px 12px -6px rgba(0,118,217,0.6)" }}
           >
             <CheckCircle2 size={24} strokeWidth={2.2} aria-hidden />
           </span>
@@ -973,7 +973,7 @@ export function DailyCommitments({
             </button>
           </div>
         ) : shown.length === 0 ? (
-          <div className="flex flex-col items-center rounded-xl border border-dashed border-[#CFE0FB] bg-white px-4 py-10 text-center">
+          <div className="flex flex-col items-center rounded-xl border border-dashed border-[#CBE1FA] bg-white px-4 py-10 text-center">
             <CalendarCheck size={22} className="text-ink-subtle" aria-hidden />
             <p className="mt-3 text-[15px] font-bold text-ink-strong">
               {dayPlan.length === 0 ? "No tasks planned for this day" : "No tasks match your search"}
@@ -992,17 +992,17 @@ export function DailyCommitments({
               <li key={t.id}>
                 <Link
                   href={`/tasks/${t.id}` as Route}
-                  className="block rounded-xl border border-hairline-strong bg-white px-4 py-3 transition-colors hover:border-[#9fb2d1] hover:bg-[#F7F9FD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+                  className="block rounded-xl border border-hairline-strong bg-white px-4 py-3 transition-colors hover:border-[#9bb4d0] hover:bg-[#F6FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
                 >
                   <span className="flex items-start justify-between gap-3">
                     <span className="block text-[15.5px] font-semibold leading-snug text-ink-strong">{t.title}</span>
                   </span>
                   <span className="mt-2 flex flex-wrap items-center gap-2">
                     <TaskTag daily={t.daily} />
-                    <span className="rounded-md bg-[#EEF4FF] px-2 py-0.5 text-[11.5px] font-bold text-[#0B4FB8]">
+                    <span className="rounded-md bg-[#ECF4FE] px-2 py-0.5 text-[11.5px] font-bold text-[#0055A1]">
                       {statusLabels[t.status] ?? t.status}
                     </span>
-                    <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[11.5px] font-bold text-ink-soft">
+                    <span className="rounded-md bg-[#F0F4F9] px-2 py-0.5 text-[11.5px] font-bold text-ink-soft">
                       {PRIORITY_LABELS[t.priority]}
                     </span>
                     <span className="text-[11.5px] font-semibold text-ink-subtle">Due {dayLabel}</span>
@@ -1023,7 +1023,7 @@ export function DailyCommitments({
             type="button"
             onClick={openBoard}
             title={allPeople ? "Opens your own plan — the board changes one person's days" : undefined}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-hairline-strong bg-white px-4 text-[14px] font-semibold text-ink-strong transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-hairline-strong bg-white px-4 text-[14px] font-semibold text-ink-strong transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
           >
             <ArrowLeft size={14} strokeWidth={2.4} aria-hidden />
             Change Plan
@@ -1031,7 +1031,7 @@ export function DailyCommitments({
           <button
             type="button"
             onClick={() => setMode("review")}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#0A6CFF] px-5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0858d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6CFF]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#0076D9] px-5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0062b5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0076D9]"
           >
             <ClipboardCheck size={15} strokeWidth={2.2} aria-hidden />
             Review My Day

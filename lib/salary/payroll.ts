@@ -21,6 +21,8 @@ export interface PayrollSummary {
   eligible: number;
   /** Runs stored for the month. */
   included: number;
+  /** Eligible employees who have a run. Never above `eligible`: a run for someone who has since left counts in `included` only. */
+  covered: number;
   /** Eligible employees with no run for the month yet. */
   notGenerated: string[];
   /** Active employees with no CTC profile — skipped by Generate Salary. */
@@ -80,6 +82,7 @@ export function buildPayrollSummary(
     activeEmployees: profiles.length,
     eligible: eligible.length,
     included: rows.length,
+    covered: eligible.filter((p) => withRun.has(p.employeeId)).length,
     notGenerated: eligible.filter((p) => !withRun.has(p.employeeId)).map((p) => p.name),
     noProfile: profiles.filter((p) => p.annualCtc <= 0).map((p) => p.name),
     grossPaise,

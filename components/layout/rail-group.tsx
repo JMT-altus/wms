@@ -55,7 +55,7 @@ export function RailGroup({
         className="relative flex items-center justify-center py-2 rounded-lg"
         style={
           light
-            ? inside ? { background: "#0A6CFF", color: "#fff" } : { color: "#334155" }
+            ? inside ? { background: "#0076D9", color: "#fff" } : { color: "#314155" }
             : inside ? { background: "rgba(255,255,255,0.12)", color: "#fff" } : { color: "rgba(255,255,255,0.80)" }
         }
       >
@@ -73,15 +73,15 @@ export function RailGroup({
         aria-controls={panelId}
         onClick={() => setManual(!open)}
         className={`group relative flex w-full items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors ${
-          light ? "hover:bg-[#EEF4FF]" : "hover:bg-white/[0.06]"
+          light ? "hover:bg-[#ECF4FE]" : "hover:bg-white/[0.06]"
         }`}
-        style={{ color: light ? (inside ? "#0B4FB8" : "#334155") : inside ? "#fff" : "rgba(255,255,255,0.80)" }}
+        style={{ color: light ? (inside ? "#0055A1" : "#314155") : inside ? "#fff" : "rgba(255,255,255,0.80)" }}
       >
         <Icon
           size={16}
           strokeWidth={2.2}
           className="shrink-0"
-          style={{ color: light ? (inside ? "#0A6CFF" : "#64748b") : "rgba(255,255,255,0.65)" }}
+          style={{ color: light ? (inside ? "#0076D9" : "#62758a") : "rgba(255,255,255,0.65)" }}
         />
         <span className="flex-1 min-w-0 text-[13.5px] font-medium truncate">{item.label}</span>
         <ChevronDown
@@ -106,11 +106,11 @@ export function RailGroup({
                   aria-current={active ? "page" : undefined}
                   title={c.label}
                   className={`flex items-start gap-2 rounded-lg px-2 py-1.5 text-[12.5px] leading-snug transition-colors ${
-                    light ? "hover:bg-[#EEF4FF]" : "hover:bg-white/[0.06]"
+                    light ? "hover:bg-[#ECF4FE]" : "hover:bg-white/[0.06]"
                   }`}
                   style={
                     light
-                      ? active ? { background: "#0A6CFF", color: "#fff" } : { color: "#475569" }
+                      ? active ? { background: "#0076D9", color: "#fff" } : { color: "#455569" }
                       : active ? { background: "rgba(255,255,255,0.12)", color: "#fff" } : { color: "rgba(255,255,255,0.78)" }
                   }
                 >

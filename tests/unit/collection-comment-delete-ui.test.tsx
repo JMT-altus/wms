@@ -32,8 +32,8 @@ describe("visibility", () => {
     const edit = screen.getByRole("button", { name: "Edit your comment for Alpha Traders" });
     expect(edit.parentElement).toBe(deleteBtn().parentElement);
     expect(screen.getAllByRole("button", { name: /^Delete your comment/ })).toHaveLength(1);
-    expect(deleteBtn().className).toMatch(/B42318/); // red, unlike the blue Edit
-    expect(edit.className).not.toMatch(/B42318/);
+    expect(deleteBtn().className).toMatch(/B42318/i); // its own shade, unlike Edit
+    expect(edit.className).not.toMatch(/B42318/i);
   });
 
   it("a read-only viewer, or someone else, gets no Delete (and no Edit)", () => {

@@ -23,6 +23,8 @@ import {
   appraisalLetterHref,
 } from "@/lib/hr/appraisal-letters";
 import { EXIT_BASE, EXIT_SECTIONS, exitHref } from "@/lib/hr/exit";
+import { PRE_INTERVIEW_BASE, PRE_INTERVIEW_SECTIONS, preInterviewHref } from "@/lib/hr/pre-interview";
+import { POST_INTERVIEW_BASE, POST_INTERVIEW_SECTIONS, postInterviewHref } from "@/lib/hr/post-interview";
 
 export type ModuleId =
   | "wms"
@@ -91,7 +93,7 @@ export const MODULES: ModuleDef[] = [
     icon: "LayoutGrid",
     landing: "/",
     routes: ["/tasks", "/projects", "/weekly-goals", "/inbox", "/archived", "/search", "/documents"],
-    accent: { from: "#0A6CFF", to: "#0047B3", ink: "#0A6CFF" },
+    accent: { from: "#0076D9", to: "#004F94", ink: "#0076D9" },
     items: [
       { href: "/", label: "Dashboard", icon: "LayoutDashboard" },
       // Daily Commitments (/tasks/agenda) is no longer in the menu. The page, its route and its data stay as they
@@ -100,6 +102,8 @@ export const MODULES: ModuleDef[] = [
       { href: "/tasks", label: "Tasks", icon: "ListTodo", taskCount: true, notMatch: ["/tasks/agenda", "/tasks/kanban"] },
       { href: "/tasks/kanban", label: "Kanban", icon: "SquareKanban" },
       { href: "/weekly-goals", label: "Weekly Goals", icon: "Target" },
+      // Outside every module's route prefixes on purpose: any signed-in person may read it.
+      { href: "/glossary", label: "Glossary", icon: "BookOpen" },
       // Admin-only, matching the /archived page's own guard — it redirects
       // non-admins to /tasks, so a pill they can't use would be a dead end.
       {
@@ -142,7 +146,7 @@ export const MODULES: ModuleDef[] = [
     icon: "TrendingUp",
     landing: "/incentive",
     routes: ["/incentive", "/outstanding", "/record-reference", "/participant-breakthrough"],
-    accent: { from: "#6366F1", to: "#3F3FB0", ink: "#4F46E5" },
+    accent: { from: "#446DF1", to: "#2745B0", ink: "#2C4FE5" },
     items: [
       { href: "/incentive", label: "My Incentives", icon: "Award", notMatch: ["/incentive/sales", "/incentive/activity", "/incentive/history", "/incentive/admin", "/incentive/manage", "/incentive/category-a", "/incentive/category-b", "/incentive/category/"] },
       { href: "/incentive/sales", label: "My Sales", icon: "IndianRupee" },
@@ -165,7 +169,7 @@ export const MODULES: ModuleDef[] = [
     icon: "GraduationCap",
     landing: "/training",
     routes: ["/training"],
-    accent: { from: "#0EA5B7", to: "#0B7C8A", ink: "#0B7C8A" },
+    accent: { from: "#419FCF", to: "#30789C", ink: "#30789C" },
     items: [
       // `notMatch` lists every sibling so the Library pill (which sits at the
       // module root) doesn't stay lit on all of them — same pattern as Tasks.
@@ -203,7 +207,7 @@ export const MODULES: ModuleDef[] = [
     routes: ["/masters"],
     // Deliberately the WMS blue over a navy panel: Masters is reference data
     // for the same work, not a separate-feeling product.
-    accent: { from: "#0A6CFF", to: "#0047B3", ink: "#0A47B3" },
+    accent: { from: "#0076D9", to: "#004F94", ink: "#005096" },
     // Empty: Masters renders a left sidebar in its own route group rather than
     // the top pill row, because the list of masters grows (grade, tolerance,
     // condition, size…) and pills stop working past about six.
@@ -222,7 +226,7 @@ export const MODULES: ModuleDef[] = [
     icon: "Target",
     landing: "/targets",
     routes: ["/targets"],
-    accent: { from: "#7C3AED", to: "#4F46E5", ink: "#5B21B6" },
+    accent: { from: "#7C3AED", to: "#2C4FE5", ink: "#5B21B6" },
     // Left rail, same reasoning as Masters — Annual / Quarterly / Monthly /
     // Weekly / Dashboard / Hygiene is already six entries.
     items: [],
@@ -264,7 +268,7 @@ export const MODULES: ModuleDef[] = [
     // The old home under Forms redirects here (next.config.ts), so an old link
     // is judged by this module too.
     routes: ["/collection", "/forms/collection"],
-    accent: { from: "#0EA5B7", to: "#0B6B8A", ink: "#0B6B8A" },
+    accent: { from: "#419FCF", to: "#3A6597", ink: "#3A6597" },
     // Left rail in its own route group, like Masters, Targets and Project
     // Plan. Module access opens the door; what is shown inside is decided by
     // the collection.* Field Permissions, section by section, exactly as
@@ -308,12 +312,40 @@ export const MODULES: ModuleDef[] = [
       // Shown only with the existing salary slip template permission; the page, save and preview check it again (with the module).
       { href: "/salary-slip/template", label: "Salary Slip Template", icon: "ScrollText", requires: "salary.slip.template" },
       {
+        href: PRE_INTERVIEW_BASE,
+        label: "Pre-Interview",
+        icon: "Contact",
+        requires: "hr.manage",
+        children: PRE_INTERVIEW_SECTIONS.map((s) => ({
+          href: preInterviewHref(s.slug),
+          label: s.label,
+          icon: "ListChecks",
+          num: null,
+        })),
+      },
+      {
+        href: POST_INTERVIEW_BASE,
+        label: "Post-Interview",
+        icon: "ScrollText",
+        requires: "hr.manage",
+        children: POST_INTERVIEW_SECTIONS.map((s) => ({
+          href: postInterviewHref(s.slug),
+          label: s.label,
+          icon: "ListChecks",
+          num: s.num,
+        })),
+      },
+      {
         href: POST_APPOINTMENT_BASE,
         label: "Post-Appointment",
         icon: "ListChecks",
         children: POST_APPOINTMENT_SECTIONS.map((s) => ({
           href: postAppointmentHref(s.slug),
           label: s.label,
+          // Everyone fills their own onboarding form; the rest is about other people.
+          requires: s.slug === "onboarding-form" ? undefined : "hr.manage",
+          // The company's numbering: 2–8; Candidate Records and the Onboarding Form carry none.
+          num: s.slug === "candidate-records" || s.slug === "onboarding-form" ? null : undefined,
           icon: "ListChecks",
         })),
       },
@@ -321,9 +353,12 @@ export const MODULES: ModuleDef[] = [
         href: DURING_EMPLOYMENT_BASE,
         label: "During Employment",
         icon: "Users",
-        children: DURING_EMPLOYMENT_SECTIONS.map((s) => ({
+        children: DURING_EMPLOYMENT_SECTIONS.map((s, i) => ({
           href: duringEmploymentHref(s.slug),
           label: s.label,
+          requires: s.slug === "declaration-status" || s.slug === "induction" ? undefined : "hr.manage",
+          // Numbering carries on from Post-Appointment: 9–13, after the two unnumbered entries.
+          num: i < 2 ? null : String(i + 7),
           icon: "ListChecks",
         })),
       },
@@ -334,6 +369,7 @@ export const MODULES: ModuleDef[] = [
         children: APPRAISAL_LETTER_SECTIONS.map((s) => ({
           href: appraisalLetterHref(s.slug),
           label: s.label,
+          requires: "hr.manage",
           icon: "ListChecks",
           num: s.num,
         })),
@@ -345,10 +381,20 @@ export const MODULES: ModuleDef[] = [
         children: EXIT_SECTIONS.map((s) => ({
           href: exitHref(s.slug),
           label: s.label,
+          requires: "hr.manage",
           icon: "ListChecks",
           num: s.num,
         })),
       },
+      { href: "/hr/dashboard", label: "HR Dashboard", icon: "LayoutDashboard", requires: "hr.manage" },
+      { href: "/hr/directory", label: "Directory", icon: "Users", requires: "hr.manage" },
+      { href: "/hr/holidays", label: "Holiday List", icon: "CalendarDays" },
+      { href: "/hr/records", label: "HR Record", icon: "Contact", requires: "hr.manage" },
+      { href: "/hr/address-book", label: "Address Book", icon: "BookOpen", requires: "hr.manage" },
+      { href: "/hr/assets", label: "Asset Register", icon: "FolderKanban", requires: "hr.manage" },
+      { href: "/hr/kpi", label: "KPI Management", icon: "Target", requires: "hr.manage" },
+      { href: "/hr/filled-forms", label: "All Filled Forms", icon: "ListTodo", requires: "hr.manage" },
+      { href: "/hr/backup", label: "Records Backup", icon: "Archive", requires: "hr.manage" },
     ],
   },
 ];

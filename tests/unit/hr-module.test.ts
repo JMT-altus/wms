@@ -17,7 +17,7 @@ const read = (p: string) => readFileSync(root(p), "utf8");
 describe("the HR module", () => {
   const hr = MODULES.find((m) => m.id === "hr")!;
 
-  it("is registered once, last, as HR and Salary, with Policies, HR Help Desk, Attendance Import, Attendance Correction, Attendance Report, Salary, then the Post-Appointment, During Employment, Appraisal Letters and Exit groups", () => {
+  it("is registered once, last, as HR and Salary, with Policies, HR Help Desk, Attendance Import, Attendance Correction, Attendance Report, Salary, then the Pre-Interview to Exit groups and the HR tools", () => {
     expect(MODULE_IDS.filter((id) => id === "hr")).toHaveLength(1);
     expect(MODULES[MODULES.length - 1]!.id).toBe("hr");
     expect(hr.label).toBe("HR and Salary");
@@ -29,10 +29,21 @@ describe("the HR module", () => {
       ["Attendance Report", "/attendance/dashboard"],
       ["Salary", "/salary"],
       ["Salary Slip Template", "/salary-slip/template"],
+      ["Pre-Interview", "/hr/pre-interview"],
+      ["Post-Interview", "/hr/post-interview"],
       ["Post-Appointment", "/hr/post-appointment"],
       ["During Employment", "/hr/during-employment"],
       ["Appraisal Letters", "/hr/appraisal-letters"],
       ["Exit", "/hr/exit"],
+      ["HR Dashboard", "/hr/dashboard"],
+      ["Directory", "/hr/directory"],
+      ["Holiday List", "/hr/holidays"],
+      ["HR Record", "/hr/records"],
+      ["Address Book", "/hr/address-book"],
+      ["Asset Register", "/hr/assets"],
+      ["KPI Management", "/hr/kpi"],
+      ["All Filled Forms", "/hr/filled-forms"],
+      ["Records Backup", "/hr/backup"],
     ]);
     expect(hr.landing).toBe("/hr/policies");
     // Not hidden: it gets a hub tile like the other modules.

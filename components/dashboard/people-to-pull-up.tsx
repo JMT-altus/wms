@@ -28,7 +28,7 @@ const COLS: { key: Exclude<SortKey, "score" | "name">; label: string }[] = [
 
 function Figure({ value, tone }: { value: number; tone?: "red" | "amber" }) {
   const color =
-    value === 0 ? "#b4bcc9" : tone === "red" ? "#dc2626" : tone === "amber" ? "#d97706" : "var(--color-ink-strong)";
+    value === 0 ? "#b2bdc8" : tone === "red" ? "#dc2626" : tone === "amber" ? "#d97706" : "var(--color-ink-strong)";
   return (
     <span className="text-[16px] font-bold tabular-nums" style={{ ...MONO, color }}>
       {value}
@@ -43,7 +43,7 @@ function cell(r: Row, key: (typeof COLS)[number]["key"]) {
   return r.onTimePct == null ? null : (
     <span
       className="text-[14px] font-bold tabular-nums"
-      style={{ ...MONO, color: r.onTimePct < 50 ? "#b91c1c" : "#0B4FB8" }}
+      style={{ ...MONO, color: r.onTimePct < 50 ? "#b91c1c" : "#0055A1" }}
     >
       {r.onTimePct}%
     </span>
@@ -115,7 +115,7 @@ export function PeopleToPullUp({ rows }: { rows: DashboardInsights["pullUp"] }) 
         style={{
           background: "#ffffff",
           border: "1px solid var(--color-hairline-strong)",
-          boxShadow: "0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.16)",
+          boxShadow: "0 1px 2px rgba(10, 24, 42, 0.05), 0 8px 24px -16px rgba(10, 24, 42, 0.16)",
         }}
       >
         {sorted.length === 0 ? (
@@ -157,7 +157,7 @@ export function PeopleToPullUp({ rows }: { rows: DashboardInsights["pullUp"] }) 
                         open(r.employeeId);
                       }
                     }}
-                    className="cursor-pointer border-b border-[#EEF1F6] last:border-b-0 hover:bg-[#F7F9FD]"
+                    className="cursor-pointer border-b border-[#EDF2F6] last:border-b-0 hover:bg-[#F6FAFD]"
                   >
                     <td className="px-4 py-2 whitespace-nowrap">
                       <span className="inline-flex items-center gap-3">
