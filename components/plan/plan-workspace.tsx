@@ -161,7 +161,7 @@ export function PlanWorkspace({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Local search — projects, milestones, results, actions"
             aria-label="Search the plan"
-            className="w-full rounded-lg pl-9 pr-3 h-8 text-[13px] outline-none transition-colors duration-150 hover:border-[#B7C7D7] focus:border-[#003669] focus:shadow-[0_0_0_3px_rgba(0,54,105,0.14)] motion-reduce:transition-none"
+            className="w-full rounded-lg pl-9 pr-3 h-9 text-[13px] outline-none transition-colors duration-150 hover:border-[#B7C7D7] focus:border-[#003669] focus:shadow-[0_0_0_3px_rgba(0,54,105,0.14)] motion-reduce:transition-none"
             style={{
               background: "#FFFFFF",
               border: `1px solid ${PLAN_EDGE}`,

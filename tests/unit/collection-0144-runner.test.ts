@@ -23,7 +23,8 @@ const P = S44.pins;
 const MIGRATION = "ALTER TABLE never_run ADD COLUMN n int;";
 const target = { id: "0144", fingerprint: R.PRODUCTION_FINGERPRINT, pins: P };
 const ROOT = resolve(__dirname, "../..");
-const src = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
+// Line endings are normalised: a Windows checkout has CRLF, the expected text has LF.
+const src = (p: string) => readFileSync(resolve(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /** A connection that declares no savepoint, recording every statement it is asked to run. */
 const bareRecording = (calls: string[]): R.Exec => ({

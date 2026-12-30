@@ -54,7 +54,7 @@ describe("AttendanceOverview", () => {
     // Four cards fill the grid exactly (4 across on wide screens, 2 × 2 below): no empty cell.
     expect(container.querySelectorAll("article.att-kpi")).toHaveLength(4);
     expect(container.querySelector("article.att-kpi")!.parentElement!.className).toMatch(/lg:grid-cols-4/);
-    expect(container.querySelector("article.att-kpi")!.parentElement!.className).toMatch(/sm:grid-cols-2/);
+    expect(container.querySelector("article.att-kpi")!.parentElement!.className).toMatch(/(^| )grid-cols-2( |$)/);
     // 1 absent day + a half day lost.
     expect(screen.getByText("1.5 days")).toBeTruthy();
   });

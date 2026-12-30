@@ -45,7 +45,7 @@ const OTHER = entry("o1", "emp-o", "Left voicemail.", 3);
 const HISTORY = [REVIEWER, WRITER, OTHER];
 const PLAIN_COMPACT = "block border-b border-hairline py-1 last:border-b-0";
 
-const PLAIN_FULL = "grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[13px]";
+const PLAIN_FULL = "grid grid-cols-[auto_1fr] gap-x-2 text-[12.5px] leading-tight";
 
 // The row shows only the latest comment; the complete history is behind "See all comments". `item` looks in a
 // given scope so the latest comment (present in the row AND the dialog) is never matched twice.
@@ -98,7 +98,7 @@ describe("the escalation reviewer's comments are yellow for every viewer; others
     expect(dl.className).toContain(REVIEWER_COMMENT_CLASS);
     cleanup();
     const plain = render(<CommentAudit entry={WRITER} variant="full" />).container.querySelector("[data-comment-audit='full']")!;
-    expect(plain.className).toBe("grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[13px]");
+    expect(plain.className).toBe("grid grid-cols-[auto_1fr] gap-x-2 text-[12.5px] leading-tight");
   });
 
   it("the shared list (commitments page, popups) highlights the same way", () => {
