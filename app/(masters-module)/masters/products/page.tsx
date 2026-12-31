@@ -1,20 +1,14 @@
-import { listCategories, listProducts, listSkus } from "@/lib/queries/master-data";
-import { ProductMasterTabs } from "@/components/masters/product-master-tabs";
+import { getCurrentEmployee } from "@/lib/auth/current";
+import { ProductMasterScreen } from "@/components/masters/product-master/screen";
+import type { Query } from "@/lib/products/filters";
 
 export const dynamic = "force-dynamic";
 
 /**
- * No page header component: the reference layout puts the title inline with
- * search, sort and the actions, so the table owns it (`title` prop).
- *
- * Products lead; Category and SKU sit behind tabs on the same screen — the
- * same component Admin & Master Setup renders, so the two never diverge.
+ * Product Master in the Masters module (the layout checks the module grant).
+ * Category, SKU and import controls show only to admins, who alone may use them.
  */
-export default async function ProductMasterPage() {
-  const [products, categories, skus] = await Promise.all([
-    listProducts(),
-    listCategories(),
-    listSkus(),
-  ]);
-  return <ProductMasterTabs products={products} categories={categories} skus={skus} />;
+export default async function ProductMasterPage({ searchParams }: { searchParams: Promise<Query> }) {
+  const me = await getCurrentEmployee();
+  return <ProductMasterScreen query={await searchParams} isAdmin={!!me?.isAdmin} path="/masters/products" />;
 }

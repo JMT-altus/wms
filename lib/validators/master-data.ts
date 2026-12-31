@@ -151,20 +151,34 @@ export type CustomerInput = z.input<typeof CustomerSchema>;
 /* ── Masters module (/masters) ───────────────────────────────────────────── */
 
 /**
- * The Masters screens edit a SUBSET of the same rows /master-setup edits, so
- * they get their own narrow schemas and their save actions write only these
- * columns.
- *
- * Reusing ProductSchema/CustomerSchema here would look tidier and be wrong: a
- * form that never renders `brand` still submits it as undefined, the schema
- * normalises that to null, and saving a product from /masters would silently
- * blank the brand somebody set in /master-setup. Narrow schema, narrow write.
+ * The Product Master form. Only `name` and `isActive` are always present; every
+ * other field is written ONLY when the caller sends it, so a screen that shows
+ * four columns (the grid) can never blank the ones it doesn't show.
  */
+const optionalText = (max: number) =>
+  z.string().trim().max(max).transform((v) => v || null).nullable().optional();
+
 export const MasterProductSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200),
-  code: emptyToNull(60),
-  specification: emptyToNull(2000),
   isActive: z.boolean().default(true),
+  code: optionalText(60),
+  specification: optionalText(2000),
+  description: optionalText(2000),
+  categoryId: z.union([z.literal(""), z.string().uuid("Not a valid category")]).transform((v) => v || null).nullable().optional(),
+  brand: optionalText(120),
+  hp: z
+    .union([z.string(), z.number()])
+    .transform((v) => (`${v}`.trim() === "" ? null : Number(v)))
+    .refine((v) => v === null || (Number.isFinite(v) && v >= 0 && v < 1e8), { message: "HP must be a number, 0 or more" })
+    .nullable()
+    .optional(),
+  powerRating: optionalText(60),
+  flangeType: z.union([z.literal(""), z.enum(FLANGE_TYPES)]).transform((v) => v || null).nullable().optional(),
+  kvh: optionalText(60),
+  tallyName: optionalText(200),
+  alias: optionalText(200),
+  mailingName: optionalText(200),
+  hsnCode: optionalText(20),
 });
 export type MasterProductInput = z.input<typeof MasterProductSchema>;
 

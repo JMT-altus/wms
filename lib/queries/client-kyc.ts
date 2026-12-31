@@ -399,12 +399,16 @@ export interface ProductOption {
   categoryId: string | null;
 }
 
-/** Active products, for the Commercial & Credit "Product Types" pill grid. */
+/**
+ * Active products, for the Commercial & Credit "Product Types" pill grid.
+ * Product types are the entries made by hand; the thousands of Tally stock
+ * items (0149) are catalogue lines, not types.
+ */
 export async function listActiveProductOptions(): Promise<ProductOption[]> {
   return db
     .select({ id: products.id, name: products.name, categoryId: products.categoryId })
     .from(products)
-    .where(eq(products.isActive, true))
+    .where(and(eq(products.isActive, true), isNull(products.tallyGuid)))
     .orderBy(asc(products.name));
 }
 

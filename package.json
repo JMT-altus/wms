@@ -26,6 +26,7 @@
     "dev:full": "concurrently -k -n web,emul \"pnpm dev\" \"pnpm emul\"",
     "bootstrap-admin": "tsx --env-file=.env.bootstrap scripts/bootstrap-admin.ts",
     "import:legacy": "tsx --env-file=.env.local scripts/import-legacy.ts",
+    "product-master:import": "tsx --env-file=.env.local scripts/product-master/import-tally.ts",
     "gen:icons": "python scripts/gen-pwa-icons.py",
     "setup:local-postgres": "tsx --env-file=.env.local scripts/setup-local-postgres.ts",
     "setup:local": "pnpm setup:local-postgres && pnpm db:migrate",

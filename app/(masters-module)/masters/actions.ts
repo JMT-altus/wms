@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { customerMasters, customerSalesLines, importBatches, products, settingsEvents } from "@/db/schema";
+import { customerMasters, customerSalesLines, importBatches, productCategories, products, settingsEvents } from "@/db/schema";
 import type { Employee } from "@/db/schema";
 import { getCurrentEmployee } from "@/lib/auth/current";
 import { canAccessModule } from "@/lib/auth/module-access";
@@ -31,6 +31,10 @@ import {
   SHEET_NAMES,
   type SheetRow,
 } from "@/lib/masters/customer-workbook";
+
+import { cannotDelete, friendlyDbError, productBlockers } from "@/lib/products/references";
+import { categoryIdsByName } from "@/lib/products/category-names";
+import { getProduct, productOptions, type ProductDetail } from "@/lib/queries/product-catalogue";
 
 export type Result = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -62,13 +66,13 @@ function revalidateMasters(): void {
  */
 type Denied = { ok: false; error: string };
 
-async function guard(): Promise<{ me: Employee } | { error: Denied }> {
+async function guard(kind: "read" | "write" = "write"): Promise<{ me: Employee } | { error: Denied }> {
   const me = await getCurrentEmployee();
   if (!me || !me.isActive) return { error: { ok: false, error: "Please sign in again." } };
   if (!(await canAccessModule("masters"))) {
     return { error: { ok: false, error: "You don't have access to Masters." } };
   }
-  const limited = rateLimitOrError(me.id, "write");
+  const limited = kind === "write" ? rateLimitOrError(me.id, "write") : null;
   if (limited) return { error: limited };
   return { me };
 }
@@ -94,51 +98,77 @@ export async function saveMasterProduct(id: string | null, input: unknown): Prom
 
   const parsed = MasterProductSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: zodError(parsed.error) };
-  const v = parsed.data;
+  const { hp, ...rest } = parsed.data;
+  if (id && !isUuid(id)) return { ok: false, error: "Invalid id." };
+  // Only the keys the caller sent are written (see MasterProductSchema).
+  const values = Object.fromEntries(
+    Object.entries({ ...rest, hp: hp === undefined || hp === null ? hp : String(hp) }).filter(([, v]) => v !== undefined),
+  ) as unknown as typeof products.$inferInsert;
 
   try {
+    // Two products with one name make Sales Order matching ambiguous. An existing
+    // duplicate can still be edited; a new one can't be made.
+    const [before] = id ? await db.select({ name: products.name }).from(products).where(eq(products.id, id)) : [];
+    if (id && !before) return { ok: false, error: "That product no longer exists." };
+    if (!before || before.name.trim().toLowerCase() !== values.name.toLowerCase()) {
+      const [twin] = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(sql`lower(btrim(${products.name})) = ${values.name.toLowerCase()}`)
+        .limit(1);
+      if (twin && twin.id !== id) return { ok: false, error: "A product with that name already exists." };
+    }
     if (id) {
-      if (!isUuid(id)) return { ok: false, error: "Invalid id." };
-      // Only the four columns this screen owns — a product may also carry a
-      // category, brand, HP and Tally name set from /master-setup, and this
-      // form never renders them, so it must not write them.
-      await db
-        .update(products)
-        .set({
-          name: v.name,
-          code: v.code,
-          specification: v.specification,
-          isActive: v.isActive,
-          updatedAt: new Date(),
-        })
-        .where(eq(products.id, id));
+      await db.update(products).set({ ...values, updatedAt: new Date() }).where(eq(products.id, id));
       return { ok: true, id };
     }
     const [row] = await db
       .insert(products)
-      .values({ ...v, createdById: g.me.id })
+      .values({ ...values, createdById: g.me.id })
       .returning({ id: products.id });
     return { ok: true, id: row?.id };
   } catch (err) {
-    return { ok: false, error: dbError(err, "product code") };
+    return { ok: false, error: friendlyDbError(err, "product code") };
   } finally {
     revalidateMasters();
   }
 }
 
+export async function setMasterProductActive(id: string, isActive: boolean): Promise<Result> {
+  if (!isUuid(id)) return { ok: false, error: "Invalid id." };
+  const g = await guard();
+  if ("error" in g) return g.error;
+  await db.update(products).set({ isActive: isActive === true, updatedAt: new Date() }).where(eq(products.id, id));
+  revalidateMasters();
+  return { ok: true, id };
+}
+
+/** Deletes only a product nothing points at; anything else is deactivated instead. */
 export async function deleteMasterProduct(id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid id." };
   const g = await guard();
   if ("error" in g) return g.error;
   try {
+    const why = await productBlockers(id);
+    if (why.length) return { ok: false, error: cannotDelete("product", why) };
     await db.delete(products).where(eq(products.id, id));
   } catch (err) {
-    // A product referenced by a SKU or a customer mapping can't be removed —
-    // say so instead of surfacing a raw FK violation.
-    return { ok: false, error: dbError(err, "product") };
+    return { ok: false, error: friendlyDbError(err, "product") };
   }
   revalidateMasters();
   return { ok: true };
+}
+
+export async function getMasterProduct(id: string): Promise<ProductDetail | null> {
+  const g = await guard("read");
+  if ("error" in g || !isUuid(id)) return null;
+  return getProduct(id);
+}
+
+export async function searchProductOptions(q: string): Promise<{ id: string; name: string }[]> {
+  const g = await guard("read");
+  if ("error" in g) return [];
+  return productOptions(String(q ?? "").trim().slice(0, 100));
 }
 
 /* ── Customer Master ─────────────────────────────────────────────────────── */
@@ -293,6 +323,8 @@ export interface BulkUploadResult {
   skippedMissing: number;
   skippedDuplicate: number;
   unmatchedReps: number;
+  /** Products only: rows whose category name matched none (or more than one). */
+  unmatchedCategory?: number;
 }
 
 const MAX_ROWS = 5000;
@@ -337,6 +369,7 @@ export async function bulkUploadMasters(input: {
   const key = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
   let imported = 0;
   let skippedDuplicate = 0;
+  let unmatchedCategory = 0;
   const unmatchedReps = 0;
 
   try {
@@ -346,7 +379,8 @@ export async function bulkUploadMasters(input: {
     const names = new Set(existing.map((r) => key(r.name)));
     const codes = new Set(existing.map((r) => key(r.code)).filter(Boolean));
 
-    const values: { name: string; code: string | null; specification: string | null; createdById: string }[] = [];
+    const categoryIds = categoryIdsByName(await db.select({ id: productCategories.id, name: productCategories.name }).from(productCategories));
+    const values: (typeof products.$inferInsert)[] = [];
     for (const row of usable) {
       const name = row.name!.slice(0, 200);
       const code = row.code ? row.code.slice(0, 60) : null;
@@ -354,12 +388,17 @@ export async function bulkUploadMasters(input: {
         skippedDuplicate++;
         continue;
       }
+      if (row.category && !categoryIds.get(key(row.category))) unmatchedCategory++;
       names.add(key(name));
       if (code) codes.add(key(code));
       values.push({
         name,
         code,
         specification: row.specification ? row.specification.slice(0, 2000) : null,
+        categoryId: row.category ? (categoryIds.get(key(row.category)) ?? null) : null,
+        brand: row.brand?.slice(0, 120) || null,
+        hsnCode: row.hsnCode?.slice(0, 20) || null,
+        tallyName: row.tallyName?.slice(0, 200) || null,
         createdById: g.me.id,
       });
     }
@@ -395,11 +434,12 @@ export async function bulkUploadMasters(input: {
         createdById: g.me.id,
       })
       .catch(() => {});
-    return { ok: false, error: `Import failed after ${imported} rows: ${(err as Error).message}` };
+    console.error("[product bulk upload]", err);
+    return { ok: false, error: "The import failed and was stopped. Check the file for duplicate codes and try again." };
   }
 
   revalidateMasters();
-  return { ok: true, imported, skippedMissing, skippedDuplicate, unmatchedReps };
+  return { ok: true, imported, skippedMissing, skippedDuplicate, unmatchedReps, unmatchedCategory };
 }
 
 /* ── Customer Master bulk upload (3-sheet workbook) ──────────────────────── */

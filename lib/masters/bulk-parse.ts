@@ -48,6 +48,10 @@ export const BULK_FIELDS: Record<BulkTarget, BulkField[]> = {
     { key: "name", label: "Name", aliases: ["product", "productname", "item", "itemname"], required: true },
     { key: "code", label: "Code", aliases: ["productcode", "itemcode", "sku", "partno", "partnumber"] },
     { key: "specification", label: "Specification", aliases: ["spec", "specs", "specification", "description", "details"] },
+    { key: "category", label: "Category", aliases: ["productcategory", "group", "stockgroup"] },
+    { key: "brand", label: "Brand", aliases: ["make", "manufacturer"] },
+    { key: "hsnCode", label: "HSN Code", aliases: ["hsn"] },
+    { key: "tallyName", label: "Tally Item Name", aliases: ["tallyname", "tallyitem"] },
   ],
   customers: [
     { key: "name", label: "Name", aliases: ["customer", "customername", "party", "partyname", "account"], required: true },

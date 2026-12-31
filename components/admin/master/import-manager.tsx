@@ -56,6 +56,7 @@ const TARGET_FIELDS: Record<ImportTarget, { key: string; label: string; required
     { key: "tallyGroup", label: "Tally group" },
   ],
   products: [
+    { key: "category", label: "Product category" },
     { key: "name", label: "Product name", required: true },
     { key: "code", label: "Code" },
     { key: "brand", label: "Brand" },

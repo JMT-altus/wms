@@ -1137,7 +1137,7 @@ export async function updateClientProducts(id: string, names: unknown): Promise<
     const active = await db
       .select({ id: products.id, name: products.name })
       .from(products)
-      .where(eq(products.isActive, true));
+      .where(and(eq(products.isActive, true), isNull(products.tallyGuid)));
     const ids = active.filter((p) => wanted.has(p.name.toLowerCase())).map((p) => p.id);
 
     await db.transaction(async (tx) => {

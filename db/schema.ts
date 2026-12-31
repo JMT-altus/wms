@@ -4415,6 +4415,16 @@ export const shareRatings = pgTable(
 // so legacy Tally/Sheets rows import without tripping validation.
 // ════════════════════════════════════════════════════════════════════════════
 
+/** 0149 — Tally Stock Categories: a second classification beside the Stock Group tree. */
+export const tallyStockCategories = pgTable("tally_stock_categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  parentId: uuid("parent_id").references((): AnyPgColumn => tallyStockCategories.id, { onDelete: "set null" }),
+  tallyGuid: text("tally_guid").notNull().unique("tally_stock_categories_guid_uq"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const productCategories = pgTable(
   "product_categories",
   {
@@ -4428,6 +4438,7 @@ export const productCategories = pgTable(
     description: text("description"),
     sortOrder: integer("sort_order").notNull().default(100),
     isActive: boolean("is_active").notNull().default(true),
+    tallyGuid: text("tally_guid"),
     createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -4462,6 +4473,15 @@ export const products = pgTable(
     /** Escape hatch for attributes we haven't given a column. */
     attributes: jsonb("attributes").notNull().$type<Record<string, string>>().default({}),
     tallyName: text("tally_name"),
+    /** 0149 — set on rows that came from the Tally Stock Item Master. */
+    tallyGuid: text("tally_guid"),
+    stockCategoryId: uuid("stock_category_id").references(() => tallyStockCategories.id, { onDelete: "set null" }),
+    alias: text("alias"),
+    mailingName: text("mailing_name"),
+    hsnCode: text("hsn_code"),
+    hsnDescription: text("hsn_description"),
+    gstApplicable: boolean("gst_applicable"),
+    gstSupplyType: text("gst_supply_type"),
     isActive: boolean("is_active").notNull().default(true),
     createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -4480,12 +4500,13 @@ export const productSkus = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     productId: uuid("product_id")
       .notNull()
-      .references(() => products.id, { onDelete: "cascade" }),
+      .references(() => products.id, { onDelete: "restrict" }),
     skuCode: text("sku_code").notNull(),
     variantLabel: text("variant_label"),
     uom: text("uom").notNull().default("Nos"),
     listRate: numeric("list_rate", { precision: 14, scale: 2 }),
     tallyItemName: text("tally_item_name"),
+    tallyGuid: text("tally_guid"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -4950,10 +4971,26 @@ export const importBatches = pgTable(
     status: text("status").$type<"draft" | "applied" | "failed">().notNull().default("draft"),
     mapping: jsonb("mapping").notNull().$type<Record<string, string>>().default({}),
     error: text("error"),
+    /** 0149 — the detailed result of a run. */
+    summary: jsonb("summary").$type<Record<string, unknown>>(),
     createdById: uuid("created_by_id").references(() => employees.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("import_batches_created_idx").on(t.createdAt)],
+);
+
+/** 0149 — each imported stock item's source row and the values the import last wrote. Server-only. */
+export const productTallyRecords = pgTable(
+  "product_tally_records",
+  {
+    tallyGuid: text("tally_guid").primaryKey(),
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    raw: jsonb("raw").notNull().$type<Record<string, unknown>>().default({}),
+    applied: jsonb("applied").notNull().$type<Record<string, unknown>>().default({}),
+    batchId: uuid("batch_id").references(() => importBatches.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("product_tally_records_product_idx").on(t.productId)],
 );
 
 export const tallyGroupMappings = pgTable("tally_group_mappings", {

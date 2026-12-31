@@ -144,6 +144,12 @@ function ProductBulkUpload({
         parsed = parseDelimited(await file.text());
       }
 
+      // A Tally stock export here would arrive without SKUs, groups or Tally IDs,
+      // and the real import would then refuse every item as a duplicate name.
+      if (parsed.headers.includes("$GUID") && parsed.headers.includes("$Name")) {
+        setError("This is a Tally export. Close this and use “Import from Tally” at the top of Product Master (admins only).");
+        return;
+      }
       if (parsed.rows.length === 0) {
         setError("That file has a header row but no data rows.");
         return;
@@ -241,6 +247,9 @@ function ProductBulkUpload({
               {result.skippedMissing > 0 && <li>{result.skippedMissing} skipped — no Name.</li>}
               {result.skippedDuplicate > 0 && (
                 <li>{result.skippedDuplicate} skipped — that name or code already exists.</li>
+              )}
+              {!!result.unmatchedCategory && (
+                <li>{result.unmatchedCategory} imported without a category — that category name isn&apos;t in the Product Master.</li>
               )}
               {result.unmatchedReps > 0 && (
                 <li>

@@ -24,11 +24,13 @@ import {
   CustomerSchema,
   IncentiveSlabSchema,
   LookupItemSchema,
-  ProductSchema,
   SkuSchema,
   TallyMappingSchema,
 } from "@/lib/validators/master-data";
 import type { ImportSource, ImportTarget } from "@/db/enums";
+
+import { cannotDelete, categoryBlockers, friendlyDbError as dbError, productBlockers, skuBlockers } from "@/lib/products/references";
+import { categoryIdsByName } from "@/lib/products/category-names";
 
 export type Result = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -64,13 +66,6 @@ function zodError(err: unknown): string {
   return issues?.[0]?.message ?? "Please check the values and try again.";
 }
 
-/** Postgres unique-violation → a message naming the field, not the index. */
-function dbError(err: unknown, label: string): string {
-  const e = err as { code?: string; message?: string };
-  if (e?.code === "23505") return `That ${label} is already in use.`;
-  return `Could not save: ${e?.message ?? String(err)}`;
-}
-
 /* ── Categories ──────────────────────────────────────────────────────────── */
 
 export async function saveCategory(id: string | null, input: unknown): Promise<Result> {
@@ -85,6 +80,14 @@ export async function saveCategory(id: string | null, input: unknown): Promise<R
   // principle; the tree builder caps depth so they degrade rather than hang.
   if (id && v.parentId === id) {
     return { ok: false, error: "A category can't be its own parent." };
+  }
+  if (id && v.parentId) {
+    // Walking up from the new parent must not come back to this category.
+    const all = await db.select({ id: productCategories.id, parentId: productCategories.parentId }).from(productCategories);
+    const parentOf = new Map(all.map((c) => [c.id, c.parentId]));
+    for (let at: string | null | undefined = v.parentId, i = 0; at && i <= all.length; at = parentOf.get(at), i++) {
+      if (at === id) return { ok: false, error: "A category can't sit under one of its own sub-categories." };
+    }
   }
 
   try {
@@ -109,54 +112,18 @@ export async function saveCategory(id: string | null, input: unknown): Promise<R
   }
 }
 
+/** Only an empty category can go; one with products or sub-categories is deactivated instead. */
 export async function deleteCategory(id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid id." };
   const { limited } = await guard();
   if (limited) return limited;
-  // Children and products both fall back to NULL rather than cascading — a
-  // mis-click must not take a product catalogue with it.
-  await db.delete(productCategories).where(eq(productCategories.id, id));
-  revalidateMasters();
-  return { ok: true };
-}
-
-/* ── Products ────────────────────────────────────────────────────────────── */
-
-export async function saveProduct(id: string | null, input: unknown): Promise<Result> {
-  const { me, limited } = await guard();
-  if (limited) return limited;
-
-  const parsed = ProductSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: zodError(parsed.error) };
-  const v = parsed.data;
-  const values = { ...v, hp: v.hp === null ? null : String(v.hp) };
-
   try {
-    if (id) {
-      if (!isUuid(id)) return { ok: false, error: "Invalid id." };
-      await db
-        .update(products)
-        .set({ ...values, updatedAt: new Date() })
-        .where(eq(products.id, id));
-      return { ok: true, id };
-    }
-    const [row] = await db
-      .insert(products)
-      .values({ ...values, createdById: me.id })
-      .returning({ id: products.id });
-    return { ok: true, id: row?.id };
+    const why = await categoryBlockers(id);
+    if (why.length) return { ok: false, error: cannotDelete("category", why) };
+    await db.delete(productCategories).where(eq(productCategories.id, id));
   } catch (err) {
-    return { ok: false, error: dbError(err, "product code") };
-  } finally {
-    revalidateMasters();
+    return { ok: false, error: dbError(err, "category") };
   }
-}
-
-export async function deleteProduct(id: string): Promise<Result> {
-  if (!isUuid(id)) return { ok: false, error: "Invalid id." };
-  const { limited } = await guard();
-  if (limited) return limited;
-  await db.delete(products).where(eq(products.id, id));
   revalidateMasters();
   return { ok: true };
 }
@@ -194,7 +161,13 @@ export async function deleteSku(id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid id." };
   const { limited } = await guard();
   if (limited) return limited;
-  await db.delete(productSkus).where(eq(productSkus.id, id));
+  try {
+    const why = await skuBlockers(id);
+    if (why.length) return { ok: false, error: cannotDelete("SKU", why) };
+    await db.delete(productSkus).where(eq(productSkus.id, id));
+  } catch (err) {
+    return { ok: false, error: dbError(err, "SKU") };
+  }
   revalidateMasters();
   return { ok: true };
 }
@@ -535,6 +508,14 @@ export async function runImport(input: ImportRunInput): Promise<
   let skipped = 0;
 
   try {
+    const categoryIds =
+      input.target === "products"
+        ? categoryIdsByName(await db.select({ id: productCategories.id, name: productCategories.name }).from(productCategories))
+        : new Map<string, string>();
+    // A product already in the master under that name is skipped, not doubled.
+    const names = new Set(
+      input.target === "products" ? (await db.select({ name: products.name }).from(products)).map((p) => p.name.trim().toLowerCase()) : [],
+    );
     for (const row of rows) {
       const name = pick(row, "name");
       if (!name) {
@@ -564,9 +545,15 @@ export async function runImport(input: ImportRunInput): Promise<
           .values({ name, code: pick(row, "code"), createdById: me.id })
           .onConflictDoNothing();
       } else if (input.target === "products") {
-        await db
+        if (names.has(name.toLowerCase())) {
+          skipped++;
+          continue;
+        }
+        names.add(name.toLowerCase());
+        const added = await db
           .insert(products)
           .values({
+            categoryId: categoryIds.get((pick(row, "category") ?? "").toLowerCase()) ?? null,
             name,
             code: pick(row, "code"),
             brand: pick(row, "brand"),
@@ -575,7 +562,12 @@ export async function runImport(input: ImportRunInput): Promise<
             tallyName: pick(row, "tallyName"),
             createdById: me.id,
           })
-          .onConflictDoNothing();
+          .onConflictDoNothing()
+          .returning({ id: products.id });
+        if (!added.length) {
+          skipped++;
+          continue;
+        }
       } else {
         // SKUs need a parent product, which a flat sheet rarely carries — so
         // this target is recorded but not auto-inserted. Surfaced honestly
