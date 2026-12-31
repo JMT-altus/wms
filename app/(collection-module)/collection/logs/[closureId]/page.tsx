@@ -7,6 +7,7 @@ import {
   listConfirmationHistory,
   listEscalationHistory,
 } from "@/lib/queries/collection-closures";
+import { listCompanyPayments } from "@/lib/queries/collection-commitment-payments";
 import { listFollowUps } from "@/lib/queries/collection-followups";
 import { inScope } from "@/lib/collections/scope";
 import { collectionScopeFor } from "@/lib/collections/scope-server";
@@ -47,11 +48,12 @@ export default async function CollectionLogPage({ params }: { params: Promise<{ 
     if (found.row && !inScope(scope, found.row.collectionPerson)) return { found: { ...found, row: null }, episodes: [], history: null };
     if (!found.row) return { found, episodes: [], history: null };
     const companyId = found.row.companyId;
-    const [episodes, followUps, confirmations, commitments, escalations] = await Promise.all([
+    const [episodes, followUps, confirmations, commitments, payments, escalations] = await Promise.all([
       listCompanyClosures(viewer, companyId),
       tracker ? listFollowUps() : null,
       tracker ? listConfirmationHistory(tracker, companyId) : null,
       commitmentsViewer ? listCommitmentHistory(commitmentsViewer, companyId) : null,
+      commitmentsViewer ? listCompanyPayments(commitmentsViewer, companyId) : null,
       reviewer ? listEscalationHistory(reviewer, companyId) : null,
     ]);
     const comments = followUps
@@ -67,7 +69,7 @@ export default async function CollectionLogPage({ params }: { params: Promise<{ 
           })),
         }
       : null;
-    const history: LogHistory = { comments, confirmations, commitments, escalations };
+    const history: LogHistory = { comments, confirmations, commitments, payments, escalations };
     return { found, episodes, history };
   })().catch(() => {
     console.error("[collection-logs] could not load a log");

@@ -19,6 +19,8 @@ import { db } from "@/lib/db";
  *     Google Sheets backup is readable by whoever has access to that sheet, so
  *     copying them there would defeat the owner-only rule. If these records
  *     need their own backup, that is a separate, approved destination.
+ *   collection_commitment_payments — money received against those
+ *     commitments: the same restriction, for the same reason.
  *   collection_escalations — the escalation reviewers' queue (who
  *     escalated which company, when, and its closing). Kept out of the general
  *     backup with the commitments it accompanies. (Collection Amount
@@ -27,7 +29,7 @@ import { db } from "@/lib/db";
  * Enforced twice: listBackupTables() leaves them out, and dumpTable() /
  * countRows() refuse them, so no caller can export them by naming them.
  */
-export const BACKUP_EXCLUDED_TABLES: readonly string[] = ["collection_commitments", "collection_escalations"];
+export const BACKUP_EXCLUDED_TABLES: readonly string[] = ["collection_commitments", "collection_commitment_payments", "collection_escalations"];
 
 export const isBackupExcluded = (table: string): boolean => BACKUP_EXCLUDED_TABLES.includes(table.trim().toLowerCase());
 

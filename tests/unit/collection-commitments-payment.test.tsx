@@ -50,6 +50,7 @@ vi.mock("@/lib/auth/capability", () => ({
   getCollectionCapabilities: async () => new Proxy({}, { get: (_t, k: string) => h.caps[k] === true }),
 }));
 vi.mock("@/lib/collections/scope-server", () => ({ collectionScopeFor: async () => h.scope }));
+vi.mock("@/lib/queries/collection-commitment-payments", () => ({ commitmentSettlements: async () => ({ storageReady: true, payments: new Map(), paidDone: new Set() }) }));
 vi.mock("@/lib/queries/collection-commitments", () => ({
   listOwnerCommitments: async () => ({ storageReady: true, rows: [] }),
   latestCommitments: async () => ({ storageReady: true, byCompany: h.latest }),
@@ -99,7 +100,7 @@ const partyRows = buildRows(
 );
 const popup = { rows: partyRows, storageReady: true, canSeeCommitments: true, canEditCommitments: false, canWriteFollowUps: true };
 const workspace = (over: Partial<Parameters<typeof CommitmentsWorkspace>[0]> = {}) =>
-  render(<CommitmentsWorkspace rows={views} today="2026-12-08" showCommitments emptyMessage="none" popup={popup} done={{}} markableIds={[A, B]} {...over} />);
+  render(<CommitmentsWorkspace rows={views} today="2026-12-08" showCommitments emptyMessage="none" popup={popup} markableIds={[A, B]} paymentStorageReady {...over} />);
 const row = (name: string) => screen.getByText(name, { selector: "button, td" }).closest("tr")!;
 
 beforeEach(() => {
@@ -176,30 +177,6 @@ describe("Payment Done — the Tracker's Collection Done, which moves the compan
     await waitFor(() => expect(h.refresh).toHaveBeenCalled());
   });
 
-  it("a company in Collection Logs shows why, who and when, keeps its commitment, has no button and is not overdue or pending", () => {
-    // Both companies are 30 days past a due date; only the one still pending reads as overdue.
-    const overdue = views.map((v) => ({ ...v, due: [{ dueDate: "2026-11-08" }] }));
-    workspace({ rows: overdue, done: { [A]: { label: "Payment done", at: new Date("2026-12-04T09:20:00Z"), byName: "MV" } }, markableIds: [B] });
-    const r = row("Crozair Technicea");
-    expect(r.getAttribute("data-payment")).toBe("done");
-    expect(within(r).getByText("Payment done")).toBeTruthy();
-    expect(within(r).getByText(/In Collection Logs · by MV/)).toBeTruthy();
-    for (const t of ["₹1,45,730", "03/11/26", "BHAVISHA", "Not set"]) expect(within(r).getByText(t)).toBeTruthy(); // the commitment stays
-    expect(within(r).queryByRole("button", { name: /Payment done for/ })).toBeNull();
-    expect(within(r).queryByText("Commitment recorded")).toBeNull();
-    expect(r.textContent).not.toMatch(/Overdue d+ day/);
-    expect(row("Supertech Engineers").getAttribute("data-payment")).toBe("pending");
-    expect(row("Supertech Engineers").textContent).toMatch(/Overdue 30 days/);
-  });
-
-  it("a company the ₹0 upload rule put in Collection Logs is also shown as done, saying why", () => {
-    workspace({ done: { [B]: { label: "₹0 balance", at: new Date("2026-12-03T05:00:00Z"), byName: "Admin" } }, markableIds: [A] });
-    const r = row("Supertech Engineers");
-    expect(r.getAttribute("data-payment")).toBe("done");
-    expect(within(r).getByText("₹0 balance")).toBeTruthy();
-    expect(within(r).queryByRole("button", { name: /Payment done for/ })).toBeNull();
-  });
-
   it("no button without the permission (markableIds empty), or for a company outside the scope", () => {
     workspace({ markableIds: [] });
     expect(screen.queryByRole("button", { name: /Payment done for/ })).toBeNull();
@@ -234,18 +211,17 @@ describe("the Commitments page decides who gets the popup and Payment Done (serv
     h.scope = { kind: "coordinator", label: "BHAVISHA" };
     h.open = { storageReady: true, byCompany: new Map([[B, closed("collection_done", "collection-commitments-payment-done", "MV")]]) };
     await page();
+    // In Collection Logs: not a pending commitment, so neither listed nor counted.
+    expect(screen.queryByText("Supertech Engineers")).toBeNull();
+    expect(screen.getByText("2 companies · ₹16,45,730 committed")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Crozair Technicea" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "A S Enterprises" })).toBeNull(); // Gauri's company: out of scope
     expect(screen.getByRole("button", { name: "Payment done for Crozair Technicea" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Payment done for Supertech Engineers" })).toBeNull(); // already in Collection Logs
     expect(screen.queryByRole("button", { name: "Payment done for A S Enterprises" })).toBeNull(); // out of scope
-    const b = row("Supertech Engineers");
-    expect(b.getAttribute("data-payment")).toBe("done");
-    expect(within(b).getByText("Payment done")).toBeTruthy();
-    expect(within(b).getByText(/In Collection Logs · by MV/)).toBeTruthy();
   });
 
-  it("why a company is in Collection Logs comes from its open closure: Collection Done (Tracker), Payment Done, or a ₹0 upload", async () => {
+  it("whatever put a company in Collection Logs — Collection Done, or a ₹0 upload — it leaves the list and the totals", async () => {
     h.caps = { "collection.commitments.page": true, "collection.commitments.view": true };
     h.open = {
       storageReady: true,
@@ -255,8 +231,9 @@ describe("the Commitments page decides who gets the popup and Payment Done (serv
       ]),
     };
     await page();
-    expect(within(row("Crozair Technicea")).getByText("Collection done")).toBeTruthy();
-    expect(within(row("Supertech Engineers")).getByText("₹0 balance")).toBeTruthy();
+    expect(screen.queryByText("Crozair Technicea")).toBeNull();
+    expect(screen.queryByText("Supertech Engineers")).toBeNull();
+    expect(screen.getByText("1 company · ₹15,00,000 committed")).toBeTruthy();
     expect(row("A S Enterprises").getAttribute("data-payment")).toBe("pending");
   });
 
@@ -268,12 +245,12 @@ describe("the Commitments page decides who gets the popup and Payment Done (serv
     expect(screen.getByText("Crozair Technicea")).toBeTruthy();
   });
 
-  it("before Collection Logs storage exists there is no payment status and no button (nothing to move into)", async () => {
+  it("before Collection Logs storage exists there is no button (nothing to move into)", async () => {
     h.caps = { "collection.commitments.page": true, "collection.commitments.view": true, "collection.view": true, "collection.done.set": true };
     h.open = { storageReady: false, byCompany: new Map() };
     await page();
-    expect(document.querySelector("[data-payment]")).toBeNull();
     expect(screen.queryByRole("button", { name: /Payment done for/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Partial payment received/ })).toBeNull();
   });
 
   it("the page itself still needs collection.commitments.page", async () => {

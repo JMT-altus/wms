@@ -111,7 +111,7 @@ describe("pins, files and the sequence", () => {
     expect(S44.predecessor).toBe("0143_salary_slip_templates.sql");
     // 0145 (Customer Master import and duplicate flags) and 0146 (Vendor Master) need nothing from 0144 and are each
     // applied by hand, as one file.
-    expect(FILES.filter((f) => f > S44.files.migration)).toEqual(["0145_customer_import_duplicates.sql", "0146_vendor_master.sql", "0147_hr_module.sql"]);
+    expect(FILES.filter((f) => f > S44.files.migration)).toEqual(["0145_customer_import_duplicates.sql", "0146_vendor_master.sql", "0147_hr_module.sql", "0148_collection_commitment_payments.sql"]);
     expect(FILES[FILES.indexOf(S44.predecessor) + 1]).toBe(S44.files.migration);
     expect(c44.PRODUCTION).toEqual({ ledger: { before: 156, after: 157, names: R.ledgerNames(BEFORE_0144) }, tables: { before: 175, after: 175 }, role: true, serverVersionNum: 170006, port: "6543" });
     expect(BEFORE_0144).toHaveLength(156);

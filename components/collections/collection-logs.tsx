@@ -7,6 +7,7 @@ import { formatInrExact } from "@/lib/collections/money";
 import { CommentAudit, type CommentEntry } from "@/components/collections/comment-list";
 import { COLLECTION_DONE_SOURCE } from "@/lib/collections/balances/closures";
 import type { ClosureRow, CommitmentHistoryRow, ConfirmationHistoryRow, EscalationHistoryRow } from "@/lib/queries/collection-closures";
+import type { PaymentEntry } from "@/lib/queries/collection-commitment-payments";
 
 /**
  * Collection Logs — READ-ONLY views of closure episodes (migrations 0119 and
@@ -176,6 +177,8 @@ export interface LogHistory {
   comments: { storageReady: boolean; entries: CommentEntry[] } | null;
   confirmations: { storageReady: boolean; rows: ConfirmationHistoryRow[] } | null;
   commitments: { storageReady: boolean; rows: CommitmentHistoryRow[] } | null;
+  /** Payments received against commitments (collection.commitments.view, like the commitments). */
+  payments?: { storageReady: boolean; rows: PaymentEntry[] } | null;
   escalations: { storageReady: boolean; reasonStorageReady: boolean; rows: EscalationHistoryRow[] } | null;
 }
 
@@ -184,7 +187,7 @@ const CONFIRMATION_LABEL = { yes: "Yes", no: "No" } as const;
 
 /** One closure episode and the company's existing history. Read-only. */
 export function CollectionLogDetail({ closure, episodes, history }: { closure: ClosureRow; episodes: ClosureRow[]; history: LogHistory }) {
-  const { comments, confirmations, commitments, escalations } = history;
+  const { comments, confirmations, commitments, payments, escalations } = history;
   return (
     <div>
       <Section title="Closure" testId="closure">
@@ -303,6 +306,28 @@ export function CollectionLogDetail({ closure, episodes, history }: { closure: C
                   <span className="text-ink-subtle">
                     {" "}
                     · recorded by {by(c.recordedByName)} · <span className="tabular-nums">{istDateTime(c.recordedAt)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      )}
+
+      {payments && (
+        <Section title="Payments received" testId="payments">
+          {!payments.storageReady ? (
+            <Empty>Payment storage isn&apos;t set up yet (migration 0148 is pending).</Empty>
+          ) : payments.rows.length === 0 ? (
+            <Empty>No payments recorded.</Empty>
+          ) : (
+            <ul className="text-[13px]">
+              {payments.rows.map((p) => (
+                <li key={p.id} className="border-b border-hairline py-1 last:border-b-0">
+                  <span className="font-semibold tabular-nums">{exactAmount(p.amount)}</span>
+                  <span className="text-ink-subtle">
+                    {" "}
+                    · <span className="tabular-nums">{istDateTime(p.recordedAt)}</span> · recorded by {by(p.recordedByName)} · collection person {p.collectionPerson ?? "Unassigned"}
                   </span>
                 </li>
               ))}

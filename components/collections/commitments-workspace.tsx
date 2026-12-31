@@ -5,10 +5,11 @@ import type { PartyRow } from "@/lib/collections/derive";
 import type { TransactionSourceInfo } from "@/lib/collections/source";
 import { CommitmentsTable, type CommitmentView } from "@/components/collections/commitments-table";
 import { PartyDetailDialog } from "@/components/collections/party-detail-dialog";
-import { markRowStyle, useMarkRunner } from "@/components/collections/mark-controls";
+import { useMarkRunner } from "@/components/collections/mark-controls";
 
 /**
- * The Commitments page's interactive part: the commitments table, the Collection Tracker's own company popup
+ * The Commitments page's interactive part: the expected-payment periods, the commitments table with its payment
+ * controls, the Collection Tracker's own company popup
  * (PartyDetailDialog, the same component and props the Tracker uses), and Payment Done — the Tracker's Collection
  * Done, run through the Tracker's own runner (confirmation first, one request at a time, toast, refresh) and action
  * (completeCollection: collection.done.set and the caller's scope checked again), which moves the company to
@@ -33,8 +34,8 @@ export function CommitmentsWorkspace({
   showCommitments,
   emptyMessage,
   popup,
-  done,
   markableIds,
+  paymentStorageReady,
   canEditComments = false,
 }: {
   rows: CommitmentView[];
@@ -43,10 +44,10 @@ export function CommitmentsWorkspace({
   emptyMessage: string;
   /** null = no popup (not a Tracker user, or the Tracker data couldn't be read). */
   popup: CommitmentsPopup | null;
-  /** Companies in Collection Logs by id — why, when and who (their open closure); null = Logs storage not ready (no payment status shown). */
-  done: Record<string, { label: string; at: Date; byName: string | null }> | null;
-  /** Companies the caller may mark Payment Done (collection.done.set, in scope, not in Logs); empty = no button. */
+  /** Companies the caller may record payments for (collection.done.set, in scope); empty = no controls. */
   markableIds: string[];
+  /** Migration 0148 is applied: partial payments can be recorded. */
+  paymentStorageReady: boolean;
   /**
    * Edit / Delete on every comment shown (the page's allotted people: collection.commitments.page with
    * collection.commitments.view, decided on the server and checked again by the actions); false = read-only.
@@ -70,17 +71,13 @@ export function CommitmentsWorkspace({
         emptyMessage={emptyMessage}
         onOpenCompany={popup ? setOpenId : undefined}
         openableCompanyIds={popup ? openable : undefined}
-        payment={
-          done
-            ? {
-                done,
-                canMark: (id) => markable.has(id),
-                onMark: (r) => run([{ id: r.companyId, name: r.companyName }], "done", true),
-                pending,
-                doneStyle: markRowStyle("done") ?? {},
-              }
-            : undefined
-        }
+        showExpected={showCommitments}
+        payment={{
+          canMark: (id) => markable.has(id),
+          onMark: (r) => run([{ id: r.companyId, name: r.companyName }], "done", true),
+          pending,
+          partial: paymentStorageReady,
+        }}
         canEditComments={canEditComments}
       />
       {popup && (

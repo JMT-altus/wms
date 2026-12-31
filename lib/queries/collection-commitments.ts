@@ -32,6 +32,8 @@ export interface CommitmentEntry extends Commitment {
 }
 
 export interface OwnerCommitmentRow extends Commitment {
+  /** The current commitment's id — what its payments are recorded against. */
+  commitmentId: string;
   companyId: string;
   companyName: string;
   /** The Sales Coordinator / collection person from the Collection Master; null = unassigned. */
@@ -132,16 +134,18 @@ export async function listOwnerCommitments(
   try {
     const latest = db
       .selectDistinctOn([collectionCommitments.companyId], {
+        commitmentId: sql<string>`${collectionCommitments.id}`.as("commitment_id"),
         companyId: collectionCommitments.companyId,
         amount: collectionCommitments.committedAmount,
         committedDate: collectionCommitments.committedDate,
         recordedAt: collectionCommitments.recordedAt,
       })
       .from(collectionCommitments)
-      .orderBy(collectionCommitments.companyId, desc(collectionCommitments.recordedAt))
+      .orderBy(collectionCommitments.companyId, desc(collectionCommitments.recordedAt), desc(collectionCommitments.id))
       .as("latest");
     const rows = await db
       .select({
+        commitmentId: latest.commitmentId,
         companyId: latest.companyId,
         amount: latest.amount,
         committedDate: latest.committedDate,

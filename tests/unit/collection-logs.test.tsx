@@ -64,6 +64,7 @@ vi.mock("@/lib/auth/field-access", () => ({
 }));
 vi.mock("@/lib/db", () => ({ db: new Proxy({}, { get: () => () => { throw new Error("the database must not be reached"); } }) }));
 vi.mock("@/lib/queries/collection-closures", () => h.q);
+vi.mock("@/lib/queries/collection-commitment-payments", () => ({ listCompanyPayments: async () => ({ storageReady: true, rows: [{ id: "p1", commitmentId: "c1", amount: "20000.00", recordedAt: new Date("2026-10-22T06:30:00Z"), recordedByName: "Ravi", collectionPerson: "MANGESH" }] }) }));
 vi.mock("@/lib/queries/collection-followups", () => ({ listFollowUps: h.listFollowUps }));
 
 import LogsPage from "@/app/(collection-module)/collection/logs/page";
@@ -283,7 +284,7 @@ describe("Collection Log detail — existing history, read-only", () => {
     expect(h.q.listConfirmationHistory).not.toHaveBeenCalled();
     expect(h.listFollowUps).not.toHaveBeenCalled();
     expect(document.querySelector('[data-log-section="closure"]')).toBeTruthy();
-    for (const s of ["comments", "confirmations", "commitments", "escalations"]) expect(document.querySelector(`[data-log-section="${s}"]`)).toBeNull();
+    for (const s of ["comments", "confirmations", "commitments", "payments", "escalations"]) expect(document.querySelector(`[data-log-section="${s}"]`)).toBeNull();
     expect(document.body.textContent).not.toMatch(/Escalat|Commitment/);
   });
 
@@ -308,6 +309,8 @@ describe("Collection Log detail — existing history, read-only", () => {
     expect(section("confirmations")).toContain("Yes");
     expect(section("commitments")).toContain("₹50,000");
     expect(section("commitments")).toContain("05/11/26");
+    expect(section("payments")).toContain("₹20,000");
+    expect(section("payments")).toContain("recorded by Ravi · collection person MANGESH");
     expect(section("escalations")).toContain("Customer disputes the invoice");
     expect(section("escalations")).toContain("Escalated by: Ravi · 20/10/26 · 10:30 AM IST");
     expect(section("escalations")).toMatch(/No reason recorded/);
@@ -374,6 +377,7 @@ describe("closures are written in exactly one place (lib/queries/collection-clos
         "db/migrations/0119_collection_closures.sql",
         "db/schema.ts",
         "lib/queries/collection-closures.ts",
+        "lib/queries/collection-commitment-payments.ts",
         // The one writer, called only from the confirmed import (below), and the Tracker loader that reads open episodes.
         "lib/queries/collection-closures-write.ts",
         "lib/collections/balances/closures.ts",
@@ -422,6 +426,7 @@ describe("closures are written in exactly one place (lib/queries/collection-clos
         // database test proves Payment Done's closure is untouched by comment edits and deletes. Neither writes closures
         // outside the real Payment Done action.
         "tests/unit/collection-commitments-comment-actions.test.tsx",
+        "tests/integration/collection-commitment-payments.db.test.ts",
         "tests/integration/collection-commitments-comment-actions.db.test.ts",
       ].sort(),
     );

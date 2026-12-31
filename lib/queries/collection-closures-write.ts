@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { collectionBalanceLines, collectionBalanceSnapshots, collectionClosures, collectionCompanyMarks } from "@/db/schema";
 import type { CapabilityProof } from "@/lib/auth/capability";
 import { TRACKER_BALANCES_SOURCE } from "@/lib/queries/collection-master";
+import { recordRemainingAsPaid } from "@/lib/queries/collection-commitment-balance";
 import { COLLECTION_DONE_SOURCE, paiseText, planClosures, type CompletionOrigin, type UploadedLine } from "@/lib/collections/balances/closures";
 
 /**
@@ -68,7 +69,7 @@ async function completionRulesInstalled(tx: Tx): Promise<boolean> {
 }
 
 /** One balance upload, or one Collection Done, at a time (the same lock the backfill script takes). */
-const lockMovement = (tx: Tx) => tx.execute(sql`select pg_advisory_xact_lock(hashtext('collection_balance_snapshots'))`);
+export const lockMovement = (tx: Tx) => tx.execute(sql`select pg_advisory_xact_lock(hashtext('collection_balance_snapshots'))`);
 
 export async function applyClosureMovement(
   tx: Tx,
@@ -134,6 +135,9 @@ export type CompletionResult = { status: "ok"; closed: string[] } | { status: "n
  * A company already in Logs is left as it is: the one-open-episode index decides, so a double click or two people
  * at once can never create two. Returns the companies actually moved. The caller checks the permission and scope.
  *
+ * Payment Done (origin "commitments") also records what was still outstanding on the company's current commitment as
+ * a payment, in the same transaction (lib/queries/collection-commitment-payments.ts; nothing before migration 0148).
+ *
  * An older COLLECTION DONE mark (migration 0125, which only faded the row) on a moved company is cleared in the same
  * transaction, with who and when, so the company comes back to the Tracker as an ordinary row when an upload gives it a balance.
  */
@@ -145,54 +149,62 @@ export async function closeAsCollectionDone(
   return db.transaction(async (tx) => {
     const t = tx as unknown as Tx;
     await lockMovement(t);
-    if (!(await tableInstalled(t, "collection_closures")) || !(await completionRulesInstalled(t))) return { status: "not-installed" as const };
-    if (ids.length === 0) return { status: "ok" as const, closed: [] };
-
-    // The figures the Tracker shows right now: the latest confirmed upload's line, when the company has one.
-    const figures = new Map<string, { debit: string | null; credit: string | null; asOf: string | null }>();
-    if ((await tableInstalled(t, "collection_balance_snapshots")) && (await tableInstalled(t, "collection_balance_lines"))) {
-      const [latest] = await tx
-        .select({ id: collectionBalanceSnapshots.id, periodTo: collectionBalanceSnapshots.periodTo })
-        .from(collectionBalanceSnapshots)
-        .orderBy(desc(collectionBalanceSnapshots.uploadedAt), desc(collectionBalanceSnapshots.id))
-        .limit(1);
-      if (latest) {
-        const lines = await tx
-          .select({ companyId: collectionBalanceLines.companyId, debit: collectionBalanceLines.debit, credit: collectionBalanceLines.credit })
-          .from(collectionBalanceLines)
-          .where(and(eq(collectionBalanceLines.snapshotId, latest.id), inArray(collectionBalanceLines.companyId, ids)));
-        for (const l of lines) figures.set(l.companyId, { debit: l.debit === null ? null : String(l.debit), credit: l.credit === null ? null : String(l.credit), asOf: latest.periodTo });
-      }
-    }
-
-    const inserted = await tx
-      .insert(collectionClosures)
-      .values(
-        ids.map((companyId) => {
-          const f = figures.get(companyId);
-          return {
-            companyId,
-            closeReason: "collection_done" as const,
-            closeSourceKey: COLLECTION_DONE_SOURCE[input.origin],
-            closeSourceRef: null,
-            finalOutstanding: null,
-            finalDebit: f?.debit ?? null,
-            finalCredit: f?.credit ?? null,
-            asOfDate: f?.asOf ?? null,
-            closedById: actor.employeeId,
-          };
-        }),
-      )
-      .onConflictDoNothing({ target: collectionClosures.companyId, where: sql`${collectionClosures.reopenedAt} IS NULL` })
-      .returning({ companyId: collectionClosures.companyId });
-    const closed = inserted.map((r) => r.companyId);
-
-    if (closed.length > 0 && (await tableInstalled(t, "collection_company_marks"))) {
-      await tx
-        .update(collectionCompanyMarks)
-        .set({ clearedAt: sql`now()`, clearedById: actor.employeeId })
-        .where(and(inArray(collectionCompanyMarks.companyId, closed), eq(collectionCompanyMarks.kind, "done"), isNull(collectionCompanyMarks.clearedAt)));
-    }
-    return { status: "ok" as const, closed };
+    const res = await closeCompaniesInTx(t, actor.employeeId, ids, input.origin);
+    if (res.status === "ok" && input.origin === "commitments") await recordRemainingAsPaid(t, actor.employeeId, res.closed);
+    return res;
   });
+}
+
+/** The move itself, inside the caller's transaction, which must already hold lockMovement. */
+export async function closeCompaniesInTx(tx: Tx, actorId: string, ids: string[], origin: CompletionOrigin): Promise<CompletionResult> {
+  const t = tx;
+  if (!(await tableInstalled(t, "collection_closures")) || !(await completionRulesInstalled(t))) return { status: "not-installed" as const };
+  if (ids.length === 0) return { status: "ok" as const, closed: [] };
+
+  // The figures the Tracker shows right now: the latest confirmed upload's line, when the company has one.
+  const figures = new Map<string, { debit: string | null; credit: string | null; asOf: string | null }>();
+  if ((await tableInstalled(t, "collection_balance_snapshots")) && (await tableInstalled(t, "collection_balance_lines"))) {
+    const [latest] = await tx
+      .select({ id: collectionBalanceSnapshots.id, periodTo: collectionBalanceSnapshots.periodTo })
+      .from(collectionBalanceSnapshots)
+      .orderBy(desc(collectionBalanceSnapshots.uploadedAt), desc(collectionBalanceSnapshots.id))
+      .limit(1);
+    if (latest) {
+      const lines = await tx
+        .select({ companyId: collectionBalanceLines.companyId, debit: collectionBalanceLines.debit, credit: collectionBalanceLines.credit })
+        .from(collectionBalanceLines)
+        .where(and(eq(collectionBalanceLines.snapshotId, latest.id), inArray(collectionBalanceLines.companyId, ids)));
+      for (const l of lines) figures.set(l.companyId, { debit: l.debit === null ? null : String(l.debit), credit: l.credit === null ? null : String(l.credit), asOf: latest.periodTo });
+    }
+  }
+
+  const inserted = await tx
+    .insert(collectionClosures)
+    .values(
+      ids.map((companyId) => {
+        const f = figures.get(companyId);
+        return {
+          companyId,
+          closeReason: "collection_done" as const,
+          closeSourceKey: COLLECTION_DONE_SOURCE[origin],
+          closeSourceRef: null,
+          finalOutstanding: null,
+          finalDebit: f?.debit ?? null,
+          finalCredit: f?.credit ?? null,
+          asOfDate: f?.asOf ?? null,
+          closedById: actorId,
+        };
+      }),
+    )
+    .onConflictDoNothing({ target: collectionClosures.companyId, where: sql`${collectionClosures.reopenedAt} IS NULL` })
+    .returning({ companyId: collectionClosures.companyId });
+  const closed = inserted.map((r) => r.companyId);
+
+  if (closed.length > 0 && (await tableInstalled(t, "collection_company_marks"))) {
+    await tx
+      .update(collectionCompanyMarks)
+      .set({ clearedAt: sql`now()`, clearedById: actorId })
+      .where(and(inArray(collectionCompanyMarks.companyId, closed), eq(collectionCompanyMarks.kind, "done"), isNull(collectionCompanyMarks.clearedAt)));
+  }
+  return { status: "ok" as const, closed };
 }

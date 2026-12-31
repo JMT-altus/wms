@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isRealIsoDate } from "@/lib/leave/workflow";
-import { parseAmount } from "@/lib/collections/money";
+import { parseAmount, AMOUNT_PATTERN } from "@/lib/collections/money";
 
 /**
  * A follow-up as submitted. The author is never part of the input — the server
@@ -92,6 +92,20 @@ export function followUpDateError(dateIso: string | null | undefined, todayIso: 
  * verified session. No rule about past or future dates is applied: none has
  * been given.
  */
+/**
+ * A part payment as submitted: which company and commitment, the amount received (an exact decimal string, as
+ * CommitmentInput's), the total received the person was looking at, and a one-time token for this save.
+ */
+export const PaymentInput = z
+  .object({
+    companyId: z.string().uuid("Choose a company."),
+    commitmentId: z.string().uuid("Choose a commitment."),
+    amount: z.string().trim().regex(AMOUNT_PATTERN, "Enter the amount received in rupees, with at most 2 decimals.").refine((v) => /[1-9]/.test(v), "The amount received must be more than zero."),
+    expectedReceived: z.string().regex(AMOUNT_PATTERN, "Reload the page and try again."),
+    token: z.string().uuid("Reload the page and try again."),
+  })
+  .strict();
+
 /** A reviewer's comment on an open escalation. `token` is made once per dialog, so a repeated click can't save it twice. */
 export const ReviewerCommentInput = z
   .object({

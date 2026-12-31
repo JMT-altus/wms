@@ -99,7 +99,7 @@ describe("pins, files and the sequence", () => {
     // 0143 follows 0142 directly; after it come 0144 (Collection Done closures), 0145 (Customer Master import and
     // duplicate flags) and 0146 (Vendor Master), none of which needs 0143.
     expect(FILES[FILES.indexOf(S43.predecessor) + 1]).toBe(S43.files.migration);
-    expect(FILES.filter((f) => f > S43.files.migration)).toEqual(["0144_collection_done_closures.sql", "0145_customer_import_duplicates.sql", "0146_vendor_master.sql", "0147_hr_module.sql"]);
+    expect(FILES.filter((f) => f > S43.files.migration)).toEqual(["0144_collection_done_closures.sql", "0145_customer_import_duplicates.sql", "0146_vendor_master.sql", "0147_hr_module.sql", "0148_collection_commitment_payments.sql"]);
     expect(S43.requiredFiles.every((f) => FILES.includes(f))).toBe(true);
     expect(S43.requiredFiles).toEqual(expect.arrayContaining(["0000_harsh_thena.sql", "0062_salary.sql", S43.predecessor]));
     expect([S43.newTables, S43.newFns, S43.newTriggersOnExisting, S43.lockTables]).toEqual([["salary_slip_templates"], ["salary_slip_templates_keep"], [], ["employees"]]);

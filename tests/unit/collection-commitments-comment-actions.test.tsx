@@ -62,6 +62,7 @@ vi.mock("@/lib/auth/capability", () => ({
   getCollectionCapabilities: async () => new Proxy({}, { get: (_t, k: string) => h.caps[k] === true }),
 }));
 vi.mock("@/lib/collections/scope-server", () => ({ collectionScopeFor: async () => ({ kind: "coordinator", label: "BHAVISHA" }) }));
+vi.mock("@/lib/queries/collection-commitment-payments", () => ({ commitmentSettlements: async () => ({ storageReady: true, payments: new Map(), paidDone: new Set() }) }));
 vi.mock("@/lib/queries/collection-commitments", () => ({ listOwnerCommitments: async () => ({ storageReady: true, rows: [] }) }));
 vi.mock("@/lib/collections/review-rows", () => ({ buildReviewRows: async () => ({ rows: h.commitmentRows, followUpsReady: true }) }));
 vi.mock("@/lib/queries/collection-followups", () => ({ listFollowUps: async () => ({ storageReady: true, entries: [] }) }));
@@ -116,7 +117,7 @@ const partyRows = buildRows(
 );
 const popup = { rows: partyRows, storageReady: true, canSeeCommitments: true, canEditCommitments: false, canWriteFollowUps: true };
 const workspace = (over: Partial<Parameters<typeof CommitmentsWorkspace>[0]> = {}) =>
-  render(<CommitmentsWorkspace rows={views} today="2026-12-09" showCommitments emptyMessage="none" popup={popup} done={{}} markableIds={[A, B]} canEditComments {...over} />);
+  render(<CommitmentsWorkspace rows={views} today="2026-12-09" showCommitments emptyMessage="none" popup={popup} markableIds={[A, B]} paymentStorageReady canEditComments {...over} />);
 const row = (name: string) => screen.getByText(name, { selector: "button, td" }).closest("tr")!;
 const cell = (name: string) => within(row(name)).getByLabelText(`Comments for ${name}, newest first`);
 const editBtns = (name: string) => within(row(name)).queryAllByRole("button", { name: new RegExp(`^Edit comment by .+ for ${name}$`) });
@@ -287,14 +288,6 @@ describe("the rest of the Commitments row is untouched", () => {
     const confirm = await screen.findByRole("dialog", { name: /Mark payment done\?/ });
     await act(async () => fireEvent.click(within(confirm).getByRole("button", { name: "Yes, move to Collection Logs" })));
     expect(h.complete).toHaveBeenCalledWith({ companyIds: [A], origin: "commitments" });
-  });
-
-  it("a company already in Collection Logs keeps its done status, and its comments their controls", () => {
-    workspace({ done: { [A]: { label: "Payment done", at: new Date("2026-12-04T09:20:00Z"), byName: "MV" } }, markableIds: [B] });
-    const r = row("Crozair Technicea");
-    expect(r.getAttribute("data-payment")).toBe("done");
-    expect(within(r).queryByRole("button", { name: /Payment done for/ })).toBeNull();
-    expect(editBtns("Crozair Technicea")).toHaveLength(3);
   });
 
   it("the Escalations page's table (no comment editing) has no comment controls", () => {

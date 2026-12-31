@@ -25,7 +25,7 @@ beforeEach(() => {
 
 describe("general backup exclusions", () => {
   it("lists collection_commitments and collection_escalations as excluded, explicitly", () => {
-    expect(BACKUP_EXCLUDED_TABLES).toEqual(["collection_commitments", "collection_escalations"]);
+    expect(BACKUP_EXCLUDED_TABLES).toEqual(["collection_commitments", "collection_commitment_payments", "collection_escalations"]);
     expect(isBackupExcluded("collection_escalations")).toBe(true);
     expect(isBackupExcluded("collection_amount_confirmations")).toBe(false); // visible to every Tracker user
     expect(isBackupExcluded("collection_commitments")).toBe(true);
@@ -66,7 +66,7 @@ describe("balance snapshots stay in the general backup", () => {
     expect(await listBackupTables()).toEqual(["collection_balance_lines", "collection_balance_snapshots", "employees"]);
     expect(isBackupExcluded("collection_balance_snapshots")).toBe(false);
     expect(isBackupExcluded("collection_balance_lines")).toBe(false);
-    expect(BACKUP_EXCLUDED_TABLES).toEqual(["collection_commitments", "collection_escalations"]);
+    expect(BACKUP_EXCLUDED_TABLES).toEqual(["collection_commitments", "collection_commitment_payments", "collection_escalations"]);
     await expect(countRows("collection_balance_lines")).resolves.not.toThrow();
   });
 });

@@ -9,7 +9,8 @@ import { loadCollectionParties } from "@/lib/collections/load";
 import { collectionScopeFor } from "@/lib/collections/scope-server";
 import { listFollowUps } from "@/lib/queries/collection-followups";
 import { openClosuresFor } from "@/lib/queries/collection-closures";
-import { closureLabel } from "@/lib/collections/balances/closures";
+import { commitmentSettlements } from "@/lib/queries/collection-commitment-payments";
+import { toPaise } from "@/lib/collections/money";
 import { localDateString } from "@/lib/format";
 
 /**
@@ -35,13 +36,14 @@ import { localDateString } from "@/lib/format";
  * Tracker's rows (loadCollectionParties + buildRows), so it shows exactly what the
  * Tracker shows and keeps its actions and their checks.
  *
- * Payment Done → the Tracker's Collection Done (collection.done.set, sensitive):
- * the company moves to Collection Logs through the same action and closure
- * mechanism (completeCollection), offered only for companies in the caller's
- * scope that aren't in Logs yet; the action checks the permission and the scope
- * again. A company in Collection Logs (Payment Done, Collection Done or a ₹0
- * upload) stays listed with its commitment, no longer pending: "Payment done"
- * (or why it is in Logs), who and when — read from its open closure episode.
+ * The list holds only PENDING commitments: a company in Collection Logs (open closure), and a commitment whose whole
+ * amount has been received, are left out — so the count and the committed total are of pending ones. Nothing is
+ * deleted; the history is in Collection Logs.
+ *
+ * Payments (migration 0148) → Payment Done, the Tracker's Collection Done (completeCollection), which also records the
+ * remaining amount as received; or Partial Payment (recordPartialPayment), whose final payment makes the same move.
+ * Both need collection.done.set (sensitive) and are offered only for companies in the caller's scope; the actions
+ * check again.
  *
  * Comments → Edit and Delete on EVERY comment shown, for the people allotted to this page (page access plus
  * collection.commitments.view, both explicit grants only): the Tracker's controls, calling this page's actions
@@ -74,8 +76,29 @@ export default async function CollectionCommitmentsPage() {
   // where Payment Done may be offered (collection.done.set). A failure only drops the popup and the button.
   const needParties = caps["collection.view"] || caps["collection.done.set"];
   const tracker = needParties ? await trackerRowsFor(companyIds).catch(() => null) : null;
-  // Which of these companies are in Collection Logs, and why. A failure only drops the payment status and the button.
-  const logged = await openClosuresFor(companyIds).catch(() => null);
+  // Which of these are settled, and what has been received. Which rows are pending depends on both, so a failed read
+  // is a load error — never a paid company shown as pending, or a balance shown as unpaid.
+  const settled = await Promise.all([
+    openClosuresFor(companyIds),
+    viewer ? commitmentSettlements(viewer, data.rows) : null,
+  ]).catch(() => null);
+  if (!settled) {
+    console.error("[collection-commitments] could not load the payment status");
+    return (
+      <PageShell canView={viewer !== null}>
+        <LoadError />
+      </PageShell>
+    );
+  }
+  const [logged, payments] = settled;
+  const rows = built.rows.flatMap((r) => {
+    if (logged.byCompany.has(r.companyId)) return [];
+    if (!r.commitmentId || !payments) return [r];
+    const entries = payments.payments.get(r.commitmentId) ?? [];
+    const received = entries.reduce((s, p) => s + toPaise(p.amount), 0n);
+    if (payments.paidDone.has(r.commitmentId) || (r.amount !== null && received >= toPaise(r.amount))) return [];
+    return [{ ...r, payments: entries }];
+  });
   const popup: CommitmentsPopup | null =
     caps["collection.view"] && tracker
       ? {
@@ -87,16 +110,13 @@ export default async function CollectionCommitmentsPage() {
           canWriteFollowUps: caps["collection.followup.write"],
         }
       : null;
-  const done =
-    logged?.storageReady === true
-      ? Object.fromEntries([...logged.byCompany].map(([id, c]) => [id, { label: closureLabel(c.closeReason, c.closeSourceKey), at: c.closedAt, byName: c.closedByName }]))
-      : null;
-  const markableIds =
-    caps["collection.done.set"] && tracker && done ? tracker.rows.map((r) => r.masterId).filter((id): id is string => !!id && !done[id]) : [];
+  // No Collection Logs storage = nothing to move into, so no payment controls.
+  const markableIds = caps["collection.done.set"] && tracker && logged.storageReady ? tracker.rows.map((r) => r.masterId).filter((id): id is string => !!id) : [];
 
   const notices = [
     !viewer && "You can open this page, but seeing commitments needs the company popup's \"Commitment Section: View\" permission. Ask an administrator (Field Permissions).",
     !data.storageReady && "Commitment storage isn't set up yet (migration 0114 is pending).",
+    payments && !payments.storageReady && "Partial payments aren't available yet (payment storage, migration 0148, is pending).",
     !built.followUpsReady && "Tracker comments aren't available yet (follow-up storage, migration 0110, is pending).",
   ].filter((n): n is string => Boolean(n));
 
@@ -108,13 +128,13 @@ export default async function CollectionCommitmentsPage() {
         </p>
       ))}
       <CommitmentsWorkspace
-        rows={built.rows}
+        rows={rows}
         today={localDateString("Asia/Kolkata")}
         showCommitments={viewer !== null}
         emptyMessage="No commitments recorded yet. Record one from a party's popup in the Collection Tracker."
         popup={popup}
-        done={done}
         markableIds={markableIds}
+        paymentStorageReady={payments?.storageReady === true}
         // Edit / Delete on every comment for the page's allotted people: page access (checked above) and the commitments
         // (viewer). The actions check both again from the signed session.
         canEditComments={viewer !== null}

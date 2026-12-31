@@ -33,7 +33,7 @@ export async function buildReviewRows(input: {
   const [followUps, source] = loaded;
 
   // Commitments first (by committed date), then companies that are only escalated (oldest first).
-  const base = new Map<string, Pick<CommitmentView, "companyId" | "companyName" | "collectionPerson" | "amount" | "committedDate" | "recordedAt">>();
+  const base = new Map<string, Pick<CommitmentView, "companyId" | "companyName" | "collectionPerson" | "amount" | "committedDate" | "recordedAt" | "commitmentId">>();
   for (const r of input.commitments) base.set(r.companyId, r);
   for (const e of input.escalations) {
     if (!base.has(e.companyId)) {

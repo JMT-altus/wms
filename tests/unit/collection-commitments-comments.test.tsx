@@ -57,6 +57,7 @@ vi.mock("@/lib/auth/current", () => ({
 vi.mock("@/lib/auth/field-access", () => ({
   getMyFieldAccess: async () => (h.me?.email === GRANTED ? { "collection.commitments.view": { allowed: true, source: "employee" }, "collection.commitments.page": { allowed: true, source: "employee" } } : {}),
 }));
+vi.mock("@/lib/queries/collection-commitment-payments", () => ({ commitmentSettlements: async () => ({ storageReady: true, payments: new Map(), paidDone: new Set() }) }));
 vi.mock("@/lib/queries/collection-followups", () => ({ listFollowUps: () => h.listFollowUps() }));
 vi.mock("@/lib/queries/collection-commitments", () => ({ listOwnerCommitments: (...a: unknown[]) => h.listCommitments(...a) }));
 vi.mock("@/lib/collections/load", () => ({ loadTransactionsByMaster: async () => new Map(), loadCollectionParties: async () => ({ connected: true, parties: [] }) }));

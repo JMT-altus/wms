@@ -220,6 +220,7 @@ describe("the actions, with the capabilities", () => {
 });
 
 // ── pages ─────────────────────────────────────────────────────────────────────
+vi.mock("@/lib/queries/collection-commitment-payments", () => ({ commitmentSettlements: async () => ({ storageReady: true, payments: new Map(), paidDone: new Set() }) }));
 vi.mock("@/lib/queries/collection-commitments", async (orig) => ({
   ...((await orig()) as object),
   listOwnerCommitments: (...a: unknown[]) => h.listCommitments(...a),

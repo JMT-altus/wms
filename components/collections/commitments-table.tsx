@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { formatInrExact, toPaise } from "@/lib/collections/money";
 import { fmtDate } from "@/lib/dates";
 import { CommentList, type CommentEntry } from "@/components/collections/comment-list";
@@ -13,6 +13,9 @@ import { commentDate, commentTime } from "@/lib/collections/comment-audit";
 import { addEscalationComment, closeEscalation, deleteCommitmentComment, editCommitmentComment } from "@/app/(collection-module)/collection/commitments/actions";
 import { fmtDateTime } from "@/lib/dates";
 import { EditComment, type CommentActions } from "@/components/collections/tracker-comments";
+import { CommitmentPaymentPanel, type PaymentView } from "@/components/collections/commitment-payment-panel";
+import { ExpectedPayments, type PeriodSelection } from "@/components/collections/expected-payments";
+import { inRange } from "@/lib/collections/expected";
 
 /**
  * One company on the commitments and escalations page: a recorded commitment, an open
@@ -23,6 +26,10 @@ export interface CommitmentView {
   companyId: string;
   companyName: string;
   collectionPerson: string | null;
+  /** The current commitment's id; its payments are recorded against it. */
+  commitmentId?: string;
+  /** Payments received against it, oldest first. */
+  payments?: PaymentView[];
   /** Exact decimal text, or null when no commitment is recorded. */
   amount: string | null;
   committedDate: string | null;
@@ -51,18 +58,16 @@ export interface CommitmentView {
 }
 
 /**
- * Payment Done on the Commitments page: the Tracker's Collection Done, run through the same runner and action
- * (confirmation, one request at a time, collection.done.set and the caller's scope checked on the server), which
- * moves the company to Collection Logs. `done` holds each company that is in Collection Logs — why ("Payment done",
- * "Collection done", "₹0 balance"), when and who; `canMark` says where the button may appear.
+ * The payment controls of the Commitments page. Payment Done is the Tracker's Collection Done, run through the same
+ * runner and action (confirmation, one request at a time, collection.done.set and the caller's scope checked on the
+ * server); Partial Payment records one receipt. `canMark` says where either may appear.
  */
 export interface CommitmentPayment {
-  done: Record<string, { label: string; at: Date; byName: string | null }>;
   canMark: (companyId: string) => boolean;
   onMark: (row: CommitmentView) => void;
   pending: boolean;
-  /** How a paid row looks: the Tracker's Collection done row style, passed in so this shared table imports no marks code. */
-  doneStyle: React.CSSProperties;
+  /** Partial payments can be recorded (their storage is set up). */
+  partial: boolean;
 }
 
 /**
@@ -259,6 +264,7 @@ export function CommitmentsTable({
   openableCompanyIds,
   payment,
   canEditComments = false,
+  showExpected = false,
 }: {
   rows: CommitmentView[];
   today: string;
@@ -273,10 +279,12 @@ export function CommitmentsTable({
   onOpenCompany?: (companyId: string) => void;
   /** The companies whose name opens the popup; any other stays plain text. */
   openableCompanyIds?: ReadonlySet<string>;
-  /** Payment Done (the Commitments page only); absent = no button and no payment status, as before. */
+  /** Payment controls (the Commitments page only); absent = none, as before. */
   payment?: CommitmentPayment;
   /** Edit / Delete on every comment (the Commitments page, for its allotted people); absent = read-only comments, as before. */
   canEditComments?: boolean;
+  /** The "Total payment expected" periods above the search (the Commitments page). */
+  showExpected?: boolean;
 }) {
   // Same business date and midnight rollover as the Tracker.
   const today = useBusinessToday(initialToday);
@@ -286,13 +294,20 @@ export function CommitmentsTable({
     () => [...new Set(rows.map((r) => r.collectionPerson).filter((p): p is string => Boolean(p)))].sort((a, b) => a.localeCompare(b)),
     [rows],
   );
-  const shown = filterCommitments(rows, query, person);
+  const [period, setPeriod] = React.useState<PeriodSelection | null>(null);
+  const matching = filterCommitments(rows, query, person);
+  const shown = period ? matching.filter((r) => inRange(r.committedDate, period)) : matching;
+  const outstandingOf = (r: CommitmentView) => (r.amount === null ? 0n : toPaise(r.amount) - (r.payments ?? []).reduce((s, p) => s + toPaise(p.amount), 0n));
   // Summed in whole paise (BigInt) — exact at any size; only recorded commitments count.
   const total = shown.reduce((s, r) => (r.amount === null ? s : s + toPaise(r.amount)), 0n);
+  const outstanding = shown.reduce((s, r) => s + outstandingOf(r), 0n);
   const openCount = shown.filter((r) => r.escalation).length;
 
   return (
     <div>
+      {showExpected && (
+        <ExpectedPayments items={matching.map((r) => ({ committedDate: r.committedDate, outstanding: outstandingOf(r) }))} today={today} selected={period} onSelect={setPeriod} />
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative">
           <Search size={14} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
@@ -317,6 +332,7 @@ export function CommitmentsTable({
         <span className="ml-auto text-[12.5px] text-ink-subtle tabular-nums">
           {shown.length} compan{shown.length === 1 ? "y" : "ies"}
           {showCommitments && ` · ${formatInrExact(total)} committed`}
+          {showCommitments && outstanding !== total && ` · ${formatInrExact(outstanding)} outstanding`}
           {showEscalations && ` · ${openCount} open escalation${openCount === 1 ? "" : "s"}`}
         </span>
       </div>
@@ -351,15 +367,14 @@ export function CommitmentsTable({
               shown.map((r) => {
                 // The Tracker's rule, unchanged: worst level across the company's due dates.
                 const od = partyOverdue(r.due, today);
-                const done = payment?.done[r.companyId] ?? null;
+                const partPaid = (r.payments?.length ?? 0) > 0;
                 return (
                   <tr
                     key={r.companyId}
                     data-overdue={od.level}
-                    data-payment={payment ? (done ? "done" : "pending") : undefined}
+                    data-payment={payment ? (partPaid ? "partial" : "pending") : undefined}
                     className="border-t border-[#EDF2F6] align-top"
-                    // A company in Collection Logs reads as done (faded), not as overdue or pending.
-                    style={(done ? payment?.doneStyle : undefined) ?? overdueRowStyle(od.level)}
+                    style={overdueRowStyle(od.level)}
                   >
                     <td className="px-3 py-2 font-semibold text-ink-strong">
                       {onOpenCompany && openableCompanyIds?.has(r.companyId) ? (
@@ -375,47 +390,32 @@ export function CommitmentsTable({
                       ) : (
                         r.companyName
                       )}
-                      {!done && <OverdueBadge level={od.level} daysOverdue={od.daysOverdue} />}
+                      <OverdueBadge level={od.level} daysOverdue={od.daysOverdue} />
                       <span className="mt-1 flex flex-wrap gap-1">
                         {showEscalations && r.escalation && (
                           <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#ECF4FE", color: "#0055A1" }}>
                             Escalated
                           </span>
                         )}
-                        {done ? (
-                          <span
-                            data-payment-done
-                            title={`${done.label} · in Collection Logs since ${fmtDateTime(done.at)}${done.byName ? ` · ${done.byName}` : ""}`}
-                            className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold"
-                            style={{ background: "#E2E8F0", color: "#314155" }}
-                          >
-                            <CheckCircle2 size={11} aria-hidden /> {done.label}
+                        {showCommitments && r.amount !== null && (
+                          <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={partPaid ? { background: "#FEF3C7", color: "#92400E" } : { background: "#ECFDF5", color: "#047857" }}>
+                            {partPaid ? "Partial Payment Received" : "Commitment recorded"}
                           </span>
-                        ) : (
-                          showCommitments &&
-                          r.amount !== null && (
-                            <span className="rounded-full px-1.5 py-0.5 text-[11px] font-bold" style={{ background: "#ECFDF5", color: "#047857" }}>
-                              Commitment recorded
-                            </span>
-                          )
                         )}
                       </span>
-                      {done && (
-                        <span className="mt-0.5 block text-[11.5px] font-normal text-ink-subtle">
-                          In Collection Logs · by {done.byName ?? "Not on record"} · <span className="tabular-nums">{fmtDateTime(done.at)}</span>
-                        </span>
-                      )}
-                      {payment && !done && showCommitments && r.amount !== null && payment.canMark(r.companyId) && (
-                        <button
-                          type="button"
-                          disabled={payment.pending}
-                          onClick={() => payment.onMark(r)}
-                          aria-label={`Payment done for ${r.companyName}`}
-                          className="mt-1.5 inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[12px] font-semibold hover:bg-[#DCFCE7] disabled:opacity-50"
-                          style={{ borderColor: "#A7F3D0", color: "#047857", background: "#ECFDF5" }}
-                        >
-                          <CheckCircle2 size={13} aria-hidden /> Payment Done
-                        </button>
+                      {showCommitments && r.amount !== null && (partPaid || payment?.canMark(r.companyId)) && (
+                        <CommitmentPaymentPanel
+                          // A new commitment starts a fresh panel.
+                          key={r.commitmentId ?? r.companyId}
+                          companyId={r.companyId}
+                          companyName={r.companyName}
+                          commitmentId={payment?.partial ? (r.commitmentId ?? null) : null}
+                          committed={r.amount}
+                          payments={r.payments ?? []}
+                          canRecord={payment?.canMark(r.companyId) ?? false}
+                          onPaymentDone={() => payment?.onMark(r)}
+                          pending={payment?.pending ?? false}
+                        />
                       )}
                     </td>
                     {showCommitments && (

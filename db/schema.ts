@@ -2043,6 +2043,40 @@ export const collectionCommitments = pgTable(
 export type CollectionCommitment = typeof collectionCommitments.$inferSelect;
 
 /**
+ * Money received against a commitment (migration 0148, prepared for review) — one append-only row per receipt. The
+ * commitment's amount is never changed: total received and remaining are summed from these rows. `source` /
+ * `sourceRef` let a later Tally Receipt Entry import write here without a new table.
+ */
+export const collectionCommitmentPayments = pgTable(
+  "collection_commitment_payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    commitmentId: uuid("commitment_id")
+      .notNull()
+      .references(() => collectionCommitments.id, { onDelete: "restrict" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => collectionMasterCompanies.id, { onDelete: "restrict" }),
+    amount: numeric("amount", { precision: 14, scale: 2 }).notNull(),
+    /** The company's collection person (Collection Master) when the payment was recorded. */
+    collectionPerson: text("collection_person"),
+    source: text("source").$type<"manual" | "tally_receipt">().notNull().default("manual"),
+    sourceRef: text("source_ref"),
+    requestToken: uuid("request_token").notNull().defaultRandom(),
+    recordedById: uuid("recorded_by_id").references(() => employees.id, { onDelete: "set null" }),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("collection_commitment_payments_commitment_idx").on(t.commitmentId, t.recordedAt),
+    index("collection_commitment_payments_company_idx").on(t.companyId, t.recordedAt),
+    uniqueIndex("collection_commitment_payments_token_uq").on(t.requestToken),
+    uniqueIndex("collection_commitment_payments_source_ref_uq").on(t.source, t.sourceRef).where(sql`${t.sourceRef} IS NOT NULL`),
+    check("collection_commitment_payments_amount_check", sql`${t.amount} > 0`),
+    check("collection_commitment_payments_source_check", sql`${t.source} IN ('manual', 'tally_receipt')`),
+  ],
+);
+
+/**
  * Collection Amount Confirmation (migration 0115) — append-only "is the
  * outstanding amount from the approved transaction source correct?" per
  * Collection Master company. Newest row = current answer; no row = "Not set".

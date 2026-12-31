@@ -106,7 +106,7 @@ function findProps(node: ReactNode, name: string): Record<string, unknown> | nul
   }
   return null;
 }
-type PageProps = { rows: CommitmentView[]; canEditComments: boolean; done: Record<string, { label: string }> | null; markableIds: string[] };
+type PageProps = { rows: CommitmentView[]; canEditComments: boolean; markableIds: string[] };
 /** What the real Commitments page hands its table, for the signed-in person. */
 async function page(): Promise<PageProps> {
   const p = findProps(await CommitmentsPage(), "CommitmentsWorkspace");
@@ -304,7 +304,7 @@ describe("Payment Done and Collection Logs are unchanged by comment edits and de
     expect(await marks.completeCollection({ companyIds: [co["Alpha Traders"]], origin: "commitments" })).toEqual({ ok: true, updated: 1, skipped: 0 });
     as("allotted");
     const p0 = await page();
-    expect(p0.done?.[co["Alpha Traders"]!]?.label).toBe("Payment done");
+    expect(p0.rows.map((r) => r.companyName)).not.toContain("Alpha Traders"); // moved: no longer a pending commitment
     const closures = await snapshot("collection_closures");
     const commitmentRows = await snapshot("collection_commitments");
     expect(await commitments.editCommitmentComment({ id: cm.otherA, companyId: co["Alpha Traders"], expectedNote: "Cheque date 3/11 of Rs. 63k.", note: "Cheque cleared." })).toEqual({ ok: true });
@@ -312,7 +312,7 @@ describe("Payment Done and Collection Logs are unchanged by comment edits and de
     expect(await snapshot("collection_closures")).toEqual(closures);
     expect(await snapshot("collection_commitments")).toEqual(commitmentRows);
     const p1 = await page();
-    expect(p1.done).toEqual(p0.done);
+    expect(p1.rows.map((r) => r.companyName)).toEqual(p0.rows.map((r) => r.companyName));
     expect(p1.markableIds).toEqual(p0.markableIds);
     expect(p1.rows.map((r) => [r.companyName, r.amount, r.committedDate])).toEqual(p0.rows.map((r) => [r.companyName, r.amount, r.committedDate]));
   });

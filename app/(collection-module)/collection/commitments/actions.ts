@@ -7,11 +7,12 @@ import { db } from "@/lib/db";
 import { collectionCommitments, collectionEscalations, collectionFollowups, collectionMasterCompanies, employeeEvents } from "@/db/schema";
 import { getCollectionCapability, requireCollectionCapability } from "@/lib/auth/capability";
 import { rateLimitOrError } from "@/lib/rate-limit";
-import { CommitmentCommentDeleteInput, CommitmentCommentEditInput, CommitmentInput, ReviewerCommentInput } from "@/lib/collections/validate";
+import { CommitmentCommentDeleteInput, CommitmentCommentEditInput, CommitmentInput, PaymentInput, ReviewerCommentInput } from "@/lib/collections/validate";
 import { deleteCommentSoft, editCommentNote, type CommentRule, type CommentWriteOutcome } from "@/lib/queries/collection-comment-write";
 import { partyKey } from "@/lib/collections/derive";
 import { getCommitment, listCommitments, recordCommitment, type Commitment, type CommitmentEntry } from "@/lib/queries/collection-commitments";
 import { isMissingTable } from "@/lib/queries/collection-master";
+import { PAYMENTS_NOT_READY, recordPayment, type PaymentOutcome } from "@/lib/queries/collection-commitment-payments";
 import { CloseEscalationInput } from "@/lib/collections/review";
 import { closeEscalationById } from "@/lib/queries/collection-review";
 import { REVIEWER_COMMENT_EVENT } from "@/lib/queries/collection-followups";
@@ -90,6 +91,32 @@ export async function saveCompanyCommitment(raw: unknown): Promise<Result<{ comm
     console.error("[collection-commitments] save failed");
     return { ok: false, error: "The commitment could not be saved, so nothing was changed. Please try again." };
   }
+}
+
+/**
+ * Partial Payment Received on the Commitments page. Needs the page, seeing commitments, and collection.done.set — the
+ * permission Payment Done needs, because the payment that clears the balance does the same move to Collection Logs —
+ * and the company inside the caller's scope. All checked from the signed session before anything is written.
+ */
+export async function recordPartialPayment(raw: unknown): Promise<PaymentOutcome> {
+  await requireCollectionCapability("collection.commitments.page");
+  await requireCollectionCapability("collection.commitments.view");
+  const proof = await requireCollectionCapability("collection.done.set");
+  const limited = rateLimitOrError(proof.employeeId, "write");
+  if (limited) return limited;
+  const p = PaymentInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Check the payment." };
+  if (!(await companyInScope(p.data.companyId))) return { ok: false, error: "That company isn't in the Collection Master, so nothing was saved." };
+  let outcome: PaymentOutcome;
+  try {
+    outcome = await recordPayment(proof, p.data);
+  } catch (err) {
+    if (isMissingTable(err)) return { ok: false, error: PAYMENTS_NOT_READY };
+    console.error("[collection-commitments] payment save failed");
+    return { ok: false, error: "The payment could not be saved, so nothing was changed. Please try again." };
+  }
+  if (outcome.ok) for (const path of ["/collection/commitments", "/collection/logs", "/collection/tracker", "/collection/dashboard"]) revalidatePath(path);
+  return outcome;
 }
 
 /**
